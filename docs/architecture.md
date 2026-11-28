@@ -82,9 +82,9 @@ Also keep the "API endpoints" section up to date.
 - **Decision:**
   - Own authentication in the Express API: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
   - Passwords are hashed with Argon2id (`argon2` package, OWASP minimum: 19 MiB memory, 2 iterations, parallelism 1).
-  - Sessions are stored in Neon: table `sessions` (`id` = SHA-256 hash of the session token, `userId`, `expiresAt`). The browser gets the random token in an HTTP-only cookie (`Secure` in production, `SameSite=Lax`, `Path=/`, about 30 days, extended while the user is active).
+  - Sessions are stored in Neon: table `auth_sessions` (`id` = SHA-256 hash of the session token, `userId`, `expiresAt`). The browser gets the random token in an HTTP-only cookie (`Secure` in production, `SameSite=Lax`, `Path=/`, about 30 days, extended while the user is active).
   - Users have a role: `user` or `admin`. Roles are checked on the server only.
-  - `/api/auth/register` and `/api/auth/login` are rate-limited with `express-rate-limit`.
+  - `/api/auth/register` and `/api/auth/login` are rate-limited with `express-rate-limit`. Login: at most 5 failed attempts per 15 minutes for the same email and the same IP address; successful logins are not counted; after the limit, further login attempts for that email and IP are refused until the 15-minute window ends, even with the correct password. Registration: at most 10 requests per hour per IP address. Over the limit the API answers HTTP 429 and the user sees a "too many attempts" message in the interface language. The counters live in the server's memory (the `express-rate-limit` default), so they reset on restart or sleep; this is accepted for the MVP.
   - `AUTH_SECRET` stays in the environment variables but is not used by sessions yet.
 - **Alternatives:** JWT in a cookie — logout and role changes do not take effect until the token expires, and refresh tokens add complexity; with one service a stateless token gives no benefit. JWT in `localStorage` — can be stolen through XSS. External auth service (Clerk, Auth0, Supabase Auth) — an extra service and keys for a simple requirement. `scrypt` from `node:crypto` — no dependency, but needs more memory for the same strength on Render free. Hand-written rate limiter — less reliable than a maintained package.
 - **Consequences:** Two new dependencies: `argon2`, `express-rate-limit`. One database query per authenticated request. Logout is a simple `DELETE`, and "log out everywhere" is possible later. Render needs `app.set('trust proxy', 1)`. Security rules: the same error for a wrong email or password, email trimmed and lowercased with a unique index, password length 8–128, `Origin` check on state-changing requests, the password hash is never returned or logged.
@@ -140,8 +140,8 @@ Also keep the "API endpoints" section up to date.
 
 ### 2026-11-27 — Status decay is calculated on read
 
-- **Context:** `Known` becomes `For Review` after 14 days, `For Review` becomes `Unknown` after 30 days.
-- **Decision:** Store the status and the date it was set; the current status is calculated when it is read.
+- **Context:** `Known` becomes `For Review` after 14 days and `Unknown` after 30 days, both counted from the same `Known` answer. A manually marked `For Review` becomes `Unknown` after 30 days from the mark.
+- **Decision:** Store the status and the date it was set; the current status is calculated when it is read: `Known` is `For Review` from day 14 and `Unknown` from day 30 after the date it was set; `For Review` set manually is `Unknown` from day 30 after the date it was set; `Unknown` and `New` never change. The 30 days are not restarted when `Known` becomes `For Review`.
 - **Alternatives:** A scheduled job that updates statuses — does not run while the free Render service sleeps.
 - **Consequences:** No scheduler; statuses are always correct at the moment they are shown.
 
