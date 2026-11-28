@@ -107,7 +107,8 @@ Target users: developers preparing for technical screenings or interviews—both
 - Given the email is already registered, when I register, then I see an error and no second account is created. Given the password is shorter than 8 characters, then I see a validation error.
 - Given the email is not a valid email address, when I register, then I see a validation error.
 - Given a wrong email or a wrong password, when I log in, then I see the same generic error in both cases.
-- Given I fail to log in too many times, then further attempts are refused with a "too many attempts" message (the exact limit is decided in `docs/architecture.md`).
+- Given I made 5 failed login attempts with the same email from the same IP address within 15 minutes, when I try to log in again, then the attempt is refused with a "too many attempts" message in the interface language, even if the password is correct.
+- Given the 15-minute limit window has ended, when I try to log in again, then the attempt is checked normally. Successful logins are not counted towards the limit.
 - Given I am logged in, when I log out, then I see the Dashboard as a Guest and requests for User data are refused.
 - Given I am a Guest, when I open the Dashboard, then I see no `Reviewed` counts, no `Readiness` percentages and no suggested Topics.
 - Given I am a User, when I open the Dashboard, then I see `Reviewed` and `Readiness` for every Topic and the suggested Topics: the Topics are sorted by `Readiness` in ascending order (including `0%`), Topics with equal `Readiness` are sorted by Topic name in alphabetical order, using the Topic name in the current interface language and compared case-insensitively using the locale collation of the interface language (for `uk`, the letters `і`, `ї`, `є` follow the Ukrainian alphabet), and the first three are shown.
