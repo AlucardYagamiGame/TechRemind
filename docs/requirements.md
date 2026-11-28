@@ -53,6 +53,7 @@ Target users: developers preparing for technical screenings or interviews—both
 
 - Personal `Collection` decks and file import (`md`, `txt`) with fuzzy duplicate detection: see [docs/features/personal-collections-import.md](features/personal-collections-import.md).
 - User requests to add questions to public Topics: see [docs/features/public-question-requests.md](features/public-question-requests.md).
+- Question freshness for public Questions: technology version, primary sources, verified date and revision history: see [docs/features/question-freshness.md](features/question-freshness.md).
 - Admin tools: reviewing User-submitted questions (approve / reject), topic popularity (number of Users per Topic) and total number of Users: see [docs/features/admin-statistics.md](features/admin-statistics.md) and [docs/features/public-question-requests.md](features/public-question-requests.md).
 - Training history for Users: one line per Session (date, all selected Topics, total `Known` / `Unknown` / `Skipped`), newest first, can be cleared manually, auto-deleted after 30 days: see [docs/features/training-history.md](features/training-history.md).
 - `pdf` and `docx` file parsing: see [docs/features/import-pdf-docx.md](features/import-pdf-docx.md).
@@ -106,6 +107,7 @@ Target users: developers preparing for technical screenings or interviews—both
 - Given a valid email and a password of 8 to 128 characters, when I register, then my account is created and I am logged in.
 - Given the email is already registered, when I register, then I see an error and no second account is created. Given the password is shorter than 8 characters, then I see a validation error.
 - Given the email is not a valid email address, when I register, then I see a validation error.
+- Given a registered email and the correct password, when I log in, then I am logged in and see the Dashboard as a User.
 - Given a wrong email or a wrong password, when I log in, then I see the same generic error in both cases.
 - Given I made 5 failed login attempts with the same email from the same IP address within 15 minutes, when I try to log in again, then the attempt is refused with a "too many attempts" message in the interface language, even if the password is correct.
 - Given the 15-minute limit window has ended, when I try to log in again, then the attempt is checked normally. Successful logins are not counted towards the limit.
