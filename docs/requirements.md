@@ -1,6 +1,6 @@
 # Product Requirements
 
-> **Status:** Status: MVP requirements ready
+> **Status:** MVP requirements ready
 
 This file describes **what** TechRemind must do. AI agents read it before planning or implementing anything (it is loaded automatically through `opencode.jsonc`), so clear requirements lead to better code. Write it in English.
 
