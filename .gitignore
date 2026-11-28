@@ -30,4 +30,4 @@ Thumbs.db
 !.vscode/extensions.json
 
 CLAUDE.local.md
-.claude
+.claude/settings.local.json
