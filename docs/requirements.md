@@ -83,6 +83,7 @@ Target users: developers preparing for technical screenings or interviews—both
 - Given I revealed the answer but did not rate it, when I move to the next question or press the Finish button, then the question is counted as `Skipped` and its saved status does not change.
 - Given I answered or skipped the last question, when the Session ends, then the `Session Result` is shown.
 - Given a Session has only one question, when I answer or skip it, then the `Session Result` is shown.
+- Given I am a User and I rate a question `Known`, `Unknown` or `For Review`, when saving the status fails (network or server error), then I see an error message in the interface language, the answer is still counted in the `Session Result`, and the saved status does not change.
 
 ### Story 3: Quiz
 
@@ -91,6 +92,7 @@ Target users: developers preparing for technical screenings or interviews—both
 - Given I skip a question, then its saved status does not change.
 - Given I am a Guest, when I answer a `Quiz` question, then the result of the answer is shown for this Session only and nothing is saved.
 - Given I answered or skipped the last `Quiz` question, when the Session ends, then the `Session Result` is shown.
+- Given I am a User and I choose an option in a `Quiz` question, when saving the status fails (network or server error), then I see an error message in the interface language, the answer is still counted in the `Session Result`, and the saved status does not change.
 
 ### Story 4: Session Result
 
