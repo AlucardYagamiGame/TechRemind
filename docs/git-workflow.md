@@ -52,7 +52,19 @@ Open a pull request **`develop` → `master`** titled `chore(release): <date or 
 
 ## Hotfix
 
-Branch `fix/<short-name>` from `master`, open a PR into `master`, merge, then merge `master` back into `develop`.
+1. Branch `fix/<short-name>` from `master`, open a PR into `master`, merge.
+2. Bring the same fix into `develop` without merging `master` into it. Before the hotfix PR is merged, while `origin/master` is still the base of the fix:
+
+   ```bash
+   git switch -c fix/<short-name>-develop fix/<short-name>
+   git fetch
+   git rebase --onto origin/develop origin/master
+   git push -u origin fix/<short-name>-develop
+   ```
+
+3. Open a PR into `develop` and **Squash and merge** it.
+
+Never merge `master` into `develop` and never rebase `develop` or `master`.
 
 ## Commit messages (Conventional Commits)
 

@@ -82,7 +82,7 @@ Also keep the "API endpoints" section up to date.
 - **Decision:**
   - Own authentication in the Express API: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
   - Passwords are hashed with Argon2id (`argon2` package, OWASP minimum: 19 MiB memory, 2 iterations, parallelism 1).
-  - Sessions are stored in Neon: table `sessions` (`id` = SHA-256 hash of the session token, `userId`, `expiresAt`). The browser gets the random token in an HTTP-only cookie (`Secure` in production, `SameSite=Lax`, `Path=/`, about 30 days, extended while the user is active).
+  - Sessions are stored in Neon: table `auth_sessions` (`id` = SHA-256 hash of the session token, `userId`, `expiresAt`). The browser gets the random token in an HTTP-only cookie (`Secure` in production, `SameSite=Lax`, `Path=/`, about 30 days, extended while the user is active).
   - Users have a role: `user` or `admin`. Roles are checked on the server only.
   - `/api/auth/register` and `/api/auth/login` are rate-limited with `express-rate-limit`.
   - `AUTH_SECRET` stays in the environment variables but is not used by sessions yet.
@@ -140,8 +140,8 @@ Also keep the "API endpoints" section up to date.
 
 ### 2026-11-27 — Status decay is calculated on read
 
-- **Context:** `Known` becomes `For Review` after 14 days, `For Review` becomes `Unknown` after 30 days.
-- **Decision:** Store the status and the date it was set; the current status is calculated when it is read.
+- **Context:** `Known` becomes `For Review` after 14 days and `Unknown` after 30 days, both counted from the same `Known` answer. A manually marked `For Review` becomes `Unknown` after 30 days from the mark.
+- **Decision:** Store the status and the date it was set; the current status is calculated when it is read: `Known` is `For Review` from day 14 and `Unknown` from day 30 after the date it was set; `For Review` set manually is `Unknown` from day 30 after the date it was set; `Unknown` and `New` never change. The 30 days are not restarted when `Known` becomes `For Review`.
 - **Alternatives:** A scheduled job that updates statuses — does not run while the free Render service sleeps.
 - **Consequences:** No scheduler; statuses are always correct at the moment they are shown.
 
