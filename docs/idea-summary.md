@@ -1,89 +1,89 @@
-# TechRemind — підсумок ідеї
+# TechRemind — idea summary
 
-> Статус: узгоджений підсумок ідеї (Step 2). Базові файли зафіксовано в `docs/requirements.md`, `docs/glossary.md`, `docs/features/personal-collections-import.md` та `data/seed.json`.
-> Назва робоча.
+> Status: agreed idea summary (Step 2). The base files are recorded in `docs/requirements.md`, `docs/glossary.md`, `docs/features/personal-collections-import.md` and `data/seed.json`.
+> The name is provisional.
 
-## Що це
+## What it is
 
-Тренажер для підготовки до технічних співбесід і техчеків. Питання розкладені по темах (JavaScript, React, SQL тощо). Застосунок зберігає прогрес і чесно показує, наскільки людина готова з кожної теми. ШІ в основі немає.
+A trainer for preparing for technical interviews and tech checks. Questions are grouped by topic (JavaScript, React, SQL, etc.). The application saves progress and honestly shows how ready a person is in each topic. There is no AI at its core.
 
-Це проєкт для портфоліо, тому ним користуватимуться різні люди, а не тільки авторка.
+This is a portfolio project, so it will be used by different people, not only by its author.
 
-## Ролі
+## Roles
 
-| Роль | Що може |
+| Role | What it can do |
 | --- | --- |
-| **Гість** | Проходить тренування на публічних питаннях. Бачить лише підсумок поточного тренування (без збереження прогресу, дашборду готовності чи персональних рекомендацій). Не може створювати власні збірки. |
-| **Користувач** | Усе, що гість, плюс: прогрес зберігається в акаунті, працює дашборд готовності, запропоновані слабкі теми та застарівання знань (`14` → `30` днів). *(У наступній фічі: особисті збірки з імпортом файлів; у майбутньому: запити на зміну публічних питань).* |
-| **Адмін** | *(Поза межами MVP і наступної фічі)* Перевіряє й підтверджує запити на зміну публічних питань. |
+| **Guest** | Practices on public questions. Sees only the result of the current Session (no saved progress, no readiness Dashboard, no personal suggestions). Cannot create personal Collections. |
+| **User** | Everything a Guest can, plus: progress is saved in the account, the readiness Dashboard works, weak Topics are suggested, and knowledge decays (`14` → `30` days). *(Next feature: personal Collections with file import. Future: requests to change public questions.)* |
+| **Admin** | *(Outside the MVP and the next feature)* Reviews and approves requests to change public questions. |
 
-## Питання
+## Questions
 
-- Публічні питання зберігаються в базі даних, згруповані по темах (у MVP наповнюються з `data/seed.json`).
-- Публічні питання мають дві мови: українську й англійську.
-- У кожного питання є готова відповідь з бази. Користувач не вводить відповідь текстом.
-- **Поступове вмикання квізу по темах (`quizEnabled`):** не кожна тема обов’язково має готові варіанти квізу одразу. Якщо квіз для теми ще не підготовлений (`quizEnabled: false`), тема залишається доступною в режимі «Питання + відповідь», а для квізу показується статус **«Квіз ще в розробці»** (і квіз не запускається на таких темах).
-- Особисті збірки *(наступна фіча)* належать тільки своєму користувачу, не потрапляють у публічну базу й проходяться лише в режимі «питання + відповідь».
+- Public questions are stored in the database, grouped by Topic (in the MVP they are filled from `data/seed.json`).
+- Public questions have two languages: Ukrainian and English.
+- Every question has a ready answer from the database. The user does not type an answer.
+- **Gradual Quiz rollout per Topic (`quizEnabled`):** not every Topic has Quiz options ready right away. If Quiz for a Topic is not prepared yet (`quizEnabled: false`), the Topic stays available in `Self-Check` mode, and Quiz shows the status `"Quiz is still in development"` (`"Квіз ще в розробці"` in `uk`); Quiz cannot be started on such Topics.
+- Personal Collections *(next feature)* belong only to their User, do not go into the public database, and are practiced only in `Self-Check` mode.
 
-## Тренування
+## Training
 
-### Вибір перед стартом
+### Choice before the start
 
-- **Теми:** галочка на блоці теми на дашборді або вибір із запропонованих тем (для авторизованого користувача — топ-3 теми з найнижчим відсотком готовності, включно з темами на `0%`).
-- **Режим:** перед стартом обирається один із двох режимів — **«Питання + відповідь»** або **«Квіз»** (змішаний режим відкладено за межі MVP). У режимі «Квіз» теми з вимкненим квізом не можна відмітити галочкою: галочка неактивна, поруч позначка «Квіз ще в розробці». Тому квіз ніколи не змішує теми з увімкненим і вимкненим квізом.
-- **Кількість і пресети складності:**
-  - Повзунок дозволяє вибрати кількість від `1` до фактичної кількості доступних питань у вибраних темах (`available`).
-  - Режим підлаштовується автоматично під число `N` на повзунку (і навпаки — кнопки-пресети виставляють відповідне значення, якщо вистачає питань):
-    - **Easy:** `N <= 20` (завжди доступний; якщо в темі 16 питань — максимум 16).
-    - **Medium:** `21 <= N <= 50` (кнопка-пресет недоступна, якщо `available < 21`).
-    - **Hard:** `N >= 51` (кнопка-пресет недоступна, якщо `available < 51`; якщо в темі, напр., 112 питань, повзунок доходить до 112).
-- **Пріоритет добору питань у сесію (без повторів):**
-  1. `на повторення` (`For Review`) та `не знаю` (`Unknown`)
-  2. `нове` (`New` — питання, на які користувач ще жодного разу не відповідав)
-  3. `знаю` (`Known` — в останню чергу, щоб дотягнути до обраної кількості).
+- **Topics:** a checkbox on the Topic block on the Dashboard, or a choice from the suggested Topics (for a signed-in User, the 3 Topics with the lowest `Readiness`, including Topics at `0%`).
+- **Mode:** before the start one of two modes is chosen: `Self-Check` or `Quiz` (mixed mode is out of the MVP). In `Quiz` mode, Topics with Quiz disabled cannot be selected: the checkbox is disabled and marked `"Quiz is still in development"` (`"Квіз ще в розробці"` in `uk`). So a Quiz never mixes Topics with Quiz enabled and disabled.
+- **Question count and Difficulty Presets:**
+  - The slider lets the user choose a count from `1` to the actual number of available questions in the selected Topics (`available`).
+  - The preset adjusts automatically to the number `N` on the slider (and the other way round: the preset buttons set the matching value if there are enough questions):
+    - **Easy:** `N <= 20` (always available; if the Topic has 16 questions, the maximum is 16).
+    - **Medium:** `21 <= N <= 50` (the preset button is unavailable if `available < 21`).
+    - **Hard:** `N >= 51` (the preset button is unavailable if `available < 51`; if the Topic has, for example, 112 questions, the slider goes up to 112).
+- **Priority for choosing questions for a Session (no repeats):**
+  1. `For Review` and `Unknown`
+  2. `New` (questions the user has never answered)
+  3. `Known` (last, to reach the chosen count).
 
-### Режим «Питання + відповідь»
+### `Self-Check` mode
 
-1. Показується питання.
-2. Питання можна **пропустити**, не відкриваючи відповіді (попередній статус у базі не змінюється: `New` лишається `New`, `Known` лишається `Known`).
-3. Або відкрити готову відповідь і оцінити себе: **знаю / не знаю / на повторення**.
+1. A question is shown.
+2. The question can be **skipped** without opening the answer (the previous saved status does not change: `New` stays `New`, `Known` stays `Known`).
+3. Or the user opens the ready answer and rates themselves: **`Known` / `Unknown` / `For Review`**.
 
-### Квіз
+### `Quiz` mode
 
-- Працює для публічних тем, де квіз увімкнено і є варіанти відповідей.
-- Питання і варіанти відповіді, які перемішуються під час кожного нового квізу.
-- Питання в квізі також можна **пропустити** (попередній статус не змінюється).
-- Правильна відповідь ставить статус **«знаю»** (запускає 14-денний відлік); неправильна — **«не знаю»** (і показує правильний варіант та пояснення, якщо воно є).
+- Works for public Topics where Quiz is enabled and answer options exist.
+- Questions and answer options are shuffled for every new Quiz.
+- A Quiz question can also be **skipped** (the previous status does not change).
+- A correct answer sets the status **`Known`** (starts the 14-day countdown); a wrong answer sets **`Unknown`** (and shows the correct option and the explanation, if there is one).
 
-### Підсумок тренування
+### `Session Result`
 
-- Показуються окремі лічильники: зелене — **знаю**, червоне — **не знаю**, окремо — **на повторення**, окремо — **пропущено**.
-- **Формула відсотка тренування:** `знаю / (усього питань у сесії − пропущено) × 100%`.
-  - Пропущені питання **не входять** у знаменник, а питання «на повторення» і «не знаю» **входять** у знаменник і не входять у чисельник.
-  - Приклад: 20 питань, 4 пропущено → активних 16; з них 10 «знаю» → `10 / 16 = 63%`.
+- Separate counters are shown: green for **`Known`**, red for **`Unknown`**, separate for **`For Review`**, separate for **`Skipped`**.
+- **Session percentage formula:** `Known / (total questions in the Session − Skipped) × 100%`.
+  - `Skipped` questions are **not** in the denominator, while `For Review` and `Unknown` questions **are** in the denominator and not in the numerator.
+  - Example: 20 questions, 4 `Skipped` → 16 active; of them 10 `Known` → `10 / 16 = 63%`.
 
-## Дашборд
+## Dashboard
 
-- Стиль: темний фон, сині акценти, картки з цифрами (референс — дашборд Jobico).
-- Для авторизованого користувача великий блок на кожну тему: назва, загальна кількість питань у темі, **окремий лічильник переглянутих/пройдених питань (`Reviewed`)** (щоб бачити нові питання в БД або неповне проходження після `Easy`), відсоток готовності (`Readiness`), статус квізу (доступний або «Квіз ще в розробці»), галочка для вибору теми в тренування.
-- Для гостя — каталог публічних тем із кількістю питань, статусом доступності квізу та вибором тренування (без збереженого прогресу, відсотків і персональних рекомендацій).
-- **Переглянуті питання (`Reviewed`):** кількість питань теми, які вже мають статус, відмінний від `New` (тобто користувач хоча б раз відповів у будь-якому режимі: `Known`, `Unknown` або `For Review`). Пропуск не переводить `New` у `Reviewed`.
-- **Відсоток готовності теми (`Readiness`):** `знаю / усі питання теми × 100%`. Питання зі статусом `New`, `For Review` чи `Unknown` не входять у чисельник.
-  - Приклад: у темі 40 питань, переглянуто 20 (`Reviewed`), з них `Known` 12 → тема готова на `30%`.
+- Style: dark background, blue accents, cards with numbers (reference: the Jobico dashboard).
+- For a signed-in User, a large block for every Topic: name, total number of questions in the Topic, **a separate counter of viewed/completed questions (`Reviewed`)** (to see new questions in the database or incomplete coverage after `Easy`), readiness percentage (`Readiness`), Quiz status (available or `"Quiz is still in development"`), a checkbox to select the Topic for training.
+- For a Guest, a catalog of public Topics with the number of questions, Quiz availability status and training selection (no saved progress, no percentages and no personal suggestions).
+- **`Reviewed`:** the number of questions in a Topic that already have a status other than `New` (the user answered at least once in any mode: `Known`, `Unknown` or `For Review`). Skipping does not move a question from `New` to `Reviewed`.
+- **Topic `Readiness`:** `Known / all questions in the Topic × 100%`. Questions with the status `New`, `For Review` or `Unknown` are not in the numerator.
+  - Example: a Topic has 40 questions, 20 are `Reviewed`, 12 of them `Known` → the Topic is `30%` ready.
 
-## Застарівання знань (правило 14 + 30 днів)
+## Knowledge decay (the 14 + 30 days rule)
 
-Працює лише для користувачів з акаунтом:
-1. **Через 14 днів** (`KNOWLEDGE_TTL_DAYS=14`) після відповіді **«знаю» (`Known`)** питання автоматично переходить у статус **«на повторення» (`For Review`)**, і відсоток готовності теми падає.
-2. **Через 30 днів** (`REVIEW_TTL_DAYS=30`) у статусі **«на повторення» (`For Review`)** — як після автопереходу з «знаю», так і після ручної позначки «на повторення» — питання автоматично переходить у статус **«не знаю» (`Unknown`)**.
-3. Нова відповідь **«знаю»** знову запускає цикл (14 днів до `For Review`, далі 30 днів до `Unknown`). Нова позначка **«на повторення»** перезапускає 30-денний відлік.
+Works only for users with an account:
+1. **After 14 days** (`KNOWLEDGE_TTL_DAYS=14`) from a **`Known`** answer, the question automatically becomes **`For Review`**, and the Topic `Readiness` drops.
+2. **After 30 days** (`REVIEW_TTL_DAYS=30`) from the same **`Known`** answer without re-confirmation, the question automatically becomes **`Unknown`**. The countdown is not restarted when the question becomes `For Review`. If `For Review` was set manually, the question becomes `Unknown` 30 days after that mark.
+3. A new **`Known`** answer starts the cycle again (14 days to `For Review`, 30 days to `Unknown`, both from this answer). A new **`For Review`** mark restarts the 30-day countdown.
 
-## Мови
+## Languages
 
-Інтерфейс і публічні питання — українською та англійською.
+The interface and public questions are in Ukrainian and English.
 
-## Поділ на MVP, наступну фічу та майбутнє
+## MVP, next feature and future
 
-- **MVP:** публічна база (`data/seed.json`) з підтримкою ввімкнення квізу по темах («Квіз ще в розробці» для тем без квізу), проста реєстрація та вхід (`email + password`), обидва режими тренування, підсумок, дашборд (лічильник `Reviewed`, `Readiness` %, запропоновані теми для User), правило застарівання `14` → `30` днів, дві мови (`uk`, `en`).
-- **Наступна фіча (`docs/features/personal-collections-import.md`):** особисті збірки користувача з додаванням питань по одному або імпортом з `md`/`txt` і пошуком схожих дублікатів (людина вирішує «додати чи пропустити»).
-- **Поза межами MVP і наступної фічі (Out of scope):** запити на зміну публічних питань і панель адміна, імпорт `pdf`/`docx`, змішаний режим тренування, AI-пошук дублікатів чи AI-оцінка.
+- **MVP:** public database (`data/seed.json`) with Quiz enabled per Topic (`"Quiz is still in development"` for Topics without Quiz), simple registration and login (`email + password`), both training modes, `Session Result`, Dashboard (`Reviewed` counter, `Readiness` %, suggested Topics for a User), the `14` → `30` days decay rule, two languages (`uk`, `en`).
+- **Next feature (`docs/features/personal-collections-import.md`):** personal Collections for a User, with questions added one by one or imported from `md`/`txt` and a search for similar duplicates (the person decides "add or skip").
+- **Outside the MVP and the next feature (Out of scope):** requests to change public questions and the Admin panel, `pdf`/`docx` import, mixed training mode, AI duplicate search or AI evaluation.
