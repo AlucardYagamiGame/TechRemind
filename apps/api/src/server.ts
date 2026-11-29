@@ -2,6 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Express } from 'express';
+import { loadConfig } from './config/env.ts';
+import { createDb } from './db/client.ts';
+import { runMigrations } from './db/migrate.ts';
+import { runSeed } from './db/seed.ts';
 
 interface PackageInfo {
   name: string;
@@ -42,8 +46,9 @@ export function serveFrontend(target: Express, distDir: string) {
 // Start the HTTP server only when this file is run directly
 // (`npm run dev` / `npm start`), not when it is imported by tests.
 if (import.meta.main) {
-  // Hosting platforms usually pass the port in PORT. Locally API_PORT or 3001 is used.
-  const port = Number(process.env.PORT) || Number(process.env.API_PORT) || 3001;
+  // Validates the environment (an invalid value or a missing DATABASE_URL in production stops the start).
+  const config = loadConfig();
+  const port = config.port;
 
   // Serve the frontend only from the production build (`npm run build`, then `npm start`
   // runs dist/server.js). `npm run dev` runs src/server.ts and leaves the frontend to Vite.
@@ -52,6 +57,23 @@ if (import.meta.main) {
   if (runningBuild && existsSync(path.join(webDist, 'index.html'))) {
     serveFrontend(app, webDist);
     console.log(`Serving the frontend from ${webDist}`);
+  }
+
+  // Prepare the database (migrations, then seed) before accepting requests.
+  // Without DATABASE_URL the server still starts, so GET /api/version works.
+  if (config.databaseUrl) {
+    const { pool, db } = createDb(config.databaseUrl);
+    try {
+      await runMigrations(db);
+      await runSeed(db, config);
+      console.log('Database is ready (migrations applied, seed loaded)');
+    } catch (error) {
+      console.error('Database setup failed:', error);
+      await pool.end();
+      process.exit(1);
+    }
+  } else {
+    console.warn('DATABASE_URL is not set: migrations and seed are skipped');
   }
 
   app.listen(port, (error) => {

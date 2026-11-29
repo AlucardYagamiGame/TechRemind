@@ -14,11 +14,13 @@ services:
         sync: false
       - key: AUTH_SECRET
         generateValue: true
-      - key: TEST_USER_EMAIL
+      - key: SEED_USER_EMAIL
         sync: false
-      - key: TEST_USER_PASSWORD
+      - key: SEED_USER_PASSWORD
         sync: false
-      - key: ADMIN_EMAIL
+      - key: SEED_ADMIN_EMAIL
         sync: false
-      - key: ADMIN_PASSWORD
+      - key: SEED_ADMIN_PASSWORD
         sync: false
+      - key: NODE_ENV
+        value: production
