@@ -9,11 +9,32 @@ const optionalText = z.preprocess(emptyToUndefined, z.string().optional());
 const ttlDays = (defaultDays: number) =>
   z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(defaultDays));
 
+const nodeEnvironments = ['development', 'test', 'production'] as const;
+
 const port = z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(65535).optional());
+
+const optionalEmailAddress = z.preprocess(emptyToUndefined, z.email().optional());
+
+// Used for the Verification link: http(s) address without a trailing slash (https is checked for production below).
+const developmentAppBaseUrl = 'http://localhost:5173';
+
+function appBaseUrlProblem(value: string, requireHttps: boolean): string | undefined {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return 'APP_BASE_URL must be a valid URL';
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return 'APP_BASE_URL must start with http:// or https://';
+  if (requireHttps && url.protocol !== 'https:') return 'APP_BASE_URL must start with https:// when NODE_ENV=production';
+  if (value.endsWith('/')) return 'APP_BASE_URL must not end with a slash';
+  return undefined;
+}
 
 const envSchema = z
   .object({
-    NODE_ENV: optionalText,
+    // Strict: a typo such as "prod" or "Production" must not silently switch off the production rules.
+    NODE_ENV: z.preprocess(emptyToUndefined, z.enum(nodeEnvironments).default('development')),
     PORT: port,
     API_PORT: port,
     DATABASE_URL: optionalText,
@@ -23,8 +44,31 @@ const envSchema = z
     SEED_USER_PASSWORD: optionalText,
     SEED_ADMIN_EMAIL: optionalText,
     SEED_ADMIN_PASSWORD: optionalText,
+    BREVO_API_KEY: optionalText,
+    EMAIL_FROM: optionalEmailAddress,
+    EMAIL_FROM_NAME: z.preprocess(emptyToUndefined, z.string().default('TechRemind')),
+    APP_BASE_URL: optionalText,
+    EMAIL_DAILY_LIMIT: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(250)),
   })
   .superRefine((env, context) => {
+    const production = env.NODE_ENV === 'production';
+    const required = (name: 'BREVO_API_KEY' | 'EMAIL_FROM' | 'APP_BASE_URL') => {
+      if (production && !env[name]) {
+        context.addIssue({ code: 'custom', path: [name], message: `${name} is required when NODE_ENV=production` });
+      }
+    };
+    required('BREVO_API_KEY');
+    required('EMAIL_FROM');
+    required('APP_BASE_URL');
+    // The Brevo sender needs a sender address; without a key the log-only sender is used and EMAIL_FROM is ignored.
+    if (env.BREVO_API_KEY && !env.EMAIL_FROM && !production) {
+      context.addIssue({ code: 'custom', path: ['EMAIL_FROM'], message: 'EMAIL_FROM is required when BREVO_API_KEY is set' });
+    }
+    if (env.APP_BASE_URL) {
+      const problem = appBaseUrlProblem(env.APP_BASE_URL, production);
+      if (problem) context.addIssue({ code: 'custom', path: ['APP_BASE_URL'], message: problem });
+    }
+
     if (env.REVIEW_TTL_DAYS <= env.KNOWLEDGE_TTL_DAYS) {
       context.addIssue({
         code: 'custom',
@@ -42,7 +86,7 @@ const envSchema = z
   });
 
 export interface AppConfig {
-  nodeEnv: string | undefined;
+  nodeEnv: (typeof nodeEnvironments)[number];
   isProduction: boolean;
   port: number;
   databaseUrl: string | undefined;
@@ -50,6 +94,12 @@ export interface AppConfig {
   reviewTtlDays: number;
   seedUser: { email: string | undefined; password: string | undefined };
   seedAdmin: { email: string | undefined; password: string | undefined };
+  // Email verification. Without brevoApiKey (development only) the log-only sender is used.
+  brevoApiKey: string | undefined;
+  emailFrom: string | undefined;
+  emailFromName: string;
+  appBaseUrl: string;
+  emailDailyLimit: number;
 }
 
 // Reads and validates the environment variables. `source` is a parameter so tests can pass a plain object.
@@ -66,5 +116,10 @@ export function loadConfig(source: Record<string, string | undefined> = process.
     reviewTtlDays: env.REVIEW_TTL_DAYS,
     seedUser: { email: env.SEED_USER_EMAIL, password: env.SEED_USER_PASSWORD },
     seedAdmin: { email: env.SEED_ADMIN_EMAIL, password: env.SEED_ADMIN_PASSWORD },
+    brevoApiKey: env.BREVO_API_KEY,
+    emailFrom: env.EMAIL_FROM,
+    emailFromName: env.EMAIL_FROM_NAME,
+    appBaseUrl: env.APP_BASE_URL ?? developmentAppBaseUrl,
+    emailDailyLimit: env.EMAIL_DAILY_LIMIT,
   };
 }

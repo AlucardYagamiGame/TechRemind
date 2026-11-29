@@ -1,18 +1,20 @@
 // Loads data/seed.json into the database. Runs on every server start and is idempotent.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import argon2 from 'argon2';
 import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { hashPassword } from '../auth/password.ts';
 import type { AppConfig } from '../config/env.ts';
 import type { Db } from './client.ts';
 import { questionProgress, questions, quizOptions, topics, users } from './schema.ts';
 import {
+  emailsToMarkVerified,
   parseSeed,
   planRetirement,
   resolveSeedAccounts,
   statusDateFromDaysAgo,
   toQuestionRow,
   toQuizOptionRows,
+  toSeedUserRow,
   toTopicRows,
   type SeedAccount,
   type SeedFile,
@@ -20,11 +22,6 @@ import {
 
 // data/seed.json at the repository root; the relative URL works from src/db and dist/db.
 const seedPath = fileURLToPath(new URL('../../../../data/seed.json', import.meta.url));
-
-// Argon2id with the OWASP minimum (19 MiB, 2 iterations, parallelism 1).
-export function hashPassword(password: string): Promise<string> {
-  return argon2.hash(password, { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 });
-}
 
 export function readSeedFile(): SeedFile {
   return parseSeed(JSON.parse(readFileSync(seedPath, 'utf8')));
@@ -37,9 +34,17 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
 
   // Hash passwords before the transaction (it is slow) and only for accounts that do not exist yet.
   const newAccounts: { account: SeedAccount; passwordHash: string }[] = [];
+  const existingAccounts: { email: string; emailVerifiedAt: Date | null }[] = [];
   for (const account of accounts) {
-    const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, account.email));
-    if (!existing) newAccounts.push({ account, passwordHash: await hashPassword(account.password) });
+    const [existing] = await db
+      .select({ email: users.email, emailVerifiedAt: users.emailVerifiedAt })
+      .from(users)
+      .where(eq(users.email, account.email));
+    if (existing) {
+      existingAccounts.push(existing);
+    } else {
+      newAccounts.push({ account, passwordHash: await hashPassword(account.password) });
+    }
   }
 
   await db.transaction(async (tx) => {
@@ -125,11 +130,20 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
       if (optionRows.length > 0) await tx.insert(quizOptions).values(optionRows);
     }
 
-    // Accounts: created only when missing. The demo progress is applied once, at test user creation.
+    // Accounts: created only when missing, already verified (seeded accounts are never Unverified accounts).
+    // An existing seeded account that is still unverified gets emailVerifiedAt = now; role and password are never touched.
+    const toVerify = emailsToMarkVerified(accounts, existingAccounts);
+    if (toVerify.length > 0) {
+      await tx
+        .update(users)
+        .set({ emailVerifiedAt: now })
+        .where(and(inArray(users.email, toVerify), isNull(users.emailVerifiedAt)));
+    }
+    // The demo progress is applied once, at test user creation.
     for (const { account, passwordHash } of newAccounts) {
       const [created] = await tx
         .insert(users)
-        .values({ email: account.email, passwordHash, role: account.role })
+        .values(toSeedUserRow(account, passwordHash, now))
         .onConflictDoNothing({ target: users.email })
         .returning({ id: users.id });
       if (!created || account.role !== 'user') continue;

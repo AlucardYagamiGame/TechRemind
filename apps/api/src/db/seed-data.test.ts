@@ -3,12 +3,14 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   SeedValidationError,
+  emailsToMarkVerified,
   parseSeed,
   planRetirement,
   resolveSeedAccounts,
   statusDateFromDaysAgo,
   toQuestionRow,
   toQuizOptionRows,
+  toSeedUserRow,
   toTopicRows,
 } from './seed-data.ts';
 
@@ -228,5 +230,36 @@ describe('planRetirement', () => {
   it('does nothing when the database and the seed agree, or the database is empty', () => {
     expect(planRetirement([{ slug: 'a', retiredAt: null }], ['a'])).toEqual({ retire: [], unretire: [] });
     expect(planRetirement([], ['a'])).toEqual({ retire: [], unretire: [] });
+  });
+});
+
+describe('seeded accounts are verified', () => {
+  const now = new Date('2026-11-29T12:00:00.000Z');
+  const user = { email: 'test.user@example.com', password: 'change-me-user-password', role: 'user' } as const;
+  const admin = { email: 'admin@example.com', password: 'change-me-admin-password', role: 'admin' } as const;
+
+  it('creates a new account with emailVerifiedAt = now and keeps its role', () => {
+    expect(toSeedUserRow(user, 'hash-1', now)).toEqual({
+      email: 'test.user@example.com',
+      passwordHash: 'hash-1',
+      role: 'user',
+      emailVerifiedAt: now,
+    });
+    expect(toSeedUserRow(admin, 'hash-2', now).role).toBe('admin');
+  });
+
+  it('marks an existing seeded account with an empty emailVerifiedAt as verified', () => {
+    const existing = [{ email: 'test.user@example.com', emailVerifiedAt: null }];
+    expect(emailsToMarkVerified([user, admin], existing)).toEqual(['test.user@example.com']);
+  });
+
+  it('leaves an account that is already verified alone (it keeps its date)', () => {
+    const existing = [{ email: 'admin@example.com', emailVerifiedAt: new Date('2026-01-01T00:00:00.000Z') }];
+    expect(emailsToMarkVerified([user, admin], existing)).toEqual([]);
+  });
+
+  it('ignores accounts that do not exist and emails that are not seeded accounts', () => {
+    expect(emailsToMarkVerified([user, admin], [])).toEqual([]);
+    expect(emailsToMarkVerified([user], [{ email: 'stranger@example.com', emailVerifiedAt: null }])).toEqual([]);
   });
 });

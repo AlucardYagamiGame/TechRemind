@@ -232,3 +232,22 @@ export function resolveSeedAccounts(
   }
   return { accounts, warnings };
 }
+
+export interface ExistingAccount {
+  email: string;
+  emailVerifiedAt: Date | null;
+}
+
+// A seeded account is never an Unverified account: it can log in without a Verification link.
+// New accounts are inserted with emailVerifiedAt = now.
+export function toSeedUserRow(account: SeedAccount, passwordHash: string, now: Date) {
+  return { email: account.email, passwordHash, role: account.role, emailVerifiedAt: now };
+}
+
+// Emails of seeded accounts that already exist but are still unverified (created by an earlier seed run, before the
+// verification migration): the seed sets emailVerifiedAt = now for them. Role and password are never touched.
+// An account that is already verified keeps its original date.
+export function emailsToMarkVerified(accounts: SeedAccount[], existing: ExistingAccount[]): string[] {
+  const unverified = new Set(existing.filter((row) => row.emailVerifiedAt === null).map((row) => row.email));
+  return accounts.map((account) => account.email).filter((email) => unverified.has(email));
+}

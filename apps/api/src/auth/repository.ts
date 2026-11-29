@@ -1,0 +1,138 @@
+// The only place with SQL for accounts and login sessions (tables `users`, `auth_sessions`).
+// No business rules here: the service decides (verified or not, expiry, extending).
+import { and, eq, isNull, lt } from 'drizzle-orm';
+import type { Db } from '../db/client.ts';
+import { authSessions, users } from '../db/schema.ts';
+import { AppError } from '../http/errors.ts';
+import type { UpdateExecutor } from './verification-repository.ts';
+
+export interface UserRecord {
+  id: string;
+  email: string;
+  passwordHash: string;
+  role: string;
+  // null = Unverified account.
+  emailVerifiedAt: Date | null;
+}
+
+export interface NewAuthSession {
+  // SHA-256 hex hash of the session token (the token itself is only in the cookie).
+  id: string;
+  userId: string;
+  expiresAt: Date;
+}
+
+export interface AuthSessionRecord {
+  id: string;
+  userId: string;
+  expiresAt: Date;
+  user: { email: string; role: string };
+}
+
+export interface VerifyAndStartSessionInput {
+  userId: string;
+  now: Date;
+  session: NewAuthSession;
+  // Runs first, inside the transaction: uses the Verification link up (it throws when somebody else was faster,
+  // which rolls everything back).
+  claimToken: (executor: UpdateExecutor) => Promise<void>;
+}
+
+export interface AuthRepository {
+  findUserByEmail(email: string): Promise<UserRecord | undefined>;
+  // Inserts an Unverified account. undefined = the email already exists (a parallel request won).
+  createUnverifiedUser(input: { email: string; passwordHash: string }): Promise<{ id: string } | undefined>;
+  // Only while the account is still unverified. false = it has become verified in the meantime (nothing changed).
+  replacePasswordOfUnverified(userId: string, passwordHash: string): Promise<boolean>;
+  insertSession(session: NewAuthSession): Promise<void>;
+  findSession(id: string): Promise<AuthSessionRecord | undefined>;
+  extendSession(id: string, expiresAt: Date): Promise<void>;
+  deleteSession(id: string): Promise<void>;
+  deleteExpiredSessions(now: Date): Promise<void>;
+  // One transaction: claim the token, set emailVerifiedAt (an existing value is kept), create the login session.
+  // Returns the account data for the response.
+  verifyEmailAndStartSession(input: VerifyAndStartSessionInput): Promise<{ email: string; role: string }>;
+}
+
+export function createAuthRepository(db: Db): AuthRepository {
+  return {
+    async findUserByEmail(email) {
+      const [row] = await db
+        .select({
+          id: users.id,
+          email: users.email,
+          passwordHash: users.passwordHash,
+          role: users.role,
+          emailVerifiedAt: users.emailVerifiedAt,
+        })
+        .from(users)
+        .where(eq(users.email, email));
+      return row;
+    },
+
+    async createUnverifiedUser(input) {
+      const [created] = await db
+        .insert(users)
+        .values({ email: input.email, passwordHash: input.passwordHash, role: 'user', emailVerifiedAt: null })
+        .onConflictDoNothing({ target: users.email })
+        .returning({ id: users.id });
+      return created;
+    },
+
+    async replacePasswordOfUnverified(userId, passwordHash) {
+      const updated = await db
+        .update(users)
+        .set({ passwordHash })
+        .where(and(eq(users.id, userId), isNull(users.emailVerifiedAt)))
+        .returning({ id: users.id });
+      return updated.length === 1;
+    },
+
+    async insertSession(session) {
+      await db.insert(authSessions).values(session);
+    },
+
+    async findSession(id) {
+      const [row] = await db
+        .select({
+          id: authSessions.id,
+          userId: authSessions.userId,
+          expiresAt: authSessions.expiresAt,
+          email: users.email,
+          role: users.role,
+        })
+        .from(authSessions)
+        .innerJoin(users, eq(users.id, authSessions.userId))
+        .where(eq(authSessions.id, id));
+      if (!row) return undefined;
+      return { id: row.id, userId: row.userId, expiresAt: row.expiresAt, user: { email: row.email, role: row.role } };
+    },
+
+    async extendSession(id, expiresAt) {
+      await db.update(authSessions).set({ expiresAt }).where(eq(authSessions.id, id));
+    },
+
+    async deleteSession(id) {
+      await db.delete(authSessions).where(eq(authSessions.id, id));
+    },
+
+    async deleteExpiredSessions(now) {
+      await db.delete(authSessions).where(lt(authSessions.expiresAt, now));
+    },
+
+    async verifyEmailAndStartSession(input) {
+      return db.transaction(async (tx) => {
+        await input.claimToken(tx);
+        await tx
+          .update(users)
+          .set({ emailVerifiedAt: input.now })
+          .where(and(eq(users.id, input.userId), isNull(users.emailVerifiedAt)));
+        const [user] = await tx.select({ email: users.email, role: users.role }).from(users).where(eq(users.id, input.userId));
+        // Cannot happen (deleting the account also deletes its tokens), but then nothing must be committed.
+        if (!user) throw new AppError('invalid_or_expired_link', 'The link is invalid or has expired');
+        await tx.insert(authSessions).values(input.session);
+        return user;
+      });
+    },
+  };
+}

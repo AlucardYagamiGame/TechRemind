@@ -2,7 +2,7 @@
 
 Decisions that affect the model are in [decisions.md](decisions.md) (storage, authentication, email verification, question ownership, decay on read, no stored Sessions, seeding, data model approval).
 
-> **Status of the email verification changes (users.emailVerifiedAt, email_verification_tokens):** decided on 2026-11-29, not implemented. They need a NEW migration, see "Migration for email verification" at the end of this file.
+> **Status of the email verification changes (users.emailVerifiedAt, email_verification_tokens):** decided on 2026-11-29 and implemented in the backend: schema in `db/schema.ts`, migration `0002_married_shotgun` (not applied by the assistant; it runs on the next server start), seed rule in `db/seed.ts`. The frontend is not done.
 
 PostgreSQL on Neon, accessed with Drizzle ORM. Table names are plural `snake_case`; in TypeScript the columns are `camelCase` (shown below as in code). Primary keys are `uuid` with `gen_random_uuid()`, except where noted. Timestamps are `timestamptz`.
 
@@ -27,7 +27,7 @@ users 1 ── * questions (ownerId nullable, planned for private questions)
 | `email` | text | Not null. Stored trimmed and lowercased. **Unique index.** Check `users_email_lowercase_check`: `email = lower(email)`. |
 | `passwordHash` | text | Not null. Argon2id hash. Never returned or logged. |
 | `role` | text | Not null, default `'user'`, check in (`'user'`, `'admin'`). |
-| `emailVerifiedAt` | timestamptz | **Nullable (new).** Empty = `Unverified account`; set when a valid `Verification link` is used. Seeded accounts get it from the seed (see "Seed"). Never cleared once set. No index: it is only read together with the row found by `email`. |
+| `emailVerifiedAt` | timestamptz | **Nullable.** Empty = `Unverified account`; set when a valid `Verification link` is used. Seeded accounts get it from the seed (see "Seed"). Never cleared once set. No index: it is only read together with the row found by `email`. |
 | `createdAt` | timestamptz | Not null, default now. |
 
 An `Unverified account` is never deleted automatically (requirement). `auth_sessions` rows are created only for accounts with `emailVerifiedAt` set (login after the check, and the verification endpoint).
@@ -43,9 +43,9 @@ Login sessions (not training Sessions).
 | `expiresAt` | timestamptz | Not null. |
 | `createdAt` | timestamptz | Not null, default now. |
 
-Indexes: `userId`; `expiresAt` (to delete expired rows). `expiresAt` is extended at most once per day while the User is active; login and register always create a new row with a new token. Expired rows are deleted when they are found during a request and on server start; no scheduler.
+Indexes: `userId`; `expiresAt` (to delete expired rows). `expiresAt` is extended at most once per day while the User is active; login and `verify-email` always create a new row with a new token (register does not: it creates no `auth_sessions` row). Expired rows are deleted when they are found during a request and on server start; no scheduler.
 
-### `email_verification_tokens` (new)
+### `email_verification_tokens`
 
 One row per email that contains a `Verification link` (first registration, registering again with an unverified email, "Resend email"). The token itself is never stored: the link carries a random token, the table has only its SHA-256 hash (same pattern as `auth_sessions`).
 
@@ -144,4 +144,4 @@ Seed behaviour: validate the whole file with Zod; upsert Topics and Questions by
 - Needs a **new migration** (next number after `0001`, generated with `drizzle-kit generate`): `ALTER TABLE users ADD COLUMN email_verified_at timestamptz` (nullable, no default) and `CREATE TABLE email_verification_tokens` with the two indexes. No backfill in SQL: the seed sets `emailVerifiedAt` of the seeded accounts on the next start (migrations run before the seed, and the server listens only after both).
 - Facts checked in git on 2026-11-29: migrations `0000` and `0001` are in `origin/develop` (the last commit that touches `apps/api/drizzle/` there is `6e2d100`); `git log origin/master -- apps/api/drizzle` shows no commit, so they are not in `master` and not released to production.
 - Rule from the migration decision: "migrations are only added, never edited after release". Editing `0000`/`0001` would also be allowed by the Step 5.5 precedent (not released), but it breaks every database where they were already applied, and the seed has probably run on the owner's Neon dev branch. Decision: **a new migration** in any case, `0000` and `0001` stay unchanged. Still open (it does not change the plan): whether `0000`/`0001` are already applied in the owner's Neon (dev branch, or the main branch used by Render); the owner has not confirmed it.
-- No accounts can exist without the seed yet (the register endpoint is not implemented), so no real User is affected by the new column being empty.
+- No accounts existed without the seed before the register endpoint was implemented, so no real User is affected by the new column being empty (the seed marks its accounts as verified on the next start).
