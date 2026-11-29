@@ -13,7 +13,7 @@ apps/web/src/
   features/
     dashboard/             Dashboard page, Topic cards, training setup (mode, slider, Difficulty Preset)
     session/               Session page (Self-Check, Quiz), Session context, Session Result page
-    auth/                  Login, Register, Auth context
+    auth/                  Login, Register, CheckEmail (the "check your email" block with the Resend button), VerifyEmail page, Auth context
   components/              small shared components (Button, Card, ...); a component moves here when used a second time
   hooks/                   shared hooks (useI18n, ...)
   lib/                     pure helpers (roundPercent, sessionScorePercent, language detection, suggested Topics)
@@ -29,7 +29,8 @@ Tests sit next to the code (`*.test.tsx`).
 | `/` | Dashboard | Guest and User |
 | `/session` | Session | Redirects to `/` if no Session is running |
 | `/session/result` | Session Result | Redirects to `/` if there is no result |
-| `/login`, `/register` | Auth forms | Controlled forms |
+| `/login`, `/register` | Auth forms | Controlled forms. `/register` shows the "Check your email" state after a successful registration (see below) |
+| `/verify-email` (new) | Result of a `Verification link` | Reads `?token=...`; Guest and User; see "Email verification screens" |
 
 ## Rules
 
@@ -43,3 +44,19 @@ Tests sit next to the code (`*.test.tsx`).
 - The client calculates `sessionScorePercent` (`Known / (total in Session - Skipped)`, half up; dash and "No answers" when the denominator is 0). `reviewedCount`, `readinessPercent` and statuses come from the API. The 3 suggested Topics are chosen on the client (lowest `readinessPercent`, then Topic name by locale collation of the current language).
 - Saving a status (`PUT /api/progress/...`) failing must show an error in the interface language, but the answer still counts in the Session Result.
 - Guest: no progress requests are made.
+
+## Email verification screens (planned, decided 2026-11-29)
+
+New functions in `api.ts`: `register({ email, password, language })`, `resendVerification({ email, language })`, `verifyEmail(token)`; `login` unchanged. `language` is the current interface language. Response types come from `apps/api` with `import type`. `ApiError` also carries the `Retry-After` value when the server sends it (optional, used by the countdown).
+
+**Register (`/register`).** After `201` the form is replaced by the `CheckEmail` block in the same route: the text "We sent an email to <address>. Click the link in it to confirm your email; it works for 24 hours. Check the Spam folder.", a "Resend email" button with the 60-second countdown, and a link to log in. The User is NOT logged in and the Auth context is not changed. After `502 email_send_failed` the form shows the error text, and because the account (or the new password) is already saved on the server, the `CheckEmail` block with the Resend button is shown below the error. `503 email_daily_limit_reached` and `429 too_many_attempts` show the error text only; the form stays. A reload loses the block (the User can use "Resend email" from the login error or register again).
+
+**Resend button.** One shared component (used by Register, Login and the verify page, so it is shared from the start) with a `useCountdown(seconds)` hook in `hooks/`. It starts at 60 after a successful request, shows "Resend email in 42 s" and is disabled during the countdown (`disabled` plus the visible text); the screen-reader announcement is a polite `role="status"` message that changes only when the email is sent or fails, not every second. The countdown is only a convenience: the server enforces the limits, and a `429` shows the "too many attempts" text (and, with `Retry-After`, restarts the countdown with that value). After a successful resend the neutral confirmation "If this email is waiting for confirmation, we sent a new email" is shown (the same text for every case, as the API answers the same).
+
+**Login (`/login`).** `401 invalid_credentials` shows the generic error. `403 email_not_verified` shows "Your email is not verified yet" and the Resend button for the email typed in the form (no new field). `429 too_many_attempts` shows the "too many attempts" text. The password field is kept; no cookie is set by a refused login.
+
+**Verify page (`/verify-email`).** On mount it reads `token` from the query string, immediately removes it from the address (`navigate(path, { replace: true })`, so the token stays out of the history and out of `Referer` headers), and calls `verifyEmail(token)` exactly once (a ref guard, because React StrictMode runs effects twice in development and the second call would fail: the link works once). States: loading ("Confirming your email..."); success: the Auth context gets the User, the app navigates to `/` with `replace` and the Dashboard shows a dismissible confirmation (`role="status"`) "Your email is verified, you are logged in" (passed in router state, not in the URL); error (`invalid_or_expired_link`, a missing token, a network error): the translated error "This link no longer works (expired, already used or replaced by a newer email)", a small form with an email field and the "Resend email" button (the page does not know the email), and links to the Dashboard and to log in. The User is not logged in on error.
+
+**i18n keys (typed, same keys in `uk.ts` and `en.ts`).** Error codes, by `error.code`: `email_not_verified`, `invalid_or_expired_link`, `email_send_failed` ("We could not send the email, try again with Resend"), `email_daily_limit_reached` ("We cannot send emails right now, please try again later"), and the existing `too_many_attempts`, `invalid_credentials`, `email_taken`. Screens: `auth.checkEmail.title`, `auth.checkEmail.text` (with the address), `auth.checkEmail.spamHint`, `auth.resend.button`, `auth.resend.countdown` (with seconds), `auth.resend.confirmation`, `auth.verify.loading`, `auth.verify.success`, `auth.verify.errorTitle`, `auth.verify.emailLabel`, `auth.login.emailNotVerified`. Texts only from the dictionaries; the email itself is built by the server, not by these dictionaries.
+
+**Later features.** The merge of Guest progress ([guest-progress-sync.md](../features/guest-progress-sync.md)) must also run after the automatic login by a `Verification link`: so "the User became logged in" happens in one place, the Auth context (`setUser`), and not in the pages.

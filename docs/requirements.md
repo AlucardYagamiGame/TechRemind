@@ -17,7 +17,7 @@ Target users: developers preparing for technical screenings or interviews—both
 ## 2. Users
 
 - **Guest:** unauthenticated visitor. Can browse public topics, run `Self-Check` or `Quiz` sessions on public topics, and view the current `Session Result`, with no saved progress, no Dashboard readiness percentages, and no suggested topics.
-- **User:** registered user (`email` + `password`). Has all Guest capabilities, plus persistent per-question statuses (`New` by default until answered), Dashboard `Reviewed` counts and `Readiness` percentages, suggested weak topics, prioritized queues, and automatic 14-day / 30-day status expiration.
+- **User:** registered user (`email` + `password`) with a verified email, who is logged in. An account whose email is not verified yet is an `Unverified account`: it cannot log in. Has all Guest capabilities, plus persistent per-question statuses (`New` by default until answered), Dashboard `Reviewed` counts and `Readiness` percentages, suggested weak topics, prioritized queues, and automatic 14-day / 30-day status expiration.
 - **Admin:** seeded account with role `admin`. In MVP it has the same capabilities as a User; admin tools are out of scope.
 
 ## 3. User stories
@@ -26,7 +26,7 @@ Target users: developers preparing for technical screenings or interviews—both
 2. As a Guest or User, I want to practice in `Self-Check` mode where I can skip a question without changing its status or reveal the reference answer and rate myself (`Known`, `Unknown`, or `For Review`), so that I honestly check my recall before seeing the answer.
 3. As a Guest or User, I want to practice quiz-enabled public topics in `Quiz` mode with shuffled answer options and the ability to skip, so that I verify my knowledge objectively (`correct = Known`, `incorrect = Unknown` with explanation shown) without memorizing option positions.
 4. As a Guest or User, I want a `Session Result` summary showing `Known`, `Unknown`, `For Review`, and `Skipped` counts with `Skipped` excluded from the session percentage, so that I immediately see what needs review.
-5. As a User, I want to register and log in so that my progress persists across sessions, the Dashboard displays per-topic `Reviewed` counts, `Readiness` percentages, and suggested lowest-readiness topics, session queues prioritize `For Review` and `Unknown` before `New` and `Known`, and statuses automatically decay (`Known` → `For Review` after 14 days and → `Unknown` after 30 days from the same answer; manual `For Review` → `Unknown` after 30 days from the mark).
+5. As a User, I want to register, confirm my email with a `Verification link` sent to me (which logs me in), and log in later with my email and password, so that my email is proven to be mine, my progress persists across sessions, the Dashboard displays per-topic `Reviewed` counts, `Readiness` percentages, and suggested lowest-readiness topics, session queues prioritize `For Review` and `Unknown` before `New` and `Known`, and statuses automatically decay (`Known` → `For Review` after 14 days and → `Unknown` after 30 days from the same answer; manual `For Review` → `Unknown` after 30 days from the mark).
 6. As a Guest or User, I want to switch the interface and public questions between Ukrainian (`uk`) and English (`en`), so that I can prepare in the language of my target interview.
 
 ## 4. Scope
@@ -35,7 +35,10 @@ Target users: developers preparing for technical screenings or interviews—both
 
 - Public bilingual (`uk`, `en`) question bank grouped by `Topic`, seeded from `data/seed.json` (no public editing UI in MVP).
 - Per-topic gradual quiz rollout (`quizEnabled`): topics without quiz options remain available for `Self-Check` and display `"Quiz is still in development"` (`"Квіз ще в розробці"` in `uk`) so Quiz cannot be started on unready topics. In `Quiz` mode, Topics with `quizEnabled: false` cannot be selected (their checkbox is disabled and labeled `"Quiz is still in development"`), so a Quiz `Session` never mixes quiz-enabled and quiz-disabled Topics.
-- Simple authentication (`email` + `password` register, login, logout; no email verification, password reset, or OAuth).
+- Simple authentication (`email` + `password` register, login, logout; email verification by link; no password reset or OAuth).
+- Email verification flow: registration sends an email with a `Verification link` and does not log the User in; the account is an `Unverified account` until the link is clicked, and login is refused until then. Clicking a valid `Verification link` verifies the email and logs the User in at once. The User can request a new email with a "Resend email" button (limited). A `Verification link` is valid for 24 hours, works once, and is replaced by every new email. Registering again with an email that is not verified replaces the password and sends a new email, so an email address is never blocked. Seeded accounts (test user, admin) are verified. Limits (fixed values in the code, not configurable; see section 6): one request to send an email per 60 seconds, at most 5 requests per hour per email address and per IP address. The limits count the requests to register or to "Resend email", not only the emails actually sent, so an email that is not registered or is already verified gets the same answer as any other.
+- Global daily cap on verification emails: the whole application sends at most a configurable number of verification emails in any 24 hours (default 250, below the daily limit of the email provider). The 24 hours are a rolling interval counted back from the moment of the request, like in the decay rule; time zones are not used. When the cap is reached, registration and "Resend email" send nothing and change nothing, and the User sees a clear error in the interface language ("emails cannot be sent now, try again later"). The daily cap is the only configurable value of the email verification flow.
+- Login limits (fixed values in the code): at most 5 failed login attempts per 15 minutes for the same email and IP address, and at most 3 "email is not verified" refusals per 15 minutes for the same email and IP address. A refusal "email is not verified" also counts as a failed login attempt. When the email is verified by the link, both counters for that email and the IP address of the verification request are cleared; counters of other IP addresses expire by themselves within 15 minutes.
 - Dashboard (dark theme with blue accents and stat cards):
   - For **Guest**: public Topic cards with total question counts, quiz availability state, and topic selection checkboxes.
   - For **User**: all Guest elements plus per-topic `Reviewed` count (questions with status other than `New`), `Readiness` percentage (`Known / total in Topic`), and top 3 suggested topics with lowest `Readiness` (including `0%`).
@@ -59,6 +62,7 @@ Target users: developers preparing for technical screenings or interviews—both
 - `pdf` and `docx` file parsing: see [docs/features/import-pdf-docx.md](features/import-pdf-docx.md).
 - Mixed mode (`Self-Check` + `Quiz` combined in one session): see [docs/features/mixed-mode.md](features/mixed-mode.md).
 - Saving Guest progress in `localStorage` across sessions or merging it on registration: see [docs/features/guest-progress-sync.md](features/guest-progress-sync.md).
+- Password reset, OAuth (social login) and changing the email address of an account.
 - AI/LLM answer evaluation, embeddings, or AI-generated questions at runtime.
 
 ## 5. Acceptance criteria
@@ -106,13 +110,33 @@ Target users: developers preparing for technical screenings or interviews—both
 
 ### Story 5: Account, progress, decay
 
-- Given a valid email and a password of 8 to 128 characters, when I register, then my account is created and I am logged in.
-- Given the email is already registered, when I register, then I see an error and no second account is created. Given the password is shorter than 8 characters, then I see a validation error.
+- Given a valid email that is not registered and a password of 8 to 128 characters, when I register, then an `Unverified account` is created, an email with a `Verification link` is sent to that address, I am not logged in, and I see a message that the email was sent and a "Resend email" button.
+- Given sending the email fails (network or provider error), when I register, then I see an error message in the interface language, I am not logged in, and I can request the email again with "Resend email".
+- Given the email is registered and verified, when I register, then I see an error, no second account is created and the existing password does not change. Given the password is shorter than 8 characters, then I see a validation error.
 - Given the email is not a valid email address, when I register, then I see a validation error.
-- Given a registered email and the correct password, when I log in, then I am logged in and see the Dashboard as a User.
-- Given a wrong email or a wrong password, when I log in, then I see the same generic error in both cases.
+- Given the email is registered but not verified and the password is valid, when I register, then the password of the account is replaced with the new one, a new email is sent, the previous `Verification link` stops working, I am not logged in, and I see the same message as after a first registration (no "email already registered" error).
+- Given I click a `Verification link` that was sent less than 24 hours ago, was not used and is from the latest email, when the page opens, then the email is marked as verified, I am logged in automatically, and I see the Dashboard as a User with a confirmation in the interface language that the email is verified.
+- Given a `Verification link` was sent 23 hours 59 minutes ago, then it works; at 24 hours it does not work. A day is a 24-hour interval from the moment the email was sent.
+- Given a `Verification link` is expired, was already used (even if the account is verified), was replaced by a newer email, or was changed, when I click it, then I see a clear error in the interface language that the link no longer works, a way to request a new email, I am not logged in, and nothing changes in any account.
+- Given a registered email with the correct password and a verified email, when I log in, then I am logged in and see the Dashboard as a User.
+- Given an `Unverified account` and the correct password, when I log in, then I am not logged in, I see a clear "email is not verified" error in the interface language with a "Resend email" button, and this refusal counts as a failed login attempt (for the limit of 5 failed attempts and for the limit of 3 "email is not verified" refusals below).
+- Given a wrong email or a wrong password, when I log in, then I see the same generic error in both cases (also for an `Unverified account` with a wrong password).
+- Given I click "Resend email" for an `Unverified account`, when the limits allow, then a new email is sent, the previous `Verification link` stops working and I see a confirmation.
+- Given I click "Resend email" for an email that is not registered or is already verified, then I see the same confirmation as above and no email is sent, so the answer does not show which emails are registered. The request still counts towards the limits below.
+- Given I made a request to send an email for an address (registration or "Resend email") less than 60 seconds ago, when I click "Resend email" for the same address, then no email is sent and I see a "too many attempts" message in the interface language. This applies in the same way to an address that is not registered or is already verified.
+- Given I made 5 requests to send the email for the same email address within the last hour, or 5 requests from the same IP address within the last hour, when I make a sixth request, then no email is sent and I see a "too many attempts" message in the interface language. Every request counts: first registration, registration again and "Resend email", also for an email that is not registered or is already verified.
+- Given the limit window has ended, when I request an email again, then the request is checked normally.
+- Given the application has already sent the configured maximum number of verification emails in the last 24 hours (default 250), when I register or click "Resend email", then no email is sent, nothing changes (no account is created, no password is replaced, no `Verification link` is replaced), and I see an error in the interface language that emails cannot be sent now and I should try again later. The error is the same for any email address, so it does not show which emails are registered.
+- Given the daily cap has been reached, when the oldest emails leave the 24-hour window and fewer verification emails than the cap were sent in the last 24 hours, then registration and "Resend email" work normally again.
+- Given the daily cap is changed in the configuration (for example to 10), then the application sends at most that number of verification emails in any 24 hours. The limits of 60 seconds, 5 per hour, 5 failed logins, 3 "email is not verified" refusals and 24 hours are not configurable.
+- Given the seeded test user and admin accounts, when I log in with their configured credentials, then I am logged in without any email verification.
 - Given I made 5 failed login attempts with the same email from the same IP address within 15 minutes, when I try to log in again, then the attempt is refused with a "too many attempts" message in the interface language, even if the password is correct.
-- Given the 15-minute limit window has ended, when I try to log in again, then the attempt is checked normally. Successful logins are not counted towards the limit.
+- Given I made 3 login attempts with the correct password for the same `Unverified account` (refused with "email is not verified") from the same IP address within 15 minutes, when I try to log in again, then the attempt is refused with a "too many attempts" message in the interface language, even if the password is correct.
+- Given failed login attempts (wrong password) and "email is not verified" refusals for the same email from the same IP address within 15 minutes add up to 5, when I try to log in again, then the attempt is refused with a "too many attempts" message in the interface language. Example: 3 wrong passwords and 2 "email is not verified" refusals.
+- Given 2 "email is not verified" refusals within 15 minutes, when I log in again with the correct password, then I still see the "email is not verified" error (not "too many attempts").
+- Given the 15-minute limit window has ended, when I try to log in again, then the attempt is checked normally (this applies to the limit of 5 and to the limit of 3). Successful logins are not counted towards the limits.
+- Given I was refused 3 times with "email is not verified" for the same email from one IP address within 15 minutes, when I verify the email by the `Verification link` from the same IP address, log out and log in again within the same 15 minutes, then the login is checked normally and is not refused with "too many attempts". The same applies to a User who had 5 failed login attempts (counter of 5) for that email and IP address.
+- Given I was refused for the same email from another IP address than the one that opened the `Verification link`, when I log in from that other IP address within the same 15 minutes, then the counters of that IP address are not cleared and still apply until they expire by themselves (at most 15 minutes).
 - Given I am logged in, when I log out, then I see the Dashboard as a Guest and requests for User data are refused.
 - Given I am a Guest, when I open the Dashboard, then I see no `Reviewed` counts, no `Readiness` percentages and no suggested Topics.
 - Given I am a User, when I open the Dashboard, then I see `Reviewed` and `Readiness` for every Topic and the suggested Topics: the Topics are sorted by `Readiness` in ascending order (including `0%`), Topics with equal `Readiness` are sorted by Topic name in alphabetical order, using the Topic name in the current interface language and compared case-insensitively using the locale collation of the interface language (for `uk`, the letters `і`, `ї`, `є` follow the Ukrainian alphabet), and the first three are shown.
@@ -141,6 +165,21 @@ Based on `data/seed.json` and the decisions in `docs/architecture/`. Texts that 
 | `email` | text | Required. Trimmed and lowercased. Unique. |
 | password | text | Required, 8 to 128 characters. Stored only as a hash and never returned. |
 | `role` | `user` or `admin` | Required. |
+| `emailVerifiedAt` | date | Empty while the account is an `Unverified account`; set when the `Verification link` is clicked. Seeded accounts have it set when they are created. |
+
+Email verification. All values are fixed in the code and are not configurable, except the daily cap. The limits per address and per IP address count requests (registration and "Resend email"), not only the emails actually sent.
+
+| Rule | Value |
+| --- | --- |
+| `Verification link` lifetime | 24 hours from the moment the email was sent (fixed) |
+| `Verification link` use | Once; only the link from the latest email works (fixed) |
+| Minimum time between two requests to send an email to the same address | 60 seconds (fixed) |
+| Maximum requests to send an email per hour | 5 per email address and 5 per IP address (fixed) |
+| Failed login attempts (wrong password or "email is not verified") | 5 per 15 minutes per email and IP address (fixed) |
+| "Email is not verified" refusals | 3 per 15 minutes per email and IP address (fixed) |
+| Counters after the email is verified | The failed-login and "email is not verified" counters for that email and the IP address of the verification request are cleared (fixed) |
+| Global daily cap on verification emails sent by the whole application | 250 in any 24 hours by default (rolling 24-hour interval counted back from the moment of the request; configurable; the only configurable value here; the default is below the daily limit of the email provider) |
+| Language of the email | the interface language when the email was requested (`uk` or `en`) |
 
 ### Topic
 
@@ -183,4 +222,5 @@ In the current seed every Question in a Topic with `quizEnabled: true` has 3 or 
 
 ## 7. Open questions
 
-None at the moment.
+1. **Delivery check.** Before release, verification emails must be tested on 2-3 real mailboxes (for example Gmail and ukr.net), including the Spam folder; the result is recorded in `docs/architecture/decisions.md`.
+2. **Email language.** Proposed default: the interface language at the time of the request. "Resend email" from another language setting sends the email in that language.
