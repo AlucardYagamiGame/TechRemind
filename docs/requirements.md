@@ -4,7 +4,7 @@
 
 This file describes **what** TechRemind must do. AI agents read it before planning or implementing anything (it is loaded automatically through `opencode.jsonc`), so clear requirements lead to better code. Write it in English.
 
-Keep **how** it is built (technical decisions) in `docs/architecture.md`. Domain terms are defined in `docs/glossary.md`: use them exactly.
+Keep **how** it is built (technical decisions) in `docs/architecture/`. Domain terms are defined in `docs/glossary.md`: use them exactly.
 
 ---
 
@@ -132,7 +132,7 @@ Target users: developers preparing for technical screenings or interviews—both
 
 ## 6. Data
 
-Based on `data/seed.json` and the decisions in `docs/architecture.md`. Texts that exist in two languages are stored as `{ uk, en }`.
+Based on `data/seed.json` and the decisions in `docs/architecture/`. Texts that exist in two languages are stored as `{ uk, en }`, except a Quiz option, which has `uk` and `en` directly next to `isCorrect`.
 
 ### User
 
@@ -166,8 +166,9 @@ Based on `data/seed.json` and the decisions in `docs/architecture.md`. Texts tha
 
 | Field | Type | Rules |
 | --- | --- | --- |
-| `text` | `{ uk, en }` | Required. |
-| `isCorrect` | boolean | Exactly one option of a Question is `true`. |
+| `uk` | text | Required. Option text in Ukrainian. |
+| `en` | text | Required. Option text in English. |
+| `isCorrect` | boolean | Required. Exactly one option of a Question is `true`. |
 
 ### Question progress (per User and Question)
 
