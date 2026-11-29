@@ -7,7 +7,7 @@ description: >-
   code, and writes only files in docs/architecture/. For every open technical choice it
   proposes 2-3 options with trade-offs and waits for the owner's choice. It records every
   decision in the decision log and never writes code.
-tools: Agent(reviewer), Read, Grep, Glob, Edit, Write, Bash, AskUserQuestion
+tools: Read, Grep, Glob, Edit, Write, Bash, AskUserQuestion
 hooks:
   PreToolUse:
     - matcher: "Edit|Write"
