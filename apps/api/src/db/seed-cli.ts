@@ -1,5 +1,6 @@
 // `npm run db:seed -w apps/api`: loads data/seed.json into the database in DATABASE_URL (safe to run again).
 import { loadConfig } from '../config/env.ts';
+import { logError } from '../http/safe-error-log.ts';
 import { createDb } from './client.ts';
 import { runSeed } from './seed.ts';
 
@@ -14,7 +15,7 @@ try {
   await runSeed(db, config);
   console.log('Seed loaded.');
 } catch (error) {
-  console.error('Seed failed:', error);
+  logError('Seed failed', error);
   process.exitCode = 1;
 } finally {
   await pool.end();

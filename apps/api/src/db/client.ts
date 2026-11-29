@@ -1,5 +1,6 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
+import { logError } from '../http/safe-error-log.ts';
 import * as schema from './schema.ts';
 
 export function createDb(databaseUrl: string) {
@@ -11,7 +12,7 @@ export function createDb(databaseUrl: string) {
   });
   // An idle client can be dropped by the server; without a handler that error would crash the process.
   pool.on('error', (error) => {
-    console.error('Unexpected database pool error:', error.message);
+    logError('Unexpected database pool error', error);
   });
   const db = drizzle(pool, { schema });
   return { pool, db };

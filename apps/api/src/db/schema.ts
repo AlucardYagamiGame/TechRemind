@@ -21,6 +21,8 @@ export const users = pgTable(
     email: text('email').notNull(),
     passwordHash: text('password_hash').notNull(),
     role: text('role').notNull().default('user'),
+    // Empty = Unverified account. Set once, when a Verification link is used (or by the seed); never cleared.
+    emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -44,6 +46,24 @@ export const authSessions = pgTable(
   (table) => [
     index('auth_sessions_user_id_idx').on(table.userId),
     index('auth_sessions_expires_at_idx').on(table.expiresAt),
+  ],
+);
+
+// One row per email that contains a Verification link. `id` is the SHA-256 hex hash of the token (the token is only in the email).
+export const emailVerificationTokens = pgTable(
+  'email_verification_tokens',
+  {
+    id: text('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('email_verification_tokens_user_id_created_at_idx').on(table.userId, table.createdAt),
+    index('email_verification_tokens_created_at_idx').on(table.createdAt),
   ],
 );
 

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from './env.ts';
 
+// The email variables that NODE_ENV=production requires (fake values).
+const productionEmailEnv = {
+  BREVO_API_KEY: 'xkeysib-fake-key-for-tests',
+  EMAIL_FROM: 'sender@example.com',
+  APP_BASE_URL: 'https://techremind.example.com',
+};
+
 describe('loadConfig', () => {
   it('uses the default TTLs and leaves optional values empty', () => {
     const config = loadConfig({});
@@ -37,10 +44,25 @@ describe('loadConfig', () => {
   it('requires DATABASE_URL only in production', () => {
     expect(() => loadConfig({ NODE_ENV: 'production' })).toThrow(/DATABASE_URL/);
     expect(() => loadConfig({ NODE_ENV: 'production', DATABASE_URL: '' })).toThrow(/DATABASE_URL/);
-    const production = loadConfig({ NODE_ENV: 'production', DATABASE_URL: 'postgresql://x' });
+    const production = loadConfig({ ...productionEmailEnv, NODE_ENV: 'production', DATABASE_URL: 'postgresql://x' });
     expect(production.isProduction).toBe(true);
     expect(loadConfig({ NODE_ENV: 'development' }).isProduction).toBe(false);
     expect(loadConfig({}).databaseUrl).toBeUndefined();
+  });
+
+  it('accepts only development, test and production as NODE_ENV (default development)', () => {
+    expect(loadConfig({}).nodeEnv).toBe('development');
+    expect(loadConfig({ NODE_ENV: '' }).nodeEnv).toBe('development');
+    expect(loadConfig({ NODE_ENV: 'development' }).nodeEnv).toBe('development');
+    expect(loadConfig({ NODE_ENV: 'test' }).nodeEnv).toBe('test');
+    expect(loadConfig({ NODE_ENV: 'test' }).isProduction).toBe(false);
+    expect(loadConfig({ ...productionEmailEnv, NODE_ENV: 'production', DATABASE_URL: 'postgresql://x' }).nodeEnv).toBe(
+      'production',
+    );
+    // A typo must not silently turn the production rules off.
+    for (const value of ['prod', 'Production', 'PRODUCTION', 'staging', ' production', 'production ']) {
+      expect(() => loadConfig({ NODE_ENV: value }), value).toThrow(/NODE_ENV/);
+    }
   });
 
   it('reads the port: PORT, then API_PORT, then 3001', () => {
@@ -50,5 +72,71 @@ describe('loadConfig', () => {
     expect(loadConfig({ PORT: '' }).port).toBe(3001);
     expect(() => loadConfig({ PORT: 'abc' })).toThrow();
     expect(() => loadConfig({ PORT: '70000' })).toThrow();
+  });
+
+  describe('email settings', () => {
+    const production = { ...productionEmailEnv, NODE_ENV: 'production', DATABASE_URL: 'postgresql://x' };
+
+    it('uses the development defaults', () => {
+      const config = loadConfig({});
+      expect(config.brevoApiKey).toBeUndefined();
+      expect(config.emailFrom).toBeUndefined();
+      expect(config.emailFromName).toBe('TechRemind');
+      expect(config.appBaseUrl).toBe('http://localhost:5173');
+      expect(config.emailDailyLimit).toBe(250);
+    });
+
+    it('reads the values and treats empty strings as not set', () => {
+      const config = loadConfig({
+        BREVO_API_KEY: 'xkeysib-fake',
+        EMAIL_FROM: 'sender@example.com',
+        EMAIL_FROM_NAME: 'Custom Name',
+        APP_BASE_URL: 'http://localhost:4173',
+        EMAIL_DAILY_LIMIT: '10',
+      });
+      expect(config.brevoApiKey).toBe('xkeysib-fake');
+      expect(config.emailFrom).toBe('sender@example.com');
+      expect(config.emailFromName).toBe('Custom Name');
+      expect(config.appBaseUrl).toBe('http://localhost:4173');
+      expect(config.emailDailyLimit).toBe(10);
+
+      const empty = loadConfig({ EMAIL_FROM_NAME: '', APP_BASE_URL: '', EMAIL_DAILY_LIMIT: '', BREVO_API_KEY: '' });
+      expect(empty.emailFromName).toBe('TechRemind');
+      expect(empty.appBaseUrl).toBe('http://localhost:5173');
+      expect(empty.emailDailyLimit).toBe(250);
+      expect(empty.brevoApiKey).toBeUndefined();
+    });
+
+    it('requires a positive integer EMAIL_DAILY_LIMIT', () => {
+      expect(() => loadConfig({ EMAIL_DAILY_LIMIT: '0' })).toThrow();
+      expect(() => loadConfig({ EMAIL_DAILY_LIMIT: '-5' })).toThrow();
+      expect(() => loadConfig({ EMAIL_DAILY_LIMIT: '2.5' })).toThrow();
+      expect(() => loadConfig({ EMAIL_DAILY_LIMIT: 'many' })).toThrow();
+    });
+
+    it('requires the Brevo variables and APP_BASE_URL in production', () => {
+      expect(loadConfig(production).isProduction).toBe(true);
+      expect(() => loadConfig({ ...production, BREVO_API_KEY: '' })).toThrow(/BREVO_API_KEY/);
+      expect(() => loadConfig({ ...production, EMAIL_FROM: undefined })).toThrow(/EMAIL_FROM/);
+      expect(() => loadConfig({ ...production, APP_BASE_URL: undefined })).toThrow(/APP_BASE_URL/);
+    });
+
+    it('does not require them outside production', () => {
+      expect(() => loadConfig({ NODE_ENV: 'development' })).not.toThrow();
+    });
+
+    it('requires a sender address when the Brevo key is set in development', () => {
+      expect(() => loadConfig({ BREVO_API_KEY: 'xkeysib-fake' })).toThrow(/EMAIL_FROM/);
+      expect(() => loadConfig({ EMAIL_FROM: 'not-an-email' })).toThrow();
+    });
+
+    it('requires APP_BASE_URL to be https in production and to have no trailing slash', () => {
+      expect(() => loadConfig({ ...production, APP_BASE_URL: 'http://techremind.example.com' })).toThrow(/https/);
+      expect(() => loadConfig({ ...production, APP_BASE_URL: 'https://techremind.example.com/' })).toThrow(/slash/);
+      expect(() => loadConfig({ ...production, APP_BASE_URL: 'techremind.example.com' })).toThrow(/APP_BASE_URL/);
+      expect(() => loadConfig({ APP_BASE_URL: 'http://localhost:5173/' })).toThrow(/slash/);
+      expect(() => loadConfig({ APP_BASE_URL: 'ftp://localhost' })).toThrow(/http/);
+      expect(loadConfig({ APP_BASE_URL: 'http://localhost:5173' }).appBaseUrl).toBe('http://localhost:5173');
+    });
   });
 });
