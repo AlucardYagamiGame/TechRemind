@@ -7,7 +7,9 @@ The exact domain words of **TechRemind** and what they mean in this application.
 | Term | Meaning in this app | Not to be confused with | In code |
 | --- | --- | --- | --- |
 | **Guest** | An unauthenticated visitor who practices public topics and sees only the current Session Result without saved progress, Readiness, or suggested topics. | User | `'guest'` |
-| **User** | An authenticated user (`email` + `password`) whose question statuses, Dashboard stats, and 14/30-day expirations are saved. | Guest, Admin | `User`, `'user'` |
+| **User** | An authenticated user (`email` + `password`, verified email) whose question statuses, Dashboard stats, and 14/30-day expirations are saved. | Guest, Admin, Unverified account | `User`, `'user'` |
+| **Unverified account** | An account created by registration whose email was not yet confirmed with a Verification link. It cannot log in until the email is verified; registering again with the same email replaces its password and sends a new email. Seeded accounts are never unverified. | User, Guest | `emailVerifiedAt` is empty |
+| **Verification link** | The link in the email sent after registration (or "Resend email"). Valid 24 hours, works once, and only the link from the latest email works. Clicking a valid one verifies the email and logs the User in automatically. | Session | `Verification link` |
 | **Admin** | A seeded account with role `admin`; in MVP has the same capabilities as a User (moderation and admin statistics are out of scope). | User | `'admin'` |
 | **Topic** | A public, bilingual (`uk`, `en`) category of questions seeded for all users, with a `quizEnabled` flag indicating whether Quiz mode is ready for it. | Collection | `Topic`, `quizEnabled` |
 | **Collection** | A private deck of questions created and owned by a single User (planned feature, not in MVP). | Topic | `Collection` |
