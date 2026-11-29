@@ -1,6 +1,5 @@
 ---
 description: Run lint, type checks, tests, build and E2E, then review the changes against the requirements
-agent: build
 ---
 
 Verify the current state of the application and the recent changes. Do not change any files while verifying: only run checks, review, and report.
