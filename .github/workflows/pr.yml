@@ -19,17 +19,6 @@ jobs:
               /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\((web|api|e2e|docs|db|deps|release)\))?!?: .{1,72}$/;
             const START = '<!-- auto:start -->';
             const END = '<!-- auto:end -->';
-            const AREAS = ['web', 'api', 'e2e', 'docs', 'data', 'ci', 'root'];
-
-            const areaOf = (path) => {
-              if (path.startsWith('apps/web/')) return 'web';
-              if (path.startsWith('apps/api/')) return 'api';
-              if (path.startsWith('e2e/')) return 'e2e';
-              if (path.startsWith('docs/')) return 'docs';
-              if (path.startsWith('data/')) return 'data';
-              if (path.startsWith('.github/') || path === 'render.yaml') return 'ci';
-              return 'root';
-            };
 
             const pullNumber = context.payload.pull_request.number;
             const params = { ...context.repo, pull_number: pullNumber, per_page: 100 };
@@ -38,7 +27,6 @@ jobs:
             // you may have edited it since.
             const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: pullNumber });
             const commits = await github.paginate(github.rest.pulls.listCommits, params);
-            const files = await github.paginate(github.rest.pulls.listFiles, params);
             const subjects = commits.map((c) => c.commit.message.split('\n')[0]);
 
             // 1. Title
@@ -57,23 +45,13 @@ jobs:
               }
             }
 
-            // 2. Description
-            const fileLines = AREAS.flatMap((area) => {
-              const list = files
-                .filter((f) => areaOf(f.filename) === area)
-                .map((f) => `\`${f.filename}\` (${f.status})`);
-              return list.length ? [`- **${area}:** ${list.join(', ')}`] : [];
-            });
-
+            // 2. Description: only the list of commits.
+            // The changed files are already shown on the "Files changed" tab.
             const block = [
               START,
               '**Commits**',
               '',
               ...subjects.map((s) => `- ${s}`),
-              '',
-              '**Files by area**',
-              '',
-              ...fileLines,
               END,
             ].join('\n');
 
