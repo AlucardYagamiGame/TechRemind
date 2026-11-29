@@ -6,6 +6,104 @@ Decisions that affect the model are in [decisions.md](decisions.md) (storage, au
 
 PostgreSQL on Neon, accessed with Drizzle ORM. Table names are plural `snake_case`; in TypeScript the columns are `camelCase` (shown below as in code). Primary keys are `uuid` with `gen_random_uuid()`, except where noted. Timestamps are `timestamptz`.
 
+## Entity-relationship diagram
+
+Checked against `apps/api/src/db/schema.ts` and the migrations `0000`, `0001`, `0002` in `apps/api/drizzle/`. It shows keys, foreign keys and the key business columns, not every column or index (those are in "Tables" below). Mermaid has no marker for "nullable", so a nullable column has the comment `nullable`.
+
+```mermaid
+erDiagram
+    users ||--o{ auth_sessions : "has login sessions"
+    users ||--o{ email_verification_tokens : "has verification tokens"
+    users ||--o{ question_progress : "has progress"
+    questions ||--o{ question_progress : "is tracked by"
+    topics |o--o{ questions : "topicId, optional"
+    users |o--o{ questions : "ownerId, optional"
+    questions ||--o{ quiz_options : "has options"
+
+    users {
+        uuid id PK
+        text email UK "trimmed, lowercase"
+        text passwordHash "Argon2id"
+        text role "user or admin, default user"
+        timestamptz emailVerifiedAt "nullable, empty = Unverified account"
+        timestamptz createdAt
+    }
+
+    auth_sessions {
+        text id PK "SHA-256 hash of the token"
+        uuid userId FK
+        timestamptz expiresAt
+        timestamptz createdAt
+    }
+
+    email_verification_tokens {
+        text id PK "SHA-256 hash of the token"
+        uuid userId FK
+        timestamptz createdAt
+        timestamptz expiresAt
+        timestamptz usedAt "nullable"
+    }
+
+    topics {
+        uuid id PK
+        text slug UK
+        text nameUk
+        text nameEn
+        text descriptionUk "default empty"
+        text descriptionEn "default empty"
+        boolean quizEnabled "default false"
+        integer sortOrder
+        timestamptz retiredAt "nullable, set by the seed"
+    }
+
+    questions {
+        uuid id PK
+        text slug UK "nullable"
+        text visibility "public or private, default public"
+        uuid ownerId FK "nullable"
+        uuid topicId FK "nullable"
+        text promptUk
+        text promptEn
+        text answerUk
+        text answerEn
+        text explanationUk "nullable"
+        text explanationEn "nullable"
+        integer sortOrder
+        timestamptz retiredAt "nullable, set by the seed"
+        timestamptz createdAt
+    }
+
+    quiz_options {
+        uuid id PK
+        uuid questionId FK
+        text textUk
+        text textEn
+        boolean isCorrect "one true per question"
+        integer position
+    }
+
+    question_progress {
+        uuid userId PK, FK
+        uuid questionId PK, FK
+        text status "known, unknown or for_review"
+        timestamptz statusUpdatedAt "date the status was set"
+    }
+```
+
+Cardinality and `ON DELETE` of each foreign key (from the migration SQL):
+
+| Foreign key | Cardinality | On delete |
+| --- | --- | --- |
+| `auth_sessions.userId` -> `users.id` | one User, many `auth_sessions`; required | cascade (deleted with the User) |
+| `email_verification_tokens.userId` -> `users.id` | one User, many tokens; required | cascade (deleted with the User) |
+| `question_progress.userId` -> `users.id` | one User, many progress rows; required | cascade |
+| `question_progress.questionId` -> `questions.id` | one Question, many progress rows; required | cascade |
+| `quiz_options.questionId` -> `questions.id` | one Question, many options; required | cascade |
+| `questions.topicId` -> `topics.id` | one Topic, many Questions; a Question has zero or one Topic | no action (a Topic or User row cannot be deleted while Questions refer to it) |
+| `questions.ownerId` -> `users.id` | one User, many Questions; a Question has zero or one owner | no action |
+
+`question_progress` is the link table between `users` and `questions`: its primary key is the pair (`userId`, `questionId`), so a User has at most one status per Question. The seed never deletes Topics or Questions; it sets `retiredAt`.
+
 ## Relations
 
 ```
@@ -88,8 +186,8 @@ One table for public and (later) private questions (see the ownership decision).
 | `visibility` | text | Not null, default `'public'`, check in (`'public'`, `'private'`). |
 | `ownerId` | uuid | Nullable, FK `users.id`. Empty for seeded public questions; a public question may have an owner (public question requests feature). |
 | `topicId` | uuid | Nullable, FK `topics.id`. Empty for future personal questions (they get `collectionId` with that feature). |
-| `promptUk`, `promptEn` | text | Not null, not empty. |
-| `answerUk`, `answerEn` | text | Not null, not empty. |
+| `promptUk`, `promptEn` | text | Not null. The database enforces only `NOT NULL` (no `CHECK` for non-empty); non-empty texts are enforced by the seed validation (`db/seed-data.ts`, `trim().min(1)`). |
+| `answerUk`, `answerEn` | text | Not null. Same as above: `NOT NULL` in the database, non-empty by the seed validation. |
 | `explanationUk`, `explanationEn` | text | Nullable. The seed uses `""` for "none"; the seed loader stores `null`. |
 | `sortOrder` | integer | Not null. Position in `seed.json` (stable fallback order). |
 | `retiredAt` | timestamptz | Nullable. Set by the seed when the Question is missing from `seed.json`, cleared when it reappears. Public queries filter `retiredAt is null`; progress rows are kept. |
@@ -141,7 +239,11 @@ Seed behaviour: validate the whole file with Zod; upsert Topics and Questions by
 
 ## Migration for email verification
 
-- Needs a **new migration** (next number after `0001`, generated with `drizzle-kit generate`): `ALTER TABLE users ADD COLUMN email_verified_at timestamptz` (nullable, no default) and `CREATE TABLE email_verification_tokens` with the two indexes. No backfill in SQL: the seed sets `emailVerifiedAt` of the seeded accounts on the next start (migrations run before the seed, and the server listens only after both).
-- Facts checked in git on 2026-11-29: migrations `0000` and `0001` are in `origin/develop` (the last commit that touches `apps/api/drizzle/` there is `6e2d100`); `git log origin/master -- apps/api/drizzle` shows no commit, so they are not in `master` and not released to production.
-- Rule from the migration decision: "migrations are only added, never edited after release". Editing `0000`/`0001` would also be allowed by the Step 5.5 precedent (not released), but it breaks every database where they were already applied, and the seed has probably run on the owner's Neon dev branch. Decision: **a new migration** in any case, `0000` and `0001` stay unchanged. Still open (it does not change the plan): whether `0000`/`0001` are already applied in the owner's Neon (dev branch, or the main branch used by Render); the owner has not confirmed it.
+Current state (checked on 2026-11-29):
+
+- Migration `apps/api/drizzle/0002_married_shotgun.sql` exists (added in commit `c3d766e`, generated by `drizzle-kit`). It does three things: `CREATE TABLE email_verification_tokens` (`id` text PK, `user_id` uuid FK to `users.id` on delete cascade, `created_at` default now, `expires_at`, `used_at` nullable); `ALTER TABLE users ADD COLUMN email_verified_at` (timestamptz, nullable, no default); two indexes on the new table (`(user_id, created_at)` and `(created_at)`). There is no backfill in SQL: the seed sets `emailVerifiedAt` of the seeded accounts on the next start (migrations run before the seed, and the server listens only after both).
+- `0002` was added as a new migration; commit `c3d766e` touches only `0002`, the snapshot and the journal in `apps/api/drizzle/`, not `0000` or `0001` (rule: migrations are only added, never edited after release).
+- In git, `0000`, `0001` and `0002` are in `origin/develop`; `git log origin/master -- apps/api/drizzle` (local ref, last fetch) also lists `6e2d100` and `c3d766e`, so the files are in `master` too.
+- Applied on the Neon `dev` branch: the owner saw `users.email_verified_at` and the table `email_verification_tokens` there (Neon and DBeaver).
+- The Neon `production` branch gets all three migrations on the first successful start of the deployed server, because pending migrations run on every start before the seed. Whether that has already happened is not recorded here.
 - No accounts existed without the seed before the register endpoint was implemented, so no real User is affected by the new column being empty (the seed marks its accounts as verified on the next start).
