@@ -22,9 +22,9 @@ Practical instructions for running, testing and debugging the project.
 │       └── eslint.config.js
 ├── e2e/                        Playwright tests
 ├── docs/                       requirements, architecture, this guide
-├── .opencode/                  OpenCode agents and commands
+├── .claude/                    Claude Code agents and commands
 ├── AGENTS.md                   instructions for AI agents
-├── opencode.jsonc              OpenCode configuration
+├── CLAUDE.md                   Claude Code instructions
 ├── playwright.config.ts
 └── package.json                workspace root and shared scripts
 ```
@@ -203,12 +203,11 @@ Errors such as `EADDRINUSE: address already in use :::3001` or `Port 5173 is alr
 - `npm run typecheck` and `npm run lint` print the file and line. Fix the first error first; later ones are often caused by it.
 - Backend import errors (`Cannot find module './routes'`): relative imports in `apps/api` need the `.ts` extension, e.g. `./routes.ts`.
 
-### OpenCode cannot use a model
+### Claude Code cannot use a model
 
-- Run `/connect` and check that a provider is connected, then pick a model with `/models`.
+- Run `/login` and check that you are signed in, then pick a model with `/model`.
 - `Model unavailable` or a payment request: the free model was removed, is not available in your region, or is no longer free. Pick another one.
-- Check `opencode --version` and your internet connection.
-- Logs: `~/.local/share/opencode/log/opencode.log`.
+- Check `claude --version` and your internet connection.
 
 ### A free model hit its limit
 
