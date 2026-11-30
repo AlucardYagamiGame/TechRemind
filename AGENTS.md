@@ -4,16 +4,17 @@ Instructions for AI coding agents working in this repository.
 
 ## Project
 
-A full-stack TypeScript starter. It contains working infrastructure but no product features yet. The application to build is described in `docs/requirements.md`.
+TechRemind, a trainer for technical interviews, built on a full-stack TypeScript starter. The application to build is described in `docs/requirements.md`; what is already built and why is recorded in `docs/architecture/`.
 
 ```
 apps/web/   React 19 + Vite + Tailwind CSS 4 frontend (Vitest + React Testing Library)
-apps/api/   Express 5 API on Node.js, a single file: src/server.ts (Vitest + Supertest)
+apps/api/   Express 5 API on Node.js: src/server.ts (createApp) plus folders by feature in src/ (Vitest + Supertest)
 e2e/        Playwright end-to-end tests (playwright.config.ts at the root)
 docs/       requirements.md (what to build), architecture/ (how it is built, decisions), glossary.md (domain terms),
             development.md (how to run),
             features/ (planned features: do not implement unless asked)
-.claude/    Claude Code agents: analyst (requirements, docs only), subagents frontend, backend, reviewer;
+.claude/    Claude Code roles: lead (main session, delegates, cannot edit), analyst (docs/, data/),
+            architect (docs/architecture/), backend, frontend, reviewer, verifier;
             commands /plan-feature, /implement, /verify
 ```
 

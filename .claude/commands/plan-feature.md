@@ -22,4 +22,4 @@ Work through these steps:
 6. **Plan implementation and verification.** Break the work into small ordered steps that can each be finished and checked separately. For each step name the files involved, the tests to add, and the checks to run (`npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:e2e`). Mention which steps fit the `frontend` or `backend` subagent.
 7. **Highlight ambiguities.** List open questions and risky assumptions, and recommend a default for each.
 
-Finish with: "Review this plan. When it is ready, switch to the build agent and run `/implement` (or `/implement <step>` to do one step at a time)." Also mention whether `docs/requirements.md` or `docs/architecture/` should be updated before implementation.
+Finish with: "Review this plan. When it is ready, run `/implement` (or `/implement <step>` to do one step at a time)." Also mention whether `docs/requirements.md` or `docs/architecture/` should be updated before implementation.

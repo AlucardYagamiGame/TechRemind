@@ -1,3 +1,25 @@
+// PreToolUse hook for Bash, used by the lead role.
+// Allows only read-only git: status, diff, log, show, branch --show-current, fetch.
+// Reads the hook JSON from stdin. Exit code 2 blocks the tool call, 0 allows it.
+
+function block(message) {
+  process.stderr.write(`Blocked: ${message}\n`);
+  process.exit(2);
+}
+
+let input = '';
+for await (const chunk of process.stdin) input += chunk;
+
+let data;
+try {
+  data = JSON.parse(input);
+} catch {
+  block('the hook could not read its input.');
+}
+
+const command = data?.tool_input?.command;
+if (typeof command !== 'string') block('no command in the tool input.');
+
 const allowed = [
   /^\s*git\s+(status|diff|log|show)(\s|$)/,
   /^\s*git\s+branch\s+--show-current\s*$/,
