@@ -34,6 +34,10 @@ export function useTopicSelection(topics: TopicSummary[]) {
     setSelected(allSelected ? [] : selectable.map((topic) => topic.slug));
   }
 
+  function clear() {
+    setSelected([]);
+  }
+
   function dismissNotice() {
     setUnselectedByMode([]);
   }
@@ -48,6 +52,7 @@ export function useTopicSelection(topics: TopicSummary[]) {
     changeMode,
     toggle,
     toggleAll,
+    clear,
     dismissNotice,
   };
 }

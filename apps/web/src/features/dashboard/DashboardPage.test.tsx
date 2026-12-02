@@ -188,6 +188,73 @@ describe('Dashboard', () => {
     expect(screen.getByRole('button', { name: 'Select all' })).toBeDisabled();
   });
 
+  it('has nothing to set up and no way to start without a selected Topic', async () => {
+    stubBackend(() => json(200, { topics: [javascript] }));
+
+    renderDashboard();
+    await screen.findByRole('checkbox', { name: 'JavaScript Core' });
+
+    expect(screen.getByRole('button', { name: 'Start session' })).toBeDisabled();
+    expect(screen.getByRole('slider', { name: 'Questions' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'All 1' })).toBeDisabled();
+    expect(screen.getByText('Select topic cards to add them here.')).toBeInTheDocument();
+  });
+
+  it('starts the slider at 20 and keeps it in step with the presets', async () => {
+    stubBackend(() => json(200, { topics: [javascript] }));
+
+    renderDashboard();
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'JavaScript Core' }));
+
+    const slider = screen.getByRole('slider', { name: 'Questions' });
+    expect(slider).toHaveValue('20');
+    expect(slider).toHaveAttribute('max', '40');
+    expect(screen.getByRole('button', { name: 'Medium 20' })).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hard 30' }));
+    expect(slider).toHaveValue('30');
+    expect(screen.getByRole('button', { name: 'Hard 30' })).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.change(slider, { target: { value: '7' } });
+    expect(screen.getByRole('button', { name: 'Easy 10' })).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.change(slider, { target: { value: '40' } });
+    expect(screen.getByRole('button', { name: 'All 40' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('lowers the slider when the selection shrinks and starts again after it was empty', async () => {
+    stubBackend(() => json(200, { topics: [javascript, security] }));
+
+    renderDashboard();
+    fireEvent.click(await screen.findByRole('button', { name: 'Select all' }));
+    const slider = screen.getByRole('slider', { name: 'Questions' });
+    fireEvent.change(slider, { target: { value: '55' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove JavaScript Core' }));
+    expect(slider).toHaveValue('20');
+    expect(slider).toHaveAttribute('max', '20');
+    expect(screen.getByRole('checkbox', { name: 'JavaScript Core' })).not.toBeChecked();
+
+    fireEvent.change(slider, { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+    expect(screen.getByText('0 of 2 selected')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'JavaScript Core' }));
+    expect(slider).toHaveValue('20');
+  });
+
+  it('says that training is not ready when a session is started', async () => {
+    stubBackend(() => json(200, { topics: [javascript] }));
+
+    renderDashboard();
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'JavaScript Core' }));
+    expect(screen.queryByText('Training is not ready yet.')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
+
+    expect(screen.getByText('Training is not ready yet.')).toBeInTheDocument();
+  });
+
   it('is the page for an unknown address', async () => {
     stubBackend(() => json(200, { topics: [] }));
 

@@ -4,8 +4,10 @@ import { AppHeader } from '../../components/AppHeader.tsx';
 import { VerifiedBanner } from '../../components/VerifiedBanner.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { ModeSwitch } from './ModeSwitch.tsx';
+import { SessionSetup } from './SessionSetup.tsx';
 import { TopicList } from './TopicList.tsx';
 import { UnselectedNotice } from './UnselectedNotice.tsx';
+import { useQuestionCount } from './useQuestionCount.ts';
 import { useTopicSelection } from './useTopicSelection.ts';
 import { useTopics } from './useTopics.ts';
 
@@ -14,6 +16,9 @@ export function DashboardPage({ isGuest }: { isGuest: boolean }) {
   const { state, retry } = useTopics();
   const topics = state.status === 'ready' ? state.topics : [];
   const selection = useTopicSelection(topics);
+  const selectedTopics = topics.filter((topic) => selection.selected.includes(topic.slug));
+  const available = selectedTopics.reduce((sum, topic) => sum + topic.questionCount, 0);
+  const questions = useQuestionCount(available);
   const unselectedNames = topics
     .filter((topic) => selection.unselectedByMode.includes(topic.slug))
     .map((topic) => topic.name[language]);
@@ -39,22 +44,36 @@ export function DashboardPage({ isGuest }: { isGuest: boolean }) {
         )}
       </AppHeader>
 
-      <main className="mx-auto flex w-full max-w-336 flex-1 flex-col gap-6 px-4 py-5 min-[600px]:px-6 min-[600px]:py-7 min-[1024px]:px-8 min-[1024px]:py-8">
-        <div className="empty:hidden">
-          <VerifiedBanner />
-        </div>
-
-        <div className="flex flex-col gap-3.5 min-[520px]:flex-row min-[520px]:items-end min-[520px]:justify-between">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <h1 className="text-3xl font-bold tracking-[-0.015em]">{t('dashboard.title')}</h1>
-            <p className="text-[15px] leading-5.5 text-muted">{t('dashboard.subtitle')}</p>
+      <main className="mx-auto flex w-full max-w-336 flex-1 flex-col gap-6 px-4 py-5 min-[600px]:px-6 min-[600px]:py-7 min-[1024px]:grid min-[1024px]:grid-cols-[minmax(0,1fr)_300px] min-[1024px]:content-start min-[1024px]:items-start min-[1024px]:px-8 min-[1024px]:py-8">
+        <div className="flex min-w-0 flex-col gap-6">
+          <div className="empty:hidden">
+            <VerifiedBanner />
           </div>
-          <ModeSwitch mode={selection.mode} onChange={selection.changeMode} />
+
+          <div className="flex flex-col gap-3.5 min-[520px]:flex-row min-[520px]:items-end min-[520px]:justify-between">
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <h1 className="text-3xl font-bold tracking-[-0.015em]">{t('dashboard.title')}</h1>
+              <p className="text-[15px] leading-5.5 text-muted">{t('dashboard.subtitle')}</p>
+            </div>
+            <ModeSwitch mode={selection.mode} onChange={selection.changeMode} />
+          </div>
+
+          {unselectedNames.length > 0 && (
+            <UnselectedNotice names={unselectedNames} onDismiss={selection.dismissNotice} />
+          )}
+
+          <TopicList state={state} selection={selection} onRetry={retry} />
         </div>
 
-        {unselectedNames.length > 0 && <UnselectedNotice names={unselectedNames} onDismiss={selection.dismissNotice} />}
-
-        <TopicList state={state} selection={selection} onRetry={retry} />
+        <SessionSetup
+          mode={selection.mode}
+          selectedTopics={selectedTopics}
+          count={questions.count}
+          available={available}
+          onCountChange={questions.setCount}
+          onRemove={selection.toggle}
+          onClearAll={selection.clear}
+        />
       </main>
 
       <AppFooter />
