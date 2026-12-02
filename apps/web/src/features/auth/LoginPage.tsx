@@ -9,15 +9,13 @@ import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey, type ClientErrorCode } from '../../i18n/errors.ts';
 import { useAuth } from './AuthContext.ts';
 import { AuthLayout } from './AuthLayout.tsx';
-import { ResendButton } from './ResendButton.tsx';
+import { linkClass } from './linkClass.ts';
+import { ResendNotice } from './ResendNotice.tsx';
 
 // What the screen says above the form.
 type Notice =
   | { kind: 'error'; code: ClientErrorCode }
-  // `resend`: what happened to the last "Resend email", null before the first one.
-  | { kind: 'unverified'; email: string; resend: 'sent' | ClientErrorCode | null };
-
-const linkClass = 'font-medium text-accent hover:underline';
+  | { kind: 'unverified'; email: string };
 
 export function LoginPage() {
   const { t } = useI18n();
@@ -44,7 +42,7 @@ export function LoginPage() {
     } catch (error) {
       const code = error instanceof ApiError ? error.code : 'unknown';
       if (code === 'email_not_verified') {
-        setNotice({ kind: 'unverified', email, resend: null });
+        setNotice({ kind: 'unverified', email });
       } else {
         // A badly written email is, for the person, the same as a wrong one.
         setNotice({ kind: 'error', code: code === 'validation_error' ? 'invalid_credentials' : code });
@@ -52,15 +50,6 @@ export function LoginPage() {
     } finally {
       setPending(false);
     }
-  }
-
-  function showResendResult(result: 'sent' | ClientErrorCode) {
-    setNotice((current) => (current?.kind === 'unverified' ? { ...current, resend: result } : current));
-  }
-
-  function unverifiedText(resend: 'sent' | ClientErrorCode | null) {
-    if (resend === null) return t('auth.login.emailNotVerified');
-    return resend === 'sent' ? t('auth.resend.confirmation') : t(errorKey(resend));
   }
 
   return (
@@ -71,20 +60,7 @@ export function LoginPage() {
       </div>
 
       {notice?.kind === 'error' && <Alert tone="error">{t(errorKey(notice.code))}</Alert>}
-      {notice?.kind === 'unverified' && (
-        <Alert
-          tone={notice.resend === 'sent' ? 'info' : 'error'}
-          action={
-            <ResendButton
-              email={notice.email}
-              onSent={() => showResendResult('sent')}
-              onFailed={showResendResult}
-            />
-          }
-        >
-          {unverifiedText(notice.resend)}
-        </Alert>
-      )}
+      {notice?.kind === 'unverified' && <ResendNotice email={notice.email} message={t('auth.login.emailNotVerified')} />}
 
       <form
         noValidate
