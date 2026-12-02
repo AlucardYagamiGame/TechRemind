@@ -19,22 +19,49 @@ const question = (id: string) => ({
   slug: id,
   topicSlug: 'javascript',
   mode: 'self_check',
-  prompt: { uk: id, en: id },
-  answer: { uk: id, en: id },
+  prompt: { uk: `Питання ${id}`, en: `Prompt ${id} about \`this\`` },
+  answer: { uk: `Відповідь ${id}`, en: `Answer ${id}` },
   explanation: null,
   status: 'new',
 });
 
 const queue = () => json(200, { questions: [question('one'), question('two')] });
 
-function stubBackend(session: () => Promise<Response> | Response = queue) {
+interface Backend {
+  user?: { email: string; role: string };
+  save?: () => Promise<Response> | Response;
+}
+
+function stubBackend(
+  session: () => Promise<Response> | Response = queue,
+  { user, save = () => json(200, {}) }: Backend = {},
+) {
+  const topic = user ? { ...javascript, reviewedCount: 0, readinessPercent: 0 } : javascript;
   const fetchMock = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>((path) => {
     if (path === '/api/sessions') return Promise.resolve(session());
-    if (path === '/api/topics') return Promise.resolve(json(200, { topics: [javascript] }));
-    return Promise.resolve(json(200, { user: null }));
+    if (path.startsWith('/api/progress/')) return Promise.resolve(save());
+    if (path === '/api/topics') return Promise.resolve(json(200, { topics: [topic] }));
+    return Promise.resolve(json(200, { user: user ?? null }));
   });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
+}
+
+const member = { email: 'a@b.co', role: 'user' };
+
+const savedRequests = (fetchMock: ReturnType<typeof stubBackend>) =>
+  fetchMock.mock.calls.filter(([path]) => path.startsWith('/api/progress/'));
+
+const questionHeading = (id: string) => screen.findByRole('heading', { level: 1, name: `Prompt ${id} about this` });
+
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+
+async function openSession(asUser = false) {
+  renderApp();
+  if (asUser) await screen.findByText('Reviewed 0 / 2');
+  await selectJavaScript();
+  startSession();
+  await questionHeading('one');
 }
 
 const renderApp = (path = '/') =>
@@ -141,6 +168,124 @@ describe('Session page', () => {
     stubBackend();
 
     renderApp('/session');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Interview Preparation' })).toBeInTheDocument();
+  });
+});
+
+describe('Self-Check', () => {
+  it('shows the Topic and the question, with code marked, but no answer or ratings', async () => {
+    stubBackend();
+    await openSession();
+
+    const heading = await questionHeading('one');
+    expect(heading).toHaveFocus();
+    expect(within(heading).getByText('this').tagName).toBe('CODE');
+    expect(screen.getByText('JavaScript Core')).toBeInTheDocument();
+    expect(screen.queryByText('Answer one')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Rate your answer' })).not.toBeInTheDocument();
+  });
+
+  it('reveals the reference answer and then offers the ratings', async () => {
+    stubBackend();
+    await openSession();
+
+    click('Show answer');
+
+    const answer = screen.getByRole('region', { name: 'Reference answer' });
+    expect(answer).toHaveTextContent('Answer one');
+    expect(answer).toHaveFocus();
+    const ratings = within(screen.getByRole('group', { name: 'Rate your answer' })).getAllByRole('button');
+    expect(ratings.map((button) => button.textContent)).toEqual(['Known', 'For Review', 'Unknown']);
+    expect(screen.queryByRole('button', { name: 'Show answer' })).not.toBeInTheDocument();
+  });
+
+  it('moves a Guest on at once and saves nothing', async () => {
+    const fetchMock = stubBackend();
+    await openSession();
+    click('Show answer');
+
+    click('Known');
+
+    expect(await questionHeading('two')).toHaveFocus();
+    expect(screen.getByText('Question 2 of 2')).toBeInTheDocument();
+    expect(screen.queryByText('Answer two')).not.toBeInTheDocument();
+    expect(savedRequests(fetchMock)).toHaveLength(0);
+  });
+
+  it('skips a question without saving', async () => {
+    const fetchMock = stubBackend(queue, { user: member });
+    await openSession(true);
+    click('Show answer');
+
+    click('Skip question');
+
+    expect(await questionHeading('two')).toBeInTheDocument();
+    expect(savedRequests(fetchMock)).toHaveLength(0);
+  });
+
+  it('saves the rating of a User and waits for it before moving on', async () => {
+    let finishSaving: (response: Response) => void = () => undefined;
+    const fetchMock = stubBackend(queue, {
+      user: member,
+      save: () => new Promise<Response>((resolve) => (finishSaving = resolve)),
+    });
+    await openSession(true);
+    click('Show answer');
+
+    click('For Review');
+
+    expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Known' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'For Review' })).toHaveAttribute('aria-pressed', 'true');
+    const [path, init] = savedRequests(fetchMock)[0] ?? [];
+    expect(path).toBe('/api/progress/one');
+    expect(JSON.parse(init?.body as string)).toEqual({ status: 'for_review' });
+
+    await act(async () => finishSaving(json(200, {})));
+
+    expect(await questionHeading('two')).toBeInTheDocument();
+  });
+
+  it('stays and explains when saving fails, then moves on', async () => {
+    stubBackend(queue, { user: member, save: () => json(500, { error: { code: 'internal_error', message: 'x' } }) });
+    await openSession(true);
+    click('Show answer');
+
+    click('Known');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('We couldn’t save your answer.');
+    expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Unknown' })).toBeDisabled();
+
+    click('Next question');
+
+    expect(await questionHeading('two')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('ignores a save that ends after its Session was finished', async () => {
+    let finishSaving: (response: Response) => void = () => undefined;
+    stubBackend(queue, { user: member, save: () => new Promise<Response>((resolve) => (finishSaving = resolve)) });
+    await openSession(true);
+    click('Show answer');
+    click('Known');
+    click('Finish');
+    await selectJavaScript();
+    startSession();
+    await questionHeading('one');
+
+    await act(async () => finishSaving(json(200, {})));
+
+    expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
+  });
+
+  it('leaves the Session after the last question', async () => {
+    stubBackend();
+    await openSession();
+
+    click('Skip question');
+    click('Skip question');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Interview Preparation' })).toBeInTheDocument();
   });
