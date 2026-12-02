@@ -1,4 +1,3 @@
-// GET /api/auth/me and POST /api/auth/logout, and the life of the login cookie (in-memory repositories).
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cookieFrom, createTestEnv, setCookieLine, sha256, tokenOfCookie } from '../test-support/auth-env.ts';
@@ -23,7 +22,7 @@ const password = 'correct horse';
 async function loggedIn(options: Parameters<typeof createTestEnv>[0] = {}) {
   const env = createTestEnv(options);
   await env.addUser({ email, password, verified: true });
-  // In production the Origin header is required.
+
   const headers: Record<string, string> = options.isProduction ? { Origin: 'https://app.test', Host: 'app.test' } : {};
   const response = await env.post('/api/auth/login', { email, password }, { headers });
   const cookie = cookieFrom(response, options.isProduction ? '__Host-auth' : 'auth') as string;
@@ -65,7 +64,6 @@ describe('GET /api/auth/me', () => {
 
   it('does not accept the development cookie name in production', async () => {
     const { env, cookie } = await loggedIn({ isProduction: true });
-    // In production the cookie is __Host-auth: the same value under the name `auth` is ignored.
     const response = await env.get('/api/auth/me', { cookie: `auth=${tokenOfCookie(cookie)}` });
     expect(response.body).toEqual({ user: null });
   });
@@ -75,7 +73,6 @@ describe('GET /api/auth/me', () => {
     advance(30 * DAY - 1);
     expect((await env.get('/api/auth/me', { cookie })).body.user).not.toBeNull();
 
-    // The expiry was moved by the request above (at most once per day); go beyond the new expiry.
     advance(30 * DAY + HOUR);
     const response = await env.get('/api/auth/me', { cookie });
     expect(response.body).toEqual({ user: null });

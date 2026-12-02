@@ -13,7 +13,6 @@ import { createVerificationService, dailyWindowMs, tokenRetentionMs } from './ve
 const HOUR = 60 * 60 * 1000;
 const baseUrl = 'https://techremind.example.com';
 
-// In-memory repository with the same behaviour as the SQL one (latest = no newer row of the same user).
 function createFakeRepository() {
   const rows = new Map<string, NewVerificationToken & { usedAt: Date | null }>();
   const repository: VerificationRepository = {
@@ -36,7 +35,6 @@ function createFakeRepository() {
     },
     claimToken(id, now) {
       const row = rows.get(id);
-      // Check and set in one synchronous step, like `update ... where used_at is null`.
       if (!row || row.usedAt !== null) return Promise.resolve(false);
       row.usedAt = now;
       return Promise.resolve(true);
@@ -118,7 +116,6 @@ describe('sendVerificationEmail', () => {
     expect(row?.createdAt).toEqual(now());
     expect(row?.expiresAt.toISOString()).toBe('2026-11-30T10:00:00.000Z');
     expect(row?.usedAt).toBeNull();
-    // The token itself is not in any stored value.
     expect(JSON.stringify([...rows.values()])).not.toContain('token-1');
 
     expect(sent).toHaveLength(1);
@@ -167,7 +164,6 @@ describe('sendVerificationEmail', () => {
     expect(error.status).toBe(502);
     expect(rows.size).toBe(1);
     expect(rows.has(hashToken('token-2'))).toBe(false);
-    // The failed row does not count as a sent email either.
     expect(await service.findValidToken('token-1')).toMatchObject({ userId: 'user-1' });
   });
 
@@ -206,7 +202,7 @@ describe('sendVerificationEmail', () => {
     await service.sendVerificationEmail({ ...input, userId: 'recent-user' });
     expect(rows.size).toBe(2);
 
-    advance(2000); // the first row is now older than 2 days
+    advance(2000);
     await service.sendVerificationEmail(input);
     expect([...rows.values()].map((row) => row.userId).sort()).toEqual(['recent-user', 'user-1']);
   });
@@ -264,10 +260,10 @@ describe('daily cap', () => {
       sendEmail: () => (fail ? Promise.reject(new AppError('email_send_failed', 'x')) : Promise.resolve()),
     });
     await service.sendVerificationEmail(input);
-    await service.claimToken(hashToken('token-1')); // used, but it was an email that was sent
+    await service.claimToken(hashToken('token-1'));
     fail = true;
-    await errorOf(service.sendVerificationEmail({ ...input, userId: 'user-2' })); // failed: row deleted
-    await expect(service.assertDailyLimitNotReached()).resolves.toBeUndefined(); // 1 of 2
+    await errorOf(service.sendVerificationEmail({ ...input, userId: 'user-2' }));
+    await expect(service.assertDailyLimitNotReached()).resolves.toBeUndefined();
     fail = false;
     await service.sendVerificationEmail({ ...input, userId: 'user-3' });
     expect((await errorOf(service.assertDailyLimitNotReached())).code).toBe('email_daily_limit_reached');
@@ -277,7 +273,7 @@ describe('daily cap', () => {
     const { service, advance } = setup({ dailyLimit: 2 });
     await fill(service, 2);
     expect((await errorOf(service.assertDailyLimitNotReached())).code).toBe('email_daily_limit_reached');
-    advance(dailyWindowMs); // exactly 24 hours: still counted (the safe side of the boundary)
+    advance(dailyWindowMs);
     expect((await errorOf(service.assertDailyLimitNotReached())).code).toBe('email_daily_limit_reached');
     advance(1);
     await expect(service.assertDailyLimitNotReached()).resolves.toBeUndefined();
@@ -378,7 +374,7 @@ describe('cleanupOldTokens', () => {
     await service.sendVerificationEmail({ ...input, userId: 'a' });
     advance(tokenRetentionMs);
     await service.sendVerificationEmail({ ...input, userId: 'b' });
-    expect(rows.size).toBe(2); // exactly 2 days old: kept
+    expect(rows.size).toBe(2);
     advance(1);
     await service.cleanupOldTokens();
     expect([...rows.values()].map((row) => row.userId)).toEqual(['b']);

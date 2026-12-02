@@ -1,4 +1,7 @@
-// Functions that call the backend live here. Add new API calls next to this one.
+import type { MeResponse, UserResponse } from '../../api/src/auth/router.ts';
+import type { LoginInput, RegisterInput, ResendVerificationInput, VerifyEmailInput } from '../../api/src/auth/schemas.ts';
+import type { ErrorBody, ErrorFields } from '../../api/src/http/errors.ts';
+import type { ClientErrorCode } from './i18n/errors.ts';
 
 export interface VersionInfo {
   name: string;
@@ -6,7 +9,6 @@ export interface VersionInfo {
 }
 
 export async function fetchVersion(signal?: AbortSignal): Promise<VersionInfo> {
-  // A relative URL: in development Vite forwards /api/* to the Express server.
   const response = await fetch('/api/version', { signal });
 
   if (!response.ok) {
@@ -14,4 +16,78 @@ export async function fetchVersion(signal?: AbortSignal): Promise<VersionInfo> {
   }
 
   return (await response.json()) as VersionInfo;
+}
+
+export class ApiError extends Error {
+  readonly code: ClientErrorCode;
+  readonly status: number;
+  readonly fields: ErrorFields | undefined;
+  readonly retryAfterSeconds: number | undefined;
+
+  constructor(code: ClientErrorCode, status: number, details: { fields?: ErrorFields; retryAfterSeconds?: number } = {}) {
+    super(code);
+    this.name = 'ApiError';
+    this.code = code;
+    this.status = status;
+    this.fields = details.fields;
+    this.retryAfterSeconds = details.retryAfterSeconds;
+  }
+}
+
+async function toApiError(response: Response): Promise<ApiError> {
+  const body = (await response.json().catch(() => null)) as Partial<ErrorBody> | null;
+  const retryAfter = Number(response.headers.get('Retry-After'));
+
+  return new ApiError(body?.error?.code ?? 'unknown', response.status, {
+    fields: body?.error?.fields,
+    retryAfterSeconds: retryAfter > 0 ? retryAfter : undefined,
+  });
+}
+
+async function request(path: string, init: RequestInit): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(path, init);
+  } catch {
+    throw new ApiError('network_error', 0);
+  }
+
+  if (!response.ok) throw await toApiError(response);
+  return response;
+}
+
+function post(path: string, body: unknown): Promise<Response> {
+  return request(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+async function readJson<T>(response: Response): Promise<T> {
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new ApiError('unknown', response.status);
+  }
+}
+
+export async function fetchMe(signal?: AbortSignal): Promise<MeResponse> {
+  return readJson(await request('/api/auth/me', { signal }));
+}
+
+export async function login(input: LoginInput): Promise<UserResponse> {
+  return readJson(await post('/api/auth/login', input));
+}
+
+export async function register(input: RegisterInput): Promise<void> {
+  await post('/api/auth/register', input);
+}
+
+export async function verifyEmail(token: VerifyEmailInput['token']): Promise<UserResponse> {
+  return readJson(await post('/api/auth/verify-email', { token }));
+}
+
+export async function resendVerification(input: ResendVerificationInput): Promise<void> {
+  await post('/api/auth/resend-verification', input);
 }

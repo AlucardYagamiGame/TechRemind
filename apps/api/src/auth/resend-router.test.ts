@@ -1,4 +1,3 @@
-// POST /api/auth/resend-verification with in-memory repositories and a fake email sender.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rateLimits } from '../config/rate-limits.ts';
 import { createTestEnv, ipA, ipB, type StoredToken } from '../test-support/auth-env.ts';
@@ -207,7 +206,6 @@ describe('POST /api/auth/resend-verification: limits (shared with register)', ()
     expect((await env.post(path, { email: unverified, language: 'en' })).status).toBe(204);
     expect((await env.post(path, { email: unverified, language: 'en' })).status).toBe(429);
     expect((await env.post(path, { email: unverified, language: 'en' })).status).toBe(429);
-    // 1 counted so far for this IP: 4 more emails are allowed, then the per-IP limit refuses.
     for (const email of ['a@example.com', verified, 'b@example.com', 'c@example.com']) {
       expect((await env.post(path, { email, language: 'en' })).status).toBe(204);
     }
@@ -218,12 +216,10 @@ describe('POST /api/auth/resend-verification: limits (shared with register)', ()
     const env = await setup({ limits: rateLimits });
     env.emailSending.fail = true;
     expect((await env.post(path, { email: unverified, language: 'en' })).status).toBe(502);
-    // No waiting: the 60-second limit would refuse this if the failed request was counted.
     expect((await env.post(path, { email: unverified, language: 'en' })).status).toBe(502);
     env.emailSending.fail = false;
     expect((await env.post(path, { email: unverified, language: 'en' })).status).toBe(204);
     expect(env.sentEmails).toHaveLength(1);
-    // The success is counted.
     expect((await env.post(path, { email: unverified, language: 'en' })).status).toBe(429);
   });
 

@@ -4,7 +4,6 @@ import { generalRateLimit, rateLimits, verificationLinkTtlHours } from './rate-l
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 
-// The values come from docs/requirements.md (Story 5); a change here must be a deliberate decision.
 describe('rate-limits', () => {
   it('has the login limits', () => {
     expect(rateLimits.loginFailed).toEqual({ limit: 5, windowMs: 15 * MINUTE });

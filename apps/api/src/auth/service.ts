@@ -1,5 +1,3 @@
-// Use cases of accounts and login sessions, without HTTP: register, resend, verify, login, logout, session lookup.
-// The router (auth/router.ts) calls these functions; the repositories are the only code with SQL.
 import { isSessionExpired, sessionExpiresAt, shouldExtendSession } from '../domain/auth-session.ts';
 import { normalizeEmail } from '../domain/email.ts';
 import type { Language } from '../email/templates.ts';
@@ -9,7 +7,6 @@ import type { AuthRepository } from './repository.ts';
 import { generateToken, hashToken } from './token.ts';
 import type { VerificationService } from './verification-service.ts';
 
-// What the API shows about the logged-in User (never the password hash).
 export interface PublicUser {
   email: string;
   role: 'user' | 'admin';
@@ -23,7 +20,6 @@ export interface PasswordHasher {
 export interface AuthServiceOptions {
   repository: AuthRepository;
   verification: VerificationService;
-  // Parameters so tests are deterministic and fast.
   passwords?: PasswordHasher;
   now?: () => Date;
   newToken?: () => string;
@@ -41,15 +37,11 @@ export function createAuthService(options: AuthServiceOptions) {
   const now = options.now ?? (() => new Date());
   const newToken = options.newToken ?? generateToken;
 
-  // Used for an unknown email, so the answer takes as long as for a known one (no way to list the emails by timing).
-  // Started right away, so even the first login attempt does not pay for it.
   const dummyHash = passwords.hash('dummy password for emails that do not exist');
   dummyHash.catch(() => undefined);
 
   const emailTaken = () => new AppError('email_taken', 'This email is already registered');
 
-  // Register: no cookie and no login. The cap is checked FIRST, before any account lookup, so the answer
-  // is the same for every address and nothing is changed when it is reached.
   async function register(input: { email: string; password: string; language: Language }): Promise<void> {
     await verification.assertDailyLimitNotReached();
 
@@ -59,7 +51,6 @@ export function createAuthService(options: AuthServiceOptions) {
     const passwordHash = await passwords.hash(input.password);
     let userId: string;
     if (existing) {
-      // An Unverified account: the new password replaces the old one (the one who registered first is not trusted).
       if (!(await repository.replacePasswordOfUnverified(existing.id, passwordHash))) throw emailTaken();
       userId = existing.id;
     } else {
@@ -67,7 +58,6 @@ export function createAuthService(options: AuthServiceOptions) {
       if (created) {
         userId = created.id;
       } else {
-        // A parallel request created the same email just now: treat it as the "existing" case.
         const raced = await repository.findUserByEmail(input.email);
         if (!raced || raced.emailVerifiedAt) throw emailTaken();
         if (!(await repository.replacePasswordOfUnverified(raced.id, passwordHash))) throw emailTaken();
@@ -78,7 +68,6 @@ export function createAuthService(options: AuthServiceOptions) {
     await verification.sendVerificationEmail({ userId, email: input.email, language: input.language });
   }
 
-  // Resend: an unknown or a verified email changes nothing and sends nothing (the router answers the same).
   async function resendVerification(input: { email: string; language: Language }): Promise<void> {
     await verification.assertDailyLimitNotReached();
 
@@ -93,8 +82,6 @@ export function createAuthService(options: AuthServiceOptions) {
     return token;
   }
 
-  // Verify the email: the link must be valid; then, in ONE transaction, it is used up, the account becomes
-  // verified and a login session is created. Any invalid link: 400 invalid_or_expired_link, nothing changed.
   async function verifyEmail(token: string): Promise<{ user: PublicUser; sessionToken: string }> {
     const valid = await verification.findValidToken(token);
 
@@ -108,8 +95,6 @@ export function createAuthService(options: AuthServiceOptions) {
     return { user: toPublicUser(user), sessionToken };
   }
 
-  // Login: the password is checked BEFORE the verified check, so only the right password reveals
-  // that an account exists and is unverified. The router marks both errors as failed attempts for the limiters.
   async function login(input: { email: string; password: string }): Promise<{ user: PublicUser; sessionToken: string }> {
     const user = await repository.findUserByEmail(normalizeEmail(input.email));
     const passwordOk = await passwords.verify(user ? user.passwordHash : await dummyHash, input.password);
@@ -123,8 +108,6 @@ export function createAuthService(options: AuthServiceOptions) {
     await repository.deleteSession(hashToken(sessionToken));
   }
 
-  // The User of a login cookie, or undefined (Guest): unknown or expired session (an expired row is deleted).
-  // `extended` = the expiry was moved (at most once per day): the router sends the cookie again with a new lifetime.
   async function findSessionUser(sessionToken: string): Promise<{ user: PublicUser; extended: boolean } | undefined> {
     const session = await repository.findSession(hashToken(sessionToken));
     if (!session) return undefined;
@@ -139,7 +122,6 @@ export function createAuthService(options: AuthServiceOptions) {
     return { user: toPublicUser(session.user), extended };
   }
 
-  // Housekeeping on server start: expired login sessions are not used again, so they are deleted.
   async function cleanupExpiredSessions(): Promise<void> {
     await repository.deleteExpiredSessions(now());
   }

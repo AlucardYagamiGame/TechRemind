@@ -1,5 +1,4 @@
 {
-  // Used by `npm run typecheck`, ESLint and your editor. Covers source and test files.
   "compilerOptions": {
     "target": "es2023",
     "lib": ["ES2023"],
@@ -10,9 +9,6 @@
     "skipLibCheck": true,
     "noEmit": true,
 
-    // Node.js runs .ts files directly in development, so imports use the .ts
-    // extension (for example `import { app } from './server.ts'`).
-    // `tsc` rewrites them to .js when building.
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
     "verbatimModuleSyntax": true,

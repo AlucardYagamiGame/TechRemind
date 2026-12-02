@@ -1,5 +1,3 @@
-// Drizzle tables. This file imports nothing from the project, so drizzle-kit can load it.
-// Table names are plural snake_case; the column keys are camelCase (see docs/architecture/data-model.md).
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -21,7 +19,6 @@ export const users = pgTable(
     email: text('email').notNull(),
     passwordHash: text('password_hash').notNull(),
     role: text('role').notNull().default('user'),
-    // Empty = Unverified account. Set once, when a Verification link is used (or by the seed); never cleared.
     emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -32,7 +29,6 @@ export const users = pgTable(
   ],
 );
 
-// Login sessions (not training Sessions). `id` is the SHA-256 hex hash of the session token.
 export const authSessions = pgTable(
   'auth_sessions',
   {
@@ -49,7 +45,6 @@ export const authSessions = pgTable(
   ],
 );
 
-// One row per email that contains a Verification link. `id` is the SHA-256 hex hash of the token (the token is only in the email).
 export const emailVerificationTokens = pgTable(
   'email_verification_tokens',
   {
@@ -78,7 +73,6 @@ export const topics = pgTable(
     descriptionEn: text('description_en').notNull().default(''),
     quizEnabled: boolean('quiz_enabled').notNull().default(false),
     sortOrder: integer('sort_order').notNull(),
-    // Set by the seed when the Topic is missing from seed.json; public queries filter `retiredAt is null`.
     retiredAt: timestamp('retired_at', { withTimezone: true }),
   },
   (table) => [uniqueIndex('topics_slug_unique').on(table.slug)],
@@ -99,7 +93,6 @@ export const questions = pgTable(
     explanationUk: text('explanation_uk'),
     explanationEn: text('explanation_en'),
     sortOrder: integer('sort_order').notNull(),
-    // Set by the seed when the Question is missing from seed.json; progress rows are kept.
     retiredAt: timestamp('retired_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -129,14 +122,12 @@ export const quizOptions = pgTable(
   },
   (table) => [
     index('quiz_options_question_id_idx').on(table.questionId),
-    // At most one correct option per Question.
     uniqueIndex('quiz_options_one_correct_per_question')
       .on(table.questionId)
       .where(sql`${table.isCorrect}`),
   ],
 );
 
-// `New` = no row, `Skipped` is never saved.
 export const questionProgress = pgTable(
   'question_progress',
   {

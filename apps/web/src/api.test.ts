@@ -1,0 +1,53 @@
+import { describe, expect, it, vi } from 'vitest';
+import { ApiError, login, resendVerification } from './api.ts';
+
+const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
+
+const stubFetch = (response: Response) => {
+  const fetchMock = vi.fn().mockResolvedValue(response);
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+};
+
+const credentials = { email: 'a@b.co', password: 'secret123' };
+
+describe('api', () => {
+  it('sends JSON and returns the answer', async () => {
+    const fetchMock = stubFetch(json(200, { user: { email: 'a@b.co', role: 'user' } }));
+
+    await expect(login(credentials)).resolves.toEqual({ user: { email: 'a@b.co', role: 'user' } });
+    expect(fetchMock).toHaveBeenCalledWith('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credentials),
+    });
+  });
+
+  it('turns an error answer into an ApiError with the code and Retry-After', async () => {
+    stubFetch(json(429, { error: { code: 'too_many_attempts', message: 'x' } }, { 'Retry-After': '120' }));
+
+    const error = await login(credentials).catch((thrown: unknown) => thrown);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ code: 'too_many_attempts', status: 429, retryAfterSeconds: 120 });
+  });
+
+  it('uses "unknown" for an answer that is not from the API', async () => {
+    stubFetch(new Response('<html>Bad gateway</html>', { status: 502 }));
+
+    await expect(login(credentials)).rejects.toMatchObject({ code: 'unknown', status: 502 });
+  });
+
+  it('uses "network_error" when the server cannot be reached', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+
+    await expect(login(credentials)).rejects.toMatchObject({ code: 'network_error', status: 0 });
+  });
+
+  it('accepts an empty 204 answer', async () => {
+    stubFetch(new Response(null, { status: 204 }));
+
+    await expect(resendVerification({ email: 'a@b.co', language: 'uk' })).resolves.toBeUndefined();
+  });
+});

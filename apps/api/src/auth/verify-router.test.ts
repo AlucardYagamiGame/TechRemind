@@ -1,4 +1,3 @@
-// POST /api/auth/verify-email with in-memory repositories and a fake email sender.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rateLimits } from '../config/rate-limits.ts';
 import {
@@ -30,7 +29,6 @@ const path = '/api/auth/verify-email';
 const email = 'new.user@example.com';
 const password = 'correct horse';
 
-// Registers an Unverified account and returns the token of the email that was "sent".
 async function register(env: ReturnType<typeof createTestEnv>) {
   const response = await env.post('/api/auth/register', { email, password, language: 'en' });
   expect(response.status).toBe(201);
@@ -254,13 +252,11 @@ describe('POST /api/auth/verify-email: the login counters (real limits)', () => 
     const token = await register(env);
     advance(61 * SECOND);
 
-    // 4 failed attempts from the IP that will verify: only 1 attempt would be left.
     for (let attempt = 0; attempt < 4; attempt += 1) {
       expect((await env.post('/api/auth/login', wrong, { ip: ipA })).status).toBe(401);
     }
     expect((await env.post(path, { token }, { ip: ipA })).status).toBe(200);
 
-    // Reset: 5 more failures are allowed, the 6th is refused.
     for (let attempt = 0; attempt < 5; attempt += 1) {
       expect((await env.post('/api/auth/login', wrong, { ip: ipA })).status).toBe(401);
     }
@@ -277,7 +273,6 @@ describe('POST /api/auth/verify-email: the login counters (real limits)', () => 
     }
     expect((await env.post(path, { token }, { ip: ipA })).status).toBe(200);
 
-    // ipB still has 1 attempt left: the 5th fails with 401, the 6th is refused.
     expect((await env.post('/api/auth/login', wrong, { ip: ipB })).status).toBe(401);
     expect((await env.post('/api/auth/login', wrong, { ip: ipB })).status).toBe(429);
   });

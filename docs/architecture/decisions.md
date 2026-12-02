@@ -19,6 +19,41 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-02 — The PR description is written once, the title is only checked
+
+- **Context:** The workflow replaced an invalid title with the first commit message and rewrote its block of the description on every edit and push, so edits made by hand were lost, and the block was only a list of commit subjects.
+- **Decision:** `.github/workflows/pr.yml` writes into the description only when the PR is opened and only into empty sections: Summary from the decision log entries added by the branch, Changes from commit subjects and bodies grouped by scope. The title is checked and never changed. No AI. This replaces "2026-11-27 — PR title and description are generated".
+- **Alternatives:** An AI in the workflow — the owner does not want it in the repository. No automatic text at all — the owner wants a description without typing it.
+- **Consequences:** The description is as good as the commit bodies and the decision entries. Commits pushed after the opening are not added to it. The job keeps the name `title-and-description`.
+
+### 2026-12-02 — Auth screens: what is shown when something fails on the way
+
+- **Context:** The plan of 2026-11-29 showed "This link no longer works" for a network error on `/verify-email`, and the "Check your email" block after a failed registration email. Both texts would be untrue.
+- **Decision:** On `/verify-email` only a link that cannot be used shows "This link no longer works"; no connection, a server error or a rate limit shows its own message and "Try again" with the same token. After `502 email_send_failed` on `/register` the form stays with the error and the Resend button; the "Check your email" block is not shown.
+- **Alternatives:** Keep the earlier plan — fewer states, but a person may order a new email although the link is fine, or look for an email that was never sent.
+- **Consequences:** One more state on the verify page, which the design does not have. The token stays in memory until the page is left.
+
+### 2026-12-02 — Frontend folders: by feature, with three rules
+
+- **Context:** "Folders by feature" was decided on 2026-11-29 without rules for where a file goes. The owner asked for a structure that can be explained and checked.
+- **Decision:** Keep folders by feature and add three rules: (1) code needed by one feature lives in that feature's folder; (2) code needed by two or more features moves to `components/`, `hooks/` or `lib/`; (3) imports go one way: shared folders never import from `features/`, and a feature never imports from another feature. ESLint checks rule 3. The Resend button therefore lives in `features/auth/` (this replaces "shared from the start" in [frontend.md](frontend.md)).
+- **Alternatives:** Folders by the role of a file (`pages/`, `components/`, `hooks/`) — easier at first, but `components/` grows into a mix of everything, and more features are planned in `docs/features/`. Atomic Design — made for design systems with many component variants; the owner may try it later as an exercise. BEM — a naming method for CSS classes, of little use with Tailwind utility classes.
+- **Consequences:** A new feature folder must be added to the `features` list in `apps/web/eslint.config.js`. Still open: (a) the Auth context and the Session context are planned inside their features, but other features need them, so by rules 2 and 3 they must move to a shared place (decide when the Auth context is written); (b) `PasswordField` and `TextField` are in `components/` although only the auth screens use them so far (generic form parts without feature knowledge).
+
+### 2026-12-02 — Web tooling for the auth screens: Vite proxy and type-only imports
+
+- **Context:** The string form of the Vite proxy sets `changeOrigin: true`, which rewrites the `Host` header, so the API Origin check would refuse every POST, PUT and DELETE in development with 403 `forbidden_origin`. "Types are shared with `import type`" (2026-11-29) said ESLint should enforce it.
+- **Decision:** The proxy uses the object form with `changeOrigin: false`. ESLint forbids value imports from `apps/api` in `apps/web` and allows `import type`. The web type check resolves the types of `router.ts` and `schemas.ts` directly, so no separate type file is added in the API.
+- **Alternatives:** Allowing the Vite origin in the API Origin check — weakens a security check for a development problem. An `auth/api-types.ts` file in the API — not needed.
+- **Consequences:** The proxy fix is not yet proven with running servers; an end-to-end test is planned.
+
+### 2026-12-01 — The design source is the exported design folder
+
+- **Context:** `docs/design.md` was a draft with colours estimated by eye, and it differs from the real design (for example the main button is blue, not green).
+- **Decision:** Screens, colours, sizes and texts are taken from the exported design (`*.dc.html` files in the folder `TechRemind — Topics Dashboard-project` next to the repository). `docs/design.md` is not used. Where the design differs from the documents, the documents are adapted after the owner confirms each case.
+- **Alternatives:** Keeping `docs/design.md` as the source — it would have to be kept in step with the design by hand.
+- **Consequences:** The design is not in the repository, so it is not versioned and CI and other people cannot see it. Still open: the Difficulty Preset values (the design differs from the glossary), the app navigation, and the screens of features that are not in the MVP (History, Analytics).
+
 ### 2026-11-29 — Review of the email verification backend: log sanitization, strict NODE_ENV, 413, limiter counting
 
 - **Context:** The reviewer found that the error log could contain secrets (drizzle-orm's `DrizzleQueryError` puts the SQL and the query parameters, for example a password hash, a token hash or an email, into its message and stack), that a mistyped `NODE_ENV` would silently switch off the production rules, that an oversized body gave 400 instead of 413, and that a failed send used up the email limits so the User could not click "Resend email" at once. The owner approved the changes below.

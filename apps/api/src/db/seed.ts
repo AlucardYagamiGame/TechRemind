@@ -1,4 +1,3 @@
-// Loads data/seed.json into the database. Runs on every server start and is idempotent.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
@@ -20,7 +19,6 @@ import {
   type SeedFile,
 } from './seed-data.ts';
 
-// data/seed.json at the repository root; the relative URL works from src/db and dist/db.
 const seedPath = fileURLToPath(new URL('../../../../data/seed.json', import.meta.url));
 
 export function readSeedFile(): SeedFile {
@@ -32,7 +30,6 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
   const { accounts, warnings } = resolveSeedAccounts(config.seedUser, config.seedAdmin);
   for (const warning of warnings) console.warn(`Seed: ${warning}`);
 
-  // Hash passwords before the transaction (it is slow) and only for accounts that do not exist yet.
   const newAccounts: { account: SeedAccount; passwordHash: string }[] = [];
   const existingAccounts: { email: string; emailVerifiedAt: Date | null }[] = [];
   for (const account of accounts) {
@@ -48,10 +45,8 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
   }
 
   await db.transaction(async (tx) => {
-    // Retire / bring back (decided before the upserts, from the rows as they are now).
     const existingTopics = await tx.select({ slug: topics.slug, retiredAt: topics.retiredAt }).from(topics);
     const topicPlan = planRetirement(existingTopics, seed.topics.map((topic) => topic.slug));
-    // Only seeded public questions: public, no owner, with a slug (user-submitted ones are never retired here).
     const existingQuestions = await tx
       .select({ slug: questions.slug, retiredAt: questions.retiredAt })
       .from(questions)
@@ -61,7 +56,6 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
       seed.questions.map((question) => question.slug),
     );
 
-    // Topics: matched by slug.
     const topicRows = toTopicRows(seed);
     const savedTopics =
       topicRows.length === 0
@@ -89,7 +83,6 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
     }
     const topicIdBySlug = new Map(savedTopics.map((topic) => [topic.slug, topic.id]));
 
-    // Questions: matched by slug. Questions missing from the file are retired above, never deleted.
     const questionRows = seed.questions.map((question, index) =>
       toQuestionRow(question, topicIdBySlug.get(question.topicSlug) as string, index),
     );
@@ -121,7 +114,6 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
     }
     const questionIdBySlug = new Map(savedQuestions.map((question) => [question.slug as string, question.id]));
 
-    // Quiz options: replaced for every seeded question (nothing references an option, progress is safe).
     if (savedQuestions.length > 0) {
       await tx.delete(quizOptions).where(inArray(quizOptions.questionId, [...questionIdBySlug.values()]));
       const optionRows = seed.questions.flatMap((question) =>
@@ -130,8 +122,6 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
       if (optionRows.length > 0) await tx.insert(quizOptions).values(optionRows);
     }
 
-    // Accounts: created only when missing, already verified (seeded accounts are never Unverified accounts).
-    // An existing seeded account that is still unverified gets emailVerifiedAt = now; role and password are never touched.
     const toVerify = emailsToMarkVerified(accounts, existingAccounts);
     if (toVerify.length > 0) {
       await tx
@@ -139,7 +129,6 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
         .set({ emailVerifiedAt: now })
         .where(and(inArray(users.email, toVerify), isNull(users.emailVerifiedAt)));
     }
-    // The demo progress is applied once, at test user creation.
     for (const { account, passwordHash } of newAccounts) {
       const [created] = await tx
         .insert(users)
