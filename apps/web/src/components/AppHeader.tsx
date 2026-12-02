@@ -3,7 +3,12 @@ import { useI18n } from '../hooks/useI18n.ts';
 import { LogoIcon } from './icons.tsx';
 import { LanguageToggle } from './LanguageToggle.tsx';
 
-export function AppHeader({ children }: { children?: ReactNode }) {
+interface AppHeaderProps {
+  children?: ReactNode;
+  hideLanguageOnSmall?: boolean;
+}
+
+export function AppHeader({ children, hideLanguageOnSmall = false }: AppHeaderProps) {
   const { t } = useI18n();
 
   return (
@@ -14,7 +19,9 @@ export function AppHeader({ children }: { children?: ReactNode }) {
         </div>
         <span className="text-[19px] font-bold tracking-[-0.01em]">{t('app.name')}</span>
       </div>
-      <LanguageToggle />
+      <div className={hideLanguageOnSmall ? 'hidden min-[600px]:block' : undefined}>
+        <LanguageToggle />
+      </div>
       {children}
     </header>
   );

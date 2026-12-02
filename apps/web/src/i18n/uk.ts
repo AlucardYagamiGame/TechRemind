@@ -7,6 +7,16 @@ export const uk: Record<MessageKey, string> = {
   'language.label': 'Мова інтерфейсу',
   'language.uk': 'UK',
   'language.en': 'EN',
+  'language.name.uk': 'Українська',
+  'language.name.en': 'English',
+
+  'account.menu': 'Меню акаунта',
+  'account.menuLabel': 'Акаунт і навігація',
+  'account.subtitle': 'Акаунт TechRemind',
+  'account.admin': 'Admin',
+  'account.nav': 'Головна навігація',
+  'account.dashboard': 'Dashboard',
+  'account.language': 'Мова',
 
   'time.seconds': '{seconds} с',
 

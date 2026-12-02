@@ -3,7 +3,7 @@ import type { Language } from '../lib/language.ts';
 
 const languages: Language[] = ['uk', 'en'];
 
-export function LanguageToggle() {
+export function LanguageToggle({ fullNames = false }: { fullNames?: boolean }) {
   const { t, language, setLanguage } = useI18n();
 
   return (
@@ -14,11 +14,11 @@ export function LanguageToggle() {
           type="button"
           aria-pressed={option === language}
           onClick={() => setLanguage(option)}
-          className={`min-h-9 min-w-10 cursor-pointer rounded-[7px] text-[13px] font-semibold ${
+          className={`cursor-pointer rounded-[7px] font-semibold ${fullNames ? 'min-h-10 flex-1 text-sm' : 'min-h-9 min-w-10 text-[13px]'} ${
             option === language ? 'bg-raised text-ink' : 'text-muted'
           }`}
         >
-          {t(`language.${option}`)}
+          {t(fullNames ? `language.name.${option}` : `language.${option}`)}
         </button>
       ))}
     </div>
