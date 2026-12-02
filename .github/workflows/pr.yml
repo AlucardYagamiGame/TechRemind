@@ -17,73 +17,101 @@ jobs:
           script: |
             const VALID_TITLE =
               /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\((web|api|e2e|docs|db|deps|release)\))?!?: .{1,72}$/;
-            const START = '<!-- auto:start -->';
-            const END = '<!-- auto:end -->';
+            const DECISIONS = 'docs/architecture/decisions.md';
+            const AREAS = ['web', 'api', 'db', 'e2e', 'docs', 'deps', 'other'];
 
-            const pullNumber = context.payload.pull_request.number;
-            const params = { ...context.repo, pull_number: pullNumber, per_page: 100 };
+            const pull_number = context.payload.pull_request.number;
+            const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number });
 
-            // Read the current PR, not the one from the event:
-            // you may have edited it since.
-            const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: pullNumber });
-            const commits = await github.paginate(github.rest.pulls.listCommits, params);
-            const subjects = commits.map((c) => c.commit.message.split('\n')[0]);
+            const normalize = (text) => (text ?? '').replace(/\r\n/g, '\n');
 
-            // 1. Title
-            let title = pr.title;
-            if (!VALID_TITLE.test(title)) {
-              const today = new Date().toISOString().slice(0, 10);
-              const [type, ...rest] = pr.head.ref.split('/');
-              const fromBranch = `${type}: ${rest.join(' ').replace(/-/g, ' ')}`;
-
-              if (pr.head.ref === 'develop' && pr.base.ref === 'master') {
-                title = `chore(release): ${today}`;
-              } else if (subjects.some((s) => VALID_TITLE.test(s))) {
-                title = subjects.find((s) => VALID_TITLE.test(s));
-              } else if (rest.length && VALID_TITLE.test(fromBranch)) {
-                title = fromBranch;
+            const decisionEntries = async (ref) => {
+              try {
+                const { data } = await github.rest.repos.getContent({ ...context.repo, path: DECISIONS, ref });
+                const text = normalize(Buffer.from(data.content, 'base64').toString('utf8'));
+                const log = text.split('\n## Decision log\n')[1] ?? '';
+                return log
+                  .split(/^### /m)
+                  .slice(1)
+                  .map((entry) => {
+                    const [heading, ...lines] = entry.split('\n');
+                    const field = (name) => {
+                      const prefix = `- **${name}:** `;
+                      return lines.find((line) => line.startsWith(prefix))?.slice(prefix.length) ?? '';
+                    };
+                    return { heading: heading.trim(), why: field('Context'), what: field('Decision') };
+                  });
+              } catch (error) {
+                if (error.status === 404) return [];
+                throw error;
               }
+            };
+
+            const summaryFromDecisions = async () => {
+              const known = new Set((await decisionEntries(pr.base.sha)).map((entry) => entry.heading));
+              return (await decisionEntries(pr.head.sha))
+                .filter((entry) => !known.has(entry.heading) && (entry.why || entry.what))
+                .map(({ heading, why, what }) =>
+                  [`**${heading.replace(/^\d{4}-\d{2}-\d{2} — /, '')}**`, `- Why: ${why}`, `- What: ${what}`].join('\n'),
+                )
+                .join('\n\n');
+            };
+
+            const changesFromCommits = async () => {
+              const commits = await github.paginate(github.rest.pulls.listCommits, {
+                ...context.repo,
+                pull_number,
+                per_page: 100,
+              });
+              const groups = new Map();
+              for (const { commit, parents } of commits) {
+                if (parents.length > 1) continue;
+                const [subject, ...rest] = normalize(commit.message).split('\n');
+                const [, type, scope, text] = subject.match(/^(\w+)(?:\(([\w-]+)\))?!?: (.+)$/) ?? [];
+                const area = AREAS.includes(scope) ? scope : type === 'docs' ? 'docs' : 'other';
+                const details = rest
+                  .filter((line) => line.trim() && !/^(co-authored-by|signed-off-by):/i.test(line))
+                  .map((line) => `  ${line}`);
+                groups.set(area, [...(groups.get(area) ?? []), [`- ${text ?? subject}`, ...details].join('\n')]);
+              }
+              return AREAS.filter((area) => groups.has(area))
+                .map((area) => [`**${area}**`, ...groups.get(area)].join('\n'))
+                .join('\n\n');
+            };
+
+            const describe = async () => {
+              const sections = {
+                '## Summary': await summaryFromDecisions(),
+                '## Changes': await changesFromCommits(),
+              };
+              const current = normalize(pr.body);
+              const next = (current.trim() ? current : '## Summary\n\n## Changes\n')
+                .split(/^(?=## )/m)
+                .map((part) => {
+                  const [heading, ...rest] = part.split('\n');
+                  const text = sections[heading.trim()];
+                  const written = rest
+                    .join('\n')
+                    .replace(/<!--[\s\S]*?-->/g, '')
+                    .replace(/^\s*-\s*$/gm, '')
+                    .trim();
+                  return text && !written ? `${heading}\n\n${text}\n\n` : part;
+                })
+                .join('');
+              if (next !== current) {
+                await github.rest.pulls.update({ ...context.repo, pull_number, body: next });
+              }
+            };
+
+            if (context.payload.action === 'opened') {
+              await describe();
             }
 
-            // 2. Description: only the list of commits.
-            // The changed files are already shown on the "Files changed" tab.
-            const block = [
-              START,
-              '**Commits**',
-              '',
-              ...subjects.map((s) => `- ${s}`),
-              END,
-            ].join('\n');
-
-            let body = (pr.body ?? '').replace(/\r\n/g, '\n');
-
-            if (body.includes(START) && body.includes(END)) {
-              // Later runs: replace the old block.
-              const from = body.indexOf(START);
-              const to = body.indexOf(END) + END.length;
-              body = body.slice(0, from) + block + body.slice(to);
-            } else if (body.includes('## Changes')) {
-              // First run on the template: put the block under "## Changes"
-              // instead of the empty "-" placeholder.
-              body = body.replace(
-                /## Changes\n(\n<!--[\s\S]*?-->\n)?(\n-\n)?/,
-                (_match, comment = '') => `## Changes\n${comment}\n${block}\n`,
-              );
-            } else {
-              // No template (e.g. PR opened from the command line).
-              body = `${body.trim()}\n\n## Changes\n\n${block}\n`.trimStart();
-            }
-
-            if (title !== pr.title || body !== (pr.body ?? '').replace(/\r\n/g, '\n')) {
-              await github.rest.pulls.update({ ...context.repo, pull_number: pullNumber, title, body });
-            }
-
-            // 3. Check the final title
-            if (VALID_TITLE.test(title)) {
-              core.info(`PR title: ${title}`);
+            if (VALID_TITLE.test(pr.title)) {
+              core.info(`PR title: ${pr.title}`);
             } else {
               core.setFailed(
-                `PR title does not follow Conventional Commits: ${title}\n` +
+                `PR title does not follow Conventional Commits: ${pr.title}\n` +
                   'Expected: type(scope): subject   e.g. feat(api): add login endpoint',
               );
             }

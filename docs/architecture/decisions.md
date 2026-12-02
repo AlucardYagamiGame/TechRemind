@@ -19,6 +19,13 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-02 — The PR description is written once, the title is only checked
+
+- **Context:** The workflow replaced an invalid title with the first commit message and rewrote its block of the description on every edit and push, so edits made by hand were lost, and the block was only a list of commit subjects.
+- **Decision:** `.github/workflows/pr.yml` writes into the description only when the PR is opened and only into empty sections: Summary from the decision log entries added by the branch, Changes from commit subjects and bodies grouped by scope. The title is checked and never changed. No AI. This replaces "2026-11-27 — PR title and description are generated".
+- **Alternatives:** An AI in the workflow — the owner does not want it in the repository. No automatic text at all — the owner wants a description without typing it.
+- **Consequences:** The description is as good as the commit bodies and the decision entries. Commits pushed after the opening are not added to it. The job keeps the name `title-and-description`.
+
 ### 2026-12-02 — Auth screens: what is shown when something fails on the way
 
 - **Context:** The plan of 2026-11-29 showed "This link no longer works" for a network error on `/verify-email`, and the "Check your email" block after a failed registration email. Both texts would be untrue.
