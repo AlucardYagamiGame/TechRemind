@@ -19,7 +19,8 @@ export function Alert({ tone, children, action }: AlertProps) {
         isError ? 'border-danger-line bg-danger-surface' : 'border-line bg-surface'
       }`}
     >
-      <div role={isError ? 'alert' : 'status'} className="flex items-start gap-2.5">
+      {/* The key makes a new element when the tone changes, so the new message is announced. */}
+      <div key={tone} role={isError ? 'alert' : 'status'} className="flex items-start gap-2.5">
         <MessageIcon className={`mt-px size-4.5 flex-none ${isError ? 'text-danger' : 'text-accent'}`} />
         <span>{children}</span>
       </div>
