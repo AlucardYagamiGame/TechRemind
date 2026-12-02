@@ -1,4 +1,3 @@
-// Ukrainian UI texts. The type makes a missing or an extra key a compile error.
 import type { MessageKey } from './en.ts';
 
 export const uk: Record<MessageKey, string> = {
@@ -58,6 +57,8 @@ export const uk: Record<MessageKey, string> = {
   'auth.verify.errorText': 'Можливо, воно прострочене, вже використане або замінене новішим листом.',
   'auth.verify.emailLabel': 'Email',
   'auth.verify.toDashboard': 'Перейти на Dashboard',
+  'auth.verify.failedTitle': 'Не вдалося підтвердити email',
+  'auth.verify.retry': 'Спробувати ще раз',
 
   'errors.validation_error': 'Перевірте поля та спробуйте ще раз.',
   'errors.invalid_credentials': 'Неправильний email або пароль.',

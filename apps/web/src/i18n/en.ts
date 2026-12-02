@@ -1,5 +1,3 @@
-// English UI texts, taken from the design. The keys of this object are the list of all keys:
-// uk.ts must have exactly the same ones. `{name}` is a placeholder filled in by t().
 export const en = {
   'app.name': 'TechRemind',
   'app.footerYear': '© {year}',
@@ -57,6 +55,8 @@ export const en = {
   'auth.verify.errorText': 'It may have expired, been used already, or been replaced by a newer email.',
   'auth.verify.emailLabel': 'Email',
   'auth.verify.toDashboard': 'Go to the Dashboard',
+  'auth.verify.failedTitle': 'We could not confirm your email',
+  'auth.verify.retry': 'Try again',
 
   'errors.validation_error': 'Check the fields and try again.',
   'errors.invalid_credentials': 'Email or password is incorrect.',
