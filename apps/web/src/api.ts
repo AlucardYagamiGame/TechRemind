@@ -20,11 +20,14 @@ export class ApiError extends Error {
   }
 }
 
+const unreachableStatuses = [502, 503, 504];
+
 async function toApiError(response: Response): Promise<ApiError> {
   const body = (await response.json().catch(() => null)) as Partial<ErrorBody> | null;
   const retryAfter = Number(response.headers.get('Retry-After'));
+  const fallback = unreachableStatuses.includes(response.status) ? 'network_error' : 'unknown';
 
-  return new ApiError(body?.error?.code ?? 'unknown', response.status, {
+  return new ApiError(body?.error?.code ?? fallback, response.status, {
     fields: body?.error?.fields,
     retryAfterSeconds: retryAfter > 0 ? retryAfter : undefined,
   });

@@ -34,9 +34,21 @@ describe('api', () => {
   });
 
   it('uses "unknown" for an answer that is not from the API', async () => {
-    stubFetch(new Response('<html>Bad gateway</html>', { status: 502 }));
+    stubFetch(new Response('<html>Server error</html>', { status: 500 }));
 
-    await expect(login(credentials)).rejects.toMatchObject({ code: 'unknown', status: 502 });
+    await expect(login(credentials)).rejects.toMatchObject({ code: 'unknown', status: 500 });
+  });
+
+  it.each([502, 503, 504])('uses "network_error" when a proxy answers %i for an unreachable server', async (status) => {
+    stubFetch(new Response(null, { status }));
+
+    await expect(login(credentials)).rejects.toMatchObject({ code: 'network_error', status });
+  });
+
+  it('keeps the code of the API on a 503 it answered itself', async () => {
+    stubFetch(json(503, { error: { code: 'email_daily_limit_reached', message: 'x' } }));
+
+    await expect(login(credentials)).rejects.toMatchObject({ code: 'email_daily_limit_reached', status: 503 });
   });
 
   it('uses "network_error" when the server cannot be reached', async () => {
