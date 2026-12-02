@@ -44,7 +44,7 @@ Tests sit next to the code (`*.test.tsx`).
 - `src/index.css` imports Tailwind.
 - Every screen handles loading, error and empty states; semantic accessible HTML.
 - Use `api.ts` for all requests (relative `/api/...` URLs). No `fetch` inside components.
-- UI texts only from `i18n/uk.ts` and `i18n/en.ts` (same keys, typed); API errors are shown by translating `error.code`. Language: first browser language starting with `uk` or `en`, else `en`; saved in `localStorage`; any `localStorage` failure falls back to the default.
+- UI texts only from `i18n/uk.ts` and `i18n/en.ts` (same keys, typed); API errors are shown by translating `error.code`; a request that does not reach the server, or a 502, 503 or 504 without a code, is `network_error`. Language: first browser language starting with `uk` or `en`, else `en`; saved in `localStorage`; any `localStorage` failure falls back to the default.
 - API data contains both languages; components pick the text by the current language.
 - Types of API responses are imported from `apps/api` with `import type` only.
 - The client calculates `sessionScorePercent` (`Known / (total in Session - Skipped)`, half up; dash and "No answers" when the denominator is 0). `reviewedCount`, `readinessPercent` and statuses come from the API. The 3 suggested Topics are chosen on the client (lowest `readinessPercent`, then Topic name by locale collation of the current language).

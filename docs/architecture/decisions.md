@@ -19,6 +19,20 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-02 — The esbuild audit warnings of drizzle-kit are accepted
+
+- **Context:** `npm audit` reports 4 moderate warnings that are one problem, [GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99) in `esbuild` up to 0.24.2: while the dev server of esbuild itself (`serve`) runs, any website can read its answers. The chain is `drizzle-kit` 0.31.11 → `@esbuild-kit/esm-loader` (deprecated, merged into `tsx`) → `@esbuild-kit/core-utils` → `esbuild` 0.18.20.
+- **Decision:** Keep the warnings. `drizzle-kit` is a development dependency and does not reach production, no file of it refers to `@esbuild-kit`, and `core-utils` only calls `transform` and `transformSync`, never `serve`. Look at it again when `drizzle-kit` 1.0 is stable (1.0.0-rc.6 declares no dependencies).
+- **Alternatives:** `npm audit fix --force` installs `drizzle-kit` 0.18.1, a step back that breaks the migrations. `overrides` for `esbuild` — npm did not apply it to the existing lockfile (`npm ls` reported `invalid`). A new lockfile — updates many packages for a problem that does not affect this project. A release candidate of `drizzle-kit` — not stable.
+- **Consequences:** `npm audit` shows 4 moderate warnings; `npm audit --omit=dev` shows none.
+
+### 2026-12-02 — In development the frontend waits for the API; gateway errors mean an unreachable server
+
+- **Context:** The API applies migrations and the seed before it listens, while `npm run dev` started Vite at the same time and opened the browser at once. The first requests reached no server, the Vite proxy answered 502 with an empty body, and the Dashboard said "Something went wrong". Production is not affected: one process serves the page and the API.
+- **Decision:** (1) New dev dependency `wait-on`: `npm run dev` starts the frontend only after `/api/version` answers. The address is in `wait-on.config.cjs`, so `API_PORT` still works. No timeout: a developer who fixes a failing API does not have to start again. (2) In `apps/web` a 502, 503 or 504 without an error code of the API is `network_error` ("Cannot reach the server"); an error code sent by the API wins.
+- **Alternatives:** Our own waiting script — code to maintain for what a package does. Migrations as a separate step (12-factor, Render pre-deploy) — pre-deploy needs a paid Render plan, and the start order stays unguaranteed. Vite in middleware mode inside Express — one process, but a large change of the start and of the proxy decision. Repeating requests in the browser — changes the behaviour of the application.
+- **Consequences:** The browser opens a few seconds later. `npm run dev -w apps/web` does not wait.
+
 ### 2026-12-02 — Difficulty Presets are shares of the available Questions, as in the design
 
 - **Context:** The glossary and the requirements had fixed limits (`Easy` up to 20, `Medium` 21 to 50, `Hard` from 51); the design has shares. The seed has 25 Questions, so with fixed limits `Hard` could never be chosen.
