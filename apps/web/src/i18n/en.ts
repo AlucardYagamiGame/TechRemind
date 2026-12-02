@@ -128,6 +128,7 @@ export const en = {
   'errors.too_many_requests': 'Too many requests, please wait a moment.',
   'errors.email_send_failed': 'We could not send the email, try again with Resend.',
   'errors.email_daily_limit_reached': 'We cannot send emails right now, please try again later.',
+  'errors.quiz_not_enabled': 'Quiz is still in development for one of the selected topics.',
   'errors.network_error': 'Cannot reach the server. Check your connection and try again.',
   'errors.unknown': 'Something went wrong. Please try again.',
 } as const;
