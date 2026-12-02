@@ -10,7 +10,7 @@ export interface QueueCandidate {
 
 const priority: Record<QuestionStatus, number> = { for_review: 0, unknown: 0, new: 1, known: 2 };
 
-function shuffle<T>(items: readonly T[], random: () => number): T[] {
+export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   const result = [...items];
   for (let last = result.length - 1; last > 0; last--) {
     const pick = Math.floor(random() * (last + 1));

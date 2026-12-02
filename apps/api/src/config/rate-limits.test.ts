@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generalRateLimit, rateLimits, verificationLinkTtlHours } from './rate-limits.ts';
+import { generalRateLimit, rateLimits, sessionsRateLimit, verificationLinkTtlHours } from './rate-limits.ts';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -18,6 +18,10 @@ describe('rate-limits', () => {
 
   it('has the general limit of 120 requests per minute per IP', () => {
     expect(generalRateLimit).toEqual({ limit: 120, windowMs: MINUTE });
+  });
+
+  it('has the Session limit of 60 requests per minute per IP', () => {
+    expect(sessionsRateLimit).toEqual({ limit: 60, windowMs: MINUTE });
   });
 
   it('has the Verification link lifetime', () => {
