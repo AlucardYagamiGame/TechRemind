@@ -73,6 +73,47 @@ describe('Dashboard', () => {
     await vi.waitFor(() => expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument());
   });
 
+  it('suggests a User the weakest Topics and adds or removes them from the selection', async () => {
+    stubBackend(
+      () =>
+        json(200, {
+          topics: [
+            { ...javascript, reviewedCount: 31, readinessPercent: 78 },
+            { ...security, reviewedCount: 0, readinessPercent: 0 },
+          ],
+        }),
+      { email: 'a@b.co', role: 'user' },
+    );
+
+    renderDashboard();
+    const block = within(await screen.findByRole('region', { name: 'Needs attention' }));
+
+    expect(block.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'HTTP and security 0%Readiness 0%',
+      'JavaScript Core 78%Readiness 78%',
+    ]);
+
+    const chip = block.getByRole('button', { name: /HTTP and security/ });
+    fireEvent.click(chip);
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('checkbox', { name: 'HTTP and security' })).toBeChecked();
+
+    fireEvent.click(chip);
+    expect(screen.getByRole('checkbox', { name: 'HTTP and security' })).not.toBeChecked();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quiz' }));
+    expect(chip).toBeDisabled();
+  });
+
+  it('suggests nothing to a Guest', async () => {
+    stubBackend(() => json(200, { topics: [javascript, security] }));
+
+    renderDashboard();
+    await screen.findByRole('checkbox', { name: 'JavaScript Core' });
+
+    expect(screen.queryByRole('region', { name: 'Needs attention' })).not.toBeInTheDocument();
+  });
+
   it('switches the Topic names with the interface language', async () => {
     stubBackend(() => json(200, { topics: [security] }));
 
