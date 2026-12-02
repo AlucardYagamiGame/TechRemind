@@ -26,7 +26,7 @@ apps/api/
       validate.ts          Zod -> error format helper
       rate-limit.ts        the general limiter of /api (120 per minute per IP)
       origin-check.ts      Origin check on state-changing requests
-      auth-middleware.ts   (not created yet) reads the cookie for the other routers (`requireUser`); for now the auth router reads it itself
+      auth-middleware.ts   reads the login cookie for the other routers (`createOptionalUser`; `requireUser` comes with progress); the auth router reads it itself
     auth/        router.ts, service.ts, repository.ts, password.ts (hashPassword, verify)
                  limiters.ts (login, email and register limiters and their key builders; one place, so the reset on verification uses the same key)
                  verification-service.ts, verification-repository.ts (tokens, daily cap, cleanup; see "Email verification")
@@ -80,7 +80,7 @@ The `dev` and `start` scripts of `apps/api` run Node with `--env-file-if-exists=
 
 ## API endpoints
 
-Keep this section up to date. Status: `GET /api/version`, the `/api/auth/*` endpoints (register, verify-email, resend-verification, login, logout, me) and `GET /api/topics` are implemented; `GET /api/topics` answers everyone with the Guest fields for now (`reviewedCount` and `readinessPercent` for a User are not built); `POST /api/sessions` and `PUT /api/progress/:questionId` are approved, not implemented (marked (new)). Bodies are JSON. "Auth" = needs a logged-in User. Both languages are returned as `{ uk, en }`.
+Keep this section up to date. Status: `GET /api/version`, the `/api/auth/*` endpoints (register, verify-email, resend-verification, login, logout, me) and `GET /api/topics` are implemented; `GET /api/topics` adds `reviewedCount` and `readinessPercent` for a logged-in User; `POST /api/sessions` and `PUT /api/progress/:questionId` are approved, not implemented (marked (new)). Bodies are JSON. "Auth" = needs a logged-in User. Both languages are returned as `{ uk, en }`.
 
 | Method | Path | Auth | Description | Success | Errors |
 | --- | --- | --- | --- | --- | --- |

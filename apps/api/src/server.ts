@@ -14,6 +14,7 @@ import { createDb } from './db/client.ts';
 import { runMigrations } from './db/migrate.ts';
 import { runSeed } from './db/seed.ts';
 import { createEmailSender } from './email/send-email.ts';
+import { createOptionalUser } from './http/auth-middleware.ts';
 import { apiNotFound, errorMiddleware } from './http/error-middleware.ts';
 import { createOriginCheck } from './http/origin-check.ts';
 import { createGeneralLimiter } from './http/rate-limit.ts';
@@ -103,7 +104,13 @@ if (import.meta.main) {
     });
     const authService = createAuthService({ repository: createAuthRepository(db), verification });
     authRouter = createAuthRouter({ service: authService, limiters: createLimiters(), isProduction: config.isProduction });
-    topicsRouter = createTopicsRouter({ service: createTopicsService({ repository: createTopicsRepository(db) }) });
+    topicsRouter = createTopicsRouter({
+      service: createTopicsService({
+        repository: createTopicsRepository(db),
+        ttls: { knowledgeTtlDays: config.knowledgeTtlDays, reviewTtlDays: config.reviewTtlDays },
+      }),
+      optionalUser: createOptionalUser({ service: authService, isProduction: config.isProduction }),
+    });
 
     try {
       await verification.cleanupOldTokens();
