@@ -19,6 +19,9 @@ import { apiNotFound, errorMiddleware } from './http/error-middleware.ts';
 import { createOriginCheck } from './http/origin-check.ts';
 import { createGeneralLimiter } from './http/rate-limit.ts';
 import { logError } from './http/safe-error-log.ts';
+import { createProgressRepository } from './progress/repository.ts';
+import { createProgressRouter } from './progress/router.ts';
+import { createProgressService } from './progress/service.ts';
 import { createSessionsRepository } from './sessions/repository.ts';
 import { createSessionsRouter } from './sessions/router.ts';
 import { createSessionsService } from './sessions/service.ts';
@@ -40,6 +43,7 @@ export interface AppOptions {
   authRouter?: Router;
   topicsRouter?: Router;
   sessionsRouter?: Router;
+  progressRouter?: Router;
   webDist?: string;
   generalLimit?: LimitValue;
 }
@@ -58,6 +62,7 @@ export function createApp(options: AppOptions = {}): Express {
   if (options.authRouter) instance.use('/api/auth', options.authRouter);
   if (options.topicsRouter) instance.use('/api/topics', options.topicsRouter);
   if (options.sessionsRouter) instance.use('/api/sessions', options.sessionsRouter);
+  if (options.progressRouter) instance.use('/api/progress', options.progressRouter);
   instance.use('/api', apiNotFound);
 
   if (options.webDist) serveFrontend(instance, options.webDist);
@@ -90,6 +95,7 @@ if (import.meta.main) {
   let authRouter: Router | undefined;
   let topicsRouter: Router | undefined;
   let sessionsRouter: Router | undefined;
+  let progressRouter: Router | undefined;
   if (config.databaseUrl) {
     const { pool, db } = createDb(config.databaseUrl);
     try {
@@ -120,6 +126,10 @@ if (import.meta.main) {
       service: createSessionsService({ repository: createSessionsRepository(db), ttls }),
       optionalUser,
     });
+    progressRouter = createProgressRouter({
+      service: createProgressService({ repository: createProgressRepository(db) }),
+      optionalUser,
+    });
 
     try {
       await verification.cleanupOldTokens();
@@ -128,7 +138,7 @@ if (import.meta.main) {
       logError('Cleanup on start failed', error);
     }
   } else {
-    console.warn('DATABASE_URL is not set: migrations, seed, the auth, topics and sessions endpoints are skipped');
+    console.warn('DATABASE_URL is not set: migrations, seed, the auth, topics, sessions and progress endpoints are skipped');
   }
 
   const server = createApp({
@@ -136,6 +146,7 @@ if (import.meta.main) {
     ...(authRouter ? { authRouter } : {}),
     ...(topicsRouter ? { topicsRouter } : {}),
     ...(sessionsRouter ? { sessionsRouter } : {}),
+    ...(progressRouter ? { progressRouter } : {}),
     ...(serveBuiltFrontend ? { webDist } : {}),
   });
   server.listen(port, (error) => {

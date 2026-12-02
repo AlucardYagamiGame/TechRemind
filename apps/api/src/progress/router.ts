@@ -1,0 +1,24 @@
+import { Router, type RequestHandler } from 'express';
+import { requireUser, type UserLocals } from '../http/auth-middleware.ts';
+import { parseInput } from '../http/validate.ts';
+import { progressParamsSchema, saveProgressSchema } from './schemas.ts';
+import type { ProgressService, SavedProgress } from './service.ts';
+
+export interface ProgressRouterOptions {
+  service: ProgressService;
+  optionalUser: RequestHandler;
+}
+
+export function createProgressRouter({ service, optionalUser }: ProgressRouterOptions): Router {
+  const router = Router();
+
+  router.put('/:questionId', optionalUser, requireUser, async (request, response) => {
+    const { questionId } = parseInput(progressParamsSchema, request.params);
+    const { status } = parseInput(saveProgressSchema, request.body);
+    const { userId } = response.locals as Required<UserLocals>;
+    const body: SavedProgress = await service.saveStatus(userId, questionId, status);
+    response.json(body);
+  });
+
+  return router;
+}

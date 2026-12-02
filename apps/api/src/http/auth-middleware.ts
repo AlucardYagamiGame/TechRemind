@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express';
 import type { AuthService } from '../auth/service.ts';
 import { readCookie, sessionCookieName, sessionCookieOptions } from '../auth/session-cookie.ts';
+import { AppError } from './errors.ts';
 
 export interface OptionalUserOptions {
   service: Pick<AuthService, 'findSessionUser'>;
@@ -22,3 +23,8 @@ export function createOptionalUser({ service, isProduction }: OptionalUserOption
     next();
   };
 }
+
+export const requireUser: RequestHandler = (_request, response, next) => {
+  if (!(response.locals as UserLocals).userId) throw new AppError('unauthorized', 'Login required');
+  next();
+};
