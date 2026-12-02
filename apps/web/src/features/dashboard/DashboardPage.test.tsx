@@ -113,6 +113,81 @@ describe('Dashboard', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server.');
   });
 
+  it('starts in Self-Check with every Topic selectable and none selected', async () => {
+    stubBackend(() => json(200, { topics: [javascript, security] }));
+
+    renderDashboard();
+
+    expect(await screen.findByRole('checkbox', { name: 'JavaScript Core' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'HTTP and security' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Self-Check' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Quiz' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('0 of 2 selected')).toBeInTheDocument();
+  });
+
+  it('selects one Topic, then all, then clears the selection', async () => {
+    stubBackend(() => json(200, { topics: [javascript, security] }));
+
+    renderDashboard();
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'JavaScript Core' }));
+
+    expect(screen.getByRole('checkbox', { name: 'JavaScript Core' })).toBeChecked();
+    expect(screen.getByText('1 of 2 selected')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }));
+    expect(screen.getByText('2 of 2 selected')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(screen.getByText('0 of 2 selected')).toBeInTheDocument();
+  });
+
+  it('unselects and disables a Topic without quiz in Quiz mode and says why', async () => {
+    stubBackend(() => json(200, { topics: [javascript, security] }));
+
+    renderDashboard();
+    fireEvent.click(await screen.findByRole('button', { name: 'Select all' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Quiz' }));
+
+    expect(screen.getByRole('checkbox', { name: 'HTTP and security' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: 'HTTP and security' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'JavaScript Core' })).toBeChecked();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '“HTTP and security” was unselected: its quiz is still in development.',
+    );
+    expect(screen.getByRole('button', { name: 'Clear selection' })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('names every Topic that Quiz mode unselected and drops the message in Self-Check', async () => {
+    const react = { ...security, slug: 'react', name: { uk: 'React', en: 'React' } };
+    stubBackend(() => json(200, { topics: [javascript, security, react] }));
+
+    renderDashboard();
+    fireEvent.click(await screen.findByRole('button', { name: 'Select all' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Quiz' }));
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '“HTTP and security”, “React” were unselected: their quizzes are still in development.',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Self-Check' }));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'HTTP and security' })).toBeEnabled();
+    expect(screen.getByRole('checkbox', { name: 'HTTP and security' })).not.toBeChecked();
+  });
+
+  it('shows no message when Quiz mode unselects nothing and offers nothing to select without quizzes', async () => {
+    stubBackend(() => json(200, { topics: [security] }));
+
+    renderDashboard();
+    fireEvent.click(await screen.findByRole('button', { name: 'Quiz' }));
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Select all' })).toBeDisabled();
+  });
+
   it('is the page for an unknown address', async () => {
     stubBackend(() => json(200, { topics: [] }));
 

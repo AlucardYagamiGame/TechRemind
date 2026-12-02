@@ -1,16 +1,10 @@
-import { useEffect, useState } from 'react';
-import type { TopicSummary } from '../../../../api/src/topics/service.ts';
-import { ApiError, fetchTopics } from '../../api.ts';
 import { Button } from '../../components/Button.tsx';
 import { AlertIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
-import { errorKey, type ClientErrorCode } from '../../i18n/errors.ts';
+import { errorKey } from '../../i18n/errors.ts';
 import { TopicCard } from './TopicCard.tsx';
-
-type TopicsState =
-  | { status: 'loading' }
-  | { status: 'ready'; topics: TopicSummary[] }
-  | { status: 'error'; code: ClientErrorCode };
+import type { TopicSelection } from './useTopicSelection.ts';
+import type { TopicsState } from './useTopics.ts';
 
 const grid = 'grid grid-cols-1 gap-3 @min-[520px]:grid-cols-2 @min-[520px]:gap-4 @min-[880px]:grid-cols-3';
 
@@ -27,36 +21,40 @@ function TopicSkeletons({ label }: { label: string }) {
   );
 }
 
-export function TopicList() {
+interface TopicListProps {
+  state: TopicsState;
+  selection: TopicSelection;
+  onRetry: () => void;
+}
+
+export function TopicList({ state, selection, onRetry }: TopicListProps) {
   const { t } = useI18n();
-  const [state, setState] = useState<TopicsState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetchTopics(controller.signal)
-      .then(({ topics }) => {
-        if (!controller.signal.aborted) setState({ status: 'ready', topics });
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        setState({ status: 'error', code: error instanceof ApiError ? error.code : 'unknown' });
-      });
-
-    return () => controller.abort();
-  }, [attempt]);
-
-  function retry() {
-    setState({ status: 'loading' });
-    setAttempt((current) => current + 1);
-  }
+  const hasTopics = state.status === 'ready' && state.topics.length > 0;
 
   return (
     <section aria-labelledby="topics-title" className="@container flex flex-col gap-3">
-      <h2 id="topics-title" className="text-lg font-semibold">
-        {t('dashboard.allTopics')}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex items-baseline gap-2">
+          <h2 id="topics-title" className="text-lg font-semibold">
+            {t('dashboard.allTopics')}
+          </h2>
+          {hasTopics && (
+            <span className="text-[13px] text-muted">
+              {t('dashboard.selectedCount', { selected: selection.selected.length, total: state.topics.length })}
+            </span>
+          )}
+        </div>
+        {hasTopics && (
+          <button
+            type="button"
+            disabled={!selection.canSelect}
+            onClick={selection.toggleAll}
+            className="min-h-9 cursor-pointer rounded-[10px] border border-line bg-surface px-3.5 text-[13px] font-medium disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {t(selection.allSelected ? 'dashboard.clearSelection' : 'dashboard.selectAll')}
+          </button>
+        )}
+      </div>
 
       {state.status === 'loading' && <TopicSkeletons label={t('dashboard.loading')} />}
 
@@ -69,7 +67,7 @@ export function TopicList() {
               <p className="text-sm leading-5">{t(errorKey(state.code))}</p>
             </div>
           </div>
-          <Button variant="danger" onClick={retry}>
+          <Button variant="danger" onClick={onRetry}>
             {t('dashboard.retry')}
           </Button>
         </div>
@@ -82,10 +80,16 @@ export function TopicList() {
         </div>
       )}
 
-      {state.status === 'ready' && state.topics.length > 0 && (
+      {hasTopics && (
         <ul className={grid}>
           {state.topics.map((topic) => (
-            <TopicCard key={topic.slug} topic={topic} />
+            <TopicCard
+              key={topic.slug}
+              topic={topic}
+              checked={selection.selected.includes(topic.slug)}
+              disabled={selection.isDisabled(topic)}
+              onToggle={() => selection.toggle(topic.slug)}
+            />
           ))}
         </ul>
       )}

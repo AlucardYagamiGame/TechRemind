@@ -3,10 +3,20 @@ import { AppFooter } from '../../components/AppFooter.tsx';
 import { AppHeader } from '../../components/AppHeader.tsx';
 import { VerifiedBanner } from '../../components/VerifiedBanner.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import { ModeSwitch } from './ModeSwitch.tsx';
 import { TopicList } from './TopicList.tsx';
+import { UnselectedNotice } from './UnselectedNotice.tsx';
+import { useTopicSelection } from './useTopicSelection.ts';
+import { useTopics } from './useTopics.ts';
 
 export function DashboardPage({ isGuest }: { isGuest: boolean }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const { state, retry } = useTopics();
+  const topics = state.status === 'ready' ? state.topics : [];
+  const selection = useTopicSelection(topics);
+  const unselectedNames = topics
+    .filter((topic) => selection.unselectedByMode.includes(topic.slug))
+    .map((topic) => topic.name[language]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -34,12 +44,17 @@ export function DashboardPage({ isGuest }: { isGuest: boolean }) {
           <VerifiedBanner />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-3xl font-bold tracking-[-0.015em]">{t('dashboard.title')}</h1>
-          <p className="text-[15px] leading-5.5 text-muted">{t('dashboard.subtitle')}</p>
+        <div className="flex flex-col gap-3.5 min-[520px]:flex-row min-[520px]:items-end min-[520px]:justify-between">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <h1 className="text-3xl font-bold tracking-[-0.015em]">{t('dashboard.title')}</h1>
+            <p className="text-[15px] leading-5.5 text-muted">{t('dashboard.subtitle')}</p>
+          </div>
+          <ModeSwitch mode={selection.mode} onChange={selection.changeMode} />
         </div>
 
-        <TopicList />
+        {unselectedNames.length > 0 && <UnselectedNotice names={unselectedNames} onDismiss={selection.dismissNotice} />}
+
+        <TopicList state={state} selection={selection} onRetry={retry} />
       </main>
 
       <AppFooter />

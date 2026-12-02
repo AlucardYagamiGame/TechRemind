@@ -2,7 +2,7 @@
 
 React 19 + Vite + Tailwind 4. Decisions: [decisions.md](decisions.md).
 
-02.12.2026: `src/main.tsx` renders `src/App.tsx` inside the router; `App.tsx` has the providers (I18n, Auth) and the routes `/login`, `/register`, `/verify-email` (all in `features/auth/`) and `/` (`src/HomePage.tsx`, which puts the Auth context and the Dashboard of `features/dashboard/` together). The Dashboard shows the Topic cards from `GET /api/topics` with loading, error and empty states; mode, topic selection, slider, Difficulty Preset and suggested Topics are not built yet. `src/api.ts` has the functions that call the backend and `ApiError`. The other screens below are not built yet.
+02.12.2026: `src/main.tsx` renders `src/App.tsx` inside the router; `App.tsx` has the providers (I18n, Auth) and the routes `/login`, `/register`, `/verify-email` (all in `features/auth/`) and `/` (`src/HomePage.tsx`, which puts the Auth context and the Dashboard of `features/dashboard/` together). The Dashboard shows the Topic cards from `GET /api/topics` with loading, error and empty states, the mode switch (`self_check` by default, or `quiz`) and the Topic selection; in `quiz` a Topic with `quizEnabled: false` is disabled and, if it was selected, it is unselected with a message. The selection lives in `useTopicSelection` (the loaded Topics in `useTopics`), both called by `DashboardPage`, so that the future setup block can use it; it is not saved and is lost on leaving the page. The slider, Difficulty Preset, the start button and suggested Topics are not built yet. `src/api.ts` has the functions that call the backend and `ApiError`. The other screens below are not built yet.
 
 ## Structure (planned)
 
