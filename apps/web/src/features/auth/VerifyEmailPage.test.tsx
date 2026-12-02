@@ -17,7 +17,7 @@ type Answer = () => Response | Promise<Response>;
 function stubBackend(answers: Record<string, Answer> = {}) {
   const all: Record<string, Answer> = {
     '/api/auth/me': () => json(200, { user: null }),
-    '/api/version': () => json(200, { name: 'api', version: '1.2.3' }),
+    '/api/topics': () => json(200, { topics: [] }),
     ...answers,
   };
   const fetchMock = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>((path) =>
