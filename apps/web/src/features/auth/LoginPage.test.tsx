@@ -11,7 +11,6 @@ const refusal = (status: number, code: string, headers?: Record<string, string>)
 
 const user = { email: 'a@b.co', role: 'user' };
 
-// A fake backend: one answer per address. Without an override the visitor is a Guest.
 function stubBackend(answers: Record<string, () => Response> = {}) {
   const all: Record<string, () => Response> = {
     '/api/auth/me': () => json(200, { user: null }),

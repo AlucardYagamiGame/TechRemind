@@ -1,7 +1,3 @@
-// The one error type of the API. Every error response has the shape
-// { "error": { "code": string, "message": string, "fields"?: { [fieldName]: string } } } (see decisions.md "Error format").
-
-// One HTTP status per code. The UI translates `code`; `message` is English, for developers and logs.
 export const errorStatusByCode = {
   validation_error: 400,
   quiz_not_enabled: 400,
@@ -22,7 +18,6 @@ export const errorStatusByCode = {
 
 export type ErrorCode = keyof typeof errorStatusByCode;
 
-// field name -> code (for example `password: "too_short"`). Used only for `validation_error`.
 export type ErrorFields = Record<string, string>;
 
 export interface ErrorBody {
@@ -34,7 +29,6 @@ export class AppError extends Error {
   readonly status: number;
   readonly fields: ErrorFields | undefined;
 
-  // Plain assignments (no parameter properties): Node.js runs the .ts files directly.
   constructor(code: ErrorCode, message: string, fields?: ErrorFields) {
     super(message);
     this.name = 'AppError';

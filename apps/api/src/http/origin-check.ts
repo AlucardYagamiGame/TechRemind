@@ -1,6 +1,3 @@
-// Origin check for state-changing requests (POST, PUT, DELETE), a second line of defence next to SameSite=Lax cookies.
-// The `Origin` header must have the same host (and port) as the `Host` header of the request.
-// A missing `Origin` is refused in production and allowed in development and tests (Supertest, curl).
 import type { RequestHandler } from 'express';
 import { AppError } from './errors.ts';
 
@@ -25,7 +22,6 @@ export function createOriginCheck(options: { isProduction: boolean }): RequestHa
 
     let originHost: string;
     try {
-      // `Origin: null` (sandboxed pages) and other junk are not URLs and are refused.
       originHost = new URL(origin).host;
     } catch {
       next(forbidden());

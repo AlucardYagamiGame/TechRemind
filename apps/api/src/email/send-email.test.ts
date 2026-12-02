@@ -91,7 +91,6 @@ describe('createBrevoSender', () => {
 
   it('turns a timeout into email_send_failed', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    // A fetch that never answers and rejects like the real one when the signal aborts.
     const hangingFetch = vi.fn((_url: FetchArgs[0], init?: FetchArgs[1]) => {
       return new Promise<Response>((_resolve, reject) => {
         init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));

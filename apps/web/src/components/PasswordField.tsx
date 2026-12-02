@@ -13,7 +13,6 @@ export function PasswordField(props: PasswordFieldProps) {
     <TextField
       {...props}
       type={visible ? 'text' : 'password'}
-      // In the design the red hint has no icon.
       errorIcon={false}
       trailing={
         <button

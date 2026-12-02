@@ -1,5 +1,3 @@
-// HTTP for /api/auth: validation, limiters, cookie. No SQL and no business rules (see auth/service.ts).
-// Order on every route with limiters: validate the body -> limiters -> handler, so invalid requests are not counted.
 import { Router, type Request, type Response } from 'express';
 import { AppError } from '../http/errors.ts';
 import { validateBody } from '../http/validate.ts';
@@ -45,25 +43,21 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
   };
   const sessionTokenOf = (request: Request) => readCookie(request.headers.cookie, cookieName);
 
-  // New Unverified account (or a new password and a new link for an existing Unverified one). No cookie.
   router.post('/register', validateBody(registerSchema), ...limiters.emailLimiters, async (request, response) => {
     await service.register(request.body as RegisterInput);
     const body: RegisterResponse = { status: 'verification_email_sent' };
     response.status(201).json(body);
   });
 
-  // POST, not GET: a mail scanner that opens the link must not use it up.
   router.post('/verify-email', validateBody(verifyEmailSchema), async (request, response) => {
     const { token } = request.body as VerifyEmailInput;
     const { user, sessionToken } = await service.verifyEmail(token);
     setSessionCookie(response, sessionToken);
-    // The login counters of this IP + email start from zero (an earlier "not verified" refusal no longer counts).
     await limiters.resetLoginCounters(request.ip, user.email);
     const body: UserResponse = { user };
     response.json(body);
   });
 
-  // The same 204 for an unverified, an unknown and a verified email.
   router.post(
     '/resend-verification',
     validateBody(resendVerificationSchema),
@@ -81,7 +75,6 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
       const body: UserResponse = { user };
       response.json(body);
     } catch (error) {
-      // Tell the limiters which failure this was (they count by it); a successful login is not counted.
       if (error instanceof AppError && (error.code === 'invalid_credentials' || error.code === 'email_not_verified')) {
         markLoginFailure(response, error.code);
       }
@@ -96,7 +89,6 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
     response.status(204).end();
   });
 
-  // A Guest is not an error: 200 { user: null }.
   router.get('/me', async (request, response) => {
     const token = sessionTokenOf(request);
     const found = token ? await service.findSessionUser(token) : undefined;

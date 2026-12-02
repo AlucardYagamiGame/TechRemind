@@ -1,4 +1,3 @@
-// `npm run db:migrate -w apps/api`: applies the migrations to the database in DATABASE_URL.
 import { loadConfig } from '../config/env.ts';
 import { logError } from '../http/safe-error-log.ts';
 import { createDb } from './client.ts';

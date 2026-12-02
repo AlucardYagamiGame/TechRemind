@@ -1,14 +1,11 @@
-// A labelled input with a hint or an error text under it.
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { AlertIcon } from './icons.tsx';
 
 export type TextFieldProps = ComponentProps<'input'> & {
   label: string;
   hint?: string;
-  // When set, it replaces the hint and the field is marked invalid.
   error?: string;
   errorIcon?: boolean;
-  // A control inside the input on the right side, for example "show password".
   trailing?: ReactNode;
 };
 

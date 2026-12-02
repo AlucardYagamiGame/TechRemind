@@ -7,7 +7,6 @@ const tokenHash = 'f'.repeat(64);
 const email = 'person@example.com';
 const sql = 'insert into "users" ("id", "email", "password_hash") values (default, $1, $2) returning "id"';
 
-// What pg throws for a duplicate email: `detail` holds the value.
 function pgError() {
   return Object.assign(new Error('duplicate key value violates unique constraint "users_email_unique"'), {
     name: 'error',
@@ -39,7 +38,6 @@ describe('describeError', () => {
 
   it('never contains the parameters, the password hash, the token hash, the email or the pg detail', () => {
     const error = drizzleError();
-    // Guard: the raw error really does carry them (so the test would fail without the sanitizing).
     expect(error.message).toContain(passwordHash);
     expect(error.stack).toContain(email);
 

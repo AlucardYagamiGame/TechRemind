@@ -11,6 +11,7 @@ export default defineConfig([
     languageOptions: {
       ecmaVersion: 2023,
       globals: globals.node,
+      parserOptions: { tsconfigRootDir: import.meta.dirname },
     },
   },
 ]);

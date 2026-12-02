@@ -1,4 +1,3 @@
-// POST /api/auth/register with in-memory repositories and a fake email sender (no database, no network).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rateLimits } from '../config/rate-limits.ts';
 import { verificationEmail } from '../email/templates.ts';
@@ -200,7 +199,6 @@ describe('POST /api/auth/register: an existing email', () => {
   it('an account that became verified during the request is not changed (409)', async () => {
     const env = createTestEnv();
     const user = await env.addUser({ email: valid.email, password: 'original password', verified: false });
-    // A parallel verification finishes just before the password would be replaced.
     env.hooks.beforeReplacePassword = (row) => {
       row.emailVerifiedAt = new Date();
     };
@@ -366,12 +364,10 @@ describe('POST /api/auth/register: limits (real values)', () => {
       expect((await env.post('/api/auth/register', valid)).status).toBe(201);
       advance(61 * SECOND);
     }
-    // 5 sent in about 5 minutes; the 6th is inside the same hour.
     const refused = await env.post('/api/auth/register', valid);
     expect(refused.status).toBe(429);
     expect(refused.body.error.code).toBe('too_many_attempts');
 
-    // After the hour (counted from the first request) it works again.
     advance(HOUR);
     expect((await env.post('/api/auth/register', valid)).status).toBe(201);
   });
@@ -392,11 +388,9 @@ describe('POST /api/auth/register: limits (real values)', () => {
   it('does not count a request that a limiter refused (429)', async () => {
     const env = createTestEnv({ limits: rateLimits });
     expect((await env.post('/api/auth/register', valid)).status).toBe(201);
-    // Refused by the 60-second limit: must not use up the per-IP quota.
     expect((await env.post('/api/auth/register', valid)).status).toBe(429);
     expect((await env.post('/api/auth/register', valid)).status).toBe(429);
 
-    // 4 more emails from the same IP are still allowed (1 + 4 = 5), the 6th request is refused.
     for (let index = 0; index < 4; index += 1) {
       expect((await env.post('/api/auth/register', { ...valid, email: `user${index}@example.com` })).status).toBe(201);
     }
@@ -414,11 +408,9 @@ describe('POST /api/auth/register: limits (real values)', () => {
     const env = createTestEnv({ limits: rateLimits });
     env.emailSending.fail = true;
     expect((await env.post('/api/auth/register', valid)).status).toBe(502);
-    // No waiting: the 60-second limit would refuse this if the failed request was counted.
     expect((await env.post('/api/auth/register', valid)).status).toBe(502);
     env.emailSending.fail = false;
     expect((await env.post('/api/auth/register', valid)).status).toBe(201);
-    // The success is counted: the cooldown applies now.
     expect((await env.post('/api/auth/register', valid)).status).toBe(429);
   });
 
@@ -433,7 +425,6 @@ describe('POST /api/auth/register: limits (real values)', () => {
       expect((await env.post('/api/auth/register', valid)).status).toBe(201);
       advance(61 * SECOND);
     }
-    // Only the 5 successes count.
     expect((await env.post('/api/auth/register', valid)).status).toBe(429);
   });
 
@@ -448,7 +439,6 @@ describe('POST /api/auth/register: limits (real values)', () => {
       isLatest: true,
       sequence: 0,
     });
-    // 6 different emails from one IP address and 6 of the same email: the limits (5 per hour) are not reached.
     for (let index = 0; index < 6; index += 1) {
       expect((await env.post('/api/auth/register', { ...valid, email: `user${index}@example.com` })).status).toBe(503);
     }

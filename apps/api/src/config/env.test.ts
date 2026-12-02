@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from './env.ts';
 
-// The email variables that NODE_ENV=production requires (fake values).
 const productionEmailEnv = {
   BREVO_API_KEY: 'xkeysib-fake-key-for-tests',
   EMAIL_FROM: 'sender@example.com',
@@ -59,7 +58,6 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...productionEmailEnv, NODE_ENV: 'production', DATABASE_URL: 'postgresql://x' }).nodeEnv).toBe(
       'production',
     );
-    // A typo must not silently turn the production rules off.
     for (const value of ['prod', 'Production', 'PRODUCTION', 'staging', ' production', 'production ']) {
       expect(() => loadConfig({ NODE_ENV: value }), value).toThrow(/NODE_ENV/);
     }

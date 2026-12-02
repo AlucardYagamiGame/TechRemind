@@ -1,6 +1,6 @@
-// Temporary: the starter page stays on "/" until the Dashboard replaces it.
 import { useEffect, useState } from 'react';
 import { fetchVersion, type VersionInfo } from './api.ts';
+import { VerifiedBanner } from './components/VerifiedBanner.tsx';
 
 type ApiStatus =
   | { state: 'loading' }
@@ -16,7 +16,6 @@ export default function StarterPage() {
     fetchVersion(controller.signal)
       .then((info) => setApiStatus({ state: 'connected', info }))
       .catch((error: unknown) => {
-        // The request was cancelled because the component unmounted. Nothing to show.
         if (controller.signal.aborted) return;
 
         const message = error instanceof Error ? error.message : 'Unknown error';
@@ -29,6 +28,9 @@ export default function StarterPage() {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-12 text-slate-900 sm:py-20">
       <div className="mx-auto max-w-2xl">
+        <div className="mb-6 empty:hidden">
+          <VerifiedBanner />
+        </div>
         <p className="text-sm font-semibold tracking-wide text-indigo-600 uppercase">
           AI-Ready Full-Stack Starter
         </p>

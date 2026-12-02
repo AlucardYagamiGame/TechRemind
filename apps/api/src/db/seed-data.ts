@@ -1,10 +1,7 @@
-// Pure part of the seed: validation of data/seed.json, mapping to table rows and seed account rules.
-// No database access here, so it is tested without a database.
 import { z } from 'zod';
 
 const nonEmpty = z.string().trim().min(1);
 const bilingual = z.object({ uk: nonEmpty, en: nonEmpty });
-// Optional texts (description, explanation) may be empty strings in the seed.
 const bilingualOptional = z.object({ uk: z.string(), en: z.string() });
 
 const progressStatus = z.enum(['known', 'unknown', 'for_review']);
@@ -24,7 +21,6 @@ const seedSchema = z.object({
       topicSlug: nonEmpty,
       prompt: bilingual,
       answer: bilingual,
-      // A quiz option in the seed is flat: { uk, en, isCorrect }.
       quizOptions: z.array(z.object({ uk: nonEmpty, en: nonEmpty, isCorrect: z.boolean() })),
       explanation: bilingualOptional,
     }),
@@ -67,7 +63,6 @@ function findDuplicates(values: string[]): string[] {
   return [...duplicates];
 }
 
-// Validates the whole file: shape (Zod) and the rules of docs/requirements.md section 6.
 export function parseSeed(raw: unknown): SeedFile {
   const parsed = seedSchema.safeParse(raw);
   if (!parsed.success) {
@@ -131,7 +126,6 @@ export function toTopicRows(seed: SeedFile) {
     slug: topic.slug,
     nameUk: topic.name.uk,
     nameEn: topic.name.en,
-    // An empty description stays '' (the column is not null).
     descriptionUk: topic.description.uk,
     descriptionEn: topic.description.en,
     quizEnabled: topic.quizEnabled,
@@ -139,7 +133,6 @@ export function toTopicRows(seed: SeedFile) {
   }));
 }
 
-// An empty explanation becomes null.
 function emptyToNull(value: string): string | null {
   return value.trim() === '' ? null : value;
 }
@@ -160,7 +153,6 @@ export function toQuestionRow(question: SeedFile['questions'][number], topicId: 
   };
 }
 
-// Maps the flat seed option { uk, en, isCorrect } to the text { uk, en } columns.
 export function toQuizOptionRows(question: SeedFile['questions'][number], questionId: string) {
   return question.quizOptions.map((option, position) => ({
     questionId,
@@ -176,8 +168,6 @@ export interface SeededRow {
   retiredAt: Date | null;
 }
 
-// Decides which seeded rows to retire (in the database, missing from seed.json, not yet retired)
-// and which to bring back (retired, present in seed.json again). Pass only rows that came from the seed.
 export function planRetirement(existing: SeededRow[], slugsInSeed: string[]) {
   const inSeed = new Set(slugsInSeed);
   return {
@@ -203,7 +193,6 @@ interface Credentials {
   password: string | undefined;
 }
 
-// Decides which seed accounts can be created. A missing or invalid pair is skipped with a warning.
 export function resolveSeedAccounts(
   seedUser: Credentials,
   seedAdmin: Credentials,
@@ -238,15 +227,10 @@ export interface ExistingAccount {
   emailVerifiedAt: Date | null;
 }
 
-// A seeded account is never an Unverified account: it can log in without a Verification link.
-// New accounts are inserted with emailVerifiedAt = now.
 export function toSeedUserRow(account: SeedAccount, passwordHash: string, now: Date) {
   return { email: account.email, passwordHash, role: account.role, emailVerifiedAt: now };
 }
 
-// Emails of seeded accounts that already exist but are still unverified (created by an earlier seed run, before the
-// verification migration): the seed sets emailVerifiedAt = now for them. Role and password are never touched.
-// An account that is already verified keeps its original date.
 export function emailsToMarkVerified(accounts: SeedAccount[], existing: ExistingAccount[]): string[] {
   const unverified = new Set(existing.filter((row) => row.emailVerifiedAt === null).map((row) => row.email));
   return accounts.map((account) => account.email).filter((email) => unverified.has(email));

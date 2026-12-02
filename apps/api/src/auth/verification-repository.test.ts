@@ -1,6 +1,3 @@
-// No database here: a fake pg client records the SQL that Drizzle builds, so the shape of the queries
-// (latest row, atomic claim, 24-hour count, cleanup) is checked without a connection.
-// Behaviour against real PostgreSQL is covered by the integration tests on the Neon test branch (not part of this file).
 import { describe, expect, it } from 'vitest';
 import { createRecordingDb } from '../test-support/recording-db.ts';
 import { createVerificationRepository } from './verification-repository.ts';

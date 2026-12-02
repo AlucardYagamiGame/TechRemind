@@ -1,8 +1,3 @@
-// Test helpers for the auth endpoints: in-memory repositories, a fake email sender and a ready Express app.
-// No database and no network. Not part of the production build (excluded in tsconfig.build.json).
-//
-// Time: the services use `new Date()`, so tests fake only `Date` (vi.useFakeTimers({ toFake: ['Date'], now }))
-// and move the clock with vi.setSystemTime. The rate limiters use the same fake clock.
 import { createHash } from 'node:crypto';
 import request from 'supertest';
 import type { Express } from 'express';
@@ -23,7 +18,6 @@ export const sha256 = (value: string) => createHash('sha256').update(value).dige
 
 export const appBaseUrl = 'https://app.test';
 
-// Fast fake for Argon2: "hash(password)". `verifyCalls` records which hash was checked (also the dummy one).
 export function createFakePasswords() {
   const verifyCalls: string[] = [];
   const passwords: PasswordHasher = {
@@ -39,7 +33,6 @@ export function createFakePasswords() {
 export const hashOf = (password: string) => `hash(${password})`;
 
 const unlimited = { limit: 10_000, windowMs: 60 * 60 * 1000 };
-// Limits that never get in the way; tests of the limits pass `limits: rateLimits` (the real values).
 export const relaxedLimits: RateLimitValues = {
   loginFailed: unlimited,
   loginNotVerified: unlimited,
@@ -49,7 +42,6 @@ export const relaxedLimits: RateLimitValues = {
 };
 
 export interface StoredToken extends VerificationTokenRecord {
-  // Order of creation, so two links created at the same fake millisecond still have a "latest".
   sequence: number;
 }
 
@@ -57,11 +49,9 @@ export interface TestEnvOptions {
   isProduction?: boolean;
   limits?: RateLimitValues;
   dailyLimit?: number;
-  // Use real Argon2id instead of the fast fake.
   realPasswords?: boolean;
 }
 
-// Lets the limiters correct their counters after a response has been sent.
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 export const ipA = '203.0.113.7';
@@ -74,7 +64,6 @@ export function createTestEnv(options: TestEnvOptions = {}) {
   const tokens: StoredToken[] = [];
   const sentEmails: EmailMessage[] = [];
   const emailSending = { fail: false };
-  // Lets a test simulate a parallel request that changes the account between two steps of one request.
   const hooks: { beforeCreateUser?: () => void; beforeReplacePassword?: (user: UserRecord) => void } = {};
   let sequence = 0;
 
@@ -94,7 +83,6 @@ export function createTestEnv(options: TestEnvOptions = {}) {
       const isLatest = !tokens.some((other) => other.userId === row.userId && other.sequence > row.sequence);
       return Promise.resolve({ ...row, isLatest });
     },
-    // Atomic like the SQL `update ... where used_at is null`: no await between the check and the change.
     claimToken(id, now) {
       const row = tokens.find((token) => token.id === id);
       if (!row || row.usedAt !== null) return Promise.resolve(false);
@@ -158,7 +146,6 @@ export function createTestEnv(options: TestEnvOptions = {}) {
       }
       return Promise.resolve();
     },
-    // All or nothing: the claim comes first and throws when it lost, then nothing else is changed.
     async verifyEmailAndStartSession(input) {
       await input.claimToken(noExecutor);
       const user = users.find((row) => row.id === input.userId);
@@ -193,7 +180,6 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     authRouter: createAuthRouter({ service, limiters, isProduction }),
   });
 
-  // Adds an account directly (as the seed or an earlier registration would have).
   async function addUser(input: { email: string; password: string; verified: boolean; role?: 'user' | 'admin' }) {
     const user: UserRecord = {
       id: `user-${users.length + 1}`,
@@ -223,7 +209,6 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     return response;
   }
 
-  // The token from the link of the n-th sent email (default: the last one).
   function tokenOfEmail(index = sentEmails.length - 1): string {
     const message = sentEmails[index];
     const match = message?.text.match(/\/verify-email\?token=([A-Za-z0-9_-]+)/);
@@ -251,14 +236,12 @@ export function createTestEnv(options: TestEnvOptions = {}) {
 
 export type TestEnv = ReturnType<typeof createTestEnv>;
 
-// "name=value" of the cookie that a response sets (for the next request), or undefined.
 export function cookieFrom(response: request.Response, name = 'auth'): string | undefined {
   const header = response.headers['set-cookie'] as string[] | string | undefined;
   const lines = Array.isArray(header) ? header : header ? [header] : [];
   return lines.map((line) => line.split(';')[0] as string).find((pair) => pair.startsWith(`${name}=`));
 }
 
-// The whole Set-Cookie line (with its attributes) for `name`.
 export function setCookieLine(response: request.Response, name = 'auth'): string | undefined {
   const header = response.headers['set-cookie'] as string[] | string | undefined;
   const lines = Array.isArray(header) ? header : header ? [header] : [];

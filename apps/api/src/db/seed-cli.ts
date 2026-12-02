@@ -1,4 +1,3 @@
-// `npm run db:seed -w apps/api`: loads data/seed.json into the database in DATABASE_URL (safe to run again).
 import { loadConfig } from '../config/env.ts';
 import { logError } from '../http/safe-error-log.ts';
 import { createDb } from './client.ts';

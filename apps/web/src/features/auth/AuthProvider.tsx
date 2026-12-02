@@ -12,10 +12,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     fetchMe(controller.signal)
       .then((me) => {
         if (controller.signal.aborted) return;
-        // A login made while this request was on its way is newer than its answer.
         setUser((current) => current ?? me.user);
       })
-      // No answer: the person stays a Guest.
       .catch(() => undefined);
 
     return () => controller.abort();

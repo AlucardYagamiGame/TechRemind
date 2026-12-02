@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 
-/* Colours from the exported design (Register, Login, Verify). Used as bg-surface, text-ink, border-line, ... */
 @theme {
   --font-sans: Inter, system-ui, sans-serif;
 
@@ -40,7 +39,6 @@
     color: var(--color-ink);
   }
 
-  /* Keyboard focus is always visible. */
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;

@@ -52,7 +52,6 @@ describe('isVerificationLinkValid', () => {
   });
 
   it('does not use the real clock', () => {
-    // `now` far in the past is still before the expiry, so the link is valid: only the parameter counts.
     expect(isVerificationLinkValid(link, new Date('2000-01-01T00:00:00.000Z'))).toBe(true);
   });
 });

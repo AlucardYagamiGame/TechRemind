@@ -32,6 +32,7 @@ docs/       requirements.md (what to build), architecture/ (how it is built, dec
 
 - Use the terms from `docs/glossary.md` exactly — in code, UI texts and tests. Do not mix up terms the glossary marks as different. If a needed term is missing, ask instead of inventing one.
 - TypeScript strict mode everywhere. Avoid `any`; type API request and response shapes.
+- No comments in code or config files (including tests). Keep only directives a tool needs (`eslint-disable`, `@ts-expect-error`, triple-slash references). Record reasons in `docs/architecture/` instead.
 - Prefer simple, readable code over abstractions. Do not add files, layers or features "for later".
 - Do not add dependencies unless clearly needed. Explain every new dependency and why it is needed.
 - Use the data storage, hosting and other technical decisions recorded in `docs/architecture/decisions.md`. If a decision the task needs is missing, propose options and ask instead of choosing silently.

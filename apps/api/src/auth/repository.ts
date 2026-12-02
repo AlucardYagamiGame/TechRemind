@@ -1,5 +1,3 @@
-// The only place with SQL for accounts and login sessions (tables `users`, `auth_sessions`).
-// No business rules here: the service decides (verified or not, expiry, extending).
 import { and, eq, isNull, lt } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import { authSessions, users } from '../db/schema.ts';
@@ -11,12 +9,10 @@ export interface UserRecord {
   email: string;
   passwordHash: string;
   role: string;
-  // null = Unverified account.
   emailVerifiedAt: Date | null;
 }
 
 export interface NewAuthSession {
-  // SHA-256 hex hash of the session token (the token itself is only in the cookie).
   id: string;
   userId: string;
   expiresAt: Date;
@@ -33,24 +29,18 @@ export interface VerifyAndStartSessionInput {
   userId: string;
   now: Date;
   session: NewAuthSession;
-  // Runs first, inside the transaction: uses the Verification link up (it throws when somebody else was faster,
-  // which rolls everything back).
   claimToken: (executor: UpdateExecutor) => Promise<void>;
 }
 
 export interface AuthRepository {
   findUserByEmail(email: string): Promise<UserRecord | undefined>;
-  // Inserts an Unverified account. undefined = the email already exists (a parallel request won).
   createUnverifiedUser(input: { email: string; passwordHash: string }): Promise<{ id: string } | undefined>;
-  // Only while the account is still unverified. false = it has become verified in the meantime (nothing changed).
   replacePasswordOfUnverified(userId: string, passwordHash: string): Promise<boolean>;
   insertSession(session: NewAuthSession): Promise<void>;
   findSession(id: string): Promise<AuthSessionRecord | undefined>;
   extendSession(id: string, expiresAt: Date): Promise<void>;
   deleteSession(id: string): Promise<void>;
   deleteExpiredSessions(now: Date): Promise<void>;
-  // One transaction: claim the token, set emailVerifiedAt (an existing value is kept), create the login session.
-  // Returns the account data for the response.
   verifyEmailAndStartSession(input: VerifyAndStartSessionInput): Promise<{ email: string; role: string }>;
 }
 
@@ -128,7 +118,6 @@ export function createAuthRepository(db: Db): AuthRepository {
           .set({ emailVerifiedAt: input.now })
           .where(and(eq(users.id, input.userId), isNull(users.emailVerifiedAt)));
         const [user] = await tx.select({ email: users.email, role: users.role }).from(users).where(eq(users.id, input.userId));
-        // Cannot happen (deleting the account also deletes its tokens), but then nothing must be committed.
         if (!user) throw new AppError('invalid_or_expired_link', 'The link is invalid or has expired');
         await tx.insert(authSessions).values(input.session);
         return user;
