@@ -1,8 +1,8 @@
 import rateLimit, { ipKeyGenerator, type RateLimitRequestHandler } from 'express-rate-limit';
-import { generalRateLimit, type LimitValue } from '../config/rate-limits.ts';
+import { generalRateLimit, sessionsRateLimit, type LimitValue } from '../config/rate-limits.ts';
 import { AppError } from './errors.ts';
 
-export function createGeneralLimiter(value: LimitValue = generalRateLimit): RateLimitRequestHandler {
+function createIpLimiter(value: LimitValue): RateLimitRequestHandler {
   return rateLimit({
     windowMs: value.windowMs,
     limit: value.limit,
@@ -13,4 +13,12 @@ export function createGeneralLimiter(value: LimitValue = generalRateLimit): Rate
       next(new AppError('too_many_requests', 'Too many requests, try again later'));
     },
   });
+}
+
+export function createGeneralLimiter(value: LimitValue = generalRateLimit): RateLimitRequestHandler {
+  return createIpLimiter(value);
+}
+
+export function createSessionsLimiter(value: LimitValue = sessionsRateLimit): RateLimitRequestHandler {
+  return createIpLimiter(value);
 }
