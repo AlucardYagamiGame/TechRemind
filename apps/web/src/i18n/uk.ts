@@ -130,6 +130,7 @@ export const uk: Record<MessageKey, string> = {
   'errors.too_many_requests': 'Забагато запитів, зачекайте трохи.',
   'errors.email_send_failed': 'Не вдалося надіслати лист, спробуйте кнопку повторного надсилання.',
   'errors.email_daily_limit_reached': 'Зараз ми не можемо надсилати листи, спробуйте пізніше.',
+  'errors.quiz_not_enabled': 'Для однієї з вибраних тем квіз ще в розробці.',
   'errors.network_error': 'Немає зв’язку із сервером. Перевірте з’єднання та спробуйте ще раз.',
   'errors.unknown': 'Щось пішло не так. Спробуйте ще раз.',
 };

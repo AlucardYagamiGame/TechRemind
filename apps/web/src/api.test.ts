@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, login, logout, resendVerification } from './api.ts';
+import { ApiError, createSession, login, logout, resendVerification, saveProgress } from './api.ts';
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
@@ -68,5 +68,48 @@ describe('api', () => {
 
     await expect(logout()).resolves.toBeUndefined();
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' });
+  });
+
+  it('creates a Session and returns its Questions', async () => {
+    const fetchMock = stubFetch(json(200, { questions: [] }));
+    const input = { mode: 'self_check' as const, topicSlugs: ['javascript'], count: 5 };
+
+    await expect(createSession(input)).resolves.toEqual({ questions: [] });
+    expect(fetchMock).toHaveBeenCalledWith('/api/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+  });
+
+  it('saves a status with a PUT', async () => {
+    const fetchMock = stubFetch(json(200, {}));
+
+    await expect(saveProgress('question-1', 'for_review')).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledWith('/api/progress/question-1', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'for_review' }),
+      signal: expect.any(AbortSignal),
+    });
+  });
+
+  it('gives up saving a status after 10 seconds with "network_error"', async () => {
+    const controller = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(controller.signal);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_path: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => init.signal?.addEventListener('abort', () => reject(new Error('aborted')))),
+      ),
+    );
+
+    const saving = saveProgress('question-1', 'known');
+    controller.abort();
+
+    await expect(saving).rejects.toMatchObject({ code: 'network_error', status: 0 });
+    expect(timeout).toHaveBeenCalledWith(10_000);
+    timeout.mockRestore();
   });
 });

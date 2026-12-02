@@ -1,6 +1,9 @@
 import type { MeResponse, UserResponse } from '../../api/src/auth/router.ts';
 import type { LoginInput, RegisterInput, ResendVerificationInput, VerifyEmailInput } from '../../api/src/auth/schemas.ts';
 import type { ErrorBody, ErrorFields } from '../../api/src/http/errors.ts';
+import type { SaveProgressInput } from '../../api/src/progress/schemas.ts';
+import type { SessionsResponse } from '../../api/src/sessions/router.ts';
+import type { CreateSessionInput } from '../../api/src/sessions/schemas.ts';
 import type { TopicsResponse } from '../../api/src/topics/router.ts';
 import type { ClientErrorCode } from './i18n/errors.ts';
 
@@ -21,6 +24,7 @@ export class ApiError extends Error {
 }
 
 const unreachableStatuses = [502, 503, 504];
+const saveProgressTimeoutMs = 10_000;
 
 async function toApiError(response: Response): Promise<ApiError> {
   const body = (await response.json().catch(() => null)) as Partial<ErrorBody> | null;
@@ -45,12 +49,17 @@ async function request(path: string, init: RequestInit): Promise<Response> {
   return response;
 }
 
-function post(path: string, body: unknown): Promise<Response> {
+function sendJson(method: 'POST' | 'PUT', path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
   return request(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal,
   });
+}
+
+function post(path: string, body: unknown): Promise<Response> {
+  return sendJson('POST', path, body);
 }
 
 async function readJson<T>(response: Response): Promise<T> {
@@ -87,4 +96,13 @@ export async function verifyEmail(token: VerifyEmailInput['token']): Promise<Use
 
 export async function resendVerification(input: ResendVerificationInput): Promise<void> {
   await post('/api/auth/resend-verification', input);
+}
+
+export async function createSession(input: CreateSessionInput): Promise<SessionsResponse> {
+  return readJson(await post('/api/sessions', input));
+}
+
+export async function saveProgress(questionId: string, status: SaveProgressInput['status']): Promise<void> {
+  const timeout = AbortSignal.timeout(saveProgressTimeoutMs);
+  await sendJson('PUT', `/api/progress/${questionId}`, { status }, timeout);
 }
