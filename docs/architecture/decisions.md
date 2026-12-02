@@ -19,6 +19,13 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-02 — The running Session lives in the session feature
+
+- **Context:** The Dashboard starts a Session, and the Session and Session Result pages read it. It must outlive the change of page, features may not import each other, and the server stores no Sessions.
+- **Decision:** The state is in `features/session/` (a pure reducer, a context and its provider). `src/SessionRoot.tsx` puts the provider around the routes and passes it who is logged in. The Dashboard does not know about it: `HomePage` will give it a function to start.
+- **Alternatives:** The state in the shared `hooks/` folder, read by the Dashboard directly — fewer connections, but the logic of one feature would sit in a shared folder. State inside a page — lost when the page changes. `localStorage` — would survive a reload, which the requirements do not ask for, and a Session could outlive a logout.
+- **Consequences:** Everything about training is in one folder. A reload loses the running Session (statuses already saved stay saved). The Session of a User who logged out is not shown to the next viewer.
+
 ### 2026-12-02 — The side menu and the logout belong to the auth feature
 
 - **Context:** Log out is part of the MVP, but a User had no way to do it and nothing showed who was logged in; a Guest on a phone had no way to reach Create account from the Dashboard. The design has a side menu for both, with a user name and the pages Profile, History and Analytics.
