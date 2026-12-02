@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../components/Alert.tsx';
 import { MailIcon } from '../../components/icons.tsx';
@@ -13,7 +13,7 @@ export function CheckEmail({ email }: { email: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [beforeEmail, afterEmail] = t('auth.checkEmail.text').split('{email}');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     heading.current?.focus();
   }, []);
 
