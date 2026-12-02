@@ -19,6 +19,13 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-02 — Auth screens: what is shown when something fails on the way
+
+- **Context:** The plan of 2026-11-29 showed "This link no longer works" for a network error on `/verify-email`, and the "Check your email" block after a failed registration email. Both texts would be untrue.
+- **Decision:** On `/verify-email` only a link that cannot be used shows "This link no longer works"; no connection, a server error or a rate limit shows its own message and "Try again" with the same token. After `502 email_send_failed` on `/register` the form stays with the error and the Resend button; the "Check your email" block is not shown.
+- **Alternatives:** Keep the earlier plan — fewer states, but a person may order a new email although the link is fine, or look for an email that was never sent.
+- **Consequences:** One more state on the verify page, which the design does not have. The token stays in memory until the page is left.
+
 ### 2026-12-02 — Frontend folders: by feature, with three rules
 
 - **Context:** "Folders by feature" was decided on 2026-11-29 without rules for where a file goes. The owner asked for a structure that can be explained and checked.
