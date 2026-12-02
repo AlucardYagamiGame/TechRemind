@@ -2,7 +2,7 @@
 
 React 19 + Vite + Tailwind 4. Decisions: [decisions.md](decisions.md).
 
-Today: `src/main.tsx` renders `src/App.tsx` (starter page); `src/api.ts` has the functions that call the backend.
+02.12.2026: `src/main.tsx` renders `src/App.tsx` inside the router; `App.tsx` has the providers (I18n, Auth) and two routes, `/login` (`features/auth/`) and `/` (`src/StarterPage.tsx`, temporary until the Dashboard replaces it). `src/api.ts` has the functions that call the backend and `ApiError`. The other screens below are not built yet.
 
 ## Structure (planned)
 
