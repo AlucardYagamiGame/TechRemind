@@ -1,7 +1,8 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { AppFooter } from '../../components/AppFooter.tsx';
 import { VerifiedBanner } from '../../components/VerifiedBanner.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import { errorKey } from '../../i18n/errors.ts';
 import { ModeSwitch } from './ModeSwitch.tsx';
 import { SessionBar } from './SessionBar.tsx';
 import { SessionSetup } from './SessionSetup.tsx';
@@ -11,10 +12,16 @@ import { TopicList } from './TopicList.tsx';
 import { UnselectedNotice } from './UnselectedNotice.tsx';
 import { useQuestionCount } from './useQuestionCount.ts';
 import { useSettingsSheet } from './useSettingsSheet.ts';
+import { useStartRequest, type StartRequest } from './useStartRequest.ts';
 import { useTopicSelection } from './useTopicSelection.ts';
 import { useTopics } from './useTopics.ts';
 
-export function DashboardPage({ isGuest }: { isGuest: boolean }) {
+interface DashboardPageProps {
+  isGuest: boolean;
+  onStart: (request: StartRequest) => Promise<void>;
+}
+
+export function DashboardPage({ isGuest, onStart }: DashboardPageProps) {
   const { t, language } = useI18n();
   const { state, retry } = useTopics(isGuest);
   const topics = state.status === 'ready' ? state.topics : [];
@@ -24,9 +31,14 @@ export function DashboardPage({ isGuest }: { isGuest: boolean }) {
   const questions = useQuestionCount(available);
   const hasSelection = selectedTopics.length > 0;
   const { open: sheetOpen, show, hide, backRef, openerRef } = useSettingsSheet(hasSelection);
-  const [startRequested, setStartRequested] = useState(false);
-  if (startRequested && !hasSelection) setStartRequested(false);
-  const requestStart = () => setStartRequested(true);
+  const { starting, error, start } = useStartRequest(onStart, hasSelection);
+  const startError = error ? t(errorKey(error)) : null;
+  const requestStart = () =>
+    start({
+      mode: selection.mode,
+      topics: selectedTopics.map(({ slug, name }) => ({ slug, name })),
+      count: questions.count,
+    });
   const panelId = useId();
   const hiddenBySheet = sheetOpen ? 'max-[1024px]:hidden' : '';
   const suggested = isGuest ? [] : suggestedTopics(topics, language);
@@ -92,7 +104,8 @@ export function DashboardPage({ isGuest }: { isGuest: boolean }) {
         <SessionSetup
           id={panelId}
           sheetOpen={sheetOpen}
-          notReady={startRequested}
+          starting={starting}
+          startError={startError}
           onCloseSheet={hide}
           onStart={requestStart}
           mode={selection.mode}
@@ -111,7 +124,8 @@ export function DashboardPage({ isGuest }: { isGuest: boolean }) {
           count={questions.count}
           panelId={panelId}
           openerRef={openerRef}
-          notReady={startRequested}
+          starting={starting}
+          startError={startError}
           onOpenSettings={show}
           onStart={requestStart}
         />
