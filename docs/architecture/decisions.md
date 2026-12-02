@@ -19,6 +19,13 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-02 — In development the frontend waits for the API; gateway errors mean an unreachable server
+
+- **Context:** The API applies migrations and the seed before it listens, while `npm run dev` started Vite at the same time and opened the browser at once. The first requests reached no server, the Vite proxy answered 502 with an empty body, and the Dashboard said "Something went wrong". Production is not affected: one process serves the page and the API.
+- **Decision:** (1) New dev dependency `wait-on`: `npm run dev` starts the frontend only after `/api/version` answers. The address is in `wait-on.config.cjs`, so `API_PORT` still works. No timeout: a developer who fixes a failing API does not have to start again. (2) In `apps/web` a 502, 503 or 504 without an error code of the API is `network_error` ("Cannot reach the server"); an error code sent by the API wins.
+- **Alternatives:** Our own waiting script — code to maintain for what a package does. Migrations as a separate step (12-factor, Render pre-deploy) — pre-deploy needs a paid Render plan, and the start order stays unguaranteed. Vite in middleware mode inside Express — one process, but a large change of the start and of the proxy decision. Repeating requests in the browser — changes the behaviour of the application.
+- **Consequences:** The browser opens a few seconds later. `npm run dev -w apps/web` does not wait.
+
 ### 2026-12-02 — Difficulty Presets are shares of the available Questions, as in the design
 
 - **Context:** The glossary and the requirements had fixed limits (`Easy` up to 20, `Medium` 21 to 50, `Hard` from 51); the design has shares. The seed has 25 Questions, so with fixed limits `Hard` could never be chosen.

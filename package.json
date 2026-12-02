@@ -12,7 +12,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "dev": "concurrently --names api,web --prefix-colors blue,magenta --kill-others-on-fail \"npm run dev -w apps/api\" \"npm run dev -w apps/web -- --open\"",
+    "dev": "concurrently --names api,web --prefix-colors blue,magenta --kill-others-on-fail \"npm run dev -w apps/api\" \"wait-on --log --config wait-on.config.cjs && npm run dev -w apps/web -- --open\"",
     "build": "npm run build --workspaces",
     "start": "npm run start -w apps/api",
     "lint": "npm run lint --workspaces",
@@ -26,7 +26,8 @@
     "@playwright/test": "^1.65.1",
     "@types/node": "^24.19.2",
     "concurrently": "^10.0.7",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "wait-on": "^9.5.1"
   },
   "allowScripts": {
     "fsevents": false

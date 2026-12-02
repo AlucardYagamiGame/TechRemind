@@ -69,6 +69,8 @@ This starts both apps together (output is prefixed with `[api]` and `[web]`):
 - Frontend: http://localhost:5173
 - Backend: http://localhost:3001 (try http://localhost:3001/api/version)
 
+The API applies migrations and the seed before it listens, so the frontend starts, and opens the browser, only after the API answers `/api/version` ([wait-on](https://github.com/jeffbski/wait-on), configured in `wait-on.config.cjs`). While it waits the output shows `[web] waiting for 1 resources`; if that does not end, read the `[api]` output.
+
 Both reload automatically when you save a file. Stop them with `Ctrl+C`.
 
 Run only one app: `npm run dev -w apps/api` or `npm run dev -w apps/web`.
