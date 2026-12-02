@@ -2,6 +2,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App.tsx';
+import { I18nProvider } from '../../i18n/I18nProvider.tsx';
+import { verifiedState } from '../../lib/verifiedState.ts';
+import { DashboardPage } from './DashboardPage.tsx';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -346,6 +349,34 @@ describe('Dashboard', () => {
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'JavaScript Core' }));
     expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+  });
+
+  it('loads the Topics again when the User becomes a Guest and keeps the selection', async () => {
+    const topics = vi
+      .fn<() => Response>()
+      .mockReturnValueOnce(json(200, { topics: [{ ...javascript, reviewedCount: 31, readinessPercent: 78 }] }))
+      .mockReturnValueOnce(json(200, { topics: [javascript] }));
+    stubBackend(topics);
+    const page = (isGuest: boolean) => (
+      <I18nProvider>
+        <MemoryRouter initialEntries={[{ pathname: '/', state: verifiedState }]}>
+          <DashboardPage isGuest={isGuest} />
+        </MemoryRouter>
+      </I18nProvider>
+    );
+
+    const { rerender } = render(page(false));
+    expect(await screen.findByText('Reviewed 31 / 40')).toBeInTheDocument();
+    expect(screen.getByText('Your email is verified, you are logged in.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'JavaScript Core' }));
+
+    rerender(page(true));
+
+    expect(screen.queryByText('Reviewed 31 / 40')).not.toBeInTheDocument();
+    expect(screen.queryByText('Your email is verified, you are logged in.')).not.toBeInTheDocument();
+    expect(await screen.findByRole('checkbox', { name: 'JavaScript Core' })).toBeChecked();
+    expect(screen.queryByRole('img', { name: /Readiness/ })).not.toBeInTheDocument();
+    expect(topics).toHaveBeenCalledTimes(2);
   });
 
   it('is the page for an unknown address', async () => {

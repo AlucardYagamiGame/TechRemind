@@ -18,7 +18,7 @@ import { useTopics } from './useTopics.ts';
 
 export function DashboardPage({ isGuest }: { isGuest: boolean }) {
   const { t, language } = useI18n();
-  const { state, retry } = useTopics();
+  const { state, retry } = useTopics(isGuest);
   const topics = state.status === 'ready' ? state.topics : [];
   const selection = useTopicSelection(topics);
   const selectedTopics = topics.filter((topic) => selection.selected.includes(topic.slug));
@@ -60,7 +60,7 @@ export function DashboardPage({ isGuest }: { isGuest: boolean }) {
       <main className="mx-auto flex w-full max-w-336 flex-1 flex-col gap-6 px-4 py-5 min-[600px]:px-6 min-[600px]:py-7 min-[1024px]:grid min-[1024px]:grid-cols-[minmax(0,1fr)_300px] min-[1024px]:content-start min-[1024px]:items-start min-[1024px]:px-8 min-[1024px]:py-8">
         <div className={`flex min-w-0 flex-col gap-6 ${hiddenBySheet}`}>
           <div className="empty:hidden">
-            <VerifiedBanner />
+            {!isGuest && <VerifiedBanner />}
           </div>
 
           <div className="flex flex-col gap-3.5 min-[520px]:flex-row min-[520px]:items-end min-[520px]:justify-between">

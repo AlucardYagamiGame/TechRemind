@@ -8,9 +8,10 @@ export type TopicsState =
   | { status: 'ready'; topics: TopicSummary[] }
   | { status: 'error'; code: ClientErrorCode };
 
-export function useTopics() {
+export function useTopics(isGuest: boolean) {
   const [state, setState] = useState<TopicsState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [wasGuest, setWasGuest] = useState(isGuest);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -27,10 +28,15 @@ export function useTopics() {
     return () => controller.abort();
   }, [attempt]);
 
-  function retry() {
+  function reload() {
     setState({ status: 'loading' });
     setAttempt((current) => current + 1);
   }
 
-  return { state, retry };
+  if (wasGuest !== isGuest) {
+    setWasGuest(isGuest);
+    if (isGuest) reload();
+  }
+
+  return { state, retry: reload };
 }
