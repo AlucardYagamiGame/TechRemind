@@ -15,6 +15,9 @@ export const en = {
   'account.nav': 'Main',
   'account.dashboard': 'Dashboard',
   'account.language': 'Language',
+  'account.guest': 'Guest',
+  'account.guestSubtitle': 'Progress is not saved',
+  'account.guestMenu': 'Menu',
 
   'time.seconds': '{seconds} s',
 

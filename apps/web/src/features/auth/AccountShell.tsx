@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AppHeader } from '../../components/AppHeader.tsx';
+import { UserIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { AccountMenu } from './AccountMenu.tsx';
 import { useAuth } from './AuthContext.ts';
@@ -8,38 +9,27 @@ import { useAuth } from './AuthContext.ts';
 export function AccountShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const { user } = useAuth();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [openFor, setOpenFor] = useState<string | null>(null);
   const menuId = useId();
   const openerRef = useRef<HTMLButtonElement>(null);
-  if (menuOpen && !user) setMenuOpen(false);
-  const open = menuOpen && user !== null;
+  const viewer = user?.email ?? 'guest';
+  const open = openFor === viewer;
+  const close = () => setOpenFor(null);
 
   function closeOnEscape(event: KeyboardEvent) {
     if (event.key !== 'Escape' || !open) return;
-    setMenuOpen(false);
+    close();
     openerRef.current?.focus();
   }
 
   return (
     <div className="flex min-h-screen flex-col" onKeyDown={closeOnEscape}>
-      <AppHeader hideLanguageOnSmall={user !== null}>
-        {user ? (
-          <button
-            ref={openerRef}
-            type="button"
-            aria-label={t('account.menu')}
-            aria-expanded={open}
-            aria-controls={menuId}
-            onClick={() => setMenuOpen(!open)}
-            className={`size-11 flex-none cursor-pointer rounded-full border-2 bg-accent-tint text-sm font-bold text-accent ${open ? 'border-accent' : 'border-transparent'}`}
-          >
-            {user.email.charAt(0).toUpperCase()}
-          </button>
-        ) : (
+      <AppHeader hideLanguageOnSmall>
+        {!user && (
           <>
             <Link
               to="/login"
-              className="flex min-h-10 items-center rounded-[10px] border border-line bg-surface px-4 text-sm font-medium"
+              className="hidden min-h-10 items-center rounded-[10px] border border-line bg-surface px-4 text-sm font-medium min-[600px]:flex"
             >
               {t('auth.link.login')}
             </Link>
@@ -51,10 +41,21 @@ export function AccountShell({ children }: { children: ReactNode }) {
             </Link>
           </>
         )}
+        <button
+          ref={openerRef}
+          type="button"
+          aria-label={t(user ? 'account.menu' : 'account.guestMenu')}
+          aria-expanded={open}
+          aria-controls={menuId}
+          onClick={() => setOpenFor(open ? null : viewer)}
+          className={`flex size-11 flex-none cursor-pointer items-center justify-center rounded-full border-2 bg-accent-tint text-sm font-bold text-accent ${open ? 'border-accent' : 'border-transparent'} ${user ? '' : 'min-[600px]:hidden'}`}
+        >
+          {user ? user.email.charAt(0).toUpperCase() : <UserIcon className="size-5.5" />}
+        </button>
       </AppHeader>
 
       <div className="flex flex-1">
-        {user && <AccountMenu id={menuId} open={open} user={user} onNavigate={() => setMenuOpen(false)} />}
+        <AccountMenu id={menuId} open={open} user={user} onNavigate={close} />
         <div className={`flex min-w-0 flex-1 flex-col ${open ? 'max-[600px]:hidden' : ''}`}>{children}</div>
       </div>
     </div>

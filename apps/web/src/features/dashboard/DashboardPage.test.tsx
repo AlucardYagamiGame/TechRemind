@@ -59,8 +59,9 @@ describe('Dashboard', () => {
     expect(screen.getByText('Quiz is still in development')).toBeInTheDocument();
     expect(screen.queryByText(/Reviewed/)).not.toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /Readiness/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
-    expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute('href', '/register');
+    const header = within(screen.getByRole('banner'));
+    expect(header.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
+    expect(header.getByRole('link', { name: 'Create account' })).toHaveAttribute('href', '/register');
   });
 
   it('shows a User Reviewed and Readiness and no login links', async () => {
@@ -296,7 +297,8 @@ describe('Dashboard', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
 
-    expect(within(screen.getByRole('complementary')).getByText('Training is not ready yet.')).toBeInTheDocument();
+    const setup = screen.getByRole('complementary', { name: 'Start a session' });
+    expect(within(setup).getByText('Training is not ready yet.')).toBeInTheDocument();
   });
 
   it('keeps the bottom bar off until a Topic is selected, then sums up the selection', async () => {

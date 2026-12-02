@@ -17,6 +17,9 @@ export const uk: Record<MessageKey, string> = {
   'account.nav': 'Головна навігація',
   'account.dashboard': 'Dashboard',
   'account.language': 'Мова',
+  'account.guest': 'Гість',
+  'account.guestSubtitle': 'Прогрес не зберігається',
+  'account.guestMenu': 'Меню',
 
   'time.seconds': '{seconds} с',
 

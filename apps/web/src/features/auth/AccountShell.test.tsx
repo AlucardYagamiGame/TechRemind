@@ -37,13 +37,26 @@ beforeEach(() => {
 });
 
 describe('Account menu', () => {
-  it('is not shown to a Guest', async () => {
+  it('gives a Guest a menu with log in, create account and the language', async () => {
     renderApp({ me: null });
 
     expect(await screen.findByText('No topics yet')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Log in' })).toBeInTheDocument();
+
+    const opener = screen.getByRole('button', { name: 'Menu' });
+    fireEvent.click(opener);
+    const menu = within(screen.getByRole('complementary', { name: 'Account and navigation' }));
+
+    expect(opener).toHaveAttribute('aria-expanded', 'true');
+    expect(menu.getByText('Guest')).toBeInTheDocument();
+    expect(menu.getByText('Progress is not saved')).toBeInTheDocument();
+    expect(menu.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
+    expect(menu.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
+    expect(menu.getByRole('link', { name: 'Create account' })).toHaveAttribute('href', '/register');
+    expect(menu.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument();
+
+    fireEvent.click(menu.getByRole('button', { name: 'Українська' }));
+    expect(menu.getByText('Гість')).toBeInTheDocument();
   });
 
   it('opens from the avatar and shows who is logged in', async () => {
@@ -95,15 +108,16 @@ describe('Account menu', () => {
     expect(menu.getByRole('button', { name: 'Вийти' })).toBeInTheDocument();
   });
 
-  it('logs out and shows the Guest header', async () => {
+  it('logs out, closes the menu and shows the Guest header', async () => {
     renderApp();
     const { menu } = await openMenu();
 
     fireEvent.click(menu.getByRole('button', { name: 'Log out' }));
 
-    expect(await screen.findByRole('link', { name: 'Log in' })).toBeInTheDocument();
+    expect(await within(screen.getByRole('banner')).findByRole('link', { name: 'Log in' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('complementary', { name: 'Account and navigation' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('says why the logout failed and keeps the User logged in', async () => {
