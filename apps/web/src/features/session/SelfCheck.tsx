@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SessionQuestion } from '../../../../api/src/sessions/service.ts';
-import { saveProgress } from '../../api.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
 import { ForReviewIcon, KnownIcon, UnknownIcon } from '../../components/icons.tsx';
@@ -8,7 +7,7 @@ import { useI18n } from '../../hooks/useI18n.ts';
 import { InlineText } from './InlineText.tsx';
 import { useSession } from './SessionContext.ts';
 import type { AnswerStatus } from './sessionReducer.ts';
-import { useOnPage } from './useOnPage.ts';
+import { useSaveAnswer } from './useSaveAnswer.ts';
 
 const ratings = [
   { status: 'known', label: 'session.rating.known', RatingIcon: KnownIcon, tone: 'text-success' },
@@ -25,10 +24,8 @@ interface SelfCheckProps {
 export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
   const { t, language } = useI18n();
   const { answer, next } = useSession();
-  const onPage = useOnPage();
   const [revealed, setRevealed] = useState(chosen !== null);
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const { saving, failed, save } = useSaveAnswer(question.id);
   const answerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -41,16 +38,7 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
       next();
       return;
     }
-
-    setSaving(true);
-    try {
-      await saveProgress(question.id, status);
-      if (onPage.current) next();
-    } catch {
-      if (!onPage.current) return;
-      setFailed(true);
-      setSaving(false);
-    }
+    if (await save(status)) next();
   }
 
   return (
