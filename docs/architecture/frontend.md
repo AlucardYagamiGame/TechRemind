@@ -22,6 +22,12 @@ apps/web/src/
 
 Tests sit next to the code (`*.test.tsx`).
 
+### Folder rules (see [decisions.md](decisions.md), 2026-12-02)
+
+1. **Needed by one feature:** it lives in that feature's folder, `features/<name>/`.
+2. **Needed by two or more features:** it moves to `components/`, `hooks/` or `lib/`.
+3. **Imports go one way:** features import from the shared folders. Shared folders (`components/`, `hooks/`, `lib/`, `i18n/`) never import from `features/`, and a feature never imports from another feature. `main.tsx` and `App.tsx` put the features together. ESLint checks this rule (`apps/web/eslint.config.js`; add a new feature folder to its `features` list).
+
 ## Routes
 
 | Path | Page | Notes |
@@ -51,7 +57,7 @@ New functions in `api.ts`: `register({ email, password, language })`, `resendVer
 
 **Register (`/register`).** After `201` the form is replaced by the `CheckEmail` block in the same route: the text "We sent an email to <address>. Click the link in it to confirm your email; it works for 24 hours. Check the Spam folder.", a "Resend email" button with the 60-second countdown, and a link to log in. The User is NOT logged in and the Auth context is not changed. After `502 email_send_failed` the form shows the error text, and because the account (or the new password) is already saved on the server, the `CheckEmail` block with the Resend button is shown below the error. `503 email_daily_limit_reached` and `429 too_many_attempts` show the error text only; the form stays. A reload loses the block (the User can use "Resend email" from the login error or register again).
 
-**Resend button.** One shared component (used by Register, Login and the verify page, so it is shared from the start) with a `useCountdown(seconds)` hook in `hooks/`. It starts at 60 after a successful request, shows "Resend email in 42 s" and is disabled during the countdown (`disabled` plus the visible text); the screen-reader announcement is a polite `role="status"` message that changes only when the email is sent or fails, not every second. The countdown is only a convenience: the server enforces the limits, and a `429` shows the "too many attempts" text (and, with `Retry-After`, restarts the countdown with that value). After a successful resend the neutral confirmation "If this email is waiting for confirmation, we sent a new email" is shown (the same text for every case, as the API answers the same).
+**Resend button.** One component in `features/auth/` (Register, Login and the verify page all belong to that feature; folder rule 1) with a `useCountdown(seconds)` hook next to it. It starts at 60 after a successful request, shows "Resend email in 42 s" and is disabled during the countdown (`disabled` plus the visible text); the screen-reader announcement is a polite `role="status"` message that changes only when the email is sent or fails, not every second. The countdown is only a convenience: the server enforces the limits, and a `429` shows the "too many attempts" text (and, with `Retry-After`, restarts the countdown with that value). After a successful resend the neutral confirmation "If this email is waiting for confirmation, we sent a new email" is shown (the same text for every case, as the API answers the same).
 
 **Login (`/login`).** `401 invalid_credentials` shows the generic error. `403 email_not_verified` shows "Your email is not verified yet" and the Resend button for the email typed in the form (no new field). `429 too_many_attempts` shows the "too many attempts" text. The password field is kept; no cookie is set by a refused login.
 
