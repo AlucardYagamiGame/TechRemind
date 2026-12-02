@@ -19,6 +19,13 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-02 — The side menu and the logout belong to the auth feature
+
+- **Context:** Log out is part of the MVP, but a User had no way to do it and nothing showed who was logged in; a Guest on a phone had no way to reach Create account from the Dashboard. The design has a side menu for both, with a user name and the pages Profile, History and Analytics.
+- **Decision:** The header and the menu are `features/auth/AccountShell.tsx`, which `HomePage` puts around the Dashboard. The User is forgotten only after `POST /api/auth/logout` succeeds, and the Dashboard then loads the Topics again. The menu shows the email instead of a name and lists only the pages that exist.
+- **Alternatives:** Only a Log out button in the header — not in the design and would be replaced later. Keeping the header in the Dashboard — it would have to import the auth feature, which the folder rules forbid. Forgetting the User at once on a click — the screen would show a Guest while the login cookie is still valid, which is unsafe on a shared computer. A name field for the User — a new column and a new registration field that the requirements do not ask for.
+- **Consequences:** A new page gets the header and the menu by being put inside `AccountShell`, and gets its menu entry there. The open menu narrows the page, so layouts inside it must follow the width of their container, not of the window. A failed logout leaves the User logged in with an error message.
+
 ### 2026-12-02 — The esbuild audit warnings of drizzle-kit are accepted
 
 - **Context:** `npm audit` reports 4 moderate warnings that are one problem, [GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99) in `esbuild` up to 0.24.2: while the dev server of esbuild itself (`serve`) runs, any website can read its answers. The chain is `drizzle-kit` 0.31.11 → `@esbuild-kit/esm-loader` (deprecated, merged into `tsx`) → `@esbuild-kit/core-utils` → `esbuild` 0.18.20.
