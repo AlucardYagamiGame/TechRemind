@@ -24,7 +24,7 @@ git push -u origin feat/<short-name>
 ```
 
 1. Open a pull request into **`develop`**. The PR template is filled in automatically.
-2. Title = Conventional Commit. If it is missing or invalid, the `PR` workflow generates it (release PR, first valid commit message, or branch name), then checks it.
+2. Title = Conventional Commit. The `PR` workflow only checks it and fails if it is invalid; it never changes the title.
 3. `npm run verify` must pass.
 4. **Squash and merge**: the PR title becomes the single commit on `develop`.
 5. Delete the branch, then `git switch develop && git pull`.
@@ -108,6 +108,6 @@ chore(release): 2026-12-01
 
 ## Pull request descriptions
 
-The template in `.github/pull_request_template.md` is applied to every new PR. Fill in Summary, Related, How to test and the Checks list; the `PR` workflow fills in Changes with the commits and changed files. When an AI agent opens the PR it writes the description from the commits and the diff, following the same template.
+The template in `.github/pull_request_template.md` is applied to every new PR. When a pull request is opened, the `PR` workflow fills two sections once: Summary from the entries the branch adds to `docs/architecture/decisions.md` (Context and Decision), Changes from the commit subjects and bodies, grouped by scope. It fills only a section that is still empty and never writes after the opening, so later commits are not added and edits made by hand stay. Write why and what in the commit body. Fill in Related, How to test and the Checks list by hand. When an AI agent opens the PR it writes the description from the commits and the diff, following the same template.
 
 Agents do not commit or push unless asked (see `AGENTS.md`).
