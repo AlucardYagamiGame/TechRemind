@@ -16,7 +16,9 @@ export default defineConfig({
     // Forward every request that starts with /api to the Express server.
     // The browser only talks to Vite, so no CORS configuration is needed.
     proxy: {
-      '/api': `http://localhost:${apiPort}`,
+      // changeOrigin: false keeps the browser's Host header. The string shorthand would rewrite it,
+      // and the API Origin check would refuse every POST, PUT and DELETE with 403 forbidden_origin.
+      '/api': { target: `http://localhost:${apiPort}`, changeOrigin: false },
     },
   },
   test: {
