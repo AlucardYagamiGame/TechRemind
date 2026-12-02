@@ -21,7 +21,7 @@ export function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (mode: Mo
           type="button"
           aria-pressed={mode === item.mode}
           onClick={() => onChange(item.mode)}
-          className={`min-h-9 flex-1 cursor-pointer rounded-lg px-4.5 text-sm font-semibold min-[520px]:flex-none ${mode === item.mode ? 'bg-raised text-ink' : 'text-muted'}`}
+          className={`min-h-9 flex-1 cursor-pointer rounded-lg px-4.5 text-sm font-semibold @min-[520px]:flex-none ${mode === item.mode ? 'bg-raised text-ink' : 'text-muted'}`}
         >
           {t(item.label)}
         </button>

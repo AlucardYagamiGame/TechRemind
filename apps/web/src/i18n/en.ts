@@ -5,6 +5,19 @@ export const en = {
   'language.label': 'Interface language',
   'language.uk': 'UK',
   'language.en': 'EN',
+  'language.name.uk': 'Українська',
+  'language.name.en': 'English',
+
+  'account.menu': 'Account menu',
+  'account.menuLabel': 'Account and navigation',
+  'account.subtitle': 'TechRemind account',
+  'account.admin': 'Admin',
+  'account.nav': 'Main',
+  'account.dashboard': 'Dashboard',
+  'account.language': 'Language',
+  'account.guest': 'Guest',
+  'account.guestSubtitle': 'Progress is not saved',
+  'account.guestMenu': 'Menu',
 
   'time.seconds': '{seconds} s',
 

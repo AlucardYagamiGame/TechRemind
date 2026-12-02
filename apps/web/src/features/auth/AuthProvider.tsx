@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { PublicUser } from '../../../../api/src/auth/service.ts';
-import { fetchMe } from '../../api.ts';
+import { fetchMe, logout } from '../../api.ts';
 import { AuthContext, type Auth } from './AuthContext.ts';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -19,7 +19,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => controller.abort();
   }, []);
 
-  const value = useMemo<Auth>(() => ({ user, setUser }), [user]);
+  const value = useMemo<Auth>(
+    () => ({
+      user,
+      setUser,
+      logout: async () => {
+        await logout();
+        setUser(null);
+      },
+    }),
+    [user],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

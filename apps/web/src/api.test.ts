@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, login, resendVerification } from './api.ts';
+import { ApiError, login, logout, resendVerification } from './api.ts';
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
@@ -61,5 +61,12 @@ describe('api', () => {
     stubFetch(new Response(null, { status: 204 }));
 
     await expect(resendVerification({ email: 'a@b.co', language: 'uk' })).resolves.toBeUndefined();
+  });
+
+  it('logs out with a POST without a body', async () => {
+    const fetchMock = stubFetch(new Response(null, { status: 204 }));
+
+    await expect(logout()).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' });
   });
 });

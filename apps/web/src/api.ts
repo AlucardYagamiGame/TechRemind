@@ -73,6 +73,10 @@ export async function login(input: LoginInput): Promise<UserResponse> {
   return readJson(await post('/api/auth/login', input));
 }
 
+export async function logout(): Promise<void> {
+  await request('/api/auth/logout', { method: 'POST' });
+}
+
 export async function register(input: RegisterInput): Promise<void> {
   await post('/api/auth/register', input);
 }
