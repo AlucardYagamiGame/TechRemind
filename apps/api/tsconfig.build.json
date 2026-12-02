@@ -1,5 +1,4 @@
 {
-  // Used by `npm run build`: compiles src/ to dist/ and skips test files and test helpers.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,

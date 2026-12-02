@@ -1,4 +1,3 @@
-// POST /api/auth/login with in-memory repositories (no database).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rateLimits } from '../config/rate-limits.ts';
 import { cookieFrom, createTestEnv, hashOf, ipA, ipB, sha256, tokenOfCookie } from '../test-support/auth-env.ts';
@@ -220,7 +219,6 @@ describe('POST /api/auth/login: limits (5 failed, 3 not verified per 15 minutes,
 
     expect(await codes(env, [wrong], ipB)).toEqual(['invalid_credentials']);
     expect(await codes(env, [{ email: newEmail, password }])).toEqual(['email_not_verified']);
-    // The email is compared after trimming and lowercasing.
     expect(await codes(env, [{ email: ' USER@example.com', password }])).toEqual(['too_many_attempts']);
   });
 

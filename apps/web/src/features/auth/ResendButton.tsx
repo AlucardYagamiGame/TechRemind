@@ -9,10 +9,8 @@ const pauseSeconds = 60;
 
 interface ResendButtonProps {
   email: string;
-
   onSent: () => void;
   onFailed: (code: ClientErrorCode) => void;
-
   variant?: 'danger' | 'secondary' | 'primary';
   type?: 'button' | 'submit';
   startPaused?: boolean;

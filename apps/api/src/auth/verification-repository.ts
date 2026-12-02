@@ -1,12 +1,9 @@
-// The only place with SQL for Verification links (table `email_verification_tokens`). No business rules here:
-// the rules (expiry, latest, daily cap, retention) live in domain/ and in the service.
 import { alias } from 'drizzle-orm/pg-core';
 import { and, count, eq, gt, gte, isNull, lt, notExists, sql } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import { emailVerificationTokens } from '../db/schema.ts';
 
 export interface NewVerificationToken {
-  // SHA-256 hex hash of the token. The token itself is never stored.
   id: string;
   userId: string;
   createdAt: Date;
@@ -15,22 +12,16 @@ export interface NewVerificationToken {
 
 export interface VerificationTokenRecord extends NewVerificationToken {
   usedAt: Date | null;
-  // true when the User has no row with a later `createdAt` (a new email makes older links invalid).
   isLatest: boolean;
 }
 
-// Both `db` and a transaction (`db.transaction(async (tx) => ...)`) fit here, so the claim can run in the
-// same transaction as marking the account verified and creating the login session.
 export type UpdateExecutor = Pick<Db, 'update'>;
 
 export interface VerificationRepository {
   insertToken(token: NewVerificationToken): Promise<void>;
   deleteToken(id: string): Promise<void>;
   findToken(id: string): Promise<VerificationTokenRecord | undefined>;
-  // Atomic: `update ... set used_at = now where id = ? and used_at is null`. true = this call used the token,
-  // false = it does not exist or somebody else used it first.
   claimToken(id: string, now: Date, executor?: UpdateExecutor): Promise<boolean>;
-  // Rows with createdAt >= since (every row is an email that was sent: failed sends are deleted).
   countCreatedSince(since: Date): Promise<number>;
   deleteCreatedBefore(before: Date): Promise<void>;
 }

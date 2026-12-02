@@ -12,7 +12,6 @@ import { AuthLayout } from './AuthLayout.tsx';
 import { linkClass } from './linkClass.ts';
 import { ResendNotice } from './ResendNotice.tsx';
 
-// What the screen says above the form.
 type Notice =
   | { kind: 'error'; code: ClientErrorCode }
   | { kind: 'unverified'; email: string };
@@ -25,7 +24,6 @@ export function LoginPage() {
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
 
-  // Also the way out after a successful login.
   if (user) return <Navigate to="/" replace />;
 
   async function submit() {
@@ -44,7 +42,6 @@ export function LoginPage() {
       if (code === 'email_not_verified') {
         setNotice({ kind: 'unverified', email });
       } else {
-        // A badly written email is, for the person, the same as a wrong one.
         setNotice({ kind: 'error', code: code === 'validation_error' ? 'invalid_credentials' : code });
       }
     } finally {

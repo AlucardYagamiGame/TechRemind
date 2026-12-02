@@ -1,4 +1,3 @@
-// An error message with "Resend email" inside it. After a resend the message tells how it went.
 import { useState } from 'react';
 import { Alert } from '../../components/Alert.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
@@ -7,7 +6,6 @@ import { ResendButton } from './ResendButton.tsx';
 
 export function ResendNotice({ email, message }: { email: string; message: string }) {
   const { t } = useI18n();
-  // What happened to the last "Resend email", null before the first one.
   const [result, setResult] = useState<'sent' | ClientErrorCode | null>(null);
 
   let text = message;

@@ -13,19 +13,15 @@ import { CheckEmail } from './CheckEmail.tsx';
 import { linkClass } from './linkClass.ts';
 import { ResendNotice } from './ResendNotice.tsx';
 
-// What the screen says above the form.
 type Notice =
   | { kind: 'error'; code: ClientErrorCode }
-  // The account is saved, but the email did not go out.
   | { kind: 'sendFailed'; email: string };
 
-// The codes of a wrong field, the same as in the API answers.
 interface FieldErrors {
   email?: string;
   password?: string;
 }
 
-// The same limits as the API, checked here first so the person is told at once.
 function checkFields(email: string, password: string): FieldErrors {
   const errors: FieldErrors = {};
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'invalid_email';
@@ -71,7 +67,6 @@ export function RegisterPage() {
       const fields: FieldErrors = { email: apiError?.fields?.email, password: apiError?.fields?.password };
 
       if (code === 'email_send_failed') setNotice({ kind: 'sendFailed', email: address });
-      // The server can refuse a field the check above accepted.
       else if (code === 'validation_error' && (fields.email || fields.password)) setFieldErrors(fields);
       else setNotice({ kind: 'error', code });
     } finally {

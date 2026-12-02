@@ -11,7 +11,6 @@ const refusal = (status: number, code: string, fields?: Record<string, string>) 
 
 const created = () => json(201, { status: 'verification_email_sent' });
 
-// A fake backend: one answer per address. Without an override the visitor is a Guest.
 function stubBackend(answers: Record<string, () => Response> = {}) {
   const all: Record<string, () => Response> = {
     '/api/auth/me': () => json(200, { user: null }),

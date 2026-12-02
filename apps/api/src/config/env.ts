@@ -1,11 +1,9 @@
 import { z } from 'zod';
 
-// Empty strings count as "not set" (an empty line in .env or on the hosting dashboard).
 const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);
 
 const optionalText = z.preprocess(emptyToUndefined, z.string().optional());
 
-// One schema for both TTLs; only the default differs.
 const ttlDays = (defaultDays: number) =>
   z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(defaultDays));
 
@@ -15,7 +13,6 @@ const port = z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(6
 
 const optionalEmailAddress = z.preprocess(emptyToUndefined, z.email().optional());
 
-// Used for the Verification link: http(s) address without a trailing slash (https is checked for production below).
 const developmentAppBaseUrl = 'http://localhost:5173';
 
 function appBaseUrlProblem(value: string, requireHttps: boolean): string | undefined {
@@ -33,7 +30,6 @@ function appBaseUrlProblem(value: string, requireHttps: boolean): string | undef
 
 const envSchema = z
   .object({
-    // Strict: a typo such as "prod" or "Production" must not silently switch off the production rules.
     NODE_ENV: z.preprocess(emptyToUndefined, z.enum(nodeEnvironments).default('development')),
     PORT: port,
     API_PORT: port,
@@ -60,7 +56,6 @@ const envSchema = z
     required('BREVO_API_KEY');
     required('EMAIL_FROM');
     required('APP_BASE_URL');
-    // The Brevo sender needs a sender address; without a key the log-only sender is used and EMAIL_FROM is ignored.
     if (env.BREVO_API_KEY && !env.EMAIL_FROM && !production) {
       context.addIssue({ code: 'custom', path: ['EMAIL_FROM'], message: 'EMAIL_FROM is required when BREVO_API_KEY is set' });
     }
@@ -94,7 +89,6 @@ export interface AppConfig {
   reviewTtlDays: number;
   seedUser: { email: string | undefined; password: string | undefined };
   seedAdmin: { email: string | undefined; password: string | undefined };
-  // Email verification. Without brevoApiKey (development only) the log-only sender is used.
   brevoApiKey: string | undefined;
   emailFrom: string | undefined;
   emailFromName: string;
@@ -102,14 +96,11 @@ export interface AppConfig {
   emailDailyLimit: number;
 }
 
-// Reads and validates the environment variables. `source` is a parameter so tests can pass a plain object.
-// Throws a ZodError when something is invalid; the caller (server start) logs it and exits with code 1.
 export function loadConfig(source: Record<string, string | undefined> = process.env): AppConfig {
   const env = envSchema.parse(source);
   return {
     nodeEnv: env.NODE_ENV,
     isProduction: env.NODE_ENV === 'production',
-    // Hosting platforms pass PORT; locally API_PORT or 3001 is used.
     port: env.PORT ?? env.API_PORT ?? 3001,
     databaseUrl: env.DATABASE_URL,
     knowledgeTtlDays: env.KNOWLEDGE_TTL_DAYS,

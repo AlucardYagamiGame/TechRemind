@@ -1,5 +1,3 @@
-// Texts of the emails (pure: no sending, no config). The language is the interface language of the request.
-
 export type Language = 'uk' | 'en';
 
 export interface EmailContent {
@@ -8,7 +6,6 @@ export interface EmailContent {
   html: string;
 }
 
-// The texts say "24 hours": change them together with `verificationLinkTtlHours` in config/rate-limits.ts.
 interface Dictionary {
   subject: string;
   greeting: string;
@@ -54,7 +51,6 @@ function escapeHtml(value: string): string {
     .replaceAll("'", '&#39;');
 }
 
-// `link` is the full Verification link: `${APP_BASE_URL}/verify-email?token=...`.
 export function verificationEmail(language: Language, link: string): EmailContent {
   const texts = dictionaries[language];
   const text = [

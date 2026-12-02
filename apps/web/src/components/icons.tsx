@@ -1,4 +1,3 @@
-// Icons from the design. Decorative: the text next to them says the same.
 import type { SVGProps } from 'react';
 
 function Icon({ children, ...props }: SVGProps<SVGSVGElement>) {
@@ -35,7 +34,6 @@ export function InfoIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-// The brain in the TechRemind logo.
 export function LogoIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon strokeWidth="1.7" strokeLinejoin="round" {...props}>
@@ -54,7 +52,6 @@ export function MailIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-// A ring with a moving arc; the caller adds the rotation.
 export function SpinnerIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon strokeWidth="2.5" {...props}>

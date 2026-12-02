@@ -1,7 +1,3 @@
-// A Drizzle database on top of a fake pg client: no connection, it only records the SQL that Drizzle builds
-// and answers with the rows the test gives. It checks the SHAPE of the queries (tables, where conditions,
-// order inside a transaction), NOT the behaviour on real PostgreSQL (constraints, locking, isolation).
-// Not part of the production build (excluded in tsconfig.build.json).
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type pg from 'pg';
 import type { Db } from '../db/client.ts';
@@ -12,8 +8,6 @@ export interface RecordedQuery {
   params: unknown[];
 }
 
-// Rows are arrays in column order (Drizzle reads selects and `returning` in array mode).
-// A function can answer per query (return rows) or make one query fail (throw).
 export type RowsFor = unknown[][] | ((query: RecordedQuery) => unknown[][]);
 
 export function createRecordingDb(rowsFor: RowsFor = []) {

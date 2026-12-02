@@ -1,6 +1,5 @@
 import type { ComponentProps } from 'react';
 
-// primary: the main action of a screen. secondary: a quiet action. danger: an action inside an error message.
 const variants = {
   primary: 'min-h-12 rounded-xl border-transparent bg-accent-strong text-base font-semibold text-white',
   secondary: 'min-h-12 rounded-xl border-line bg-field text-[15px] font-medium text-ink',

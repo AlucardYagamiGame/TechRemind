@@ -1,5 +1,3 @@
-// The limiters run in tiny Express apps with the real error middleware and a fake clock (only `Date` is faked,
-// the library checks window ends with Date.now()). Client addresses are set with X-Forwarded-For (trust proxy).
 import express from 'express';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,13 +24,10 @@ function advance(ms: number) {
   vi.setSystemTime(new Date(Date.now() + ms));
 }
 
-// The refusing response is sent by the limiter and the counter is corrected after the response has finished.
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 const ipA = '203.0.113.7';
 const ipB = '203.0.113.8';
-
-// ---------- login ----------
 
 const unverifiedEmails = new Set(['new@example.com']);
 
@@ -101,7 +96,6 @@ describe('login limiters (real values 5 and 3 per 15 minutes)', () => {
   it('counts a mix of wrong passwords and not-verified refusals together: 5 of any mix refuse the 6th', async () => {
     const { app } = createLoginApp(createLimiters());
     for (const password of ['wrong', 'right', 'wrong', 'right', 'wrong']) {
-      // 'right' on the unverified account is email_not_verified (2 of them, below its own limit of 3)
       await login(app, 'new@example.com', password);
     }
     expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe('too_many_attempts');
@@ -136,7 +130,6 @@ describe('login limiters (real values 5 and 3 per 15 minutes)', () => {
     for (let attempt = 0; attempt < 20; attempt++) {
       expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe('ok');
     }
-    // 4 failures so far: the 5th failure is still checked, the 6th attempt is refused.
     expect(await codeOf(login(app, 'a@example.com', 'wrong'))).toBe('invalid_credentials');
     expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe('too_many_attempts');
   });
@@ -146,7 +139,6 @@ describe('login limiters (real values 5 and 3 per 15 minutes)', () => {
     const { app } = createLoginApp(limiters);
     const key = loginKey(ipA, 'new@example.com');
     for (let attempt = 0; attempt < 3; attempt++) await login(app, 'new@example.com', 'right');
-    // The 4th is refused by loginNotVerified and 5 more are refused too.
     for (let attempt = 0; attempt < 5; attempt++) {
       expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe('too_many_attempts');
     }
@@ -263,8 +255,6 @@ describe('loginKey', () => {
   });
 });
 
-// ---------- register and resend (email limiters) ----------
-
 function createEmailApp(limiters: Limiters) {
   const reached: string[] = [];
   const app = express();
@@ -275,7 +265,6 @@ function createEmailApp(limiters: Limiters) {
     reached.push(req.path);
     res.status(status).json({ ok: status < 400 });
   };
-  // The SAME limiter instances on both routes.
   app.post('/register', ...limiters.emailLimiters, handler);
   app.post('/resend', ...limiters.emailLimiters, handler);
   app.use(errorMiddleware);
@@ -320,12 +309,11 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
       expect((await send(app, '/register', 'a@example.com', `203.0.113.${index}`)).status).toBe(201);
       advance(61 * SECOND);
     }
-    // The 6th is 305 seconds after the 1st: the hour limit refuses it, the 60 second one would not.
     const sixth = await send(app, '/register', 'a@example.com', '203.0.113.99');
     expect(sixth.status).toBe(429);
     expect(reached).toHaveLength(5);
 
-    advance(HOUR - 305 * SECOND - SECOND); // 1 second before the hour ends
+    advance(HOUR - 305 * SECOND - SECOND);
     expect((await send(app, '/register', 'a@example.com', '203.0.113.99')).status).toBe(429);
     advance(SECOND);
     expect((await send(app, '/register', 'a@example.com', '203.0.113.99')).status).toBe(201);
@@ -349,7 +337,6 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
   it('shares the counters between register and resend', async () => {
     const { app, reached } = createEmailApp(createLimiters());
     expect((await send(app, '/register', 'a@example.com')).status).toBe(201);
-    // Resend within 60 seconds of the registration is refused (shared cooldown).
     expect((await send(app, '/resend', 'a@example.com')).status).toBe(429);
     advance(61 * SECOND);
     expect((await send(app, '/resend', 'a@example.com')).status).toBe(201);
@@ -370,7 +357,7 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
     const limiters = createLimiters();
     const { app } = createEmailApp(limiters);
     expect((await send(app, '/register', 'a@example.com', ipA, 409)).status).toBe(409);
-    expect((await send(app, '/register', 'a@example.com', ipA, 201)).status).toBe(429); // cooldown
+    expect((await send(app, '/register', 'a@example.com', ipA, 201)).status).toBe(429);
     expect((await limiters.emailPerEmailCooldown.getKey('a@example.com'))?.totalHits).toBe(1);
     expect((await limiters.emailPerEmailHour.getKey('a@example.com'))?.totalHits).toBe(1);
     expect((await limiters.emailPerIpHour.getKey(ipA))?.totalHits).toBe(1);
@@ -379,7 +366,6 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
   it('does not count a request that ends in 502 or 503: Resend email works at once afterwards', async () => {
     const limiters = createLimiters();
     const { app } = createEmailApp(limiters);
-    // No advance() between the requests: the 60 second limit would refuse the 2nd request if the 1st was counted.
     expect((await send(app, '/register', 'a@example.com', ipA, 502)).status).toBe(502);
     expect((await send(app, '/resend', 'a@example.com', ipA, 502)).status).toBe(502);
     expect((await send(app, '/resend', 'a@example.com', ipA, 503)).status).toBe(503);
@@ -387,7 +373,6 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
     expect((await limiters.emailPerEmailHour.getKey('a@example.com'))?.totalHits).toBe(0);
     expect((await limiters.emailPerIpHour.getKey(ipA))?.totalHits).toBe(0);
 
-    // A success is counted as before: the next click within 60 seconds is refused.
     expect((await send(app, '/resend', 'a@example.com', ipA, 204)).status).toBe(204);
     expect((await send(app, '/resend', 'a@example.com', ipA, 204)).status).toBe(429);
     expect((await limiters.emailPerEmailCooldown.getKey('a@example.com'))?.totalHits).toBe(1);
@@ -401,13 +386,11 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
       const status = index % 2 === 0 ? 502 : 503;
       expect((await send(app, '/resend', 'a@example.com', ipA, status)).status).toBe(status);
     }
-    // 5 per hour per email and 5 per hour per IP are still free: 5 successes in a row (a minute apart) pass.
     for (let index = 0; index < 5; index++) {
       expect((await send(app, '/resend', 'a@example.com', ipA, 204)).status).toBe(204);
       advance(61 * SECOND);
     }
     expect(reached).toHaveLength(11);
-    // Now the hour limits are used up by the 5 successes (and only by them).
     expect((await send(app, '/resend', 'a@example.com', ipA, 204)).status).toBe(429);
     expect((await send(app, '/resend', 'b@example.com', ipA, 204)).status).toBe(429);
   });
@@ -435,7 +418,6 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
     const { app } = createEmailApp(limiters);
     await send(app, '/register', 'one@example.com');
     await send(app, '/register', 'two@example.com');
-    // Refused by the per-IP limiter, after it passed the cooldown and the per-email hour limiter.
     expect((await send(app, '/register', 'three@example.com')).status).toBe(429);
     expect((await send(app, '/register', 'three@example.com')).status).toBe(429);
     await settle();
@@ -458,12 +440,12 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
     it('follows the configured numbers', async () => {
       const { app } = createEmailApp(createLimiters(small));
       expect((await send(app, '/register', 'a@example.com')).status).toBe(201);
-      expect((await send(app, '/register', 'a@example.com')).status).toBe(429); // cooldown
+      expect((await send(app, '/register', 'a@example.com')).status).toBe(429);
       advance(5 * SECOND);
       expect((await send(app, '/resend', 'a@example.com')).status).toBe(201);
       advance(5 * SECOND);
-      expect((await send(app, '/register', 'a@example.com')).status).toBe(429); // 3rd for this email
-      expect((await send(app, '/register', 'b@example.com')).status).toBe(201); // 3rd for this IP
+      expect((await send(app, '/register', 'a@example.com')).status).toBe(429);
+      expect((await send(app, '/register', 'b@example.com')).status).toBe(201);
       expect((await send(app, '/register', 'c@example.com')).status).toBe(429);
       advance(30 * SECOND);
       expect((await send(app, '/register', 'a@example.com')).status).toBe(201);

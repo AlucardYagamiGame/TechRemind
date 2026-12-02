@@ -10,7 +10,6 @@ import { parseInput } from './validate.ts';
 const queryEmail = 'person@example.com';
 const queryPasswordHash = '$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNo';
 
-// A tiny app with the same wiring server.ts will use: routes, apiNotFound, errorMiddleware.
 function createTestApp() {
   const app = express();
   app.use(express.json({ limit: '1kb' }));
@@ -156,7 +155,6 @@ describe('errorMiddleware', () => {
 
   it('hands the error to Express when the response has already started', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    // Express closes the connection; Supertest reports it as a failed request, not as a JSON error body.
     await expect(request(createTestApp()).get('/api/late-error')).rejects.toThrow();
   });
 });

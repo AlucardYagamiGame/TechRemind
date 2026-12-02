@@ -1,4 +1,3 @@
-// What replaces the form after a successful registration.
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../components/Alert.tsx';
@@ -12,10 +11,8 @@ export function CheckEmail({ email }: { email: string }) {
   const { t } = useI18n();
   const [result, setResult] = useState<'sent' | ClientErrorCode | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  // The email is shown in bold, so the text is split where it goes.
   const [beforeEmail, afterEmail] = t('auth.checkEmail.text').split('{email}');
 
-  // The form is gone: move the focus here, so a screen reader reads what replaced it.
   useEffect(() => {
     heading.current?.focus();
   }, []);

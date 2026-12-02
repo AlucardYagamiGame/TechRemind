@@ -1,7 +1,3 @@
-// No database here: the recording fake (test-support/recording-db.ts) shows which SQL Drizzle builds and in which
-// order it runs, with rows given by the test. This checks the SHAPE of the queries (the "where" conditions, the
-// transaction steps and the rollback). It does NOT prove the behaviour on real PostgreSQL (unique index, row
-// locks, concurrency): that is the job of the integration tests on the Neon test branch.
 import { describe, expect, it } from 'vitest';
 import type { Db } from '../db/client.ts';
 import { AppError } from '../http/errors.ts';
@@ -12,7 +8,6 @@ import { createVerificationRepository } from './verification-repository.ts';
 const now = new Date('2026-11-29T10:00:00.000Z');
 const expiresAt = new Date('2026-12-29T10:00:00.000Z');
 
-// What a query does, without the details: "insert users", "update email_verification_tokens", "begin", "commit".
 function step(query: RecordedQuery): string {
   const text = query.text;
   if (text === 'begin' || text === 'commit' || text === 'rollback') return text;
@@ -33,7 +28,6 @@ describe('createUnverifiedUser', () => {
     expect(step({ text, params })).toBe('insert users');
     expect(text).toMatch(/on conflict \("email"\) do nothing/);
     expect(text).toContain('returning "id"');
-    // email, passwordHash, role and emailVerifiedAt = null (the Unverified state).
     expect(params).toEqual(['a@example.com', 'hash-1', 'user', null]);
   });
 
@@ -52,9 +46,7 @@ describe('replacePasswordOfUnverified', () => {
     expect(queries).toHaveLength(1);
     const { text, params } = queries[0] as RecordedQuery;
     expect(step({ text, params })).toBe('update users');
-    // Only one column is set ...
     expect(text).toMatch(/^update "users" set "password_hash" = \$1 where/);
-    // ... and the row must be this User AND still unverified.
     expect(text).toMatch(/"users"\."id" = \$2 and "users"\."email_verified_at" is null/);
     expect(params).toEqual(['new-hash', 'user-1']);
   });
@@ -75,7 +67,6 @@ describe('findSession', () => {
     expect(text).toMatch(/from "auth_sessions" inner join "users" on "users"\."id" = "auth_sessions"\."user_id"/);
     expect(text).toMatch(/where "auth_sessions"\."id" = \$1/);
     expect(params).toEqual(['hash']);
-    // The password hash is never read for a session.
     expect(text).not.toContain('password_hash');
   });
 
@@ -88,7 +79,6 @@ describe('findSession', () => {
 describe('verifyEmailAndStartSession', () => {
   const session = { id: 'session-hash', userId: 'user-1', expiresAt };
 
-  // The claim runs on the transaction that the repository passes in, like verification-service.ts does.
   function input(db: Db, overrides: Partial<VerifyAndStartSessionInput> = {}): VerifyAndStartSessionInput {
     return {
       userId: 'user-1',
@@ -101,7 +91,6 @@ describe('verifyEmailAndStartSession', () => {
     };
   }
 
-  // Rows for each query kind: the claim updated one row, the User exists.
   function answers(query: RecordedQuery): unknown[][] {
     const kind = step(query);
     if (kind === 'update email_verification_tokens') return [['token-hash']];
@@ -116,7 +105,7 @@ describe('verifyEmailAndStartSession', () => {
     expect(user).toEqual({ email: 'a@example.com', role: 'user' });
     expect(steps(queries)).toEqual([
       'begin',
-      'update email_verification_tokens', // the claim, on the same connection
+      'update email_verification_tokens',
       'update users',
       'select users',
       'insert auth_sessions',
@@ -152,10 +141,9 @@ describe('verifyEmailAndStartSession', () => {
       return answers(query);
     });
 
-    await expect(createAuthRepository(db).verifyEmailAndStartSession(input(db))).rejects.toMatchObject({ cause: failure }); // Drizzle wraps the driver error
+    await expect(createAuthRepository(db).verifyEmailAndStartSession(input(db))).rejects.toMatchObject({ cause: failure });
 
     const done = steps(queries);
-    // The claim and the verification were sent, but the transaction ends with a rollback and never with a commit.
     expect(done).toEqual([
       'begin',
       'update email_verification_tokens',
