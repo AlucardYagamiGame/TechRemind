@@ -54,6 +54,33 @@ export function MailIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+// A ring with a moving arc; the caller adds the rotation.
+export function SpinnerIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="2.5" {...props}>
+      <circle cx="12" cy="12" r="9" className="stroke-raised" />
+      <path d="M12 3a9 9 0 0 1 9 9" />
+    </Icon>
+  );
+}
+
+export function CheckIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeLinejoin="round" {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12.5 2.8 2.8L16 10" />
+    </Icon>
+  );
+}
+
+export function CloseIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </Icon>
+  );
+}
+
 export function EyeIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon strokeWidth="1.8" {...props}>
