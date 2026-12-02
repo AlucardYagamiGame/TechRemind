@@ -14,7 +14,7 @@ const user = { email: 'a@b.co', role: 'user' };
 function stubBackend(answers: Record<string, () => Response> = {}) {
   const all: Record<string, () => Response> = {
     '/api/auth/me': () => json(200, { user: null }),
-    '/api/version': () => json(200, { name: 'api', version: '1.2.3' }),
+    '/api/topics': () => json(200, { topics: [] }),
     ...answers,
   };
   const fetchMock = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>((path) => Promise.resolve(all[path]!()));
@@ -51,14 +51,14 @@ describe('LoginPage', () => {
 
     logIn();
 
-    expect(await screen.findByRole('heading', { level: 1, name: /welcome/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /interview preparation/i })).toBeInTheDocument();
   });
 
   it('sends a User who is already logged in away', async () => {
     stubBackend({ '/api/auth/me': () => json(200, { user }) });
     renderLogin();
 
-    expect(await screen.findByRole('heading', { level: 1, name: /welcome/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /interview preparation/i })).toBeInTheDocument();
   });
 
   it('shows the same text for wrong credentials and keeps the password', async () => {

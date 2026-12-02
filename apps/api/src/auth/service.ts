@@ -108,7 +108,9 @@ export function createAuthService(options: AuthServiceOptions) {
     await repository.deleteSession(hashToken(sessionToken));
   }
 
-  async function findSessionUser(sessionToken: string): Promise<{ user: PublicUser; extended: boolean } | undefined> {
+  async function findSessionUser(
+    sessionToken: string,
+  ): Promise<{ user: PublicUser; userId: string; extended: boolean } | undefined> {
     const session = await repository.findSession(hashToken(sessionToken));
     if (!session) return undefined;
 
@@ -119,7 +121,7 @@ export function createAuthService(options: AuthServiceOptions) {
     }
     const extended = shouldExtendSession(session.expiresAt, current);
     if (extended) await repository.extendSession(session.id, sessionExpiresAt(current));
-    return { user: toPublicUser(session.user), extended };
+    return { user: toPublicUser(session.user), userId: session.userId, extended };
   }
 
   async function cleanupExpiredSessions(): Promise<void> {

@@ -1,22 +1,8 @@
 import type { MeResponse, UserResponse } from '../../api/src/auth/router.ts';
 import type { LoginInput, RegisterInput, ResendVerificationInput, VerifyEmailInput } from '../../api/src/auth/schemas.ts';
 import type { ErrorBody, ErrorFields } from '../../api/src/http/errors.ts';
+import type { TopicsResponse } from '../../api/src/topics/router.ts';
 import type { ClientErrorCode } from './i18n/errors.ts';
-
-export interface VersionInfo {
-  name: string;
-  version: string;
-}
-
-export async function fetchVersion(signal?: AbortSignal): Promise<VersionInfo> {
-  const response = await fetch('/api/version', { signal });
-
-  if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`);
-  }
-
-  return (await response.json()) as VersionInfo;
-}
 
 export class ApiError extends Error {
   readonly code: ClientErrorCode;
@@ -74,6 +60,10 @@ async function readJson<T>(response: Response): Promise<T> {
 
 export async function fetchMe(signal?: AbortSignal): Promise<MeResponse> {
   return readJson(await request('/api/auth/me', { signal }));
+}
+
+export async function fetchTopics(signal?: AbortSignal): Promise<TopicsResponse> {
+  return readJson(await request('/api/topics', { signal }));
 }
 
 export async function login(input: LoginInput): Promise<UserResponse> {

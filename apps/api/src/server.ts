@@ -14,10 +14,14 @@ import { createDb } from './db/client.ts';
 import { runMigrations } from './db/migrate.ts';
 import { runSeed } from './db/seed.ts';
 import { createEmailSender } from './email/send-email.ts';
+import { createOptionalUser } from './http/auth-middleware.ts';
 import { apiNotFound, errorMiddleware } from './http/error-middleware.ts';
 import { createOriginCheck } from './http/origin-check.ts';
 import { createGeneralLimiter } from './http/rate-limit.ts';
 import { logError } from './http/safe-error-log.ts';
+import { createTopicsRepository } from './topics/repository.ts';
+import { createTopicsRouter } from './topics/router.ts';
+import { createTopicsService } from './topics/service.ts';
 
 interface PackageInfo {
   name: string;
@@ -31,6 +35,7 @@ const packageInfo = JSON.parse(
 export interface AppOptions {
   isProduction?: boolean;
   authRouter?: Router;
+  topicsRouter?: Router;
   webDist?: string;
   generalLimit?: LimitValue;
 }
@@ -47,6 +52,7 @@ export function createApp(options: AppOptions = {}): Express {
     response.json({ name: packageInfo.name, version: packageInfo.version });
   });
   if (options.authRouter) instance.use('/api/auth', options.authRouter);
+  if (options.topicsRouter) instance.use('/api/topics', options.topicsRouter);
   instance.use('/api', apiNotFound);
 
   if (options.webDist) serveFrontend(instance, options.webDist);
@@ -77,6 +83,7 @@ if (import.meta.main) {
   if (serveBuiltFrontend) console.log(`Serving the frontend from ${webDist}`);
 
   let authRouter: Router | undefined;
+  let topicsRouter: Router | undefined;
   if (config.databaseUrl) {
     const { pool, db } = createDb(config.databaseUrl);
     try {
@@ -97,6 +104,13 @@ if (import.meta.main) {
     });
     const authService = createAuthService({ repository: createAuthRepository(db), verification });
     authRouter = createAuthRouter({ service: authService, limiters: createLimiters(), isProduction: config.isProduction });
+    topicsRouter = createTopicsRouter({
+      service: createTopicsService({
+        repository: createTopicsRepository(db),
+        ttls: { knowledgeTtlDays: config.knowledgeTtlDays, reviewTtlDays: config.reviewTtlDays },
+      }),
+      optionalUser: createOptionalUser({ service: authService, isProduction: config.isProduction }),
+    });
 
     try {
       await verification.cleanupOldTokens();
@@ -105,12 +119,13 @@ if (import.meta.main) {
       logError('Cleanup on start failed', error);
     }
   } else {
-    console.warn('DATABASE_URL is not set: migrations, seed and the auth endpoints are skipped');
+    console.warn('DATABASE_URL is not set: migrations, seed, the auth and the topics endpoints are skipped');
   }
 
   const server = createApp({
     isProduction: config.isProduction,
     ...(authRouter ? { authRouter } : {}),
+    ...(topicsRouter ? { topicsRouter } : {}),
     ...(serveBuiltFrontend ? { webDist } : {}),
   });
   server.listen(port, (error) => {
