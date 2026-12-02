@@ -1,6 +1,6 @@
 // Functions that call the backend live here. Add new API calls next to this one.
 import type { MeResponse, UserResponse } from '../../api/src/auth/router.ts';
-import type { LoginInput, ResendVerificationInput } from '../../api/src/auth/schemas.ts';
+import type { LoginInput, RegisterInput, ResendVerificationInput } from '../../api/src/auth/schemas.ts';
 import type { ErrorBody, ErrorFields } from '../../api/src/http/errors.ts';
 import type { ClientErrorCode } from './i18n/errors.ts';
 
@@ -85,6 +85,11 @@ export async function fetchMe(signal?: AbortSignal): Promise<MeResponse> {
 // The server answers with the User and sets the session cookie.
 export async function login(input: LoginInput): Promise<UserResponse> {
   return readJson(await post('/api/auth/login', input));
+}
+
+// Creates an Unverified account and sends the email with the Verification link. Nobody is logged in.
+export async function register(input: RegisterInput): Promise<void> {
+  await post('/api/auth/register', input);
 }
 
 // 204 with no body, whatever the state of the email.
