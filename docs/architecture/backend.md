@@ -80,7 +80,7 @@ The `dev` and `start` scripts of `apps/api` run Node with `--env-file-if-exists=
 
 ## API endpoints
 
-Keep this section up to date. Status: `GET /api/version` and the `/api/auth/*` endpoints (register, verify-email, resend-verification, login, logout, me) are implemented; `GET /api/topics`, `POST /api/sessions` and `PUT /api/progress/:questionId` are approved, not implemented (marked (new)). Bodies are JSON. "Auth" = needs a logged-in User. Both languages are returned as `{ uk, en }`.
+Keep this section up to date. Status: `GET /api/version`, the `/api/auth/*` endpoints (register, verify-email, resend-verification, login, logout, me) and `GET /api/topics` are implemented; `GET /api/topics` answers everyone with the Guest fields for now (`reviewedCount` and `readinessPercent` for a User are not built); `POST /api/sessions` and `PUT /api/progress/:questionId` are approved, not implemented (marked (new)). Bodies are JSON. "Auth" = needs a logged-in User. Both languages are returned as `{ uk, en }`.
 
 | Method | Path | Auth | Description | Success | Errors |
 | --- | --- | --- | --- | --- | --- |
@@ -91,7 +91,7 @@ Keep this section up to date. Status: `GET /api/version` and the `/api/auth/*` e
 | POST | `/api/auth/resend-verification` | no | Body `{ email, language }`. Account exists and is unverified: new token, new email, older links stop working. Unknown email or verified account: nothing is sent and the **same** response is returned | `204` (same for all three cases) | 400 `validation_error`, 429 `too_many_attempts` (60 seconds, 5 per hour per email and per IP), 502 `email_send_failed`, 503 `email_daily_limit_reached` |
 | POST | `/api/auth/logout` | no | Deletes the `auth_sessions` row, clears the cookie | `204` | |
 | GET | `/api/auth/me` | optional | Current User | `200 { user: { email, role } }` or `200 { user: null }` for a Guest | |
-| GET | `/api/topics` (new) | optional | All Topics. Guest: `slug, name, description, quizEnabled, questionCount`. User: also `reviewedCount, readinessPercent` | `200 { topics: [...] }` | |
+| GET | `/api/topics` | optional | All Topics. Guest: `slug, name, description, quizEnabled, questionCount`. User: also `reviewedCount, readinessPercent` | `200 { topics: [...] }` | |
 | POST | `/api/sessions` (new) | optional | Body `{ mode: 'self_check' \| 'quiz', topicSlugs: string[], count: number }`. Bounds (Zod): `topicSlugs` unique, 1 to 20 items, each at most 100 characters; `count` integer within `1..available`, at most 500. Builds the queue (User: priority order; Guest: random). Stores nothing. Retired Topics and Questions are ignored. Later it will also accept a collection reference | `200 { questions: [...] }` (each item has its own `mode`) | 400 `validation_error` (empty or duplicate Topics, `count` outside `1..available`), 400 `quiz_not_enabled`, 404 `not_found` (unknown Topic), 429 `too_many_requests` |
 | PUT | `/api/progress/:questionId` (new) | yes | `:questionId` is the question `id` (uuid). Body `{ status: 'known' \| 'unknown' \| 'for_review' }`; sets the status and its date to now (idempotent upsert) | `200 { questionId, status, statusUpdatedAt }` | 400 (also a non-uuid id), 401 `unauthorized`, 404 `not_found` |
 
