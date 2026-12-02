@@ -3,6 +3,7 @@ import { AuthProvider } from './features/auth/AuthProvider.tsx';
 import { LoginPage } from './features/auth/LoginPage.tsx';
 import { RegisterPage } from './features/auth/RegisterPage.tsx';
 import { VerifyEmailPage } from './features/auth/VerifyEmailPage.tsx';
+import { SessionPage } from './features/session/SessionPage.tsx';
 import { HomePage } from './HomePage.tsx';
 import { I18nProvider } from './i18n/I18nProvider.tsx';
 import { SessionRoot } from './SessionRoot.tsx';
@@ -14,6 +15,7 @@ export default function App() {
         <SessionRoot>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/session" element={<SessionPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />

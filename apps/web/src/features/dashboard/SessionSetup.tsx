@@ -9,7 +9,8 @@ import type { Mode } from './useTopicSelection.ts';
 interface SessionSetupProps {
   id: string;
   sheetOpen: boolean;
-  notReady: boolean;
+  starting: boolean;
+  startError: string | null;
   onCloseSheet: () => void;
   onStart: () => void;
   mode: Mode;
@@ -24,7 +25,8 @@ interface SessionSetupProps {
 export function SessionSetup({
   id,
   sheetOpen,
-  notReady,
+  starting,
+  startError,
   onCloseSheet,
   onStart,
   mode,
@@ -147,11 +149,11 @@ export function SessionSetup({
         )}
       </div>
 
-      <Button disabled={empty} onClick={onStart}>
-        {t('dashboard.setup.start')}
+      <Button disabled={empty || starting} onClick={onStart}>
+        {t(starting ? 'dashboard.setup.starting' : 'dashboard.setup.start')}
       </Button>
-      <div aria-live="polite" className="text-center text-[13px] text-muted empty:hidden">
-        {notReady && t('dashboard.setup.notReady')}
+      <div aria-live="polite" className="text-center text-[13px] text-danger empty:hidden">
+        {startError}
       </div>
     </aside>
   );

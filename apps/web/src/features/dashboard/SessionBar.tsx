@@ -7,7 +7,8 @@ interface SessionBarProps {
   count: number;
   panelId: string;
   openerRef: Ref<HTMLButtonElement>;
-  notReady: boolean;
+  starting: boolean;
+  startError: string | null;
   onOpenSettings: () => void;
   onStart: () => void;
 }
@@ -17,7 +18,8 @@ export function SessionBar({
   count,
   panelId,
   openerRef,
-  notReady,
+  starting,
+  startError,
   onOpenSettings,
   onStart,
 }: SessionBarProps) {
@@ -59,13 +61,19 @@ export function SessionBar({
             {t('dashboard.bar.settings')}
           </button>
         </div>
-        <Button disabled={empty} onClick={onStart} className="flex-none px-5">
-          <span className="hidden min-[600px]:inline">{t('dashboard.setup.start')}</span>
-          <span className="min-[600px]:hidden">{t('dashboard.bar.start')}</span>
+        <Button disabled={empty || starting} onClick={onStart} className="flex-none px-5">
+          {starting ? (
+            t('dashboard.setup.starting')
+          ) : (
+            <>
+              <span className="hidden min-[600px]:inline">{t('dashboard.setup.start')}</span>
+              <span className="min-[600px]:hidden">{t('dashboard.bar.start')}</span>
+            </>
+          )}
         </Button>
       </div>
-      <div aria-live="polite" className="pt-2 text-center text-[13px] text-muted empty:hidden">
-        {notReady && t('dashboard.setup.notReady')}
+      <div aria-live="polite" className="pt-2 text-center text-[13px] text-danger empty:hidden">
+        {startError}
       </div>
     </section>
   );

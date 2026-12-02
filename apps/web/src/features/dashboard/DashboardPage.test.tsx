@@ -288,19 +288,6 @@ describe('Dashboard', () => {
     expect(slider).toHaveValue('20');
   });
 
-  it('says that training is not ready when a session is started', async () => {
-    stubBackend(() => json(200, { topics: [javascript] }));
-
-    renderDashboard();
-    fireEvent.click(await screen.findByRole('checkbox', { name: 'JavaScript Core' }));
-    expect(screen.queryByText('Training is not ready yet.')).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
-
-    const setup = screen.getByRole('complementary', { name: 'Start a session' });
-    expect(within(setup).getByText('Training is not ready yet.')).toBeInTheDocument();
-  });
-
   it('keeps the bottom bar off until a Topic is selected, then sums up the selection', async () => {
     stubBackend(() => json(200, { topics: [javascript, security] }));
 
@@ -314,9 +301,7 @@ describe('Dashboard', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Select all' }));
     expect(bar.getByText('Topics: 2 · Questions: 20')).toBeInTheDocument();
-
-    fireEvent.click(bar.getByRole('button', { name: /^Start/ }));
-    expect(bar.getByText('Training is not ready yet.')).toBeInTheDocument();
+    expect(bar.getByRole('button', { name: /^Start/ })).toBeEnabled();
   });
 
   it('opens the settings from the bottom bar and goes back to it', async () => {
@@ -362,7 +347,7 @@ describe('Dashboard', () => {
     const page = (isGuest: boolean) => (
       <I18nProvider>
         <MemoryRouter initialEntries={[{ pathname: '/', state: verifiedState }]}>
-          <DashboardPage isGuest={isGuest} />
+          <DashboardPage isGuest={isGuest} onStart={() => Promise.resolve()} />
         </MemoryRouter>
       </I18nProvider>
     );
