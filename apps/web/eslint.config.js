@@ -19,5 +19,20 @@ export default defineConfig([
       ecmaVersion: 2023,
       globals: globals.browser,
     },
+    rules: {
+      // The web app may take only types from the API (docs/architecture/decisions.md).
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/api/src/**'],
+              allowTypeImports: true,
+              message: 'Use "import type" for anything from apps/api.',
+            },
+          ],
+        },
+      ],
+    },
   },
 ]);
