@@ -19,6 +19,13 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-02 — Difficulty Presets are shares of the available Questions, as in the design
+
+- **Context:** The glossary and the requirements had fixed limits (`Easy` up to 20, `Medium` 21 to 50, `Hard` from 51); the design has shares. The seed has 25 Questions, so with fixed limits `Hard` could never be chosen.
+- **Decision:** `Easy` 25%, `Medium` 50%, `Hard` 75%, `All` 100% of the available Questions, as in the design. Glossary and requirements are updated. This closes the open item of "2026-12-01 — The design source is the exported design folder".
+- **Alternatives:** Keep the fixed limits — differs from the design, and with the current content most presets are disabled.
+- **Consequences:** `All` is a new preset. The same preset means a different number of Questions for a different selection of Topics.
+
 ### 2026-12-02 — The PR description is written once, the title is only checked
 
 - **Context:** The workflow replaced an invalid title with the first commit message and rewrote its block of the description on every edit and push, so edits made by hand were lost, and the block was only a list of commit subjects.
