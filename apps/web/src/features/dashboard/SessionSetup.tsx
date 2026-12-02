@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import type { TopicSummary } from '../../../../api/src/topics/service.ts';
 import { Button } from '../../components/Button.tsx';
 import { CloseIcon } from '../../components/icons.tsx';
@@ -7,6 +7,11 @@ import { matchingPreset, presetOptions } from './presets.ts';
 import type { Mode } from './useTopicSelection.ts';
 
 interface SessionSetupProps {
+  id: string;
+  sheetOpen: boolean;
+  notReady: boolean;
+  onCloseSheet: () => void;
+  onStart: () => void;
   mode: Mode;
   selectedTopics: TopicSummary[];
   count: number;
@@ -17,6 +22,11 @@ interface SessionSetupProps {
 }
 
 export function SessionSetup({
+  id,
+  sheetOpen,
+  notReady,
+  onCloseSheet,
+  onStart,
   mode,
   selectedTopics,
   count,
@@ -28,24 +38,36 @@ export function SessionSetup({
   const { t, language } = useI18n();
   const titleId = useId();
   const sliderId = useId();
-  const [startRequested, setStartRequested] = useState(false);
   const empty = selectedTopics.length === 0;
   const active = matchingPreset(count, available);
 
   return (
     <aside
+      id={id}
       aria-labelledby={titleId}
-      className="flex flex-col gap-4.5 rounded-2xl border border-line bg-surface p-5 min-[1024px]:sticky min-[1024px]:top-6"
+      className={`flex-col gap-4.5 rounded-2xl border border-line bg-surface p-5 max-[1024px]:mx-auto max-[1024px]:w-full max-[1024px]:max-w-120 min-[1024px]:sticky min-[1024px]:top-6 min-[1024px]:flex ${sheetOpen ? 'flex' : 'hidden'}`}
     >
-      <div className="flex flex-col gap-0.5">
-        <h2 id={titleId} className="text-lg font-semibold">
-          {t('dashboard.setup.title')}
-        </h2>
-        <span className="text-[13px] text-muted">
-          {t('dashboard.setup.mode', {
-            mode: t(mode === 'quiz' ? 'dashboard.mode.quiz' : 'dashboard.mode.selfCheck'),
-          })}
-        </span>
+      <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 id={titleId} className="text-lg font-semibold">
+            {t('dashboard.setup.title')}
+          </h2>
+          <span className="text-[13px] text-muted">
+            {t('dashboard.setup.mode', {
+              mode: t(mode === 'quiz' ? 'dashboard.mode.quiz' : 'dashboard.mode.selfCheck'),
+            })}
+          </span>
+        </div>
+        {sheetOpen && (
+          <button
+            type="button"
+            aria-label={t('dashboard.setup.close')}
+            onClick={onCloseSheet}
+            className="-mt-1.5 -mr-2 flex size-10 flex-none cursor-pointer items-center justify-center rounded-[10px] bg-field min-[1024px]:hidden"
+          >
+            <CloseIcon className="size-3.5" />
+          </button>
+        )}
       </div>
 
       <div className="flex flex-col gap-2.5">
@@ -125,11 +147,11 @@ export function SessionSetup({
         )}
       </div>
 
-      <Button disabled={empty} onClick={() => setStartRequested(true)}>
+      <Button disabled={empty} onClick={onStart}>
         {t('dashboard.setup.start')}
       </Button>
       <div aria-live="polite" className="text-center text-[13px] text-muted empty:hidden">
-        {startRequested && !empty && t('dashboard.setup.notReady')}
+        {notReady && t('dashboard.setup.notReady')}
       </div>
     </aside>
   );

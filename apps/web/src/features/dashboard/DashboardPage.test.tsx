@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App.tsx';
@@ -252,7 +252,59 @@ describe('Dashboard', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
 
-    expect(screen.getByText('Training is not ready yet.')).toBeInTheDocument();
+    expect(within(screen.getByRole('complementary')).getByText('Training is not ready yet.')).toBeInTheDocument();
+  });
+
+  it('keeps the bottom bar off until a Topic is selected, then sums up the selection', async () => {
+    stubBackend(() => json(200, { topics: [javascript, security] }));
+
+    renderDashboard();
+    await screen.findByRole('checkbox', { name: 'JavaScript Core' });
+    const bar = within(screen.getByRole('region', { name: 'Session' }));
+
+    expect(bar.getByText('Select topics to start')).toBeInTheDocument();
+    expect(bar.getByRole('button', { name: 'Question settings' })).toBeDisabled();
+    expect(bar.getByRole('button', { name: /^Start/ })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }));
+    expect(bar.getByText('Topics: 2 · Questions: 20')).toBeInTheDocument();
+
+    fireEvent.click(bar.getByRole('button', { name: /^Start/ }));
+    expect(bar.getByText('Training is not ready yet.')).toBeInTheDocument();
+  });
+
+  it('opens the settings from the bottom bar and goes back to it', async () => {
+    stubBackend(() => json(200, { topics: [javascript] }));
+
+    renderDashboard();
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'JavaScript Core' }));
+    expect(screen.queryByRole('button', { name: 'Close settings' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Question settings' }));
+    expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus();
+    expect(screen.queryByRole('region', { name: 'Session' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close settings' }));
+    expect(screen.getByRole('button', { name: 'Question settings' })).toHaveFocus();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Question settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+  });
+
+  it('closes the settings when the last Topic is removed', async () => {
+    stubBackend(() => json(200, { topics: [javascript] }));
+
+    renderDashboard();
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'JavaScript Core' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Question settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove JavaScript Core' }));
+
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Session' })).toHaveTextContent('Select topics to start');
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'JavaScript Core' }));
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
   });
 
   it('is the page for an unknown address', async () => {
