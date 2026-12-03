@@ -10,7 +10,7 @@ The exact domain words of **TechRemind** and what they mean in this application.
 | **User** | An authenticated user (`email` + `password`, verified email) whose question statuses, Dashboard stats, and 14/30-day expirations are saved. | Guest, Admin, Unverified account | `User`, `'user'` |
 | **Unverified account** | An account created by registration whose email was not yet confirmed with a Verification link. It cannot log in until the email is verified; registering again with the same email replaces its password and sends a new email. Seeded accounts are never unverified. | User, Guest | `emailVerifiedAt` is empty |
 | **Verification link** | The link in the email sent after registration (or "Resend email"). Valid 24 hours, works once, and only the link from the latest email works. Clicking a valid one verifies the email and logs the User in automatically. | Session | `Verification link` |
-| **Admin** | A seeded account with role `admin`; in MVP has the same capabilities as a User (moderation and admin statistics are out of scope). | User | `'admin'` |
+| **Admin** | A seeded account with role `admin`; has the same capabilities as a User and also sees Analytics (moderation is out of scope). | User | `'admin'` |
 | **Topic** | A public, bilingual (`uk`, `en`) category of questions seeded for all users, with a `quizEnabled` flag indicating whether Quiz mode is ready for it. | Collection | `Topic`, `quizEnabled` |
 | **Collection** | A private deck of questions created and owned by a single User (planned feature, not in MVP). | Topic | `Collection` |
 | **Question** | One study item belonging to a Topic (with bilingual prompt, reference answer, and optional quiz options when Quiz is enabled). | Session | `Question` |
@@ -28,3 +28,6 @@ The exact domain words of **TechRemind** and what they mean in this application.
 | **Session Result** | Score percentage shown after finishing a Session: `Known / (total in Session - Skipped)`. | Readiness | `sessionScorePercent` |
 | **Seed** | Curated public bilingual starter topics, questions, and demo user progress in `data/seed.json` (using relative `statusUpdatedDaysAgo` offsets so demo states never go stale). | Personal Collection | `seed` |
 | **Dashboard** | The main page: `Topic` cards with question counts and Quiz state; for a User also `Reviewed`, `Readiness` and suggested Topics. | Session Result | `Dashboard` |
+| **Analytics** | The Admin-only page with `Total users` and `Topic popularity`. | Dashboard | `Analytics`, `/api/admin/stats` |
+| **Total users** | Number of verified accounts with role `user`, without the seeded test user. | Admin, Unverified account | `totalUsers` |
+| **Topic popularity** | For each Topic, the number of the accounts counted in `Total users` with at least one `Reviewed` Question in it. | Readiness | `userCount` |

@@ -18,7 +18,7 @@ Target users: developers preparing for technical screenings or interviews—both
 
 - **Guest:** unauthenticated visitor. Can browse public topics, run `Self-Check` or `Quiz` sessions on public topics, and view the current `Session Result`, with no saved progress, no Dashboard readiness percentages, and no suggested topics.
 - **User:** registered user (`email` + `password`) with a verified email, who is logged in. An account whose email is not verified yet is an `Unverified account`: it cannot log in. Has all Guest capabilities, plus persistent per-question statuses (`New` by default until answered), Dashboard `Reviewed` counts and `Readiness` percentages, suggested weak topics, prioritized queues, and automatic 14-day / 30-day status expiration.
-- **Admin:** seeded account with role `admin`. In MVP it has the same capabilities as a User; admin tools are out of scope.
+- **Admin:** seeded account with role `admin`. It has the same capabilities as a User and also sees Analytics; other admin tools are out of scope.
 
 ## 3. User stories
 
@@ -59,12 +59,18 @@ Target users: developers preparing for technical screenings or interviews—both
 - The History page lists them newest first. A User can delete one entry or clear the whole history; question statuses and `Readiness` do not change.
 - Entries are kept for 30 days.
 
+### Analytics
+
+- Only an Admin sees Analytics: a Guest is refused with `401`, a User with `403`.
+- `Total users` and `Topic popularity` are defined in the glossary. Unverified accounts, Admins and the seeded test user are not counted.
+- Topics are listed from the most to the least popular; a Topic nobody practiced shows `0`.
+
 ### Out of scope
 
 - Personal `Collection` decks and file import (`md`, `txt`) with fuzzy duplicate detection: see [docs/features/personal-collections-import.md](features/personal-collections-import.md).
 - User requests to add questions to public Topics: see [docs/features/public-question-requests.md](features/public-question-requests.md).
 - Question freshness for public Questions: technology version, primary sources, verified date and revision history: see [docs/features/question-freshness.md](features/question-freshness.md).
-- Admin tools: reviewing User-submitted questions (approve / reject), topic popularity (number of Users per Topic) and total number of Users: see [docs/features/admin-statistics.md](features/admin-statistics.md) and [docs/features/public-question-requests.md](features/public-question-requests.md).
+- Admin tools: reviewing User-submitted questions (approve / reject): see [docs/features/public-question-requests.md](features/public-question-requests.md).
 - `pdf` and `docx` file parsing: see [docs/features/import-pdf-docx.md](features/import-pdf-docx.md).
 - Mixed mode (`Self-Check` + `Quiz` combined in one session): see [docs/features/mixed-mode.md](features/mixed-mode.md).
 - Saving Guest progress in `localStorage` across sessions or merging it on registration: see [docs/features/guest-progress-sync.md](features/guest-progress-sync.md).

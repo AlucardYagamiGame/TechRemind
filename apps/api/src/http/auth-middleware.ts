@@ -14,6 +14,7 @@ export interface OptionalUserOptions {
 
 export interface UserLocals {
   userId?: string;
+  userRole?: string;
 }
 
 export function createOptionalUser({
@@ -27,7 +28,11 @@ export function createOptionalUser({
     const found = token ? await service.findSessionUser(token) : undefined;
     if (token && found?.extended)
       response.cookie(cookieName, token, sessionCookieOptions(isProduction));
-    if (found) (response.locals as UserLocals).userId = found.userId;
+    if (found)
+      Object.assign(response.locals as UserLocals, {
+        userId: found.userId,
+        userRole: found.user.role,
+      });
     next();
   };
 }
@@ -35,5 +40,11 @@ export function createOptionalUser({
 export const requireUser: RequestHandler = (_request, response, next) => {
   if (!(response.locals as UserLocals).userId)
     throw new AppError('unauthorized', 'Login required');
+  next();
+};
+
+export const requireAdmin: RequestHandler = (_request, response, next) => {
+  if ((response.locals as UserLocals).userRole !== 'admin')
+    throw new AppError('forbidden', 'Admin only');
   next();
 };

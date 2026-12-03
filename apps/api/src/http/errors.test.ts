@@ -37,6 +37,7 @@ describe('AppError', () => {
       quiz_not_enabled: 400,
       internal_error: 500,
       email_not_verified: 403,
+      forbidden: 403,
       invalid_or_expired_link: 400,
       email_send_failed: 502,
       email_daily_limit_reached: 503,
