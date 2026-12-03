@@ -5,6 +5,7 @@ import { AuthContext, type Auth } from './AuthContext.ts';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PublicUser | null>(null);
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -14,7 +15,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (controller.signal.aborted) return;
         setUser((current) => current ?? me.user);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (!controller.signal.aborted) setChecking(false);
+      });
 
     return () => controller.abort();
   }, []);
@@ -22,13 +26,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Auth>(
     () => ({
       user,
+      checking,
       setUser,
       logout: async () => {
         await logout();
         setUser(null);
       },
     }),
-    [user],
+    [user, checking],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

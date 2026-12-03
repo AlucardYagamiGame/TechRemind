@@ -1,0 +1,69 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../../App.tsx';
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+const member = { email: 'olha@example.com', role: 'user' };
+
+function renderProfile(me: unknown = member) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((path: string) => {
+      if (path === '/api/auth/logout') return Promise.resolve(new Response(null, { status: 204 }));
+      return Promise.resolve(path === '/api/topics' ? json(200, { topics: [] }) : json(200, { user: me }));
+    }),
+  );
+  render(
+    <MemoryRouter initialEntries={['/profile']}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+const heading = () => screen.findByRole('heading', { level: 1, name: 'Profile' });
+const dashboard = () => screen.findByRole('heading', { level: 1, name: 'Interview Preparation' });
+
+beforeEach(() => {
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined });
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en']);
+});
+
+describe('Profile page', () => {
+  it('shows who is logged in, with Profile marked in the menu', async () => {
+    renderProfile();
+
+    await heading();
+    expect(within(screen.getByRole('main')).getByText('olha@example.com')).toBeInTheDocument();
+    const menu = within(screen.getByRole('complementary', { name: 'Account and navigation', hidden: true }));
+    expect(menu.getByRole('link', { name: 'Profile', hidden: true })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Open profile' })).toHaveAttribute('href', '/profile');
+  });
+
+  it('switches the interface language', async () => {
+    renderProfile();
+    await heading();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Українська' }));
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Профіль' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Українська' })).toBeChecked();
+  });
+
+  it('logs out and opens the Dashboard', async () => {
+    renderProfile();
+    await heading();
+
+    fireEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Log out' }));
+
+    expect(await dashboard()).toBeInTheDocument();
+  });
+
+  it('sends a Guest to the Dashboard', async () => {
+    renderProfile(null);
+
+    expect(await dashboard()).toBeInTheDocument();
+  });
+});

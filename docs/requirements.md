@@ -51,6 +51,7 @@ Target users: developers preparing for technical screenings or interviews—both
   - `Known` → `Unknown` after 30 days from the same `Known` answer without re-confirmation (the 30 days are not restarted when it becomes `For Review`).
   - `For Review` marked manually → `Unknown` after 30 days from the mark.
 - Full Ukrainian and English UI + public question switching.
+- Profile page for a User: the email, the interface language and log out, as in the design draft.
 
 ### Out of scope
 
