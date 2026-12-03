@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { AuthProvider } from './features/auth/AuthProvider.tsx';
 import { LoginPage } from './features/auth/LoginPage.tsx';
+import { ProfilePage } from './features/auth/ProfilePage.tsx';
 import { RegisterPage } from './features/auth/RegisterPage.tsx';
 import { VerifyEmailPage } from './features/auth/VerifyEmailPage.tsx';
 import { SessionPage } from './features/session/SessionPage.tsx';
@@ -18,6 +19,7 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/session" element={<SessionPage />} />
             <Route path="/session/result" element={<SessionResultPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
