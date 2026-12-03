@@ -13,7 +13,9 @@ const now = new Date('2026-11-29T10:00:00.000Z');
 describe('sessionExpiresAt', () => {
   it('is 30 days after now', () => {
     expect(sessionLifetimeMs).toBe(30 * DAY);
-    expect(sessionExpiresAt(now).toISOString()).toBe('2026-12-29T10:00:00.000Z');
+    expect(sessionExpiresAt(now).toISOString()).toBe(
+      '2026-12-29T10:00:00.000Z',
+    );
   });
 });
 
@@ -36,7 +38,11 @@ describe('shouldExtendSession', () => {
 
   it('extends a session whose expiry would move by at least one day', () => {
     const created = sessionExpiresAt(now);
-    expect(shouldExtendSession(created, new Date(now.getTime() + DAY))).toBe(true);
-    expect(shouldExtendSession(created, new Date(now.getTime() + 10 * DAY))).toBe(true);
+    expect(shouldExtendSession(created, new Date(now.getTime() + DAY))).toBe(
+      true,
+    );
+    expect(
+      shouldExtendSession(created, new Date(now.getTime() + 10 * DAY)),
+    ).toBe(true);
   });
 });

@@ -5,7 +5,9 @@ import { useOnPage } from './useOnPage.ts';
 
 export function useSaveAnswer(questionId: string) {
   const onPage = useOnPage();
-  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'failed'>(
+    'idle',
+  );
 
   async function save(status: AnswerStatus): Promise<boolean> {
     setState('saving');
@@ -20,5 +22,10 @@ export function useSaveAnswer(questionId: string) {
     return true;
   }
 
-  return { saving: state === 'saving', saved: state === 'saved', failed: state === 'failed', save };
+  return {
+    saving: state === 'saving',
+    saved: state === 'saved',
+    failed: state === 'failed',
+    save,
+  };
 }

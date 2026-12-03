@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ApiError, verifyEmail } from '../../api.ts';
 import { Alert } from '../../components/Alert.tsx';
@@ -12,6 +18,7 @@ import { useAuth } from './AuthContext.ts';
 import { AuthLayout } from './AuthLayout.tsx';
 import { linkClass } from './linkClass.ts';
 import { ResendButton } from './ResendButton.tsx';
+import { classes } from '../../lib/classes.ts';
 
 type State =
   | { kind: 'loading' }
@@ -28,7 +35,9 @@ export function VerifyEmailPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const [token] = useState(() => searchParams.get('token'));
-  const [state, setState] = useState<State>(token ? { kind: 'loading' } : { kind: 'badLink' });
+  const [state, setState] = useState<State>(
+    token ? { kind: 'loading' } : { kind: 'badLink' },
+  );
   const started = useRef(false);
 
   const confirm = useCallback(
@@ -40,7 +49,8 @@ export function VerifyEmailPage() {
         })
         .catch((error: unknown) => {
           const code = error instanceof ApiError ? error.code : 'unknown';
-          const badLink = code === 'invalid_or_expired_link' || code === 'validation_error';
+          const badLink =
+            code === 'invalid_or_expired_link' || code === 'validation_error';
           setState(badLink ? { kind: 'badLink' } : { kind: 'failed', code });
         });
     },
@@ -64,7 +74,12 @@ export function VerifyEmailPage() {
     <AuthLayout>
       {state.kind === 'loading' && (
         <div role="status" className="flex flex-col items-start gap-4">
-          <div className="flex size-12 items-center justify-center rounded-[14px] bg-accent-tint text-accent">
+          <div
+            className={classes(
+              'flex size-12 items-center justify-center rounded-[14px]',
+              'bg-accent-tint text-accent',
+            )}
+          >
             <SpinnerIcon className="size-7 animate-spin" />
           </div>
           <div className="flex flex-col gap-2">
@@ -75,13 +90,21 @@ export function VerifyEmailPage() {
       )}
 
       {state.kind === 'failed' && (
-        <Failure title={t('auth.verify.failedTitle')} text={t(errorKey(state.code))}>
-          <Button onClick={() => token && retry(token)}>{t('auth.verify.retry')}</Button>
+        <Failure
+          title={t('auth.verify.failedTitle')}
+          text={t(errorKey(state.code))}
+        >
+          <Button onClick={() => token && retry(token)}>
+            {t('auth.verify.retry')}
+          </Button>
         </Failure>
       )}
 
       {state.kind === 'badLink' && (
-        <Failure title={t('auth.verify.errorTitle')} text={t('auth.verify.errorText')}>
+        <Failure
+          title={t('auth.verify.errorTitle')}
+          text={t('auth.verify.errorText')}
+        >
           <NewLinkForm />
         </Failure>
       )}
@@ -89,12 +112,25 @@ export function VerifyEmailPage() {
   );
 }
 
-function Failure({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+function Failure({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children: ReactNode;
+}) {
   const { t } = useI18n();
 
   return (
     <>
-      <div className="flex size-12 items-center justify-center rounded-[14px] bg-danger-surface text-danger">
+      <div
+        className={classes(
+          'flex size-12 items-center justify-center rounded-[14px]',
+          'bg-danger-surface text-danger',
+        )}
+      >
         <AlertIcon className="size-6" />
       </div>
       <div role="alert" className="flex flex-col gap-2">
@@ -124,10 +160,16 @@ function NewLinkForm() {
     <>
       {result && !wrongEmail && (
         <Alert tone={result === 'sent' ? 'info' : 'error'}>
-          {result === 'sent' ? t('auth.resend.confirmation') : t(errorKey(result))}
+          {result === 'sent'
+            ? t('auth.resend.confirmation')
+            : t(errorKey(result))}
         </Alert>
       )}
-      <form noValidate className="flex flex-col gap-3.5" onSubmit={(event) => event.preventDefault()}>
+      <form
+        noValidate
+        className="flex flex-col gap-3.5"
+        onSubmit={(event) => event.preventDefault()}
+      >
         <TextField
           label={t('auth.verify.emailLabel')}
           type="email"

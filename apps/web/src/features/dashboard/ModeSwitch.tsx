@@ -1,12 +1,19 @@
 import { useI18n } from '../../hooks/useI18n.ts';
 import type { Mode } from './useTopicSelection.ts';
+import { classes } from '../../lib/classes.ts';
 
 const modes = [
   { mode: 'self_check', label: 'dashboard.mode.selfCheck' },
   { mode: 'quiz', label: 'dashboard.mode.quiz' },
 ] as const;
 
-export function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => void }) {
+export function ModeSwitch({
+  mode,
+  onChange,
+}: {
+  mode: Mode;
+  onChange: (mode: Mode) => void;
+}) {
   const { t } = useI18n();
 
   return (
@@ -21,7 +28,11 @@ export function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (mode: Mo
           type="button"
           aria-pressed={mode === item.mode}
           onClick={() => onChange(item.mode)}
-          className={`min-h-9 flex-1 cursor-pointer rounded-lg px-4.5 text-sm font-semibold @min-[520px]:flex-none ${mode === item.mode ? 'bg-raised text-ink' : 'text-muted'}`}
+          className={classes(
+            'min-h-9 flex-1 cursor-pointer rounded-lg px-4.5 text-sm',
+            'font-semibold @min-[520px]:flex-none',
+            mode === item.mode ? 'bg-raised text-ink' : 'text-muted',
+          )}
         >
           {t(item.label)}
         </button>

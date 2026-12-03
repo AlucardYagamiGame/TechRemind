@@ -6,12 +6,17 @@ import { Button } from '../../components/Button.tsx';
 import { PasswordField } from '../../components/PasswordField.tsx';
 import { TextField } from '../../components/TextField.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
-import { errorKey, fieldErrorKey, type ClientErrorCode } from '../../i18n/errors.ts';
+import {
+  errorKey,
+  fieldErrorKey,
+  type ClientErrorCode,
+} from '../../i18n/errors.ts';
 import { useAuth } from './AuthContext.ts';
 import { AuthLayout } from './AuthLayout.tsx';
 import { CheckEmail } from './CheckEmail.tsx';
 import { linkClass } from './linkClass.ts';
 import { ResendNotice } from './ResendNotice.tsx';
+import { classes } from '../../lib/classes.ts';
 
 type Notice =
   | { kind: 'error'; code: ClientErrorCode }
@@ -64,10 +69,15 @@ export function RegisterPage() {
     } catch (error) {
       const apiError = error instanceof ApiError ? error : undefined;
       const code = apiError?.code ?? 'unknown';
-      const fields: FieldErrors = { email: apiError?.fields?.email, password: apiError?.fields?.password };
+      const fields: FieldErrors = {
+        email: apiError?.fields?.email,
+        password: apiError?.fields?.password,
+      };
 
-      if (code === 'email_send_failed') setNotice({ kind: 'sendFailed', email: address });
-      else if (code === 'validation_error' && (fields.email || fields.password)) setFieldErrors(fields);
+      if (code === 'email_send_failed')
+        setNotice({ kind: 'sendFailed', email: address });
+      else if (code === 'validation_error' && (fields.email || fields.password))
+        setFieldErrors(fields);
       else setNotice({ kind: 'error', code });
     } finally {
       setPending(false);
@@ -77,7 +87,9 @@ export function RegisterPage() {
   function noticeText(code: ClientErrorCode) {
     if (code !== 'email_taken') return t(errorKey(code));
 
-    const [beforeLink, afterLink] = t('auth.register.emailTaken').split('{link}');
+    const [beforeLink, afterLink] = t('auth.register.emailTaken').split(
+      '{link}',
+    );
     return (
       <>
         {beforeLink}
@@ -92,12 +104,23 @@ export function RegisterPage() {
   return (
     <AuthLayout>
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-[28px] leading-8.5 font-bold tracking-[-0.015em]">{t('auth.register.title')}</h1>
-        <p className="text-[15px] leading-5.5 text-muted">{t('auth.register.subtitle')}</p>
+        <h1 className="text-[28px] leading-8.5 font-bold tracking-[-0.015em]">
+          {t('auth.register.title')}
+        </h1>
+        <p className="text-[15px] leading-5.5 text-muted">
+          {t('auth.register.subtitle')}
+        </p>
       </div>
 
-      {notice?.kind === 'error' && <Alert tone="error">{noticeText(notice.code)}</Alert>}
-      {notice?.kind === 'sendFailed' && <ResendNotice email={notice.email} message={t('errors.email_send_failed')} />}
+      {notice?.kind === 'error' && (
+        <Alert tone="error">{noticeText(notice.code)}</Alert>
+      )}
+      {notice?.kind === 'sendFailed' && (
+        <ResendNotice
+          email={notice.email}
+          message={t('errors.email_send_failed')}
+        />
+      )}
 
       <form
         noValidate
@@ -114,7 +137,9 @@ export function RegisterPage() {
           placeholder={t('auth.field.emailPlaceholder')}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          error={fieldErrors.email && t(fieldErrorKey('email', fieldErrors.email))}
+          error={
+            fieldErrors.email && t(fieldErrorKey('email', fieldErrors.email))
+          }
         />
         <PasswordField
           label={t('auth.field.password')}
@@ -122,14 +147,27 @@ export function RegisterPage() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           hint={t('auth.field.passwordHint')}
-          error={fieldErrors.password && t(fieldErrorKey('password', fieldErrors.password))}
+          error={
+            fieldErrors.password &&
+            t(fieldErrorKey('password', fieldErrors.password))
+          }
         />
-        <Button type="submit" className="mt-1" disabled={pending} aria-busy={pending}>
+        <Button
+          type="submit"
+          className="mt-1"
+          disabled={pending}
+          aria-busy={pending}
+        >
           {t('auth.register.submit')}
         </Button>
       </form>
 
-      <div className="flex flex-col items-center gap-2.5 text-center text-sm text-muted">
+      <div
+        className={classes(
+          'flex flex-col items-center gap-2.5 text-center text-sm',
+          'text-muted',
+        )}
+      >
         <span>
           {t('auth.register.haveAccount')}{' '}
           <Link to="/login" className={linkClass}>

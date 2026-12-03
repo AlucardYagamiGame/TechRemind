@@ -11,7 +11,10 @@ export interface TopicsRouterOptions {
   optionalUser: RequestHandler;
 }
 
-export function createTopicsRouter({ service, optionalUser }: TopicsRouterOptions): Router {
+export function createTopicsRouter({
+  service,
+  optionalUser,
+}: TopicsRouterOptions): Router {
   const router = Router();
 
   router.get('/', optionalUser, async (_request, response) => {

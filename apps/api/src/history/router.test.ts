@@ -10,7 +10,12 @@ import { createHistoryService } from './service.ts';
 const now = new Date('2026-12-03T12:00:00.000Z');
 const path = '/api/training-sessions';
 const entryId = '3f1c2a9e-8b4d-4c6f-9a2e-1d5b7c8e9f01';
-const topic = { id: 'topic-1', slug: 'react', nameUk: 'React', nameEn: 'React' };
+const topic = {
+  id: 'topic-1',
+  slug: 'react',
+  nameUk: 'React',
+  nameEn: 'React',
+};
 
 const body = {
   mode: 'quiz',
@@ -23,42 +28,70 @@ const body = {
 
 const findSessionUser: AuthService['findSessionUser'] = (token) =>
   Promise.resolve(
-    token === 'valid' ? { user: { email: 'a@example.com', role: 'user' }, userId: 'user-1', extended: false } : undefined,
+    token === 'valid'
+      ? {
+          user: { email: 'a@example.com', role: 'user' },
+          userId: 'user-1',
+          extended: false,
+        }
+      : undefined,
   );
 
 function appWith({ known = true, deleted = true } = {}) {
-  const record = { ...body, id: entryId, userId: 'user-1', topicIds: ['topic-1'], finishedAt: now };
+  const record = {
+    ...body,
+    id: entryId,
+    userId: 'user-1',
+    topicIds: ['topic-1'],
+    finishedAt: now,
+  };
   const repository = {
     findTopicsBySlugs: vi.fn(() => Promise.resolve(known ? [topic] : [])),
     findTopicsByIds: vi.fn(() => Promise.resolve([topic])),
     insert: vi.fn(() => Promise.resolve()),
-    list: vi.fn(() => Promise.resolve([record as typeof record & { mode: 'quiz' }])),
+    list: vi.fn(() =>
+      Promise.resolve([record as typeof record & { mode: 'quiz' }]),
+    ),
     deleteOlderThan: vi.fn(() => Promise.resolve()),
     deleteAll: vi.fn(() => Promise.resolve()),
     deleteOne: vi.fn(() => Promise.resolve(deleted)),
   } satisfies HistoryRepository;
   const service = createHistoryService({ repository, now: () => now });
-  const optionalUser = createOptionalUser({ service: { findSessionUser }, isProduction: false });
-  return { app: createApp({ historyRouter: createHistoryRouter({ service, optionalUser }) }), repository };
+  const optionalUser = createOptionalUser({
+    service: { findSessionUser },
+    isProduction: false,
+  });
+  return {
+    app: createApp({
+      historyRouter: createHistoryRouter({ service, optionalUser }),
+    }),
+    repository,
+  };
 }
 
 const monthAgo = new Date('2026-11-03T12:00:00.000Z');
 
 describe('training sessions', () => {
-  it.each(['post', 'get', 'delete'] as const)('refuses a Guest (%s)', async (method) => {
-    const { app, repository } = appWith();
+  it.each(['post', 'get', 'delete'] as const)(
+    'refuses a Guest (%s)',
+    async (method) => {
+      const { app, repository } = appWith();
 
-    const response = await request(app)[method](path).send(body);
+      const response = await request(app)[method](path).send(body);
 
-    expect(response.status).toBe(401);
-    expect(repository.insert).not.toHaveBeenCalled();
-    expect(repository.deleteAll).not.toHaveBeenCalled();
-  });
+      expect(response.status).toBe(401);
+      expect(repository.insert).not.toHaveBeenCalled();
+      expect(repository.deleteAll).not.toHaveBeenCalled();
+    },
+  );
 
   it('saves a finished Session with each Topic once and drops old ones', async () => {
     const { app, repository } = appWith();
 
-    const response = await request(app).post(path).set('Cookie', 'auth=valid').send(body);
+    const response = await request(app)
+      .post(path)
+      .set('Cookie', 'auth=valid')
+      .send(body);
 
     expect(response.status).toBe(204);
     expect(repository.findTopicsBySlugs).toHaveBeenCalledWith(['react']);
@@ -79,7 +112,10 @@ describe('training sessions', () => {
     ['a negative count', { knownCount: -1 }],
     ['no Topics', { topicSlugs: [] }],
     ['an unknown mode', { mode: 'exam' }],
-    ['no Questions at all', { knownCount: 0, unknownCount: 0, skippedCount: 0 }],
+    [
+      'no Questions at all',
+      { knownCount: 0, unknownCount: 0, skippedCount: 0 },
+    ],
   ])('rejects %s', async (_name, change) => {
     const { app, repository } = appWith();
 
@@ -95,7 +131,10 @@ describe('training sessions', () => {
   it('answers 404 for a Topic that does not exist', async () => {
     const { app, repository } = appWith({ known: false });
 
-    const response = await request(app).post(path).set('Cookie', 'auth=valid').send(body);
+    const response = await request(app)
+      .post(path)
+      .set('Cookie', 'auth=valid')
+      .send(body);
 
     expect(response.status).toBe(404);
     expect(repository.insert).not.toHaveBeenCalled();
@@ -125,7 +164,9 @@ describe('training sessions', () => {
   it('clears the whole history of the User', async () => {
     const { app, repository } = appWith();
 
-    const response = await request(app).delete(path).set('Cookie', 'auth=valid');
+    const response = await request(app)
+      .delete(path)
+      .set('Cookie', 'auth=valid');
 
     expect(response.status).toBe(204);
     expect(repository.deleteAll).toHaveBeenCalledWith('user-1');
@@ -137,7 +178,9 @@ describe('training sessions', () => {
   ])('deletes one Session of the User (found: %s)', async (deleted, status) => {
     const { app, repository } = appWith({ deleted });
 
-    const response = await request(app).delete(`${path}/${entryId}`).set('Cookie', 'auth=valid');
+    const response = await request(app)
+      .delete(`${path}/${entryId}`)
+      .set('Cookie', 'auth=valid');
 
     expect(response.status).toBe(status);
     expect(repository.deleteOne).toHaveBeenCalledWith('user-1', entryId);

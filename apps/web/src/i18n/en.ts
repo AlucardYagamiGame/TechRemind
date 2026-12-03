@@ -16,9 +16,11 @@ export const en = {
   'account.dashboard': 'Dashboard',
   'account.profile': 'Profile',
   'account.openProfile': 'Open profile',
-  'profile.avatarHint': 'Your profile icon shows the first letter of your email.',
+  'profile.avatarHint':
+    'Your profile icon shows the first letter of your email.',
   'profile.languageTitle': 'Interface language',
-  'profile.languageText': 'The interface and public questions switch to this language.',
+  'profile.languageText':
+    'The interface and public questions switch to this language.',
   'profile.logoutTitle': 'Log out',
   'profile.logoutText': 'Your progress stays saved. Log in again to continue.',
   'account.language': 'Language',
@@ -35,8 +37,10 @@ export const en = {
   'auth.field.hidePassword': 'Hide password',
   'auth.field.passwordHint': '8 to 128 characters.',
   'auth.field.invalidEmail': 'Enter a valid email address.',
-  'auth.field.passwordTooShort': 'Password is too short: use 8 to 128 characters.',
-  'auth.field.passwordTooLong': 'Password is too long: use 8 to 128 characters.',
+  'auth.field.passwordTooShort':
+    'Password is too short: use 8 to 128 characters.',
+  'auth.field.passwordTooLong':
+    'Password is too long: use 8 to 128 characters.',
 
   'auth.link.login': 'Log in',
   'auth.link.createAccount': 'Create account',
@@ -44,7 +48,8 @@ export const en = {
   'auth.link.continueAsGuest': 'Continue without an account',
 
   'auth.register.title': 'Create account',
-  'auth.register.subtitle': 'Save your progress and see readiness for each topic.',
+  'auth.register.subtitle':
+    'Save your progress and see readiness for each topic.',
   'auth.register.submit': 'Create account',
   'auth.register.haveAccount': 'Already have an account?',
   'auth.register.emailTaken': 'This email is already registered. {link}.',
@@ -58,13 +63,15 @@ export const en = {
 
   'auth.resend.button': 'Resend email',
   'auth.resend.countdown': 'Resend email in {time}',
-  'auth.resend.confirmation': 'If this email is waiting for confirmation, we sent a new email.',
+  'auth.resend.confirmation':
+    'If this email is waiting for confirmation, we sent a new email.',
 
   'auth.login.title': 'Log in',
   'auth.login.subtitle': 'Continue where you left off.',
   'auth.login.submit': 'Log in',
   'auth.login.noAccount': 'No account yet?',
-  'auth.login.emailNotVerified': 'Your email is not verified yet. Open the link in the email we sent you.',
+  'auth.login.emailNotVerified':
+    'Your email is not verified yet. Open the link in the email we sent you.',
   'auth.login.logout': 'Log out',
 
   'auth.verify.loading': 'Confirming your email…',
@@ -72,7 +79,8 @@ export const en = {
   'auth.verify.success': 'Your email is verified, you are logged in.',
   'auth.verify.dismiss': 'Dismiss',
   'auth.verify.errorTitle': 'This link no longer works',
-  'auth.verify.errorText': 'It may have expired, been used already, or been replaced by a newer email.',
+  'auth.verify.errorText':
+    'It may have expired, been used already, or been replaced by a newer email.',
   'auth.verify.emailLabel': 'Email',
   'auth.verify.toDashboard': 'Go to the Dashboard',
   'auth.verify.failedTitle': 'We could not confirm your email',
@@ -90,8 +98,10 @@ export const en = {
   'dashboard.mode.selfCheck': 'Self-Check',
   'dashboard.mode.quiz': 'Quiz',
   'dashboard.mode.quotedName': '“{name}”',
-  'dashboard.mode.unselectedOne': '{names} was unselected: its quiz is still in development.',
-  'dashboard.mode.unselectedMany': '{names} were unselected: their quizzes are still in development.',
+  'dashboard.mode.unselectedOne':
+    '{names} was unselected: its quiz is still in development.',
+  'dashboard.mode.unselectedMany':
+    '{names} were unselected: their quizzes are still in development.',
   'dashboard.mode.dismiss': 'Dismiss',
   'dashboard.selectedCount': '{selected} of {total} selected',
   'dashboard.suggested.title': 'Needs attention',
@@ -157,17 +167,22 @@ export const en = {
   'dashboard.topic.readiness': 'Readiness {percent}%',
   'dashboard.topic.reviewed': 'Reviewed {reviewed} / {total}',
 
-  'errors.validation_error':'Check the fields and try again.',
+  'errors.validation_error': 'Check the fields and try again.',
   'errors.invalid_credentials': 'Email or password is incorrect.',
-  'errors.email_not_verified': 'Your email is not verified yet. Open the link in the email we sent you.',
+  'errors.email_not_verified':
+    'Your email is not verified yet. Open the link in the email we sent you.',
   'errors.email_taken': 'This email is already registered.',
   'errors.invalid_or_expired_link': 'This link no longer works',
   'errors.too_many_attempts': 'Too many attempts. Please try again later.',
   'errors.too_many_requests': 'Too many requests, please wait a moment.',
-  'errors.email_send_failed': 'We could not send the email, try again with Resend.',
-  'errors.email_daily_limit_reached': 'We cannot send emails right now, please try again later.',
-  'errors.quiz_not_enabled': 'Quiz is still in development for one of the selected topics.',
-  'errors.network_error': 'Cannot reach the server. Check your connection and try again.',
+  'errors.email_send_failed':
+    'We could not send the email, try again with Resend.',
+  'errors.email_daily_limit_reached':
+    'We cannot send emails right now, please try again later.',
+  'errors.quiz_not_enabled':
+    'Quiz is still in development for one of the selected topics.',
+  'errors.network_error':
+    'Cannot reach the server. Check your connection and try again.',
   'errors.unknown': 'Something went wrong. Please try again.',
 } as const;
 

@@ -40,7 +40,11 @@ const question = (id: string, topicSlug: string): SessionQuestionRow => ({
 const questions: SessionQuestionRow[] = [
   question('known', 'javascript'),
   question('new', 'javascript'),
-  { ...question('unknown', 'javascript'), explanationUk: 'тому що', explanationEn: 'because' },
+  {
+    ...question('unknown', 'javascript'),
+    explanationUk: 'тому що',
+    explanationEn: 'because',
+  },
   question('expired', 'javascript'),
 ];
 
@@ -57,15 +61,30 @@ const options: QuizOptionRow[] = questions.flatMap(({ id }) => [
 
 const findSessionUser: AuthService['findSessionUser'] = (token) =>
   Promise.resolve(
-    token === 'valid' ? { user: { email: 'a@example.com', role: 'user' }, userId: 'user-1', extended: false } : undefined,
+    token === 'valid'
+      ? {
+          user: { email: 'a@example.com', role: 'user' },
+          userId: 'user-1',
+          extended: false,
+        }
+      : undefined,
   );
 
-function appWith({ random = keepOrder, limit }: { random?: () => number; limit?: LimitValue } = {}) {
+function appWith({
+  random = keepOrder,
+  limit,
+}: { random?: () => number; limit?: LimitValue } = {}) {
   const repository = {
-    findTopics: vi.fn((slugs: string[]) => Promise.resolve(topics.filter((topic) => slugs.includes(topic.slug)))),
+    findTopics: vi.fn((slugs: string[]) =>
+      Promise.resolve(topics.filter((topic) => slugs.includes(topic.slug))),
+    ),
     listQuestions: vi.fn(() => Promise.resolve(questions)),
     listProgress: vi.fn(() => Promise.resolve(progress)),
-    listQuizOptions: vi.fn((ids: string[]) => Promise.resolve(options.filter((option) => ids.includes(option.questionId)))),
+    listQuizOptions: vi.fn((ids: string[]) =>
+      Promise.resolve(
+        options.filter((option) => ids.includes(option.questionId)),
+      ),
+    ),
   } satisfies SessionsRepository;
   const service = createSessionsService({
     repository,
@@ -73,20 +92,30 @@ function appWith({ random = keepOrder, limit }: { random?: () => number; limit?:
     now: () => now,
     random,
   });
-  const optionalUser = createOptionalUser({ service: { findSessionUser }, isProduction: false });
-  const sessionsRouter = createSessionsRouter({ service, optionalUser, ...(limit ? { limit } : {}) });
+  const optionalUser = createOptionalUser({
+    service: { findSessionUser },
+    isProduction: false,
+  });
+  const sessionsRouter = createSessionsRouter({
+    service,
+    optionalUser,
+    ...(limit ? { limit } : {}),
+  });
   return { app: createApp({ sessionsRouter }), repository };
 }
 
 const start = { mode: 'self_check', topicSlugs: ['javascript'], count: 4 };
 
-const ids = (body: { questions: SessionQuestion[] }) => body.questions.map((item) => item.id);
+const ids = (body: { questions: SessionQuestion[] }) =>
+  body.questions.map((item) => item.id);
 
 describe('POST /api/sessions for a Guest', () => {
   it('gives New Questions in random order without reading progress', async () => {
     const { app, repository } = appWith();
 
-    const response = await request(app).post('/api/sessions').send({ ...start, count: 2 });
+    const response = await request(app)
+      .post('/api/sessions')
+      .send({ ...start, count: 2 });
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
@@ -118,16 +147,31 @@ describe('POST /api/sessions for a Guest', () => {
   });
 
   it('follows the random source', async () => {
-    const response = await request(appWith({ random: reorder }).app).post('/api/sessions').send(start);
+    const response = await request(appWith({ random: reorder }).app)
+      .post('/api/sessions')
+      .send(start);
 
-    expect(ids(response.body)).not.toEqual(['known', 'new', 'unknown', 'expired']);
-    expect(ids(response.body).sort()).toEqual(['expired', 'known', 'new', 'unknown']);
+    expect(ids(response.body)).not.toEqual([
+      'known',
+      'new',
+      'unknown',
+      'expired',
+    ]);
+    expect(ids(response.body).sort()).toEqual([
+      'expired',
+      'known',
+      'new',
+      'unknown',
+    ]);
   });
 
   it('is treated as a Guest when the cookie is not valid', async () => {
     const { app, repository } = appWith();
 
-    const response = await request(app).post('/api/sessions').set('Cookie', 'auth=stale').send(start);
+    const response = await request(app)
+      .post('/api/sessions')
+      .set('Cookie', 'auth=stale')
+      .send(start);
 
     expect(response.status).toBe(200);
     expect(repository.listProgress).not.toHaveBeenCalled();
@@ -138,18 +182,26 @@ describe('POST /api/sessions for a User', () => {
   it('orders For Review and Unknown by the status date, then New, then Known', async () => {
     const { app, repository } = appWith();
 
-    const response = await request(app).post('/api/sessions').set('Cookie', 'auth=valid').send(start);
+    const response = await request(app)
+      .post('/api/sessions')
+      .set('Cookie', 'auth=valid')
+      .send(start);
 
     expect(response.status).toBe(200);
     expect(ids(response.body)).toEqual(['expired', 'unknown', 'new', 'known']);
-    expect(response.body.questions.map((item: SessionQuestion) => item.status)).toEqual([
-      'for_review',
-      'unknown',
-      'new',
+    expect(
+      response.body.questions.map((item: SessionQuestion) => item.status),
+    ).toEqual(['for_review', 'unknown', 'new', 'known']);
+    expect(response.body.questions[1].explanation).toEqual({
+      uk: 'тому що',
+      en: 'because',
+    });
+    expect(repository.listProgress).toHaveBeenCalledWith('user-1', [
       'known',
+      'new',
+      'unknown',
+      'expired',
     ]);
-    expect(response.body.questions[1].explanation).toEqual({ uk: 'тому що', en: 'because' });
-    expect(repository.listProgress).toHaveBeenCalledWith('user-1', ['known', 'new', 'unknown', 'expired']);
   });
 });
 
@@ -176,7 +228,10 @@ describe('POST /api/sessions in Quiz mode', () => {
       .send({ mode: 'quiz', topicSlugs: ['javascript'], count: 4 });
 
     for (const item of response.body.questions as SessionQuestion[]) {
-      expect(item.options?.map((option) => option.isCorrect)).toEqual([false, true]);
+      expect(item.options?.map((option) => option.isCorrect)).toEqual([
+        false,
+        true,
+      ]);
     }
   });
 
@@ -193,8 +248,18 @@ describe('POST /api/sessions in Quiz mode', () => {
 describe('POST /api/sessions errors', () => {
   it.each([
     ['no Topics', { topicSlugs: [] }, { topicSlugs: 'too_few' }],
-    ['a repeated Topic', { topicSlugs: ['javascript', 'javascript'] }, { topicSlugs: 'duplicate' }],
-    ['too many Topics', { topicSlugs: Array.from({ length: 21 }, (_, index) => `topic-${index}`) }, { topicSlugs: 'too_many' }],
+    [
+      'a repeated Topic',
+      { topicSlugs: ['javascript', 'javascript'] },
+      { topicSlugs: 'duplicate' },
+    ],
+    [
+      'too many Topics',
+      {
+        topicSlugs: Array.from({ length: 21 }, (_, index) => `topic-${index}`),
+      },
+      { topicSlugs: 'too_many' },
+    ],
     ['a count of zero', { count: 0 }, { count: 'too_small' }],
     ['a count above the limit', { count: 501 }, { count: 'too_big' }],
     ['a count that is not whole', { count: 1.5 }, { count: 'invalid_type' }],
@@ -202,10 +267,15 @@ describe('POST /api/sessions errors', () => {
   ])('rejects %s', async (_name, change, fields) => {
     const { app, repository } = appWith();
 
-    const response = await request(app).post('/api/sessions').send({ ...start, ...change });
+    const response = await request(app)
+      .post('/api/sessions')
+      .send({ ...start, ...change });
 
     expect(response.status).toBe(400);
-    expect(response.body.error).toMatchObject({ code: 'validation_error', fields });
+    expect(response.body.error).toMatchObject({
+      code: 'validation_error',
+      fields,
+    });
     expect(repository.findTopics).not.toHaveBeenCalled();
   });
 
@@ -222,7 +292,10 @@ describe('POST /api/sessions errors', () => {
       .send({ ...start, count: 5 });
 
     expect(response.status).toBe(400);
-    expect(response.body.error).toMatchObject({ code: 'validation_error', fields: { count: 'too_big' } });
+    expect(response.body.error).toMatchObject({
+      code: 'validation_error',
+      fields: { count: 'too_big' },
+    });
   });
 
   it('answers not_found for an unknown Topic', async () => {
@@ -235,7 +308,9 @@ describe('POST /api/sessions errors', () => {
   });
 
   it('allows 60 requests per minute by default', async () => {
-    const response = await request(appWith().app).post('/api/sessions').send(start);
+    const response = await request(appWith().app)
+      .post('/api/sessions')
+      .send(start);
 
     expect(response.headers['ratelimit-policy']).toBe('60;w=60');
   });

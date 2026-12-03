@@ -12,5 +12,8 @@ export function isSessionExpired(expiresAt: Date, now: Date): boolean {
 }
 
 export function shouldExtendSession(expiresAt: Date, now: Date): boolean {
-  return sessionExpiresAt(now).getTime() - expiresAt.getTime() >= sessionExtendIntervalMs;
+  return (
+    sessionExpiresAt(now).getTime() - expiresAt.getTime() >=
+    sessionExtendIntervalMs
+  );
 }

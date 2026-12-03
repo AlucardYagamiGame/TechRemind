@@ -8,9 +8,11 @@ export function useTopicSelection(topics: TopicSummary[]) {
   const [selected, setSelected] = useState<string[]>([]);
   const [unselectedByMode, setUnselectedByMode] = useState<string[]>([]);
 
-  const isDisabled = (topic: TopicSummary) => mode === 'quiz' && !topic.quizEnabled;
+  const isDisabled = (topic: TopicSummary) =>
+    mode === 'quiz' && !topic.quizEnabled;
   const selectable = topics.filter((topic) => !isDisabled(topic));
-  const allSelected = selectable.length > 0 && selected.length >= selectable.length;
+  const allSelected =
+    selectable.length > 0 && selected.length >= selectable.length;
 
   function changeMode(next: Mode) {
     if (next === mode) return;
@@ -18,7 +20,11 @@ export function useTopicSelection(topics: TopicSummary[]) {
 
     const dropped =
       next === 'quiz'
-        ? topics.filter((topic) => !topic.quizEnabled && selected.includes(topic.slug)).map((topic) => topic.slug)
+        ? topics
+            .filter(
+              (topic) => !topic.quizEnabled && selected.includes(topic.slug),
+            )
+            .map((topic) => topic.slug)
         : [];
     setSelected(selected.filter((slug) => !dropped.includes(slug)));
     setUnselectedByMode(dropped);
@@ -26,7 +32,9 @@ export function useTopicSelection(topics: TopicSummary[]) {
 
   function toggle(slug: string) {
     setSelected((current) =>
-      current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug],
+      current.includes(slug)
+        ? current.filter((item) => item !== slug)
+        : [...current, slug],
     );
   }
 

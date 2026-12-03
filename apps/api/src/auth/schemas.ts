@@ -12,9 +12,14 @@ export const registerSchema = z.object({
 
 export const resendVerificationSchema = z.object({ email, language });
 
-export const verifyEmailSchema = z.object({ token: z.string().min(1).max(200) });
+export const verifyEmailSchema = z.object({
+  token: z.string().min(1).max(200),
+});
 
-export const loginSchema = z.object({ email, password: z.string().min(1).max(128) });
+export const loginSchema = z.object({
+  email,
+  password: z.string().min(1).max(128),
+});
 
 export type RegisterInput = z.output<typeof registerSchema>;
 export type ResendVerificationInput = z.output<typeof resendVerificationSchema>;

@@ -25,7 +25,10 @@ export interface TopicsRepository {
   listProgress(userId: string): Promise<ProgressRow[]>;
 }
 
-const isPublicAndActive = and(eq(questions.visibility, 'public'), isNull(questions.retiredAt));
+const isPublicAndActive = and(
+  eq(questions.visibility, 'public'),
+  isNull(questions.retiredAt),
+);
 
 export function createTopicsRepository(db: Db): TopicsRepository {
   return {
@@ -42,7 +45,10 @@ export function createTopicsRepository(db: Db): TopicsRepository {
           questionCount: count(questions.id),
         })
         .from(topics)
-        .leftJoin(questions, and(eq(questions.topicId, topics.id), isPublicAndActive))
+        .leftJoin(
+          questions,
+          and(eq(questions.topicId, topics.id), isPublicAndActive),
+        )
         .where(isNull(topics.retiredAt))
         .groupBy(topics.id)
         .orderBy(asc(topics.sortOrder));

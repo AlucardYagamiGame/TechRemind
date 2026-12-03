@@ -1,7 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rateLimits } from '../config/rate-limits.ts';
 import { verificationEmail } from '../email/templates.ts';
-import { appBaseUrl, createTestEnv, hashOf, ipA, ipB, sha256, type StoredToken } from '../test-support/auth-env.ts';
+import {
+  appBaseUrl,
+  createTestEnv,
+  hashOf,
+  ipA,
+  ipB,
+  sha256,
+  type StoredToken,
+} from '../test-support/auth-env.ts';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -19,7 +27,11 @@ afterEach(() => {
 
 const advance = (ms: number) => vi.setSystemTime(new Date(Date.now() + ms));
 
-const valid = { email: 'new.user@example.com', password: 'correct horse', language: 'en' };
+const valid = {
+  email: 'new.user@example.com',
+  password: 'correct horse',
+  language: 'en',
+};
 
 describe('POST /api/auth/register: success', () => {
   it('creates an Unverified account, sends the email, sets no cookie and does not log in', async () => {
@@ -31,7 +43,11 @@ describe('POST /api/auth/register: success', () => {
     expect(response.body).toEqual({ status: 'verification_email_sent' });
     expect(response.headers['set-cookie']).toBeUndefined();
     expect(env.users).toHaveLength(1);
-    expect(env.users[0]).toMatchObject({ email: 'new.user@example.com', role: 'user', emailVerifiedAt: null });
+    expect(env.users[0]).toMatchObject({
+      email: 'new.user@example.com',
+      role: 'user',
+      emailVerifiedAt: null,
+    });
     expect(env.sessions.size).toBe(0);
   });
 
@@ -45,12 +61,17 @@ describe('POST /api/auth/register: success', () => {
   it('hashes with real Argon2id', async () => {
     const env = createTestEnv({ realPasswords: true });
     await env.post('/api/auth/register', valid);
-    expect(env.users[0]?.passwordHash).toMatch(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
+    expect(env.users[0]?.passwordHash).toMatch(
+      /^\$argon2id\$v=19\$m=19456,t=2,p=1\$/,
+    );
   });
 
   it('trims and lowercases the email', async () => {
     const env = createTestEnv();
-    const response = await env.post('/api/auth/register', { ...valid, email: '  New.User@Example.COM ' });
+    const response = await env.post('/api/auth/register', {
+      ...valid,
+      email: '  New.User@Example.COM ',
+    });
     expect(response.status).toBe(201);
     expect(env.users[0]?.email).toBe('new.user@example.com');
     expect(env.sentEmails[0]?.to).toBe('new.user@example.com');
@@ -62,7 +83,9 @@ describe('POST /api/auth/register: success', () => {
 
     expect(env.sentEmails).toHaveLength(1);
     const token = env.tokenOfEmail();
-    expect(env.sentEmails[0]?.text).toContain(`${appBaseUrl}/verify-email?token=${token}`);
+    expect(env.sentEmails[0]?.text).toContain(
+      `${appBaseUrl}/verify-email?token=${token}`,
+    );
     expect(env.tokens).toHaveLength(1);
     const row = env.tokens[0] as StoredToken;
     expect(row.id).toBe(sha256(token));
@@ -72,28 +95,73 @@ describe('POST /api/auth/register: success', () => {
 
   it('writes the email in the language of the request', async () => {
     const env = createTestEnv();
-    await env.post('/api/auth/register', { ...valid, language: 'uk' }, { ip: ipA });
+    await env.post(
+      '/api/auth/register',
+      { ...valid, language: 'uk' },
+      { ip: ipA },
+    );
     advance(MINUTE);
-    await env.post('/api/auth/register', { ...valid, email: 'other@example.com', language: 'en' });
+    await env.post('/api/auth/register', {
+      ...valid,
+      email: 'other@example.com',
+      language: 'en',
+    });
 
-    const link = (index: number) => `${appBaseUrl}/verify-email?token=${env.tokenOfEmail(index)}`;
-    expect(env.sentEmails[0]?.subject).toBe(verificationEmail('uk', link(0)).subject);
-    expect(env.sentEmails[1]?.subject).toBe(verificationEmail('en', link(1)).subject);
+    const link = (index: number) =>
+      `${appBaseUrl}/verify-email?token=${env.tokenOfEmail(index)}`;
+    expect(env.sentEmails[0]?.subject).toBe(
+      verificationEmail('uk', link(0)).subject,
+    );
+    expect(env.sentEmails[1]?.subject).toBe(
+      verificationEmail('en', link(1)).subject,
+    );
     expect(env.sentEmails[0]?.subject).not.toBe(env.sentEmails[1]?.subject);
   });
 });
 
 describe('POST /api/auth/register: invalid input (400, nothing changes, not counted)', () => {
   const cases: [string, unknown, Record<string, string>][] = [
-    ['an email without @', { ...valid, email: 'not-an-email' }, { email: 'invalid_email' }],
+    [
+      'an email without @',
+      { ...valid, email: 'not-an-email' },
+      { email: 'invalid_email' },
+    ],
     ['an empty email', { ...valid, email: '' }, { email: 'invalid_email' }],
-    ['a missing email', { password: valid.password, language: 'en' }, { email: 'required' }],
-    ['an email over 254 characters', { ...valid, email: `${'a'.repeat(250)}@example.com` }, { email: 'too_long' }],
-    ['a password of 7 characters', { ...valid, password: '1234567' }, { password: 'too_short' }],
-    ['a password over 128 characters', { ...valid, password: 'a'.repeat(129) }, { password: 'too_long' }],
-    ['a missing password', { email: valid.email, language: 'en' }, { password: 'required' }],
-    ['a missing language', { email: valid.email, password: valid.password }, { language: 'required' }],
-    ['an unknown language', { ...valid, language: 'de' }, { language: 'invalid_value' }],
+    [
+      'a missing email',
+      { password: valid.password, language: 'en' },
+      { email: 'required' },
+    ],
+    [
+      'an email over 254 characters',
+      { ...valid, email: `${'a'.repeat(250)}@example.com` },
+      { email: 'too_long' },
+    ],
+    [
+      'a password of 7 characters',
+      { ...valid, password: '1234567' },
+      { password: 'too_short' },
+    ],
+    [
+      'a password over 128 characters',
+      { ...valid, password: 'a'.repeat(129) },
+      { password: 'too_long' },
+    ],
+    [
+      'a missing password',
+      { email: valid.email, language: 'en' },
+      { password: 'required' },
+    ],
+    [
+      'a missing language',
+      { email: valid.email, password: valid.password },
+      { language: 'required' },
+    ],
+    [
+      'an unknown language',
+      { ...valid, language: 'de' },
+      { language: 'invalid_value' },
+    ],
   ];
 
   it.each(cases)('rejects %s', async (_name, body, fields) => {
@@ -113,17 +181,35 @@ describe('POST /api/auth/register: invalid input (400, nothing changes, not coun
     const longEmail = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(57)}.com`;
     expect(longEmail).toHaveLength(254);
 
-    expect((await env.post('/api/auth/register', { ...valid, password: '12345678' })).status).toBe(201);
-    expect((await env.post('/api/auth/register', { ...valid, email: 'b@example.com', password: 'a'.repeat(128) })).status).toBe(201);
-    expect((await env.post('/api/auth/register', { ...valid, email: longEmail })).status).toBe(201);
+    expect(
+      (await env.post('/api/auth/register', { ...valid, password: '12345678' }))
+        .status,
+    ).toBe(201);
+    expect(
+      (
+        await env.post('/api/auth/register', {
+          ...valid,
+          email: 'b@example.com',
+          password: 'a'.repeat(128),
+        })
+      ).status,
+    ).toBe(201);
+    expect(
+      (await env.post('/api/auth/register', { ...valid, email: longEmail }))
+        .status,
+    ).toBe(201);
   });
 
   it('rejects a malformed JSON body with 400 validation_error', async () => {
     const env = createTestEnv();
-    const response = await env.post('/api/auth/register', '{"email": ', { headers: { 'Content-Type': 'application/json' } });
+    const response = await env.post('/api/auth/register', '{"email": ', {
+      headers: { 'Content-Type': 'application/json' },
+    });
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('validation_error');
-    expect(JSON.stringify(response.body)).not.toMatch(/SyntaxError|node_modules|at /);
+    expect(JSON.stringify(response.body)).not.toMatch(
+      /SyntaxError|node_modules|at /,
+    );
   });
 
   it('rejects a missing body with 400 validation_error', async () => {
@@ -136,7 +222,10 @@ describe('POST /api/auth/register: invalid input (400, nothing changes, not coun
   it('does not count invalid requests in the limits: 6 invalid requests, then a valid one', async () => {
     const env = createTestEnv({ limits: rateLimits });
     for (let attempt = 0; attempt < 6; attempt += 1) {
-      expect((await env.post('/api/auth/register', { ...valid, password: 'short' })).status).toBe(400);
+      expect(
+        (await env.post('/api/auth/register', { ...valid, password: 'short' }))
+          .status,
+      ).toBe(400);
     }
     expect((await env.post('/api/auth/register', valid)).status).toBe(201);
   });
@@ -147,7 +236,10 @@ describe('POST /api/auth/register: an existing email', () => {
     const env = createTestEnv();
     const first = await env.post('/api/auth/register', valid);
     advance(MINUTE);
-    const second = await env.post('/api/auth/register', { ...valid, password: 'a brand new password' });
+    const second = await env.post('/api/auth/register', {
+      ...valid,
+      password: 'a brand new password',
+    });
 
     expect(second.status).toBe(201);
     expect(second.body).toEqual(first.body);
@@ -164,19 +256,27 @@ describe('POST /api/auth/register: an existing email', () => {
     advance(MINUTE);
     await env.post('/api/auth/register', valid);
 
-    const oldLink = await env.post('/api/auth/verify-email', { token: env.tokenOfEmail(0) });
+    const oldLink = await env.post('/api/auth/verify-email', {
+      token: env.tokenOfEmail(0),
+    });
     expect(oldLink.status).toBe(400);
     expect(oldLink.body.error.code).toBe('invalid_or_expired_link');
     expect(env.users[0]?.emailVerifiedAt).toBeNull();
 
-    const newLink = await env.post('/api/auth/verify-email', { token: env.tokenOfEmail(1) });
+    const newLink = await env.post('/api/auth/verify-email', {
+      token: env.tokenOfEmail(1),
+    });
     expect(newLink.status).toBe(200);
     expect(env.users[0]?.emailVerifiedAt).not.toBeNull();
   });
 
   it('a verified account: 409 email_taken, nothing changes and no email is sent', async () => {
     const env = createTestEnv();
-    await env.addUser({ email: valid.email, password: 'original password', verified: true });
+    await env.addUser({
+      email: valid.email,
+      password: 'original password',
+      verified: true,
+    });
 
     const response = await env.post('/api/auth/register', valid);
 
@@ -190,15 +290,26 @@ describe('POST /api/auth/register: an existing email', () => {
 
   it('matches the email after trimming and lowercasing (no second account)', async () => {
     const env = createTestEnv();
-    await env.addUser({ email: valid.email, password: 'original password', verified: true });
-    const response = await env.post('/api/auth/register', { ...valid, email: ' NEW.User@example.com' });
+    await env.addUser({
+      email: valid.email,
+      password: 'original password',
+      verified: true,
+    });
+    const response = await env.post('/api/auth/register', {
+      ...valid,
+      email: ' NEW.User@example.com',
+    });
     expect(response.status).toBe(409);
     expect(env.users).toHaveLength(1);
   });
 
   it('an account that became verified during the request is not changed (409)', async () => {
     const env = createTestEnv();
-    const user = await env.addUser({ email: valid.email, password: 'original password', verified: false });
+    const user = await env.addUser({
+      email: valid.email,
+      password: 'original password',
+      verified: false,
+    });
     env.hooks.beforeReplacePassword = (row) => {
       row.emailVerifiedAt = new Date();
     };
@@ -215,7 +326,11 @@ describe('POST /api/auth/register: an existing email', () => {
     const env = createTestEnv();
     env.hooks.beforeCreateUser = () => {
       env.hooks.beforeCreateUser = undefined;
-      void env.addUser({ email: valid.email, password: 'first password', verified: false });
+      void env.addUser({
+        email: valid.email,
+        password: 'first password',
+        verified: false,
+      });
     };
 
     const response = await env.post('/api/auth/register', valid);
@@ -230,7 +345,11 @@ describe('POST /api/auth/register: an existing email', () => {
     const env = createTestEnv();
     env.hooks.beforeCreateUser = () => {
       env.hooks.beforeCreateUser = undefined;
-      void env.addUser({ email: valid.email, password: 'first password', verified: true });
+      void env.addUser({
+        email: valid.email,
+        password: 'first password',
+        verified: true,
+      });
     };
 
     const response = await env.post('/api/auth/register', valid);
@@ -262,12 +381,17 @@ describe('POST /api/auth/register: the email cannot be sent', () => {
     advance(MINUTE);
     env.emailSending.fail = true;
 
-    const failed = await env.post('/api/auth/register', { ...valid, password: 'another password' });
+    const failed = await env.post('/api/auth/register', {
+      ...valid,
+      password: 'another password',
+    });
 
     expect(failed.status).toBe(502);
     expect(env.tokens).toHaveLength(1);
     expect(env.users[0]?.passwordHash).toBe(hashOf('another password'));
-    const verified = await env.post('/api/auth/verify-email', { token: env.tokenOfEmail(0) });
+    const verified = await env.post('/api/auth/verify-email', {
+      token: env.tokenOfEmail(0),
+    });
     expect(verified.status).toBe(200);
   });
 
@@ -275,7 +399,9 @@ describe('POST /api/auth/register: the email cannot be sent', () => {
     const env = createTestEnv();
     env.emailSending.fail = true;
     const response = await env.post('/api/auth/register', valid);
-    expect(JSON.stringify(response.body)).not.toMatch(/token|verify-email|stack/i);
+    expect(JSON.stringify(response.body)).not.toMatch(
+      /token|verify-email|stack/i,
+    );
   });
 });
 
@@ -316,22 +442,47 @@ describe('POST /api/auth/register: the daily cap (EMAIL_DAILY_LIMIT)', () => {
     expect((await env.post('/api/auth/register', valid)).status).toBe(503);
 
     advance(MINUTE);
-    expect((await env.post('/api/auth/register', { ...valid, email: 'b@example.com' })).status).toBe(201);
+    expect(
+      (
+        await env.post('/api/auth/register', {
+          ...valid,
+          email: 'b@example.com',
+        })
+      ).status,
+    ).toBe(201);
   });
 
   it('the cap is checked first: the same 503 for a new email, an unverified one and a verified one', async () => {
     const env = createTestEnv({ dailyLimit: 1 });
-    await env.addUser({ email: 'verified@example.com', password: 'a password', verified: true });
-    await env.addUser({ email: 'unverified@example.com', password: 'a password', verified: false });
+    await env.addUser({
+      email: 'verified@example.com',
+      password: 'a password',
+      verified: true,
+    });
+    await env.addUser({
+      email: 'unverified@example.com',
+      password: 'a password',
+      verified: false,
+    });
     env.tokens.push(...sentTokens(1, new Date()));
 
-    for (const email of ['verified@example.com', 'unverified@example.com', 'brand.new@example.com']) {
-      const response = await env.post('/api/auth/register', { ...valid, email }, { ip: `203.0.113.${email.length}` });
+    for (const email of [
+      'verified@example.com',
+      'unverified@example.com',
+      'brand.new@example.com',
+    ]) {
+      const response = await env.post(
+        '/api/auth/register',
+        { ...valid, email },
+        { ip: `203.0.113.${email.length}` },
+      );
       expect(response.status).toBe(503);
       expect(response.body.error.code).toBe('email_daily_limit_reached');
     }
     expect(env.users).toHaveLength(2);
-    expect(env.userByEmail('unverified@example.com')?.passwordHash).toBe(hashOf('a password'));
+    expect(env.userByEmail('unverified@example.com')?.passwordHash).toBe(
+      hashOf('a password'),
+    );
   });
 
   it('removes token rows older than 2 days when a new email is created', async () => {
@@ -375,14 +526,34 @@ describe('POST /api/auth/register: limits (real values)', () => {
   it('allows 5 per hour per IP address (different emails) and refuses the 6th; another IP is not affected', async () => {
     const env = createTestEnv({ limits: rateLimits });
     for (let index = 0; index < 5; index += 1) {
-      expect((await env.post('/api/auth/register', { ...valid, email: `user${index}@example.com` }, { ip: ipA })).status).toBe(201);
+      expect(
+        (
+          await env.post(
+            '/api/auth/register',
+            { ...valid, email: `user${index}@example.com` },
+            { ip: ipA },
+          )
+        ).status,
+      ).toBe(201);
     }
-    const refused = await env.post('/api/auth/register', { ...valid, email: 'user6@example.com' }, { ip: ipA });
+    const refused = await env.post(
+      '/api/auth/register',
+      { ...valid, email: 'user6@example.com' },
+      { ip: ipA },
+    );
     expect(refused.status).toBe(429);
     expect(refused.body.error.code).toBe('too_many_attempts');
     expect(env.userByEmail('user6@example.com')).toBeUndefined();
 
-    expect((await env.post('/api/auth/register', { ...valid, email: 'user6@example.com' }, { ip: ipB })).status).toBe(201);
+    expect(
+      (
+        await env.post(
+          '/api/auth/register',
+          { ...valid, email: 'user6@example.com' },
+          { ip: ipB },
+        )
+      ).status,
+    ).toBe(201);
   });
 
   it('does not count a request that a limiter refused (429)', async () => {
@@ -392,14 +563,32 @@ describe('POST /api/auth/register: limits (real values)', () => {
     expect((await env.post('/api/auth/register', valid)).status).toBe(429);
 
     for (let index = 0; index < 4; index += 1) {
-      expect((await env.post('/api/auth/register', { ...valid, email: `user${index}@example.com` })).status).toBe(201);
+      expect(
+        (
+          await env.post('/api/auth/register', {
+            ...valid,
+            email: `user${index}@example.com`,
+          })
+        ).status,
+      ).toBe(201);
     }
-    expect((await env.post('/api/auth/register', { ...valid, email: 'user9@example.com' })).status).toBe(429);
+    expect(
+      (
+        await env.post('/api/auth/register', {
+          ...valid,
+          email: 'user9@example.com',
+        })
+      ).status,
+    ).toBe(429);
   });
 
   it('counts a request that ends in 409 email_taken (listing emails stays slow)', async () => {
     const env = createTestEnv({ limits: rateLimits });
-    await env.addUser({ email: valid.email, password: 'original password', verified: true });
+    await env.addUser({
+      email: valid.email,
+      password: 'original password',
+      verified: true,
+    });
     expect((await env.post('/api/auth/register', valid)).status).toBe(409);
     expect((await env.post('/api/auth/register', valid)).status).toBe(429);
   });
@@ -440,7 +629,14 @@ describe('POST /api/auth/register: limits (real values)', () => {
       sequence: 0,
     });
     for (let index = 0; index < 6; index += 1) {
-      expect((await env.post('/api/auth/register', { ...valid, email: `user${index}@example.com` })).status).toBe(503);
+      expect(
+        (
+          await env.post('/api/auth/register', {
+            ...valid,
+            email: `user${index}@example.com`,
+          })
+        ).status,
+      ).toBe(503);
     }
     for (let index = 0; index < 6; index += 1) {
       const response = await env.post('/api/auth/register', valid);

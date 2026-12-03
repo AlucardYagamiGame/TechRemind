@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { AppError, errorBody, errorStatusByCode, type ErrorCode } from './errors.ts';
+import {
+  AppError,
+  errorBody,
+  errorStatusByCode,
+  type ErrorCode,
+} from './errors.ts';
 
 describe('AppError', () => {
   it('takes its HTTP status from the code', () => {
@@ -12,7 +17,9 @@ describe('AppError', () => {
   });
 
   it('keeps the fields', () => {
-    const error = new AppError('validation_error', 'Invalid request', { password: 'too_short' });
+    const error = new AppError('validation_error', 'Invalid request', {
+      password: 'too_short',
+    });
     expect(error.fields).toEqual({ password: 'too_short' });
   });
 
@@ -43,12 +50,24 @@ describe('errorBody', () => {
     expect(errorBody(new AppError('not_found', 'Not found'))).toEqual({
       error: { code: 'not_found', message: 'Not found' },
     });
-    expect('fields' in errorBody(new AppError('not_found', 'Not found')).error).toBe(false);
+    expect(
+      'fields' in errorBody(new AppError('not_found', 'Not found')).error,
+    ).toBe(false);
   });
 
   it('adds fields when present', () => {
-    expect(errorBody(new AppError('validation_error', 'Invalid request', { email: 'invalid_email' }))).toEqual({
-      error: { code: 'validation_error', message: 'Invalid request', fields: { email: 'invalid_email' } },
+    expect(
+      errorBody(
+        new AppError('validation_error', 'Invalid request', {
+          email: 'invalid_email',
+        }),
+      ),
+    ).toEqual({
+      error: {
+        code: 'validation_error',
+        message: 'Invalid request',
+        fields: { email: 'invalid_email' },
+      },
     });
   });
 });

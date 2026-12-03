@@ -10,7 +10,10 @@ export interface StartRequest {
   count: number;
 }
 
-export function useStartRequest(onStart: (request: StartRequest) => Promise<void>, hasSelection: boolean) {
+export function useStartRequest(
+  onStart: (request: StartRequest) => Promise<void>,
+  hasSelection: boolean,
+) {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<ClientErrorCode | null>(null);
   if (error && !hasSelection) setError(null);

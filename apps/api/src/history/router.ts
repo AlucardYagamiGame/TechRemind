@@ -9,14 +9,21 @@ export interface HistoryRouterOptions {
   optionalUser: RequestHandler;
 }
 
-const userOf = (response: Response) => (response.locals as Required<UserLocals>).userId;
+const userOf = (response: Response) =>
+  (response.locals as Required<UserLocals>).userId;
 
-export function createHistoryRouter({ service, optionalUser }: HistoryRouterOptions): Router {
+export function createHistoryRouter({
+  service,
+  optionalUser,
+}: HistoryRouterOptions): Router {
   const router = Router();
   router.use(optionalUser, requireUser);
 
   router.post('/', async (request, response) => {
-    await service.save(userOf(response), parseInput(saveHistorySchema, request.body));
+    await service.save(
+      userOf(response),
+      parseInput(saveHistorySchema, request.body),
+    );
     response.status(204).end();
   });
 

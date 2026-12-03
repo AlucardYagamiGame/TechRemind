@@ -20,7 +20,9 @@ describe('GET /api/version', () => {
 
     expect(response.status).toBe(404);
     expect(response.headers['content-type']).toMatch(/application\/json/);
-    expect(response.body).toEqual({ error: { code: 'not_found', message: expect.any(String) } });
+    expect(response.body).toEqual({
+      error: { code: 'not_found', message: expect.any(String) },
+    });
   });
 });
 
@@ -34,7 +36,10 @@ describe('the exported app (no database)', () => {
 
 describe('createApp wiring', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-29T10:00:00.000Z') });
+    vi.useFakeTimers({
+      toFake: ['Date'],
+      now: new Date('2026-11-29T10:00:00.000Z'),
+    });
   });
 
   afterEach(() => {
@@ -42,18 +47,26 @@ describe('createApp wiring', () => {
     vi.restoreAllMocks();
   });
 
-  function appWith(routes: (router: Router) => void, options: Parameters<typeof createApp>[0] = {}) {
+  function appWith(
+    routes: (router: Router) => void,
+    options: Parameters<typeof createApp>[0] = {},
+  ) {
     const router = Router();
     routes(router);
     return createApp({ ...options, authRouter: router });
   }
 
   it('a malformed JSON body is 400 validation_error without details of the parser', async () => {
-    const response = await request(app).post('/api/anything').set('Content-Type', 'application/json').send('{"a": ');
+    const response = await request(app)
+      .post('/api/anything')
+      .set('Content-Type', 'application/json')
+      .send('{"a": ');
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('validation_error');
-    expect(JSON.stringify(response.body)).not.toMatch(/SyntaxError|node_modules/);
+    expect(JSON.stringify(response.body)).not.toMatch(
+      /SyntaxError|node_modules/,
+    );
   });
 
   it('a too large JSON body is 413 payload_too_large', async () => {
@@ -63,7 +76,9 @@ describe('createApp wiring', () => {
       .send(JSON.stringify({ text: 'a'.repeat(200 * 1024) }));
 
     expect(response.status).toBe(413);
-    expect(response.body).toEqual({ error: { code: 'payload_too_large', message: expect.any(String) } });
+    expect(response.body).toEqual({
+      error: { code: 'payload_too_large', message: expect.any(String) },
+    });
   });
 
   it('an unexpected error is 500 internal_error without a stack trace, and it is logged', async () => {
@@ -81,8 +96,12 @@ describe('createApp wiring', () => {
     for (const path of ['/api/auth/boom', '/api/auth/boom-async']) {
       const response = await request(crashing).get(path);
       expect(response.status).toBe(500);
-      expect(response.body).toEqual({ error: { code: 'internal_error', message: 'Internal server error' } });
-      expect(JSON.stringify(response.body)).not.toMatch(/hunter2|secret|stack|at /);
+      expect(response.body).toEqual({
+        error: { code: 'internal_error', message: 'Internal server error' },
+      });
+      expect(JSON.stringify(response.body)).not.toMatch(
+        /hunter2|secret|stack|at /,
+      );
     }
     expect(log).toHaveBeenCalled();
   });
@@ -101,12 +120,21 @@ describe('createApp wiring', () => {
       });
     });
 
-    const foreign = await request(checked).post('/api/auth/ping').set('Origin', 'https://evil.example');
+    const foreign = await request(checked)
+      .post('/api/auth/ping')
+      .set('Origin', 'https://evil.example');
     expect(foreign.status).toBe(403);
     expect(foreign.body.error.code).toBe('forbidden_origin');
 
     expect((await request(checked).post('/api/auth/ping')).status).toBe(200);
-    expect((await request(checked).post('/api/auth/ping').set('Host', 'app.test').set('Origin', 'https://app.test')).status).toBe(200);
+    expect(
+      (
+        await request(checked)
+          .post('/api/auth/ping')
+          .set('Host', 'app.test')
+          .set('Origin', 'https://app.test')
+      ).status,
+    ).toBe(200);
   });
 
   it('in production a missing Origin is 403 and GET requests are not checked', async () => {
@@ -136,7 +164,8 @@ describe('createApp wiring', () => {
 
   it('limits all of /api per IP: 429 too_many_requests (trust proxy 1: the client IP comes from X-Forwarded-For)', async () => {
     const limited = createApp({ generalLimit: { limit: 2, windowMs: 60_000 } });
-    const get = (ip: string) => request(limited).get('/api/version').set('X-Forwarded-For', ip);
+    const get = (ip: string) =>
+      request(limited).get('/api/version').set('X-Forwarded-For', ip);
 
     expect((await get('203.0.113.1')).status).toBe(200);
     expect((await get('203.0.113.1')).status).toBe(200);

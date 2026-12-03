@@ -8,7 +8,12 @@ export interface QueueCandidate {
   statusUpdatedAt: Date | null;
 }
 
-const priority: Record<QuestionStatus, number> = { for_review: 0, unknown: 0, new: 1, known: 2 };
+const priority: Record<QuestionStatus, number> = {
+  for_review: 0,
+  unknown: 0,
+  new: 1,
+  known: 2,
+};
 
 export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   const result = [...items];
@@ -23,10 +28,22 @@ function statusTime(candidate: QueueCandidate): number {
   return candidate.statusUpdatedAt?.getTime() ?? 0;
 }
 
-export function buildQueue<T extends QueueCandidate>(candidates: readonly T[], count: number, random: () => number): T[] {
-  const unique = [...new Map(candidates.map((candidate) => [candidate.id, candidate])).values()];
+export function buildQueue<T extends QueueCandidate>(
+  candidates: readonly T[],
+  count: number,
+  random: () => number,
+): T[] {
+  const unique = [
+    ...new Map(
+      candidates.map((candidate) => [candidate.id, candidate]),
+    ).values(),
+  ];
 
   return shuffle(unique, random)
-    .sort((a, b) => priority[a.status] - priority[b.status] || statusTime(a) - statusTime(b))
+    .sort(
+      (a, b) =>
+        priority[a.status] - priority[b.status] ||
+        statusTime(a) - statusTime(b),
+    )
     .slice(0, count);
 }

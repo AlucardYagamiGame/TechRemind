@@ -21,7 +21,13 @@ export function createProgressRepository(db: Db): ProgressRepository {
       const rows = await db
         .select({ id: questions.id })
         .from(questions)
-        .where(and(eq(questions.id, questionId), eq(questions.visibility, 'public'), isNull(questions.retiredAt)))
+        .where(
+          and(
+            eq(questions.id, questionId),
+            eq(questions.visibility, 'public'),
+            isNull(questions.retiredAt),
+          ),
+        )
         .limit(1);
       return rows.length > 0;
     },
@@ -32,7 +38,10 @@ export function createProgressRepository(db: Db): ProgressRepository {
         .values(record)
         .onConflictDoUpdate({
           target: [questionProgress.userId, questionProgress.questionId],
-          set: { status: record.status, statusUpdatedAt: record.statusUpdatedAt },
+          set: {
+            status: record.status,
+            statusUpdatedAt: record.statusUpdatedAt,
+          },
         });
     },
   };

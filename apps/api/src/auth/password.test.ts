@@ -16,7 +16,9 @@ describe('hashPassword', () => {
   });
 
   it('gives a different hash each time (random salt)', async () => {
-    expect(await hashPassword('same password')).not.toBe(await hashPassword('same password'));
+    expect(await hashPassword('same password')).not.toBe(
+      await hashPassword('same password'),
+    );
   });
 });
 

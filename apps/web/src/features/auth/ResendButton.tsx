@@ -29,7 +29,10 @@ export function ResendButton({
   startPaused = false,
 }: ResendButtonProps) {
   const { t, language } = useI18n();
-  const { secondsLeft, start } = useCountdown(pauseSeconds, startPaused ? pauseSeconds : 0);
+  const { secondsLeft, start } = useCountdown(
+    pauseSeconds,
+    startPaused ? pauseSeconds : 0,
+  );
   const [sending, setSending] = useState(false);
 
   async function resend() {
@@ -47,11 +50,21 @@ export function ResendButton({
     }
   }
 
-  const time = secondsLeft < 100 ? t('time.seconds', { seconds: secondsLeft }) : formatSeconds(secondsLeft);
+  const time =
+    secondsLeft < 100
+      ? t('time.seconds', { seconds: secondsLeft })
+      : formatSeconds(secondsLeft);
 
   return (
-    <Button type={type} variant={variant} disabled={sending || secondsLeft > 0} onClick={() => void resend()}>
-      {secondsLeft > 0 ? t('auth.resend.countdown', { time }) : t('auth.resend.button')}
+    <Button
+      type={type}
+      variant={variant}
+      disabled={sending || secondsLeft > 0}
+      onClick={() => void resend()}
+    >
+      {secondsLeft > 0
+        ? t('auth.resend.countdown', { time })
+        : t('auth.resend.button')}
     </Button>
   );
 }

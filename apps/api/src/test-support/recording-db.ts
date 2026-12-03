@@ -14,7 +14,10 @@ export function createRecordingDb(rowsFor: RowsFor = []) {
   const queries: RecordedQuery[] = [];
   const client = {
     query: (config: { text: string } | string, params: unknown[] = []) => {
-      const query = { text: typeof config === 'string' ? config : config.text, params };
+      const query = {
+        text: typeof config === 'string' ? config : config.text,
+        params,
+      };
       queries.push(query);
       try {
         const rows = typeof rowsFor === 'function' ? rowsFor(query) : rowsFor;

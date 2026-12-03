@@ -7,7 +7,10 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { serveFrontend } from './server.ts';
 
 const distDir = mkdtempSync(path.join(tmpdir(), 'web-dist-'));
-writeFileSync(path.join(distDir, 'index.html'), '<!doctype html><title>App</title>');
+writeFileSync(
+  path.join(distDir, 'index.html'),
+  '<!doctype html><title>App</title>',
+);
 writeFileSync(path.join(distDir, 'robots.txt'), 'User-agent: *');
 
 afterAll(() => rmSync(distDir, { recursive: true, force: true }));

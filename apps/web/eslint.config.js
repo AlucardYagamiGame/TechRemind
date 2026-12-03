@@ -10,7 +10,11 @@ const restrictImports = (...patterns) => ({
     'error',
     {
       patterns: [
-        { group: ['**/api/src/**'], allowTypeImports: true, message: 'Use "import type" for anything from apps/api.' },
+        {
+          group: ['**/api/src/**'],
+          allowTypeImports: true,
+          message: 'Use "import type" for anything from apps/api.',
+        },
         ...patterns,
       ],
     },
@@ -38,7 +42,10 @@ export default defineConfig([
   },
   {
     files: ['src/{components,hooks,lib,i18n}/**/*.{ts,tsx}'],
-    rules: restrictImports({ group: ['**/features/**'], message: 'Shared code must not import from a feature.' }),
+    rules: restrictImports({
+      group: ['**/features/**'],
+      message: 'Shared code must not import from a feature.',
+    }),
   },
   ...features.map((feature) => ({
     files: [`src/features/${feature}/**/*.{ts,tsx}`],

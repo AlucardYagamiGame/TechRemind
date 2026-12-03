@@ -9,7 +9,11 @@ export interface SavedProgress {
 }
 
 export interface ProgressService {
-  saveStatus(userId: string, questionId: string, status: SavedStatus): Promise<SavedProgress>;
+  saveStatus(
+    userId: string,
+    questionId: string,
+    status: SavedStatus,
+  ): Promise<SavedProgress>;
 }
 
 export interface ProgressServiceOptions {
@@ -17,17 +21,29 @@ export interface ProgressServiceOptions {
   now?: () => Date;
 }
 
-export function createProgressService(options: ProgressServiceOptions): ProgressService {
+export function createProgressService(
+  options: ProgressServiceOptions,
+): ProgressService {
   const { repository } = options;
   const now = options.now ?? (() => new Date());
 
   return {
     async saveStatus(userId, questionId, status) {
-      if (!(await repository.hasPublicQuestion(questionId))) throw new AppError('not_found', 'Question not found');
+      if (!(await repository.hasPublicQuestion(questionId)))
+        throw new AppError('not_found', 'Question not found');
 
       const statusUpdatedAt = now();
-      await repository.saveStatus({ userId, questionId, status, statusUpdatedAt });
-      return { questionId, status, statusUpdatedAt: statusUpdatedAt.toISOString() };
+      await repository.saveStatus({
+        userId,
+        questionId,
+        status,
+        statusUpdatedAt,
+      });
+      return {
+        questionId,
+        status,
+        statusUpdatedAt: statusUpdatedAt.toISOString(),
+      };
     },
   };
 }

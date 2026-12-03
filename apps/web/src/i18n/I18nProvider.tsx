@@ -1,5 +1,16 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { detectLanguage, readStoredLanguage, storeLanguage, type Language } from '../lib/language.ts';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import {
+  detectLanguage,
+  readStoredLanguage,
+  storeLanguage,
+  type Language,
+} from '../lib/language.ts';
 import { I18nContext, translate, type I18n } from './I18nContext.ts';
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -17,7 +28,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<I18n>(
-    () => ({ language, setLanguage, t: (key, params) => translate(language, key, params) }),
+    () => ({
+      language,
+      setLanguage,
+      t: (key, params) => translate(language, key, params),
+    }),
     [language, setLanguage],
   );
 

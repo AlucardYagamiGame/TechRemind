@@ -8,17 +8,24 @@ import { LanguageToggle } from './LanguageToggle.tsx';
 import { PasswordField } from './PasswordField.tsx';
 import { TextField } from './TextField.tsx';
 
-const renderInEnglish = (ui: ReactNode) => render(<I18nProvider>{ui}</I18nProvider>);
+const renderInEnglish = (ui: ReactNode) =>
+  render(<I18nProvider>{ui}</I18nProvider>);
 
 beforeEach(() => {
-  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined });
+  vi.stubGlobal('localStorage', {
+    getItem: () => null,
+    setItem: () => undefined,
+  });
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en']);
 });
 
 describe('Button', () => {
   it('does not submit a form unless asked to', () => {
     render(<Button>Press</Button>);
-    expect(screen.getByRole('button', { name: 'Press' })).toHaveAttribute('type', 'button');
+    expect(screen.getByRole('button', { name: 'Press' })).toHaveAttribute(
+      'type',
+      'button',
+    );
   });
 });
 
@@ -67,11 +74,19 @@ describe('PasswordField', () => {
 describe('LanguageToggle', () => {
   it('marks the current language and switches it', () => {
     renderInEnglish(<LanguageToggle />);
-    expect(screen.getByRole('button', { name: 'EN' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'EN' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'UK' }));
 
-    expect(screen.getByRole('button', { name: 'UK' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('group', { name: 'Мова інтерфейсу' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'UK' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(
+      screen.getByRole('group', { name: 'Мова інтерфейсу' }),
+    ).toBeInTheDocument();
   });
 });

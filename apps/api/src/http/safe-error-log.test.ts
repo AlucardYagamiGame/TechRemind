@@ -2,23 +2,34 @@ import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { describeError, logError } from './safe-error-log.ts';
 
-const passwordHash = '$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNo';
+const passwordHash =
+  '$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNo';
 const tokenHash = 'f'.repeat(64);
 const email = 'person@example.com';
-const sql = 'insert into "users" ("id", "email", "password_hash") values (default, $1, $2) returning "id"';
+const sql =
+  'insert into "users" ("id", "email", "password_hash") values (default, $1, $2) returning "id"';
 
 function pgError() {
-  return Object.assign(new Error('duplicate key value violates unique constraint "users_email_unique"'), {
-    name: 'error',
-    code: '23505',
-    constraint: 'users_email_unique',
-    table: 'users',
-    detail: `Key (email)=(${email}) already exists.`,
-  });
+  return Object.assign(
+    new Error(
+      'duplicate key value violates unique constraint "users_email_unique"',
+    ),
+    {
+      name: 'error',
+      code: '23505',
+      constraint: 'users_email_unique',
+      table: 'users',
+      detail: `Key (email)=(${email}) already exists.`,
+    },
+  );
 }
 
 function drizzleError() {
-  return new DrizzleQueryError(sql, [email, passwordHash, tokenHash], pgError());
+  return new DrizzleQueryError(
+    sql,
+    [email, passwordHash, tokenHash],
+    pgError(),
+  );
 }
 
 afterEach(() => {
@@ -56,10 +67,13 @@ describe('describeError', () => {
   });
 
   it('works for a DrizzleQueryError-like object that only has query, params and cause', () => {
-    const like = Object.assign(new Error(`Failed query: ${sql}\nparams: ${email},${passwordHash}`), {
-      query: sql,
-      params: [email, passwordHash],
-    });
+    const like = Object.assign(
+      new Error(`Failed query: ${sql}\nparams: ${email},${passwordHash}`),
+      {
+        query: sql,
+        params: [email, passwordHash],
+      },
+    );
     const text = describeError(like);
     expect(text).toContain('insert into "users"');
     expect(text).not.toContain(email);
@@ -67,11 +81,15 @@ describe('describeError', () => {
   });
 
   it('describes an ordinary error by class and message', () => {
-    expect(describeError(new TypeError('x is not a function'))).toMatch(/^TypeError, message: x is not a function/);
+    expect(describeError(new TypeError('x is not a function'))).toMatch(
+      /^TypeError, message: x is not a function/,
+    );
   });
 
   it('follows the cause of an ordinary error', () => {
-    const text = describeError(new Error('outer', { cause: new Error('inner') }));
+    const text = describeError(
+      new Error('outer', { cause: new Error('inner') }),
+    );
     expect(text).toContain('message: outer');
     expect(text).toContain('cause: [Error, message: inner]');
   });
@@ -88,7 +106,9 @@ describe('describeError', () => {
   });
 
   it('does not print a value that is not an Error', () => {
-    expect(describeError(`secret ${passwordHash}`)).toBe('non-Error value (string)');
+    expect(describeError(`secret ${passwordHash}`)).toBe(
+      'non-Error value (string)',
+    );
     expect(describeError({ params: [email] })).toBe('non-Error value (object)');
     expect(describeError(undefined)).toBe('non-Error value (undefined)');
   });
@@ -100,8 +120,11 @@ describe('logError', () => {
     logError('Database setup failed', drizzleError());
 
     expect(log).toHaveBeenCalledOnce();
-    expect(log.mock.calls[0]?.[0]).toMatch(/^Database setup failed: DrizzleQueryError/);
+    expect(log.mock.calls[0]?.[0]).toMatch(
+      /^Database setup failed: DrizzleQueryError/,
+    );
     const logged = JSON.stringify(log.mock.calls);
-    for (const secret of [passwordHash, tokenHash, email]) expect(logged).not.toContain(secret);
+    for (const secret of [passwordHash, tokenHash, email])
+      expect(logged).not.toContain(secret);
   });
 });

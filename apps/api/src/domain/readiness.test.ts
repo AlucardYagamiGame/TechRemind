@@ -7,7 +7,10 @@ const ttls = { knowledgeTtlDays: 14, reviewTtlDays: 30 };
 const day = 24 * 60 * 60 * 1000;
 
 const known = (count: number, daysAgo = 0): SavedProgress[] =>
-  Array.from({ length: count }, () => ({ status: 'known', statusUpdatedAt: new Date(now.getTime() - daysAgo * day) }));
+  Array.from({ length: count }, () => ({
+    status: 'known',
+    statusUpdatedAt: new Date(now.getTime() - daysAgo * day),
+  }));
 
 describe('roundPercent', () => {
   it.each([
@@ -27,7 +30,9 @@ describe('roundPercent', () => {
 describe('readinessPercent', () => {
   it('drops from 30 to 28 when one of 12 Known answers out of 40 Questions decays', () => {
     expect(readinessPercent(known(12), 40, now, ttls)).toBe(30);
-    expect(readinessPercent([...known(11), ...known(1, 14)], 40, now, ttls)).toBe(28);
+    expect(
+      readinessPercent([...known(11), ...known(1, 14)], 40, now, ttls),
+    ).toBe(28);
   });
 
   it('does not count For Review and Unknown', () => {
@@ -35,7 +40,11 @@ describe('readinessPercent', () => {
 
     expect(
       readinessPercent(
-        [...known(1), { status: 'for_review', statusUpdatedAt }, { status: 'unknown', statusUpdatedAt }],
+        [
+          ...known(1),
+          { status: 'for_review', statusUpdatedAt },
+          { status: 'unknown', statusUpdatedAt },
+        ],
         4,
         now,
         ttls,

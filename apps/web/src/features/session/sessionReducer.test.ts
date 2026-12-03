@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionQuestion } from '../../../../api/src/sessions/service.ts';
-import { sessionReducer, type Session, type SessionAction, type SessionStart } from './sessionReducer.ts';
+import {
+  sessionReducer,
+  type Session,
+  type SessionAction,
+  type SessionStart,
+} from './sessionReducer.ts';
 
 const question = (id: string): SessionQuestion => ({
   id,
@@ -15,21 +20,34 @@ const question = (id: string): SessionQuestion => ({
 
 const start: SessionStart = {
   mode: 'self_check',
-  topics: [{ slug: 'javascript', name: { uk: 'JavaScript', en: 'JavaScript' } }],
+  topics: [
+    { slug: 'javascript', name: { uk: 'JavaScript', en: 'JavaScript' } },
+  ],
   questions: [question('one'), question('two'), question('three')],
 };
 
 const started: SessionAction = { type: 'start', viewer: null, start };
 
-const run = (...actions: SessionAction[]): Session => actions.reduce(sessionReducer, null) as Session;
+const run = (...actions: SessionAction[]): Session =>
+  actions.reduce(sessionReducer, null) as Session;
 
 describe('sessionReducer', () => {
   it('starts at the first Question with no outcomes', () => {
-    expect(run(started)).toEqual({ ...start, viewer: null, outcomes: [], pendingAnswer: null, finished: false });
+    expect(run(started)).toEqual({
+      ...start,
+      viewer: null,
+      outcomes: [],
+      pendingAnswer: null,
+      finished: false,
+    });
   });
 
   it('records the answer when moving on', () => {
-    const session = run(started, { type: 'answer', status: 'known' }, { type: 'next' });
+    const session = run(
+      started,
+      { type: 'answer', status: 'known' },
+      { type: 'next' },
+    );
 
     expect(session.outcomes).toEqual(['known']);
     expect(session.pendingAnswer).toBeNull();
@@ -52,21 +70,35 @@ describe('sessionReducer', () => {
   });
 
   it('finishes after the last Question', () => {
-    const session = run(started, { type: 'next' }, { type: 'next' }, { type: 'next' });
+    const session = run(
+      started,
+      { type: 'next' },
+      { type: 'next' },
+      { type: 'next' },
+    );
 
     expect(session.outcomes).toHaveLength(3);
     expect(session.finished).toBe(true);
   });
 
   it('counts only the shown Questions when finished early', () => {
-    const session = run(started, { type: 'answer', status: 'known' }, { type: 'next' }, { type: 'finish' });
+    const session = run(
+      started,
+      { type: 'answer', status: 'known' },
+      { type: 'next' },
+      { type: 'finish' },
+    );
 
     expect(session.outcomes).toEqual(['known', 'skipped']);
     expect(session.finished).toBe(true);
   });
 
   it('keeps an answer given before Finish', () => {
-    const session = run(started, { type: 'answer', status: 'unknown' }, { type: 'finish' });
+    const session = run(
+      started,
+      { type: 'answer', status: 'unknown' },
+      { type: 'finish' },
+    );
 
     expect(session.outcomes).toEqual(['unknown']);
   });
@@ -76,7 +108,9 @@ describe('sessionReducer', () => {
 
     expect(sessionReducer(finished, { type: 'next' })).toBe(finished);
     expect(sessionReducer(finished, { type: 'finish' })).toBe(finished);
-    expect(sessionReducer(finished, { type: 'answer', status: 'known' })).toBe(finished);
+    expect(sessionReducer(finished, { type: 'answer', status: 'known' })).toBe(
+      finished,
+    );
   });
 
   it('ignores an action without a Session', () => {

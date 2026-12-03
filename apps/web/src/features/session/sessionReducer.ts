@@ -31,14 +31,28 @@ export type SessionAction =
   | { type: 'next' }
   | { type: 'finish' };
 
-export function sessionReducer(session: Session | null, action: SessionAction): Session | null {
+export function sessionReducer(
+  session: Session | null,
+  action: SessionAction,
+): Session | null {
   if (action.type === 'start') {
-    return { ...action.start, viewer: action.viewer, outcomes: [], pendingAnswer: null, finished: false };
+    return {
+      ...action.start,
+      viewer: action.viewer,
+      outcomes: [],
+      pendingAnswer: null,
+      finished: false,
+    };
   }
   if (!session || session.finished) return session;
-  if (action.type === 'answer') return { ...session, pendingAnswer: action.status };
+  if (action.type === 'answer')
+    return { ...session, pendingAnswer: action.status };
 
-  const outcomes: Outcome[] = [...session.outcomes, session.pendingAnswer ?? 'skipped'];
-  const finished = action.type === 'finish' || outcomes.length === session.questions.length;
+  const outcomes: Outcome[] = [
+    ...session.outcomes,
+    session.pendingAnswer ?? 'skipped',
+  ];
+  const finished =
+    action.type === 'finish' || outcomes.length === session.questions.length;
   return { ...session, outcomes, pendingAnswer: null, finished };
 }
