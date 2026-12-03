@@ -16,6 +16,7 @@ export const en = {
   'account.dashboard': 'Dashboard',
   'account.profile': 'Profile',
   'account.history': 'History',
+  'account.analytics': 'Analytics',
   'profile.avatarHint':
     'Your profile icon shows the first letter of your email.',
   'profile.languageTitle': 'Interface language',
@@ -184,6 +185,19 @@ export const en = {
   'errors.network_error':
     'Cannot reach the server. Check your connection and try again.',
   'errors.unknown': 'Something went wrong. Please try again.',
+  'analytics.title': 'Analytics',
+  'analytics.total': 'Total users',
+  'analytics.totalHint':
+    'Verified accounts with role “user”, without the test account',
+  'analytics.popularity': 'Topic popularity',
+  'analytics.popularityHint':
+    'Users with at least one reviewed question in the topic. Add content to the top topics first.',
+  'analytics.topic': 'Topic',
+  'analytics.users': 'Users',
+  'analytics.empty': 'No topics yet',
+  'analytics.loading': 'Loading analytics…',
+  'analytics.error': 'Couldn’t load analytics',
+  'analytics.retry': 'Try again',
   'history.title': 'History',
   'history.subtitle': 'Sessions from the last 30 days, newest first.',
   'history.clear': 'Clear history',

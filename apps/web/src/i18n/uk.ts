@@ -18,6 +18,7 @@ export const uk: Record<MessageKey, string> = {
   'account.dashboard': 'Dashboard',
   'account.profile': 'Профіль',
   'account.history': 'Історія',
+  'account.analytics': 'Аналітика',
   'profile.avatarHint': 'Значок профілю показує першу літеру вашого email.',
   'profile.languageTitle': 'Мова інтерфейсу',
   'profile.languageText':
@@ -185,6 +186,18 @@ export const uk: Record<MessageKey, string> = {
   'errors.network_error':
     'Немає зв’язку із сервером. Перевірте з’єднання та спробуйте ще раз.',
   'errors.unknown': 'Щось пішло не так. Спробуйте ще раз.',
+  'analytics.title': 'Аналітика',
+  'analytics.total': 'Усього користувачів',
+  'analytics.totalHint': 'Підтверджені акаунти з роллю “user”, без тестового',
+  'analytics.popularity': 'Популярність топіків',
+  'analytics.popularityHint':
+    'Користувачі, які переглянули хоча б одне питання топіка. Спершу додавайте матеріал у топіки зверху.',
+  'analytics.topic': 'Топік',
+  'analytics.users': 'Користувачі',
+  'analytics.empty': 'Топіків ще немає',
+  'analytics.loading': 'Завантаження аналітики…',
+  'analytics.error': 'Не вдалося завантажити аналітику',
+  'analytics.retry': 'Спробувати ще раз',
   'history.title': 'Історія',
   'history.subtitle': 'Сесії за останні 30 днів, найновіші зверху.',
   'history.clear': 'Очистити історію',
