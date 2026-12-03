@@ -1,4 +1,4 @@
-import { LogoIcon } from '../../components/icons.tsx';
+import { CloseIcon, LogoIcon } from '../../components/icons.tsx';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import type { Session } from './sessionReducer.ts';
@@ -55,11 +55,27 @@ export function SessionHeader({
               type="button"
               onClick={onFinish}
               className="
-                min-h-10 cursor-pointer rounded-[10px] border border-line
-                bg-surface px-4 text-sm font-medium
+                flex min-h-10 min-w-10 cursor-pointer items-center
+                justify-center rounded-[10px] border border-line bg-surface
+                text-sm font-medium
+                min-[600px]:px-4
               "
             >
-              {t('session.finish')}
+              <CloseIcon
+                aria-hidden="true"
+                className="
+                  size-4.5
+                  min-[600px]:hidden
+                "
+              />
+              <span
+                className="
+                  sr-only
+                  min-[600px]:not-sr-only
+                "
+              >
+                {t('session.finish')}
+              </span>
             </button>
           </div>
         </div>

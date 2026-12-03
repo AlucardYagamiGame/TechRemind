@@ -19,6 +19,12 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-03 — Finish is a ✕ icon on phones
+
+- **Context:** On a 360px screen the language switch and the Finish button wrapped to a second row of the Session header.
+- **Decision:** Below 600px the button shows a ✕ icon; its name stays for screen readers. From 600px it shows the word.
+- **Alternatives:** A smaller switch and button without the logo: still tight at 320px. The switch under the progress bar: a taller header.
+
 ### 2026-12-03 — The Analytics page is for Admins only
 
 - **Context:** The design has an Analytics page and menu item for the Admin, with an "Example data" label and the hint "Accounts with role user".
