@@ -4,6 +4,8 @@ import type { PublicUser } from '../../../../api/src/auth/service.ts';
 export interface Auth {
   user: PublicUser | null;
   checking: boolean;
+  menuOpenFor: string | null;
+  setMenuOpenFor: (viewer: string | null) => void;
   setUser: (user: PublicUser | null) => void;
   logout: () => Promise<void>;
 }

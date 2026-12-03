@@ -19,6 +19,12 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-03 — The side menu stays open between pages
+
+- **Context:** Choosing a section in the side menu closed the menu.
+- **Decision:** The open state lives in the Auth context, above the routes. Choosing a page keeps the menu open, except below 600px, where the menu covers the page and closes.
+- **Alternatives:** One shared layout route holding the menu: a larger change of the routes. Remembering the state in the browser storage: not needed.
+
 ### 2026-12-03 — The Topic list scrolls by itself on large screens
 
 - **Context:** There can be many Topics, and a scrollbar of the whole page made it jump when the side menu opened.
