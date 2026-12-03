@@ -1,26 +1,69 @@
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { Link } from 'react-router';
 import { AppHeader } from '../../components/AppHeader.tsx';
 import { UserIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { AccountMenu } from './AccountMenu.tsx';
 import { useAuth } from './AuthContext.ts';
+import { classes } from '../../lib/classes.ts';
 
-export function AccountShell({ children, fixedNav = false }: { children: ReactNode; fixedNav?: boolean }) {
+const columns = {
+  closed: 'grid-cols-[0_minmax(0,1fr)]',
+  userOpen: classes(
+    'grid-cols-[minmax(0,1fr)_0]',
+    'min-[600px]:grid-cols-[var(--side-panel)_minmax(0,1fr)]',
+  ),
+  guestOpen: classes(
+    'grid-cols-[minmax(0,1fr)_0]',
+    'min-[600px]:grid-cols-[0_minmax(0,1fr)]',
+  ),
+  userPinned: 'min-[1024px]:grid-cols-[var(--side-panel)_minmax(0,1fr)]',
+};
+
+const menuButtonClass = classes(
+  'flex size-11 flex-none cursor-pointer items-center',
+  'justify-center',
+  'rounded-full border-2 bg-accent-tint text-sm font-bold',
+  'text-accent',
+);
+
+const profileLinkClass = classes(
+  'hidden size-11 flex-none items-center justify-center',
+  'min-[1024px]:flex',
+  'rounded-full bg-accent-tint text-sm font-bold text-accent',
+);
+
+export function AccountShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const { user } = useAuth();
-  const [openFor, setOpenFor] = useState<string | null>(null);
+  const [menuOpenFor, setMenuOpenFor] = useState<string | null>(null);
   const menuId = useId();
-  const openerRef = useRef<HTMLButtonElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const viewer = user?.email ?? 'guest';
-  const open = openFor === viewer;
-  const pinned = fixedNav && user;
-  const close = () => setOpenFor(null);
+  const isMenuOpen = menuOpenFor === viewer;
+  const closeMenu = () => setMenuOpenFor(null);
+  const openColumns = user ? columns.userOpen : columns.guestOpen;
+  const layoutClass = classes(
+    'grid flex-1 transition-[grid-template-columns] duration-250',
+    'motion-reduce:transition-none',
+    isMenuOpen ? openColumns : columns.closed,
+    user ? columns.userPinned : '',
+  );
+  const contentClass = classes(
+    'col-start-2 row-start-1 flex min-w-0 flex-col',
+    isMenuOpen ? 'max-[600px]:hidden' : '',
+  );
 
   function closeOnEscape(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || !open) return;
-    close();
-    openerRef.current?.focus();
+    if (event.key !== 'Escape' || !isMenuOpen) return;
+    closeMenu();
+    menuButtonRef.current?.focus();
   }
 
   return (
@@ -30,43 +73,62 @@ export function AccountShell({ children, fixedNav = false }: { children: ReactNo
           <>
             <Link
               to="/login"
-              className="hidden min-h-10 items-center rounded-[10px] border border-line bg-surface px-4 text-sm font-medium min-[600px]:flex"
+              className={classes(
+                'hidden min-h-10 items-center rounded-[10px] border border-line',
+                'bg-surface px-4 text-sm font-medium min-[600px]:flex',
+              )}
             >
               {t('auth.link.login')}
             </Link>
             <Link
               to="/register"
-              className="hidden min-h-10 items-center rounded-[10px] bg-accent-strong px-4 text-sm font-semibold text-white min-[600px]:flex"
+              className={classes(
+                'hidden min-h-10 items-center rounded-[10px] bg-accent-strong',
+                'px-4 text-sm font-semibold text-white min-[600px]:flex',
+              )}
             >
               {t('auth.link.createAccount')}
             </Link>
           </>
         )}
         <button
-          ref={openerRef}
+          ref={menuButtonRef}
           type="button"
           aria-label={t(user ? 'account.menu' : 'account.guestMenu')}
-          aria-expanded={open}
+          aria-expanded={isMenuOpen}
           aria-controls={menuId}
-          onClick={() => setOpenFor(open ? null : viewer)}
-          className={`flex size-11 flex-none cursor-pointer items-center justify-center rounded-full border-2 bg-accent-tint text-sm font-bold text-accent ${open ? 'border-accent' : 'border-transparent'} ${user ? '' : 'min-[600px]:hidden'} ${pinned ? 'min-[1024px]:hidden' : ''}`}
+          onClick={() => setMenuOpenFor(isMenuOpen ? null : viewer)}
+          className={classes(
+            menuButtonClass,
+            isMenuOpen ? 'border-accent' : 'border-transparent',
+            user ? 'min-[1024px]:hidden' : 'min-[600px]:hidden',
+          )}
         >
-          {user ? user.email.charAt(0).toUpperCase() : <UserIcon className="size-5.5" />}
+          {user ? (
+            user.email.charAt(0).toUpperCase()
+          ) : (
+            <UserIcon className="size-5.5" />
+          )}
         </button>
-        {pinned && (
+        {user && (
           <Link
             to="/profile"
             aria-label={t('account.openProfile')}
-            className="hidden size-11 flex-none items-center justify-center rounded-full bg-accent-tint text-sm font-bold text-accent min-[1024px]:flex"
+            className={profileLinkClass}
           >
             {user.email.charAt(0).toUpperCase()}
           </Link>
         )}
       </AppHeader>
 
-      <div className="flex flex-1">
-        <AccountMenu id={menuId} open={open} fixed={fixedNav} user={user} onNavigate={close} />
-        <div className={`flex min-w-0 flex-1 flex-col ${open ? 'max-[600px]:hidden' : ''}`}>{children}</div>
+      <div className={layoutClass}>
+        <AccountMenu
+          id={menuId}
+          open={isMenuOpen}
+          user={user}
+          onNavigate={closeMenu}
+        />
+        <div className={contentClass}>{children}</div>
       </div>
     </div>
   );

@@ -34,6 +34,10 @@
 }
 
 @layer base {
+  :root {
+    --side-panel: clamp(14rem, 20vw, 17rem);
+  }
+
   html {
     color-scheme: dark;
   }
