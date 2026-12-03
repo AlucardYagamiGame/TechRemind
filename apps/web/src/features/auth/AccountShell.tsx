@@ -49,10 +49,7 @@ export function AccountShell({
   const closeMenu = () => setMenuOpenFor(null);
   const openColumns = user ? columns.userOpen : columns.guestOpen;
   const layoutClass = classes(
-    `
-      grid flex-1 transition-[grid-template-columns] duration-250
-      motion-reduce:transition-none
-    `,
+    'grid flex-1',
     isMenuOpen ? openColumns : columns.closed,
     fitScreen ? 'fit-screen:min-h-0 fit-screen:grid-rows-[minmax(0,1fr)]' : '',
   );

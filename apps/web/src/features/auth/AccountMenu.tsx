@@ -14,13 +14,17 @@ interface AccountMenuProps {
 }
 
 const asideClass = `
-  col-start-1 row-start-1 min-w-0 overflow-clip border-line bg-surface
-  transition-[visibility] duration-250
+  relative z-30 col-start-1 row-start-1 min-h-0 min-w-0 transition-[visibility]
+  duration-250
   motion-reduce:transition-none
+  max-[600px]:col-end-3
 `;
 
 const panelClass = `
   sticky top-0 flex h-[calc(100dvh-4rem)] w-full flex-col overflow-y-auto
+  border-r border-line bg-surface transition-transform duration-250
+  [scrollbar-gutter:stable]
+  motion-reduce:transition-none
   min-[600px]:w-(--side-panel)
 `;
 
@@ -44,11 +48,16 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
       aria-label={t('account.menuLabel')}
       className={classes(
         asideClass,
-        open ? 'visible border-r' : 'invisible',
+        open ? 'visible' : 'invisible',
         user ? '' : 'min-[600px]:hidden',
       )}
     >
-      <div className={panelClass}>
+      <div
+        className={classes(
+          panelClass,
+          open ? 'translate-x-0' : '-translate-x-full',
+        )}
+      >
         <div className="flex items-center gap-3 px-4 pt-5 pb-4">
           <div aria-hidden="true" className={avatarClass}>
             {name.charAt(0).toUpperCase()}
