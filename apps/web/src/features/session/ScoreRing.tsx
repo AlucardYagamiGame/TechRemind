@@ -1,5 +1,4 @@
 import { useI18n } from '../../hooks/useI18n.ts';
-import { classes } from '../../lib/classes.ts';
 
 const ringLength = 2 * Math.PI * 70;
 
@@ -34,10 +33,10 @@ export function ScoreRing({ percent }: { percent: number | null }) {
       </svg>
       <span
         aria-hidden="true"
-        className={classes(
-          'absolute inset-0 flex items-center justify-center text-[40px]',
-          'font-bold',
-        )}
+        className="
+          absolute inset-0 flex items-center justify-center text-[40px]
+          font-bold
+        "
       >
         {percent === null ? '—' : `${percent}%`}
       </span>

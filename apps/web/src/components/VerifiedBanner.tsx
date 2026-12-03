@@ -2,7 +2,6 @@ import { useLocation, useNavigate } from 'react-router';
 import { useI18n } from '../hooks/useI18n.ts';
 import { isJustVerified } from '../lib/verifiedState.ts';
 import { CheckIcon, CloseIcon } from './icons.tsx';
-import { classes } from '../lib/classes.ts';
 
 export function VerifiedBanner() {
   const { t } = useI18n();
@@ -13,10 +12,10 @@ export function VerifiedBanner() {
 
   return (
     <div
-      className={classes(
-        'flex items-center gap-2.5 rounded-[10px] border',
-        'border-success-line bg-success-surface py-2 pr-2 pl-3.5 text-ink',
-      )}
+      className="
+        flex items-center gap-2.5 rounded-[10px] border border-success-line
+        bg-success-surface py-2 pr-2 pl-3.5 text-ink
+      "
     >
       <CheckIcon className="size-4.5 flex-none text-success" />
       <p role="status" className="flex-1 text-sm leading-5">
@@ -28,10 +27,10 @@ export function VerifiedBanner() {
         onClick={() =>
           void navigate(location.pathname, { replace: true, state: null })
         }
-        className={classes(
-          'flex size-9 flex-none cursor-pointer items-center justify-center',
-          'rounded-md text-muted',
-        )}
+        className="
+          flex size-9 flex-none cursor-pointer items-center justify-center
+          rounded-md text-muted
+        "
       >
         <CloseIcon className="size-3.5" />
       </button>

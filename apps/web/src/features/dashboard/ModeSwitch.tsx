@@ -29,8 +29,11 @@ export function ModeSwitch({
           aria-pressed={mode === item.mode}
           onClick={() => onChange(item.mode)}
           className={classes(
-            'min-h-9 flex-1 cursor-pointer rounded-lg px-4.5 text-sm',
-            'font-semibold @min-[520px]:flex-none',
+            `
+              min-h-9 flex-1 cursor-pointer rounded-lg px-4.5 text-sm
+              font-semibold
+              @min-[520px]:flex-none
+            `,
             mode === item.mode ? 'bg-raised text-ink' : 'text-muted',
           )}
         >

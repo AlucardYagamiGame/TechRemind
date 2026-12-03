@@ -32,10 +32,10 @@ function ReadinessRing({ percent }: { percent: number }) {
       </svg>
       <span
         aria-hidden="true"
-        className={classes(
-          'absolute inset-0 flex items-center justify-center text-[13px]',
-          'font-bold',
-        )}
+        className="
+          absolute inset-0 flex items-center justify-center text-[13px]
+          font-bold
+        "
       >
         {percent}%
       </span>
@@ -78,11 +78,12 @@ export function TopicCard({
             disabled={disabled}
             onChange={onToggle}
             aria-describedby={quizStateId}
-            className={classes(
-              'peer block size-5 appearance-none rounded-md border-[1.5px]',
-              'border-control bg-surface checked:border-accent-strong',
-              'checked:bg-accent-strong disabled:opacity-40',
-            )}
+            className="
+              peer block size-5 appearance-none rounded-md border-[1.5px]
+              border-control bg-surface
+              checked:border-accent-strong checked:bg-accent-strong
+              disabled:opacity-40
+            "
           />
           <svg
             viewBox="0 0 24 24"
@@ -92,10 +93,10 @@ export function TopicCard({
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
-            className={classes(
-              'pointer-events-none absolute inset-0 hidden size-5 text-white',
-              'peer-checked:block',
-            )}
+            className="
+              pointer-events-none absolute inset-0 hidden size-5 text-white
+              peer-checked:block
+            "
           >
             <path d="m6.5 12.5 3.5 3.5 7.5-8" />
           </svg>
@@ -112,7 +113,11 @@ export function TopicCard({
               {topic.name[language]}
             </label>
           </h3>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted">
+          <div
+            className="
+              flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted
+            "
+          >
             <span>
               {t('dashboard.topic.questions', { count: questionCount })}
             </span>

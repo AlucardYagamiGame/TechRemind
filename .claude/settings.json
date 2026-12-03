@@ -1,5 +1,4 @@
 {
-  "agent": "lead",
   "permissions": {
     "allow": [
       "Bash(git status:*)",

@@ -13,32 +13,28 @@ interface AccountMenuProps {
   onNavigate: () => void;
 }
 
-const asideClass = classes(
-  'col-start-1 row-start-1 min-w-0 overflow-clip border-line',
-  'bg-surface',
-  'transition-[visibility] duration-250',
-  'motion-reduce:transition-none',
-);
+const asideClass = `
+  col-start-1 row-start-1 min-w-0 overflow-clip border-line bg-surface
+  transition-[visibility] duration-250
+  motion-reduce:transition-none
+`;
 
 const userAsideClass = 'min-[1024px]:visible min-[1024px]:border-r';
 
-const panelClass = classes(
-  'sticky top-0 flex h-[calc(100dvh-4rem)] w-full flex-col',
-  'overflow-y-auto',
-  'min-[600px]:w-(--side-panel)',
-);
+const panelClass = `
+  sticky top-0 flex h-[calc(100dvh-4rem)] w-full flex-col overflow-y-auto
+  min-[600px]:w-(--side-panel)
+`;
 
-const navLinkClass = classes(
-  'flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[15px]',
-  'font-medium',
-  'aria-[current=page]:bg-accent-tint',
-  'aria-[current=page]:text-accent',
-);
+const navLinkClass = `
+  flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] font-medium
+  aria-[current=page]:bg-accent-tint aria-[current=page]:text-accent
+`;
 
-const avatarClass = classes(
-  'flex size-13 flex-none items-center justify-center',
-  'rounded-full bg-accent-tint text-[17px] font-bold text-accent',
-);
+const avatarClass = `
+  flex size-13 flex-none items-center justify-center rounded-full bg-accent-tint
+  text-[17px] font-bold text-accent
+`;
 
 export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
   const { t } = useI18n();
@@ -65,10 +61,10 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
             </span>
             {user?.role === 'admin' ? (
               <span
-                className={classes(
-                  'rounded-md bg-accent-tint px-2 py-0.5 text-xs font-semibold',
-                  'text-accent',
-                )}
+                className="
+                  rounded-md bg-accent-tint px-2 py-0.5 text-xs font-semibold
+                  text-accent
+                "
               >
                 {t('account.admin')}
               </span>
@@ -101,10 +97,10 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
         </nav>
 
         <div
-          className={classes(
-            'mt-3 flex flex-col gap-2 border-t border-line px-4 pt-4 pb-3',
-            'min-[600px]:hidden',
-          )}
+          className="
+            mt-3 flex flex-col gap-2 border-t border-line px-4 pt-4 pb-3
+            min-[600px]:hidden
+          "
         >
           <span className="text-xs font-semibold text-muted">
             {t('account.language')}
@@ -119,19 +115,19 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
             <>
               <Link
                 to="/login"
-                className={classes(
-                  'flex min-h-11 items-center justify-center rounded-[10px] border',
-                  'border-line bg-field text-[15px] font-medium',
-                )}
+                className="
+                  flex min-h-11 items-center justify-center rounded-[10px]
+                  border border-line bg-field text-[15px] font-medium
+                "
               >
                 {t('auth.link.login')}
               </Link>
               <Link
                 to="/register"
-                className={classes(
-                  'flex min-h-11 items-center justify-center rounded-[10px]',
-                  'bg-accent-strong text-[15px] font-semibold text-white',
-                )}
+                className="
+                  flex min-h-11 items-center justify-center rounded-[10px]
+                  bg-accent-strong text-[15px] font-semibold text-white
+                "
               >
                 {t('auth.link.createAccount')}
               </Link>

@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import globals from 'globals';
@@ -54,4 +55,32 @@ export default defineConfig([
       message: 'A feature must not import from another feature.',
     }),
   })),
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { 'better-tailwindcss': betterTailwindcss },
+    settings: {
+      'better-tailwindcss': {
+        cwd: import.meta.dirname,
+        entryPoint: 'src/index.css',
+        selectors: {
+          extends: [
+            { kind: 'callee', name: '^classes$', match: [{ type: 'strings' }] },
+            {
+              kind: 'variable',
+              name: '^(.*Class|columns|variants|tones|card)$',
+              match: [{ type: 'strings' }, { type: 'objectValues' }],
+            },
+          ],
+        },
+      },
+    },
+    rules: {
+      'better-tailwindcss/enforce-consistent-line-wrapping': [
+        'error',
+        { printWidth: 80, indent: 2, strictness: 'loose' },
+      ],
+      'better-tailwindcss/no-duplicate-classes': 'error',
+      'better-tailwindcss/no-unnecessary-whitespace': 'error',
+    },
+  },
 ]);

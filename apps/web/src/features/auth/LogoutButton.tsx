@@ -39,8 +39,10 @@ export function LogoutButton({
         disabled={pending}
         onClick={() => void leave()}
         className={classes(
-          'min-h-11 cursor-pointer text-[15px] disabled:cursor-wait',
-          'disabled:opacity-50',
+          `
+            min-h-11 cursor-pointer text-[15px]
+            disabled:cursor-wait disabled:opacity-50
+          `,
           className,
         )}
       >

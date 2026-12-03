@@ -8,7 +8,6 @@ import { useSession } from './SessionContext.ts';
 import type { Session } from './sessionReducer.ts';
 import { ResultCounts } from './ResultCounts.tsx';
 import { ScoreRing } from './ScoreRing.tsx';
-import { classes } from '../../lib/classes.ts';
 
 export function SessionResultPage() {
   const { session } = useSession();
@@ -48,22 +47,27 @@ function SessionResult({ session }: { session: Session }) {
   return (
     <div className="flex min-h-screen flex-col">
       <AppHeader />
-      <main className="mx-auto w-full max-w-180 flex-1 px-4 pt-6 pb-8 min-[600px]:px-6">
+      <main
+        className="
+          mx-auto w-full max-w-180 flex-1 px-4 pt-6 pb-8
+          min-[600px]:px-6
+        "
+      >
         <section
-          className={classes(
-            'flex flex-col items-center gap-6 px-4 py-6',
-            'min-[600px]:rounded-card min-[600px]:border',
-            'min-[600px]:border-line min-[600px]:bg-surface min-[600px]:p-8',
-          )}
+          className="
+            flex flex-col items-center gap-6 px-4 py-6
+            min-[600px]:rounded-card min-[600px]:border min-[600px]:border-line
+            min-[600px]:bg-surface min-[600px]:p-8
+          "
         >
           <div className="flex flex-col items-center gap-1.5 text-center">
             <h1
               ref={heading}
               tabIndex={-1}
-              className={classes(
-                'text-[28px] leading-8.5 font-bold tracking-[-0.015em]',
-                'outline-hidden',
-              )}
+              className="
+                text-[28px] leading-8.5 font-bold tracking-[-0.015em]
+                outline-hidden
+              "
             >
               {t('session.result.title')}
             </h1>
@@ -78,10 +82,10 @@ function SessionResult({ session }: { session: Session }) {
           </div>
 
           <div
-            className={classes(
-              'flex w-full flex-col items-center gap-6 min-[600px]:flex-row',
-              'min-[600px]:gap-8',
-            )}
+            className="
+              flex w-full flex-col items-center gap-6
+              min-[600px]:flex-row min-[600px]:gap-8
+            "
           >
             <div className="flex flex-none flex-col items-center gap-3">
               <ScoreRing percent={percent} />
@@ -102,11 +106,11 @@ function SessionResult({ session }: { session: Session }) {
           </p>
           <Link
             to="/"
-            className={classes(
-              'flex min-h-12 w-full max-w-90 items-center justify-center',
-              'rounded-xl bg-accent-strong px-4 text-base font-semibold',
-              'text-white',
-            )}
+            className="
+              flex min-h-12 w-full max-w-90 items-center justify-center
+              rounded-xl bg-accent-strong px-4 text-base font-semibold
+              text-white
+            "
           >
             {t('session.result.back')}
           </Link>

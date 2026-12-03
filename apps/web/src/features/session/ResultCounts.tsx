@@ -5,7 +5,6 @@ import {
   UnknownIcon,
 } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
-import { classes } from '../../lib/classes.ts';
 
 const tiles = [
   {
@@ -40,17 +39,26 @@ export function ResultCounts(
   const { t } = useI18n();
 
   return (
-    <dl className="grid w-full grid-cols-2 gap-2 min-[600px]:flex-1">
+    <dl
+      className="
+        grid w-full grid-cols-2 gap-2
+        min-[600px]:flex-1
+      "
+    >
       {tiles.map(({ key, label, TileIcon, tone }) => (
         <div
           key={key}
-          className={classes(
-            'flex flex-col gap-1.5 rounded-xl border border-line bg-field',
-            'p-3.5',
-          )}
+          className="
+            flex flex-col gap-1.5 rounded-xl border border-line bg-field p-3.5
+          "
         >
           <dt className="flex items-center gap-2 text-sm text-muted">
-            <TileIcon className={`size-5 ${tone}`} />
+            <TileIcon
+              className={`
+                size-5
+                ${tone}
+              `}
+            />
             {t(label)}
           </dt>
           <dd className="text-[28px] leading-8 font-bold">{counts[key]}</dd>

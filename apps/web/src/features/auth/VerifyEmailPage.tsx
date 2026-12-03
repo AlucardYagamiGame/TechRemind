@@ -18,7 +18,6 @@ import { useAuth } from './AuthContext.ts';
 import { AuthLayout } from './AuthLayout.tsx';
 import { linkClass } from './linkClass.ts';
 import { ResendButton } from './ResendButton.tsx';
-import { classes } from '../../lib/classes.ts';
 
 type State =
   | { kind: 'loading' }
@@ -75,10 +74,10 @@ export function VerifyEmailPage() {
       {state.kind === 'loading' && (
         <div role="status" className="flex flex-col items-start gap-4">
           <div
-            className={classes(
-              'flex size-12 items-center justify-center rounded-[14px]',
-              'bg-accent-tint text-accent',
-            )}
+            className="
+              flex size-12 items-center justify-center rounded-[14px]
+              bg-accent-tint text-accent
+            "
           >
             <SpinnerIcon className="size-7 animate-spin" />
           </div>
@@ -126,10 +125,10 @@ function Failure({
   return (
     <>
       <div
-        className={classes(
-          'flex size-12 items-center justify-center rounded-[14px]',
-          'bg-danger-surface text-danger',
-        )}
+        className="
+          flex size-12 items-center justify-center rounded-[14px]
+          bg-danger-surface text-danger
+        "
       >
         <AlertIcon className="size-6" />
       </div>

@@ -34,9 +34,17 @@ export function TextField({
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? messageId : undefined}
           className={classes(
-            'min-h-12 w-full rounded-xl border bg-field px-3.5 text-[15px]',
-            'text-ink focus:ring-3 focus:ring-accent/25 focus:outline-hidden',
-            error ? 'border-danger' : 'border-line focus:border-accent',
+            `
+              min-h-12 w-full rounded-xl border bg-field px-3.5 text-[15px]
+              text-ink
+              focus:ring-3 focus:ring-accent/25 focus:outline-hidden
+            `,
+            error
+              ? 'border-danger'
+              : `
+                border-line
+                focus:border-accent
+              `,
             trailing ? 'pr-13' : '',
             className,
           )}

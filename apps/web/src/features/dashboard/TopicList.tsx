@@ -5,12 +5,9 @@ import { errorKey } from '../../i18n/errors.ts';
 import { TopicCard } from './TopicCard.tsx';
 import type { TopicSelection } from './useTopicSelection.ts';
 import type { TopicsState } from './useTopics.ts';
-import { classes } from '../../lib/classes.ts';
 
-const grid = classes(
-  'grid grid-cols-1 gap-3 @min-[520px]:grid-cols-2',
-  '@min-[520px]:gap-4 @min-[880px]:grid-cols-3',
-);
+const grid =
+  'grid grid-cols-1 gap-3 @min-[520px]:grid-cols-2 @min-[520px]:gap-4 @min-[880px]:grid-cols-3';
 
 function TopicSkeletons({ label }: { label: string }) {
   return (
@@ -18,10 +15,10 @@ function TopicSkeletons({ label }: { label: string }) {
       {[0, 1, 2, 3, 4, 5].map((item) => (
         <div
           key={item}
-          className={classes(
-            'flex flex-col gap-2.5 rounded-[14px] border border-line',
-            'bg-surface p-4',
-          )}
+          className="
+            flex flex-col gap-2.5 rounded-[14px] border border-line bg-surface
+            p-4
+          "
         >
           <div className="h-4 w-7/10 rounded-md bg-field motion-safe:animate-pulse" />
           <div className="h-3 w-9/20 rounded-md bg-field motion-safe:animate-pulse" />
@@ -65,11 +62,11 @@ export function TopicList({ state, selection, onRetry }: TopicListProps) {
             type="button"
             disabled={!selection.canSelect}
             onClick={selection.toggleAll}
-            className={classes(
-              'min-h-9 cursor-pointer rounded-[10px] border border-line',
-              'bg-surface px-3.5 text-[13px] font-medium',
-              'disabled:cursor-not-allowed disabled:opacity-50',
-            )}
+            className="
+              min-h-9 cursor-pointer rounded-[10px] border border-line
+              bg-surface px-3.5 text-[13px] font-medium
+              disabled:cursor-not-allowed disabled:opacity-50
+            "
           >
             {t(
               selection.allSelected
@@ -86,10 +83,10 @@ export function TopicList({ state, selection, onRetry }: TopicListProps) {
 
       {state.status === 'error' && (
         <div
-          className={classes(
-            'flex flex-col items-start gap-3 rounded-2xl border',
-            'border-danger-line bg-danger-surface p-5',
-          )}
+          className="
+            flex flex-col items-start gap-3 rounded-2xl border
+            border-danger-line bg-danger-surface p-5
+          "
         >
           <div role="alert" className="flex items-start gap-2.5">
             <AlertIcon className="mt-px size-5 flex-none text-danger" />
@@ -108,10 +105,10 @@ export function TopicList({ state, selection, onRetry }: TopicListProps) {
 
       {state.status === 'ready' && state.topics.length === 0 && (
         <div
-          className={classes(
-            'flex flex-col gap-1.5 rounded-2xl border border-dashed',
-            'border-line p-6',
-          )}
+          className="
+            flex flex-col gap-1.5 rounded-2xl border border-dashed border-line
+            p-6
+          "
         >
           <span className="text-[17px] font-semibold">
             {t('dashboard.emptyTitle')}

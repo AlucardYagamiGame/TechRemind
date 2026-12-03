@@ -1,7 +1,6 @@
 import type { Ref } from 'react';
 import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
-import { classes } from '../../lib/classes.ts';
 
 interface SessionBarProps {
   topicCount: number;
@@ -30,11 +29,11 @@ export function SessionBar({
   return (
     <section
       aria-label={t('dashboard.bar.label')}
-      className={classes(
-        'sticky bottom-0 z-20 border-t border-line bg-canvas/96 px-4',
-        'pt-2.5 pb-3 min-[600px]:px-6 min-[600px]:py-3',
-        'min-[1024px]:hidden',
-      )}
+      className="
+        sticky bottom-0 z-20 border-t border-line bg-canvas/96 px-4 pt-2.5 pb-3
+        min-[600px]:px-6 min-[600px]:py-3
+        min-[1024px]:hidden
+      "
     >
       <div className="flex items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
@@ -50,12 +49,12 @@ export function SessionBar({
             aria-controls={panelId}
             disabled={empty}
             onClick={onOpenSettings}
-            className={classes(
-              'inline-flex min-h-8 cursor-pointer items-center gap-1.5',
-              'rounded-lg border border-line bg-surface pr-2.5 pl-2 text-[13px]',
-              'font-semibold text-accent disabled:cursor-not-allowed',
-              'disabled:text-muted',
-            )}
+            className="
+              inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg
+              border border-line bg-surface pr-2.5 pl-2 text-[13px]
+              font-semibold text-accent
+              disabled:cursor-not-allowed disabled:text-muted
+            "
           >
             <svg
               viewBox="0 0 24 24"
@@ -82,7 +81,12 @@ export function SessionBar({
             t('dashboard.setup.starting')
           ) : (
             <>
-              <span className="hidden min-[600px]:inline">
+              <span
+                className="
+                  hidden
+                  min-[600px]:inline
+                "
+              >
                 {t('dashboard.setup.start')}
               </span>
               <span className="min-[600px]:hidden">
@@ -94,7 +98,10 @@ export function SessionBar({
       </div>
       <div
         aria-live="polite"
-        className="pt-2 text-center text-[13px] text-danger empty:hidden"
+        className="
+          pt-2 text-center text-[13px] text-danger
+          empty:hidden
+        "
       >
         {startError}
       </div>

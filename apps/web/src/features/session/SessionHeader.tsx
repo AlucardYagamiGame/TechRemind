@@ -2,7 +2,6 @@ import { LogoIcon } from '../../components/icons.tsx';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import type { Session } from './sessionReducer.ts';
-import { classes } from '../../lib/classes.ts';
 
 interface SessionHeaderProps {
   mode: Session['mode'];
@@ -22,18 +21,18 @@ export function SessionHeader({
   return (
     <header className="border-b border-line bg-header">
       <div
-        className={classes(
-          'mx-auto flex w-full max-w-180 flex-col gap-2.5 px-4 py-3',
-          'min-[600px]:px-6',
-        )}
+        className="
+          mx-auto flex w-full max-w-180 flex-col gap-2.5 px-4 py-3
+          min-[600px]:px-6
+        "
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div
-              className={classes(
-                'flex size-7.5 flex-none items-center justify-center rounded-lg',
-                'bg-accent text-white',
-              )}
+              className="
+                flex size-7.5 flex-none items-center justify-center rounded-lg
+                bg-accent text-white
+              "
             >
               <LogoIcon className="size-4.5" />
             </div>
@@ -55,10 +54,10 @@ export function SessionHeader({
             <button
               type="button"
               onClick={onFinish}
-              className={classes(
-                'min-h-10 cursor-pointer rounded-[10px] border border-line',
-                'bg-surface px-4 text-sm font-medium',
-              )}
+              className="
+                min-h-10 cursor-pointer rounded-[10px] border border-line
+                bg-surface px-4 text-sm font-medium
+              "
             >
               {t('session.finish')}
             </button>

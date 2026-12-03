@@ -16,7 +16,6 @@ import { AuthLayout } from './AuthLayout.tsx';
 import { CheckEmail } from './CheckEmail.tsx';
 import { linkClass } from './linkClass.ts';
 import { ResendNotice } from './ResendNotice.tsx';
-import { classes } from '../../lib/classes.ts';
 
 type Notice =
   | { kind: 'error'; code: ClientErrorCode }
@@ -163,10 +162,9 @@ export function RegisterPage() {
       </form>
 
       <div
-        className={classes(
-          'flex flex-col items-center gap-2.5 text-center text-sm',
-          'text-muted',
-        )}
+        className="
+          flex flex-col items-center gap-2.5 text-center text-sm text-muted
+        "
       >
         <span>
           {t('auth.register.haveAccount')}{' '}

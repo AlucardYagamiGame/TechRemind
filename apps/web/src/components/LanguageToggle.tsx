@@ -11,7 +11,9 @@ export function LanguageToggle({ fullNames = false }: { fullNames?: boolean }) {
     <div
       role="group"
       aria-label={t('language.label')}
-      className="flex gap-0.5 rounded-[10px] border border-line bg-surface p-0.75"
+      className="
+        flex gap-0.5 rounded-[10px] border border-line bg-surface p-0.75
+      "
     >
       {languages.map((option) => (
         <button

@@ -15,29 +15,27 @@ import { classes } from '../../lib/classes.ts';
 
 const columns = {
   closed: 'grid-cols-[0_minmax(0,1fr)]',
-  userOpen: classes(
-    'grid-cols-[minmax(0,1fr)_0]',
-    'min-[600px]:grid-cols-[var(--side-panel)_minmax(0,1fr)]',
-  ),
-  guestOpen: classes(
-    'grid-cols-[minmax(0,1fr)_0]',
-    'min-[600px]:grid-cols-[0_minmax(0,1fr)]',
-  ),
+  userOpen: `
+    grid-cols-[minmax(0,1fr)_0]
+    min-[600px]:grid-cols-[var(--side-panel)_minmax(0,1fr)]
+  `,
+  guestOpen: `
+      grid-cols-[minmax(0,1fr)_0]
+      min-[600px]:grid-cols-[0_minmax(0,1fr)]
+    `,
   userPinned: 'min-[1024px]:grid-cols-[var(--side-panel)_minmax(0,1fr)]',
 };
 
-const menuButtonClass = classes(
-  'flex size-11 flex-none cursor-pointer items-center',
-  'justify-center',
-  'rounded-full border-2 bg-accent-tint text-sm font-bold',
-  'text-accent',
-);
+const menuButtonClass = `
+  flex size-11 flex-none cursor-pointer items-center justify-center rounded-full
+  border-2 bg-accent-tint text-sm font-bold text-accent
+`;
 
-const profileLinkClass = classes(
-  'hidden size-11 flex-none items-center justify-center',
-  'min-[1024px]:flex',
-  'rounded-full bg-accent-tint text-sm font-bold text-accent',
-);
+const profileLinkClass = `
+  hidden size-11 flex-none items-center justify-center
+  min-[1024px]:flex
+  rounded-full bg-accent-tint text-sm font-bold text-accent
+`;
 
 export function AccountShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
@@ -50,8 +48,10 @@ export function AccountShell({ children }: { children: ReactNode }) {
   const closeMenu = () => setMenuOpenFor(null);
   const openColumns = user ? columns.userOpen : columns.guestOpen;
   const layoutClass = classes(
-    'grid flex-1 transition-[grid-template-columns] duration-250',
-    'motion-reduce:transition-none',
+    `
+      grid flex-1 transition-[grid-template-columns] duration-250
+      motion-reduce:transition-none
+    `,
     isMenuOpen ? openColumns : columns.closed,
     user ? columns.userPinned : '',
   );
@@ -73,19 +73,21 @@ export function AccountShell({ children }: { children: ReactNode }) {
           <>
             <Link
               to="/login"
-              className={classes(
-                'hidden min-h-10 items-center rounded-[10px] border border-line',
-                'bg-surface px-4 text-sm font-medium min-[600px]:flex',
-              )}
+              className="
+                hidden min-h-10 items-center rounded-[10px] border border-line
+                bg-surface px-4 text-sm font-medium
+                min-[600px]:flex
+              "
             >
               {t('auth.link.login')}
             </Link>
             <Link
               to="/register"
-              className={classes(
-                'hidden min-h-10 items-center rounded-[10px] bg-accent-strong',
-                'px-4 text-sm font-semibold text-white min-[600px]:flex',
-              )}
+              className="
+                hidden min-h-10 items-center rounded-[10px] bg-accent-strong
+                px-4 text-sm font-semibold text-white
+                min-[600px]:flex
+              "
             >
               {t('auth.link.createAccount')}
             </Link>

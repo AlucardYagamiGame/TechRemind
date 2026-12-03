@@ -60,17 +60,19 @@ export function Quiz({ question, chosen, isUser }: QuizProps) {
               disabled={answered}
               onClick={() => pick(index, option.isCorrect)}
               className={classes(
-                'flex min-h-13 cursor-pointer items-center gap-3 rounded-xl',
-                'border px-3.5 py-3 text-left text-[15px] leading-5.5',
-                'disabled:cursor-default',
+                `
+                  flex min-h-13 cursor-pointer items-center gap-3 rounded-xl
+                  border px-3.5 py-3 text-left text-[15px] leading-5.5
+                  disabled:cursor-default
+                `,
                 tone,
               )}
             >
               <span
-                className={classes(
-                  'flex size-7 flex-none items-center justify-center rounded-lg',
-                  'bg-raised text-[13px] font-semibold',
-                )}
+                className="
+                  flex size-7 flex-none items-center justify-center rounded-lg
+                  bg-raised text-[13px] font-semibold
+                "
               >
                 {letters[index]}
               </span>
@@ -79,10 +81,10 @@ export function Quiz({ question, chosen, isUser }: QuizProps) {
               </span>
               {right && (
                 <span
-                  className={classes(
-                    'flex flex-none items-center gap-1 text-[13px] font-semibold',
-                    'text-success',
-                  )}
+                  className="
+                    flex flex-none items-center gap-1 text-[13px] font-semibold
+                    text-success
+                  "
                 >
                   <CheckIcon className="size-4" />
                   {t('session.correct')}
@@ -90,10 +92,10 @@ export function Quiz({ question, chosen, isUser }: QuizProps) {
               )}
               {wrong && (
                 <span
-                  className={classes(
-                    'flex flex-none items-center gap-1 text-[13px] font-semibold',
-                    'text-danger',
-                  )}
+                  className="
+                    flex flex-none items-center gap-1 text-[13px] font-semibold
+                    text-danger
+                  "
                 >
                   <CloseIcon className="size-4" />
                   {t('session.yourAnswer')}
@@ -107,12 +109,16 @@ export function Quiz({ question, chosen, isUser }: QuizProps) {
       {chosen === 'unknown' && question.explanation && (
         <div
           role="status"
-          className={classes(
-            'flex flex-col gap-2 rounded-[14px] border border-line bg-surface',
-            'px-4.5 py-4',
-          )}
+          className="
+            flex flex-col gap-2 rounded-[14px] border border-line bg-surface
+            px-4.5 py-4
+          "
         >
-          <span className="text-xs font-semibold tracking-wider text-muted uppercase">
+          <span
+            className="
+              text-xs font-semibold tracking-wider text-muted uppercase
+            "
+          >
             {t('session.why')}
           </span>
           <p className="text-base leading-6.5">
@@ -127,13 +133,21 @@ export function Quiz({ question, chosen, isUser }: QuizProps) {
       )}
       {failed && <Alert tone="error">{t('session.saveError')}</Alert>}
 
-      <div className="flex flex-col min-[600px]:flex-row min-[600px]:justify-between">
+      <div
+        className="
+          flex flex-col
+          min-[600px]:flex-row min-[600px]:justify-between
+        "
+      >
         {answered ? (
           <Button
             ref={nextButton}
             disabled={saving}
             onClick={next}
-            className="px-6 min-[600px]:ml-auto"
+            className="
+              px-6
+              min-[600px]:ml-auto
+            "
           >
             {t(saving ? 'session.saving' : 'session.next')}
           </Button>
@@ -141,10 +155,10 @@ export function Quiz({ question, chosen, isUser }: QuizProps) {
           <button
             type="button"
             onClick={next}
-            className={classes(
-              'min-h-11 cursor-pointer rounded-xl px-4 text-[15px] font-medium',
-              'text-muted',
-            )}
+            className="
+              min-h-11 cursor-pointer rounded-xl px-4 text-[15px] font-medium
+              text-muted
+            "
           >
             {t('session.skip')}
           </button>

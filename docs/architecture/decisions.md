@@ -19,6 +19,14 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-03 — Automatic fixes before a commit
+
+- **Context:** Prettier alone only fixes when somebody runs it and does not split long class strings.
+- **Decision:** husky runs lint-staged before a commit: ESLint with `--fix` and Prettier on the staged files. `eslint-plugin-better-tailwindcss` in `apps/web` wraps long class strings and removes duplicate classes and spare spaces. `npm run format` does the same for the whole project. Line endings are LF everywhere (`.gitattributes`).
+- **Alternatives:** A hook without the plugin: long class lists stay manual. Class sorting rules of the plugin: not enabled, they would reorder every class list.
+- **Consequences:** Staged files are fixed on commit; `git commit --no-verify` skips the hook, CI still checks. The minimum Node.js version is 22.22.1, which lint-staged requires. The sentence below about splitting class lists by hand is replaced by this.
+
+
 ### 2026-12-03 — Prettier for code formatting
 
 - **Context:** ESLint checks no formatting, so lines grew to hundreds of characters and the style differed between files.

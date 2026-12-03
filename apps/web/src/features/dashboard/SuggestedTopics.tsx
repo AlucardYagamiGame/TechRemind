@@ -44,9 +44,12 @@ export function SuggestedTopics({
             )}
             onClick={() => onToggle(topic.slug)}
             className={classes(
-              'inline-flex min-h-8 max-w-full cursor-pointer items-center',
-              'gap-1.5 rounded-full border pr-2.5 pl-1.5 text-[13px]',
-              'font-medium disabled:cursor-not-allowed disabled:opacity-50',
+              `
+                inline-flex min-h-8 max-w-full cursor-pointer items-center
+                gap-1.5 rounded-full border pr-2.5 pl-1.5 text-[13px]
+                font-medium
+                disabled:cursor-not-allowed disabled:opacity-50
+              `,
               on ? 'border-accent bg-selected' : 'border-line bg-surface',
             )}
           >
@@ -85,7 +88,10 @@ export function SuggestedTopics({
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
-              className={`size-3.5 flex-none ${on ? 'text-accent' : 'text-muted'}`}
+              className={`
+                size-3.5 flex-none
+                ${on ? 'text-accent' : 'text-muted'}
+              `}
             >
               <path d={on ? 'm5 12.5 4.5 4.5L19 7.5' : 'M12 5v14M5 12h14'} />
             </svg>

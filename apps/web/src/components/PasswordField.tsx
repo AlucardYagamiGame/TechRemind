@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useI18n } from '../hooks/useI18n.ts';
 import { EyeIcon } from './icons.tsx';
 import { TextField, type TextFieldProps } from './TextField.tsx';
-import { classes } from '../lib/classes.ts';
 
 type PasswordFieldProps = Omit<
   TextFieldProps,
@@ -25,10 +24,10 @@ export function PasswordField(props: PasswordFieldProps) {
             visible ? 'auth.field.hidePassword' : 'auth.field.showPassword',
           )}
           onClick={() => setVisible((current) => !current)}
-          className={classes(
-            'absolute top-1/2 right-1 flex h-10 w-11 -translate-y-1/2',
-            'cursor-pointer items-center justify-center rounded-lg text-muted',
-          )}
+          className="
+            absolute top-1/2 right-1 flex h-10 w-11 -translate-y-1/2
+            cursor-pointer items-center justify-center rounded-lg text-muted
+          "
         >
           <EyeIcon className="size-5" />
         </button>

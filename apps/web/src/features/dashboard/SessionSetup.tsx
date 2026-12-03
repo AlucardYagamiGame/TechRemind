@@ -49,9 +49,11 @@ export function SessionSetup({
       id={id}
       aria-labelledby={titleId}
       className={classes(
-        'flex-col gap-4.5 rounded-2xl border border-line bg-surface p-5',
-        'max-[1024px]:mx-auto max-[1024px]:w-full max-[1024px]:max-w-120',
-        'min-[1024px]:sticky min-[1024px]:top-6 min-[1024px]:flex',
+        `
+          flex-col gap-4.5 rounded-2xl border border-line bg-surface p-5
+          max-[1024px]:mx-auto max-[1024px]:w-full max-[1024px]:max-w-120
+          min-[1024px]:sticky min-[1024px]:top-6 min-[1024px]:flex
+        `,
         sheetOpen ? 'flex' : 'hidden',
       )}
     >
@@ -75,10 +77,11 @@ export function SessionSetup({
             type="button"
             aria-label={t('dashboard.setup.close')}
             onClick={onCloseSheet}
-            className={classes(
-              '-mt-1.5 -mr-2 flex size-10 flex-none cursor-pointer items-center',
-              'justify-center rounded-[10px] bg-field min-[1024px]:hidden',
-            )}
+            className="
+              -mt-1.5 -mr-2 flex size-10 flex-none cursor-pointer items-center
+              justify-center rounded-[10px] bg-field
+              min-[1024px]:hidden
+            "
           >
             <CloseIcon className="size-3.5" />
           </button>
@@ -124,9 +127,11 @@ export function SessionSetup({
                 disabled={disabled}
                 onClick={() => onCountChange(value)}
                 className={classes(
-                  'flex min-h-10 cursor-pointer items-center justify-between',
-                  'rounded-[10px] border px-3 text-[13px] font-medium',
-                  'disabled:cursor-not-allowed disabled:opacity-40',
+                  `
+                    flex min-h-10 cursor-pointer items-center justify-between
+                    rounded-[10px] border px-3 text-[13px] font-medium
+                    disabled:cursor-not-allowed disabled:opacity-40
+                  `,
                   pressed
                     ? 'border-accent bg-accent-tint text-accent'
                     : 'border-line text-muted',
@@ -150,7 +155,9 @@ export function SessionSetup({
             <button
               type="button"
               onClick={onClearAll}
-              className="min-h-8 cursor-pointer px-1 text-[13px] font-medium text-accent"
+              className="
+                min-h-8 cursor-pointer px-1 text-[13px] font-medium text-accent
+              "
             >
               {t('dashboard.setup.clearAll')}
             </button>
@@ -180,10 +187,10 @@ export function SessionSetup({
                     name: topic.name[language],
                   })}
                   onClick={() => onRemove(topic.slug)}
-                  className={classes(
-                    'flex size-8 flex-none cursor-pointer items-center justify-center',
-                    'rounded-lg text-muted',
-                  )}
+                  className="
+                    flex size-8 flex-none cursor-pointer items-center
+                    justify-center rounded-lg text-muted
+                  "
                 >
                   <CloseIcon className="size-3.5" />
                 </button>
@@ -198,7 +205,10 @@ export function SessionSetup({
       </Button>
       <div
         aria-live="polite"
-        className="text-center text-[13px] text-danger empty:hidden"
+        className="
+          text-center text-[13px] text-danger
+          empty:hidden
+        "
       >
         {startError}
       </div>

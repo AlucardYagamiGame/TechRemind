@@ -15,8 +15,7 @@ export function Alert({ tone, children, action }: AlertProps) {
   return (
     <div
       className={classes(
-        'flex flex-col gap-3 rounded-xl border px-3.5 py-3 text-sm',
-        'leading-5',
+        'flex flex-col gap-3 rounded-xl border px-3.5 py-3 text-sm leading-5',
         isError
           ? 'border-danger-line bg-danger-surface'
           : 'border-line bg-surface',

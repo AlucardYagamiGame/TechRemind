@@ -26,7 +26,7 @@ Step 2 is about the product: do it in any AI chat. **From Step 3 on, work in Cla
 
 ## Quick start
 
-Requires Git and Node.js 22.18+.
+Requires Git and Node.js 22.22.1+.
 
 ```bash
 npm install

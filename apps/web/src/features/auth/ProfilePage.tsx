@@ -5,7 +5,6 @@ import type { Language } from '../../lib/language.ts';
 import { AccountShell } from './AccountShell.tsx';
 import { useAuth } from './AuthContext.ts';
 import { LogoutButton } from './LogoutButton.tsx';
-import { classes } from '../../lib/classes.ts';
 
 const languages: Language[] = ['uk', 'en'];
 const card = 'rounded-2xl border border-line bg-surface p-6';
@@ -19,23 +18,29 @@ export function ProfilePage() {
   return (
     <AccountShell>
       <main
-        className={classes(
-          'w-full flex-1 px-4 pt-5 pb-8 min-[600px]:px-6 min-[600px]:pt-7',
-          'min-[1024px]:px-8',
-        )}
+        className="
+          w-full flex-1 px-4 pt-5 pb-8
+          min-[600px]:px-6 min-[600px]:pt-7
+          min-[1024px]:px-8
+        "
       >
         <div className="flex max-w-180 flex-col gap-5">
           <h1 className="text-[30px] leading-9 font-bold tracking-[-0.015em]">
             {t('account.profile')}
           </h1>
 
-          <section className={`flex items-center gap-4 ${card}`}>
+          <section
+            className={`
+              flex items-center gap-4
+              ${card}
+            `}
+          >
             <div
               aria-hidden="true"
-              className={classes(
-                'flex size-18 flex-none items-center justify-center rounded-full',
-                'bg-accent-tint text-2xl font-bold text-accent',
-              )}
+              className="
+                flex size-18 flex-none items-center justify-center rounded-full
+                bg-accent-tint text-2xl font-bold text-accent
+              "
             >
               {user.email.charAt(0).toUpperCase()}
             </div>
@@ -49,7 +54,12 @@ export function ProfilePage() {
             </div>
           </section>
 
-          <section className={`flex flex-col gap-4 ${card}`}>
+          <section
+            className={`
+              flex flex-col gap-4
+              ${card}
+            `}
+          >
             <div className="flex flex-col gap-1">
               <h2 className="text-xl font-semibold">
                 {t('profile.languageTitle')}
@@ -66,11 +76,11 @@ export function ProfilePage() {
               {languages.map((option) => (
                 <label
                   key={option}
-                  className={classes(
-                    'flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl',
-                    'border border-line bg-field px-4.5 text-[15px] font-medium',
-                    'has-checked:border-accent has-checked:bg-accent-tint',
-                  )}
+                  className="
+                    flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl
+                    border border-line bg-field px-4.5 text-[15px] font-medium
+                    has-checked:border-accent has-checked:bg-accent-tint
+                  "
                 >
                   <input
                     type="radio"
@@ -86,7 +96,10 @@ export function ProfilePage() {
           </section>
 
           <section
-            className={`flex flex-wrap items-center justify-between gap-4 ${card}`}
+            className={`
+              flex flex-wrap items-center justify-between gap-4
+              ${card}
+            `}
           >
             <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
               <h2 className="text-xl font-semibold">
@@ -97,10 +110,10 @@ export function ProfilePage() {
               </p>
             </div>
             <LogoutButton
-              className={classes(
-                'inline-flex items-center gap-2 rounded-xl border border-line',
-                'bg-field px-4.5 font-medium',
-              )}
+              className="
+                inline-flex items-center gap-2 rounded-xl border border-line
+                bg-field px-4.5 font-medium
+              "
             />
           </section>
         </div>

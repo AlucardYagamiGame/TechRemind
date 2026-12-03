@@ -105,7 +105,7 @@ No tags — a branch from `master` is enough.
 | Item | Value |
 | --- | --- |
 | OS | macOS |
-| Node.js | 24 (current). A guideline: take the current LTS, minimum 22.18. |
+| Node.js | 24 (current). A guideline: take the current LTS, minimum 22.22.1. |
 | OpenCode | Latest version (`opencode --version`) |
 | Editor | Any |
 | `.env` | Present locally with `DATABASE_URL` for the **demo** database branch. Never shown on screen. |

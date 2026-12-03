@@ -6,7 +6,6 @@ import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey, type ClientErrorCode } from '../../i18n/errors.ts';
 import { linkClass } from './linkClass.ts';
 import { ResendButton } from './ResendButton.tsx';
-import { classes } from '../../lib/classes.ts';
 
 export function CheckEmail({ email }: { email: string }) {
   const { t } = useI18n();
@@ -21,10 +20,10 @@ export function CheckEmail({ email }: { email: string }) {
   return (
     <>
       <div
-        className={classes(
-          'flex size-12 items-center justify-center rounded-[14px]',
-          'bg-accent-tint text-accent',
-        )}
+        className="
+          flex size-12 items-center justify-center rounded-[14px] bg-accent-tint
+          text-accent
+        "
       >
         <MailIcon className="size-6" />
       </div>
@@ -33,10 +32,9 @@ export function CheckEmail({ email }: { email: string }) {
         <h1
           ref={heading}
           tabIndex={-1}
-          className={classes(
-            'text-[28px] leading-8.5 font-bold tracking-[-0.015em]',
-            'outline-hidden',
-          )}
+          className="
+            text-[28px] leading-8.5 font-bold tracking-[-0.015em] outline-hidden
+          "
         >
           {t('auth.checkEmail.title')}
         </h1>
@@ -65,7 +63,13 @@ export function CheckEmail({ email }: { email: string }) {
         onFailed={setResult}
       />
 
-      <Link to="/login" className={`self-center text-sm ${linkClass}`}>
+      <Link
+        to="/login"
+        className={`
+          self-center text-sm
+          ${linkClass}
+        `}
+      >
         {t('auth.checkEmail.backToLogin')}
       </Link>
     </>
