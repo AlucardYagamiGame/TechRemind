@@ -140,3 +140,11 @@ export function UnknownIcon(props: SVGProps<SVGSVGElement>) {
     </Icon>
   );
 }
+
+export function SkippedIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeLinejoin="round" {...props}>
+      <path d="M6 6.5 14 12l-8 5.5v-11ZM18 6v12" />
+    </Icon>
+  );
+}

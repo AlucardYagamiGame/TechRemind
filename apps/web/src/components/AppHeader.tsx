@@ -6,9 +6,10 @@ import { LanguageToggle } from './LanguageToggle.tsx';
 interface AppHeaderProps {
   children?: ReactNode;
   hideLanguageOnSmall?: boolean;
+  showLanguage?: boolean;
 }
 
-export function AppHeader({ children, hideLanguageOnSmall = false }: AppHeaderProps) {
+export function AppHeader({ children, hideLanguageOnSmall = false, showLanguage = true }: AppHeaderProps) {
   const { t } = useI18n();
 
   return (
@@ -19,9 +20,11 @@ export function AppHeader({ children, hideLanguageOnSmall = false }: AppHeaderPr
         </div>
         <span className="text-[19px] font-bold tracking-[-0.01em]">{t('app.name')}</span>
       </div>
-      <div className={hideLanguageOnSmall ? 'hidden min-[600px]:block' : undefined}>
-        <LanguageToggle />
-      </div>
+      {showLanguage && (
+        <div className={hideLanguageOnSmall ? 'hidden min-[600px]:block' : undefined}>
+          <LanguageToggle />
+        </div>
+      )}
       {children}
     </header>
   );

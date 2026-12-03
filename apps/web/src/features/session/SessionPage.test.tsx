@@ -152,7 +152,7 @@ describe('starting a Session', () => {
 });
 
 describe('Session page', () => {
-  it('goes back to the Dashboard on Finish', async () => {
+  it('opens the Session Result on Finish', async () => {
     stubBackend();
     renderApp();
     await selectJavaScript();
@@ -160,7 +160,7 @@ describe('Session page', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Interview Preparation' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Session Result' })).toBeInTheDocument();
     expect(screen.queryByRole('progressbar', { name: 'Session progress' })).not.toBeInTheDocument();
   });
 
@@ -271,6 +271,7 @@ describe('Self-Check', () => {
     click('Show answer');
     click('Known');
     click('Finish');
+    fireEvent.click(screen.getByRole('link', { name: 'Back to Dashboard' }));
     await selectJavaScript();
     startSession();
     await questionHeading('one');
@@ -280,13 +281,13 @@ describe('Self-Check', () => {
     expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
   });
 
-  it('leaves the Session after the last question', async () => {
+  it('opens the Session Result after the last question', async () => {
     stubBackend();
     await openSession();
 
     click('Skip question');
     click('Skip question');
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Interview Preparation' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Session Result' })).toBeInTheDocument();
   });
 });
