@@ -87,7 +87,7 @@ export const en = {
   'auth.verify.failedTitle': 'We could not confirm your email',
   'auth.verify.retry': 'Try again',
 
-  'dashboard.title': 'Interview Preparation',
+  'dashboard.title': 'Learned it? Keep it!',
   'dashboard.subtitle': 'Pick topics, choose a mode and start a session.',
   'dashboard.allTopics': 'All topics',
   'dashboard.loading': 'Loading topics',

@@ -71,7 +71,7 @@ describe('LoginPage', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: /interview preparation/i,
+        name: /learned it[?] keep it!/i,
       }),
     ).toBeInTheDocument();
   });
@@ -83,7 +83,7 @@ describe('LoginPage', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: /interview preparation/i,
+        name: /learned it[?] keep it!/i,
       }),
     ).toBeInTheDocument();
   });

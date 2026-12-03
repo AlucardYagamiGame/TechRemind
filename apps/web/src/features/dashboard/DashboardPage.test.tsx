@@ -516,7 +516,7 @@ describe('Dashboard', () => {
     renderDashboard('/nothing-here');
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Interview Preparation',
+      'Learned it? Keep it!',
     );
     expect(await screen.findByText('No topics yet')).toBeInTheDocument();
   });

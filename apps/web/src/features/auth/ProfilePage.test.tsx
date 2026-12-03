@@ -34,7 +34,7 @@ function renderProfile(me: unknown = member) {
 const heading = () =>
   screen.findByRole('heading', { level: 1, name: 'Profile' });
 const dashboard = () =>
-  screen.findByRole('heading', { level: 1, name: 'Interview Preparation' });
+  screen.findByRole('heading', { level: 1, name: 'Learned it? Keep it!' });
 
 beforeEach(() => {
   vi.stubGlobal('localStorage', {
