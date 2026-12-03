@@ -173,3 +173,11 @@ export function SkippedIcon(props: SVGProps<SVGSVGElement>) {
     </Icon>
   );
 }
+
+export function ChartIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="1.8" {...props}>
+      <path d="M5 20V11M12 20V4M19 20v-6" />
+    </Icon>
+  );
+}

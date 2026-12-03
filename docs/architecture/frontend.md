@@ -67,4 +67,6 @@ New functions in `api.ts`: `register({ email, password, language })`, `resendVer
 
 **Later features.** The merge of Guest progress ([guest-progress-sync.md](../features/guest-progress-sync.md)) must also run after the automatic login by a `Verification link`: so "the User became logged in" happens in one place, the Auth context (`setUser`), and not in the pages.
 
-`/history` (`HistoryRoute.tsx` puts the shell around `features/history/`; any logged-in account, Admins included, others go to the Dashboard) lists the saved Sessions with delete one, clear all, loading, error and empty states. `features/session/HistorySaver.tsx` saves a finished Session of a logged-in account once; a failed save is not shown and not retried.
+`/history` (`HistoryRoute.tsx` puts the shell around `features/history/`; any logged-in account, Admins included, others go to the Dashboard) lists the saved Sessions with delete one, clear all, loading, error and empty states. `/analytics` (`AnalyticsRoute.tsx`, `features/analytics/`; Admins only, others go to the Dashboard) shows `Total users` and `Topic popularity` from `GET /api/admin/stats`, with loading, error and empty states; its menu item is shown to Admins only.
+
+`features/session/HistorySaver.tsx` saves a finished Session of a logged-in account once; a failed save is not shown and not retried.

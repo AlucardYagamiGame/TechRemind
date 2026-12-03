@@ -1,6 +1,6 @@
 # Feature: Admin statistics
 
-> **Status:** being built; the rules are in [requirements.md](../requirements.md) under "Analytics"
+> **Status:** built; the rules are in [requirements.md](../requirements.md) under "Analytics"
 
 ## Idea
 

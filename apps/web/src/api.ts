@@ -5,6 +5,7 @@ import type {
   ResendVerificationInput,
   VerifyEmailInput,
 } from '../../api/src/auth/schemas.ts';
+import type { AdminStats } from '../../api/src/admin/service.ts';
 import type { SaveHistoryInput } from '../../api/src/history/schemas.ts';
 import type { HistoryList } from '../../api/src/history/service.ts';
 import type { ErrorBody, ErrorFields } from '../../api/src/http/errors.ts';
@@ -149,4 +150,10 @@ export async function fetchHistory(signal?: AbortSignal): Promise<HistoryList> {
 export async function deleteHistory(id?: string): Promise<void> {
   const path = id ? `/api/training-sessions/${id}` : '/api/training-sessions';
   await request(path, { method: 'DELETE' });
+}
+
+export async function fetchAdminStats(
+  signal?: AbortSignal,
+): Promise<AdminStats> {
+  return readJson(await request('/api/admin/stats', { signal }));
 }

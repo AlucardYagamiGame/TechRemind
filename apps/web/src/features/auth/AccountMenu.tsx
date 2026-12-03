@@ -2,6 +2,7 @@ import { Link, NavLink } from 'react-router';
 import type { PublicUser } from '../../../../api/src/auth/service.ts';
 import {
   DashboardIcon,
+  ChartIcon,
   HistoryIcon,
   UserIcon,
 } from '../../components/icons.tsx';
@@ -115,6 +116,16 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
             >
               <HistoryIcon className="size-5 flex-none" />
               {t('account.history')}
+            </NavLink>
+          )}
+          {user?.role === 'admin' && (
+            <NavLink
+              to="/analytics"
+              onClick={onNavigate}
+              className={navLinkClass}
+            >
+              <ChartIcon className="size-5 flex-none" />
+              {t('account.analytics')}
             </NavLink>
           )}
         </nav>
