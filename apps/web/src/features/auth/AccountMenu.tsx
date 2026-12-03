@@ -1,6 +1,10 @@
 import { Link, NavLink } from 'react-router';
 import type { PublicUser } from '../../../../api/src/auth/service.ts';
-import { DashboardIcon, UserIcon } from '../../components/icons.tsx';
+import {
+  DashboardIcon,
+  HistoryIcon,
+  UserIcon,
+} from '../../components/icons.tsx';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { LogoutButton } from './LogoutButton.tsx';
@@ -101,6 +105,16 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
             >
               <UserIcon className="size-5 flex-none" />
               {t('account.profile')}
+            </NavLink>
+          )}
+          {user && (
+            <NavLink
+              to="/history"
+              onClick={onNavigate}
+              className={navLinkClass}
+            >
+              <HistoryIcon className="size-5 flex-none" />
+              {t('account.history')}
             </NavLink>
           )}
         </nav>
