@@ -23,7 +23,6 @@ const asideClass = `
 const panelClass = `
   sticky top-0 flex h-[calc(100dvh-4rem)] w-full flex-col overflow-y-auto
   border-r border-line bg-surface transition-transform duration-250
-  [scrollbar-gutter:stable]
   motion-reduce:transition-none
   min-[600px]:w-(--side-panel)
 `;
@@ -63,7 +62,10 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
             {name.charAt(0).toUpperCase()}
           </div>
           <div className="flex min-w-0 flex-col items-start gap-1">
-            <span className="max-w-full text-[15px] font-semibold break-all">
+            <span
+              className="max-w-full truncate text-[15px] font-semibold"
+              title={name}
+            >
               {name}
             </span>
             {user?.role === 'admin' ? (
