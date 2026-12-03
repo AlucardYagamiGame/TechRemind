@@ -1,0 +1,13 @@
+*.md
+*.json
+*.yml
+*.yaml
+*.html
+dist
+coverage
+data
+drizzle
+playwright-report
+test-results
+.claude
+.opencode

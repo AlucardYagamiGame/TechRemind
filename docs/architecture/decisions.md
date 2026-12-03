@@ -19,6 +19,13 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-03 — Prettier for code formatting
+
+- **Context:** ESLint checks no formatting, so lines grew to hundreds of characters and the style differed between files.
+- **Decision:** Prettier (exact version, dev dependency of the root) with `printWidth: 80` and single quotes. `npm run format` writes, `npm run format:check` is the first step of `npm run verify`, so CI runs it too. Markdown, JSON, YAML, HTML, data and migrations are not formatted.
+- **Alternatives:** ESLint stylistic rules: they report more than they fix. A Tailwind class sorting plugin: another dependency, not added.
+- **Consequences:** One style without manual work. Prettier does not split long strings, so long Tailwind class lists are split by hand and joined with `classes` of `apps/web/src/lib/classes.ts`.
+
 ### 2026-12-03 — Training history is built
 
 - **Context:** The design draft has a History page; it was planned outside the MVP.

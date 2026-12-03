@@ -32,7 +32,7 @@ Requires Git and Node.js 22.18+.
 npm install
 npm run dev        # API on http://localhost:3001, frontend on http://localhost:5173
 npm run test       # unit tests
-npm run verify     # lint + typecheck + tests + build
+npm run verify     # format check + lint + typecheck + tests + build
 ```
 
 Details: [docs/development.md](docs/development.md).

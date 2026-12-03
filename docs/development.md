@@ -105,11 +105,13 @@ Run from the repository root.
 | `npm run build` | Type check and build both apps (`apps/*/dist`) |
 | `npm start` | Run the production build: API + built frontend on one port |
 | `npm run lint` | Run ESLint in both apps |
+| `npm run format` | Format the code with Prettier |
+| `npm run format:check` | Check the formatting without changing files |
 | `npm run typecheck` | Run TypeScript checks in both apps and `e2e/` |
 | `npm run test` | Run Vitest unit tests in both apps |
 | `npm run test:e2e` | Run Playwright end-to-end tests |
 | `npm run test:e2e:install` | Download the Chromium browser for Playwright (once) |
-| `npm run verify` | lint + typecheck + test + build |
+| `npm run verify` | format check + lint + typecheck + test + build |
 
 Per app: add `-w apps/web` or `-w apps/api`, for example `npm run test -w apps/api`.
 

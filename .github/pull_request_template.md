@@ -18,7 +18,7 @@
 
 ## Checks
 
-- [ ] `npm run verify` passes (lint, typecheck, test, build)
+- [ ] `npm run verify` passes (format check, lint, typecheck, test, build)
 - [ ] `npm run test:e2e` passes (if a user flow changed)
 - [ ] New behaviour has tests (success, error, edge cases)
 - [ ] `docs/architecture/` updated (endpoints, data model, dependencies, structure)
