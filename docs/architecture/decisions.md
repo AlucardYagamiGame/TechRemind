@@ -19,6 +19,13 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-03 — Training history is built
+
+- **Context:** The design draft has a History page; it was planned outside the MVP.
+- **Decision:** Table `training_sessions` and `/api/training-sessions` (save, list, delete one, clear). The client sends the counts of its finished Session. Rows older than 30 days are deleted on save and read.
+- **Alternatives:** Storing every answer and counting on the server (more data and requests for the same page); a scheduled cleanup (Render free sleeps).
+- **Consequences:** A User could send counts that do not match a real Session, but only into their own history. Deleting one entry comes from the design draft.
+
 ### 2026-12-03 — Rating without revealing, language switch in a Session
 
 - **Context:** In testing, waiting for "Show answer" before rating was an unnecessary step, and the language could not be changed during a Session.

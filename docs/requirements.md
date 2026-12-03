@@ -53,13 +53,18 @@ Target users: developers preparing for technical screenings or interviews—both
 - Full Ukrainian and English UI + public question switching.
 - Profile page for a User: the email, the interface language and log out, as in the design draft.
 
+### Training history
+
+- A finished Session of a User is saved with its date, mode, Topics and the `Known` / `Unknown` / `For Review` / `Skipped` counts. A Session that was closed without finishing is not saved. Guests have no history.
+- The History page lists them newest first. A User can delete one entry or clear the whole history; question statuses and `Readiness` do not change.
+- Entries are kept for 30 days.
+
 ### Out of scope
 
 - Personal `Collection` decks and file import (`md`, `txt`) with fuzzy duplicate detection: see [docs/features/personal-collections-import.md](features/personal-collections-import.md).
 - User requests to add questions to public Topics: see [docs/features/public-question-requests.md](features/public-question-requests.md).
 - Question freshness for public Questions: technology version, primary sources, verified date and revision history: see [docs/features/question-freshness.md](features/question-freshness.md).
 - Admin tools: reviewing User-submitted questions (approve / reject), topic popularity (number of Users per Topic) and total number of Users: see [docs/features/admin-statistics.md](features/admin-statistics.md) and [docs/features/public-question-requests.md](features/public-question-requests.md).
-- Training history for Users: one line per Session (date, all selected Topics, total `Known` / `Unknown` / `Skipped`), newest first, can be cleared manually, auto-deleted after 30 days: see [docs/features/training-history.md](features/training-history.md).
 - `pdf` and `docx` file parsing: see [docs/features/import-pdf-docx.md](features/import-pdf-docx.md).
 - Mixed mode (`Self-Check` + `Quiz` combined in one session): see [docs/features/mixed-mode.md](features/mixed-mode.md).
 - Saving Guest progress in `localStorage` across sessions or merging it on registration: see [docs/features/guest-progress-sync.md](features/guest-progress-sync.md).

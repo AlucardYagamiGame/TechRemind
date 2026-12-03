@@ -80,7 +80,7 @@ The `dev` and `start` scripts of `apps/api` run Node with `--env-file-if-exists=
 
 ## API endpoints
 
-Keep this section up to date. Status: `GET /api/version`, the `/api/auth/*` endpoints (register, verify-email, resend-verification, login, logout, me), `GET /api/topics`, `POST /api/sessions` and `PUT /api/progress/:questionId` are implemented; `GET /api/topics` adds `reviewedCount` and `readinessPercent` for a logged-in User. Bodies are JSON. "Auth" = needs a logged-in User. Both languages are returned as `{ uk, en }`.
+Keep this section up to date. Status: `GET /api/version`, the `/api/auth/*` endpoints (register, verify-email, resend-verification, login, logout, me), `GET /api/topics`, `POST /api/sessions`, `PUT /api/progress/:questionId` and the `/api/training-sessions` endpoints are implemented; `GET /api/topics` adds `reviewedCount` and `readinessPercent` for a logged-in User. Bodies are JSON. "Auth" = needs a logged-in User. Both languages are returned as `{ uk, en }`.
 
 | Method | Path | Auth | Description | Success | Errors |
 | --- | --- | --- | --- | --- | --- |
@@ -102,6 +102,15 @@ Error codes added by email verification (the full list is in the "Error format" 
 Known small information leaks, accepted: `POST /api/auth/register` answers `409 email_taken` for a verified email (the requirements ask for it, but every register request counts in the email limits, so listing emails is slow); `resend-verification` answers `503` for every address (the daily cap is checked first) and `502` only for an existing unverified account (an unknown or verified email is never sent to, so it never fails), and answers faster for an unknown email than for an existing one (no call to Brevo). Both only matter while the provider fails or the cap is reached, or for someone measuring times; the app holds no personal data beyond an email and training progress.
 
 Question item in a Session: `{ id, slug, topicSlug, mode, prompt, answer, explanation | null, status, options? }`. `id` (uuid) is the key for progress; `slug` is an extra field for public questions (null for questions without one). `status` is the current (decayed) status, `'new'` when there is no record (Guest: always `'new'`). `options` (Quiz only) is `[{ text, isCorrect }]`, shuffled for this Session. For a Question the server picks no language; the client does.
+
+Training history (`src/history/`, Users only, 401 `unauthorized` otherwise). Rows older than 30 days are deleted on the next save or read:
+
+| Method | Path | Body | Success | Errors |
+| --- | --- | --- | --- | --- |
+| POST | `/api/training-sessions` | `{ mode, topicSlugs, knownCount, unknownCount, forReviewCount, skippedCount }` of a finished Session | 204 | 400, 404 `not_found` (unknown Topic) |
+| GET | `/api/training-sessions` | | `200 { sessions }`, newest first, each with `id`, `mode`, `topics: [{ slug, name }]`, the four counts, `finishedAt` | |
+| DELETE | `/api/training-sessions` | | 204, the whole history of the User | |
+| DELETE | `/api/training-sessions/:id` | | 204 | 400, 404 `not_found` (also another User's row) |
 
 `PUT /api/progress/...` is the only write used during training; Guests never call it.
 
