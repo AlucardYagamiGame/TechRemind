@@ -19,6 +19,12 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-03 — Admin statistics are built
+
+- **Context:** The design has an Analytics page for the Admin; it was planned for after the MVP.
+- **Decision:** `GET /api/admin/stats` counts from the existing tables, no migration. Verified accounts with role `user` are counted; the account of `SEED_USER_EMAIL` is left out. A new error code `forbidden` (403) is returned to a logged-in account that is not an Admin.
+- **Alternatives:** Counting the seeded test user: it would raise every number by one. Storing totals: not needed at this size.
+
 ### 2026-12-03 — The side menu stays open between pages
 
 - **Context:** Choosing a section in the side menu closed the menu.

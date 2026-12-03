@@ -18,6 +18,7 @@ const errorKeys: Record<ClientErrorCode, MessageKey> = {
   quiz_not_enabled: 'errors.quiz_not_enabled',
   unauthorized: 'errors.unknown',
   forbidden_origin: 'errors.unknown',
+  forbidden: 'errors.unknown',
   not_found: 'errors.unknown',
   payload_too_large: 'errors.unknown',
   internal_error: 'errors.unknown',

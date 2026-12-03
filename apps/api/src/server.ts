@@ -2,6 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Express, type Router } from 'express';
+import { createAdminRepository } from './admin/repository.ts';
+import { createAdminRouter } from './admin/router.ts';
+import { createAdminService } from './admin/service.ts';
 import { createAuthRepository } from './auth/repository.ts';
 import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
@@ -48,6 +51,7 @@ export interface AppOptions {
   sessionsRouter?: Router;
   progressRouter?: Router;
   historyRouter?: Router;
+  adminRouter?: Router;
   webDist?: string;
   generalLimit?: LimitValue;
 }
@@ -74,6 +78,7 @@ export function createApp(options: AppOptions = {}): Express {
     instance.use('/api/progress', options.progressRouter);
   if (options.historyRouter)
     instance.use('/api/training-sessions', options.historyRouter);
+  if (options.adminRouter) instance.use('/api/admin', options.adminRouter);
   instance.use('/api', apiNotFound);
 
   if (options.webDist) serveFrontend(instance, options.webDist);
@@ -110,6 +115,7 @@ if (import.meta.main) {
   let sessionsRouter: Router | undefined;
   let progressRouter: Router | undefined;
   let historyRouter: Router | undefined;
+  let adminRouter: Router | undefined;
   if (config.databaseUrl) {
     const { pool, db } = createDb(config.databaseUrl);
     try {
@@ -173,6 +179,14 @@ if (import.meta.main) {
       optionalUser,
     });
 
+    adminRouter = createAdminRouter({
+      service: createAdminService({
+        repository: createAdminRepository(db),
+        testUserEmail: config.seedUser.email,
+      }),
+      optionalUser,
+    });
+
     try {
       await verification.cleanupOldTokens();
       await authService.cleanupExpiredSessions();
@@ -181,7 +195,7 @@ if (import.meta.main) {
     }
   } else {
     console.warn(
-      'DATABASE_URL is not set: migrations, seed, the auth, topics, sessions, progress and training history endpoints are skipped',
+      'DATABASE_URL is not set: migrations, seed, the auth, topics, sessions, progress, training history and admin endpoints are skipped',
     );
   }
 
@@ -192,6 +206,7 @@ if (import.meta.main) {
     ...(sessionsRouter ? { sessionsRouter } : {}),
     ...(progressRouter ? { progressRouter } : {}),
     ...(historyRouter ? { historyRouter } : {}),
+    ...(adminRouter ? { adminRouter } : {}),
     ...(serveBuiltFrontend ? { webDist } : {}),
   });
   server.listen(port, (error) => {

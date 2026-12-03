@@ -1,6 +1,6 @@
 # Feature: Admin statistics
 
-> **Status:** planned — do not implement as part of the MVP
+> **Status:** being built; the rules are in [requirements.md](../requirements.md) under "Analytics"
 
 ## Idea
 
@@ -14,7 +14,7 @@ An `Admin` sees simple product numbers: how many `User` accounts exist and how p
 ## Rough acceptance criteria
 
 - **Access control:** a Guest gets `401`, a User gets `403`; only an Admin sees the statistics.
-- **Total Users:** the number equals the count of accounts with role `user` (Admins and the seeded test user are shown separately or excluded — decide before implementing).
+- **Total Users:** the number equals the count of accounts with role `user` (Admins, unverified accounts and the seeded test user are not counted).
 - **Topic popularity:** a User counts once per `Topic`, no matter how many questions they answered there; a `Topic` with no Users shows `0`.
 - **Empty state:** with no Users the page shows zeros, not an error.
 
