@@ -7,7 +7,7 @@
 - System parts: docs/architecture/README.md, backend.md, frontend.md, data-model.md.
 
 # Commands
-- Full check: npm run verify (lint, typecheck, unit tests, build). E2E separately: npm run test:e2e.
+- Full check: npm run verify (format check, lint, typecheck, unit tests, build). E2E separately: npm run test:e2e.
 - One app: add -w apps/api or -w apps/web. One test file: npm run test -w apps/api -- path/to/file.test.ts
 
 # Workflow

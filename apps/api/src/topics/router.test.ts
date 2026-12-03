@@ -42,7 +42,11 @@ const progress: ProgressRow[] = [
 const findSessionUser: AuthService['findSessionUser'] = (token) =>
   Promise.resolve(
     token === 'valid' || token === 'extended'
-      ? { user: { email: 'a@example.com', role: 'user' }, userId: 'user-1', extended: token === 'extended' }
+      ? {
+          user: { email: 'a@example.com', role: 'user' },
+          userId: 'user-1',
+          extended: token === 'extended',
+        }
       : undefined,
   );
 
@@ -52,16 +56,31 @@ function appWith(overrides: Partial<TopicsRepository> = {}) {
     listProgress: vi.fn(() => Promise.resolve(progress)),
     ...overrides,
   };
-  const service = createTopicsService({ repository, ttls: { knowledgeTtlDays: 14, reviewTtlDays: 30 }, now: () => now });
-  const optionalUser = createOptionalUser({ service: { findSessionUser }, isProduction: false });
-  return { app: createApp({ topicsRouter: createTopicsRouter({ service, optionalUser }) }), repository };
+  const service = createTopicsService({
+    repository,
+    ttls: { knowledgeTtlDays: 14, reviewTtlDays: 30 },
+    now: () => now,
+  });
+  const optionalUser = createOptionalUser({
+    service: { findSessionUser },
+    isProduction: false,
+  });
+  return {
+    app: createApp({
+      topicsRouter: createTopicsRouter({ service, optionalUser }),
+    }),
+    repository,
+  };
 }
 
 const guestTopics = [
   {
     slug: 'javascript',
     name: { uk: 'JavaScript', en: 'JavaScript' },
-    description: { uk: 'Мова та середовище виконання', en: 'Language and runtime' },
+    description: {
+      uk: 'Мова та середовище виконання',
+      en: 'Language and runtime',
+    },
     quizEnabled: true,
     questionCount: 8,
   },
@@ -92,7 +111,9 @@ describe('GET /api/topics', () => {
   it('adds Reviewed and Readiness for a User, with decayed answers counted as Reviewed only', async () => {
     const { app, repository } = appWith();
 
-    const response = await request(app).get('/api/topics').set('Cookie', 'auth=valid');
+    const response = await request(app)
+      .get('/api/topics')
+      .set('Cookie', 'auth=valid');
 
     expect(repository.listProgress).toHaveBeenCalledWith('user-1');
     expect(response.body.topics).toEqual([
@@ -105,7 +126,9 @@ describe('GET /api/topics', () => {
   it('treats an unknown or expired login cookie as a Guest', async () => {
     const { app, repository } = appWith();
 
-    const response = await request(app).get('/api/topics').set('Cookie', 'auth=stale');
+    const response = await request(app)
+      .get('/api/topics')
+      .set('Cookie', 'auth=stale');
 
     expect(response.body).toEqual({ topics: guestTopics });
     expect(repository.listProgress).not.toHaveBeenCalled();
@@ -114,9 +137,13 @@ describe('GET /api/topics', () => {
   it('renews the cookie when the login was extended', async () => {
     const { app } = appWith();
 
-    const response = await request(app).get('/api/topics').set('Cookie', 'auth=extended');
+    const response = await request(app)
+      .get('/api/topics')
+      .set('Cookie', 'auth=extended');
 
-    expect(String(response.headers['set-cookie'])).toMatch(/^auth=extended;.*HttpOnly/);
+    expect(String(response.headers['set-cookie'])).toMatch(
+      /^auth=extended;.*HttpOnly/,
+    );
   });
 
   it('gives an empty list when there are no Topics', async () => {
@@ -130,12 +157,18 @@ describe('GET /api/topics', () => {
 
   it('answers 500 internal_error without details when reading fails', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { app } = appWith({ listProgress: () => Promise.reject(new Error('connection lost')) });
+    const { app } = appWith({
+      listProgress: () => Promise.reject(new Error('connection lost')),
+    });
 
-    const response = await request(app).get('/api/topics').set('Cookie', 'auth=valid');
+    const response = await request(app)
+      .get('/api/topics')
+      .set('Cookie', 'auth=valid');
 
     expect(response.status).toBe(500);
-    expect(response.body).toEqual({ error: { code: 'internal_error', message: 'Internal server error' } });
+    expect(response.body).toEqual({
+      error: { code: 'internal_error', message: 'Internal server error' },
+    });
     expect(log).toHaveBeenCalled();
   });
 

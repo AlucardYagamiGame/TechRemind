@@ -1,18 +1,30 @@
 import type { Request, Response } from 'express';
-import rateLimit, { ipKeyGenerator, type RateLimitRequestHandler } from 'express-rate-limit';
-import { rateLimits, type LimitValue, type RateLimitValues } from '../config/rate-limits.ts';
+import rateLimit, {
+  ipKeyGenerator,
+  type RateLimitRequestHandler,
+} from 'express-rate-limit';
+import {
+  rateLimits,
+  type LimitValue,
+  type RateLimitValues,
+} from '../config/rate-limits.ts';
 import { normalizeEmail } from '../domain/email.ts';
 import { AppError } from '../http/errors.ts';
 
 export type LoginFailureKind = 'invalid_credentials' | 'email_not_verified';
 
-export function markLoginFailure(response: Response, kind: LoginFailureKind): void {
+export function markLoginFailure(
+  response: Response,
+  kind: LoginFailureKind,
+): void {
   response.locals['loginFailure'] = kind;
 }
 
 function loginFailureOf(response: Response): LoginFailureKind | undefined {
   const kind: unknown = response.locals['loginFailure'];
-  return kind === 'invalid_credentials' || kind === 'email_not_verified' ? kind : undefined;
+  return kind === 'invalid_credentials' || kind === 'email_not_verified'
+    ? kind
+    : undefined;
 }
 
 function markRefused(response: Response): void {
@@ -29,7 +41,12 @@ function emailNotSent(response: Response): boolean {
 
 function emailOf(request: Request): string {
   const body: unknown = request.body;
-  if (typeof body === 'object' && body !== null && 'email' in body && typeof body.email === 'string') {
+  if (
+    typeof body === 'object' &&
+    body !== null &&
+    'email' in body &&
+    typeof body.email === 'string'
+  ) {
     return normalizeEmail(body.email);
   }
   return '';
@@ -43,7 +60,8 @@ export function loginKey(ip: string | undefined, email: string): string {
   return `${ipKeyGenerator(ip ?? 'unknown')}|${normalizeEmail(email)}`;
 }
 
-const tooManyAttempts = () => new AppError('too_many_attempts', 'Too many attempts, try again later');
+const tooManyAttempts = () =>
+  new AppError('too_many_attempts', 'Too many attempts, try again later');
 
 interface LimiterSettings extends LimitValue {
   key: (request: Request) => string;
@@ -77,7 +95,8 @@ export interface Limiters {
 }
 
 export function createLimiters(values: RateLimitValues = rateLimits): Limiters {
-  const loginKeyOf = (request: Request) => loginKey(clientAddress(request), emailOf(request));
+  const loginKeyOf = (request: Request) =>
+    loginKey(clientAddress(request), emailOf(request));
 
   const loginFailed = createLimiter({
     ...values.loginFailed,
@@ -91,9 +110,18 @@ export function createLimiters(values: RateLimitValues = rateLimits): Limiters {
   });
 
   const emailKey = (request: Request) => emailOf(request);
-  const emailNotCounted = (response: Response) => wasRefused(response) || emailNotSent(response);
-  const emailPerEmailCooldown = createLimiter({ ...values.emailPerEmailCooldown, key: emailKey, notCounted: emailNotCounted });
-  const emailPerEmailHour = createLimiter({ ...values.emailPerEmailHour, key: emailKey, notCounted: emailNotCounted });
+  const emailNotCounted = (response: Response) =>
+    wasRefused(response) || emailNotSent(response);
+  const emailPerEmailCooldown = createLimiter({
+    ...values.emailPerEmailCooldown,
+    key: emailKey,
+    notCounted: emailNotCounted,
+  });
+  const emailPerEmailHour = createLimiter({
+    ...values.emailPerEmailHour,
+    key: emailKey,
+    notCounted: emailNotCounted,
+  });
   const emailPerIpHour = createLimiter({
     ...values.emailPerIpHour,
     key: (request) => ipKeyGenerator(clientAddress(request)),
@@ -109,7 +137,10 @@ export function createLimiters(values: RateLimitValues = rateLimits): Limiters {
     emailLimiters: [emailPerEmailCooldown, emailPerEmailHour, emailPerIpHour],
     async resetLoginCounters(ip, email) {
       const key = loginKey(ip, email);
-      await Promise.all([loginFailed.resetKey(key), loginNotVerified.resetKey(key)]);
+      await Promise.all([
+        loginFailed.resetKey(key),
+        loginNotVerified.resetKey(key),
+      ]);
     },
   };
 }

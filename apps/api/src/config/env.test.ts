@@ -35,15 +35,27 @@ describe('loadConfig', () => {
   });
 
   it('requires REVIEW_TTL_DAYS to be greater than KNOWLEDGE_TTL_DAYS', () => {
-    expect(() => loadConfig({ KNOWLEDGE_TTL_DAYS: '30', REVIEW_TTL_DAYS: '30' })).toThrow(/greater than/);
-    expect(() => loadConfig({ KNOWLEDGE_TTL_DAYS: '40' })).toThrow(/greater than/);
+    expect(() =>
+      loadConfig({ KNOWLEDGE_TTL_DAYS: '30', REVIEW_TTL_DAYS: '30' }),
+    ).toThrow(/greater than/);
+    expect(() => loadConfig({ KNOWLEDGE_TTL_DAYS: '40' })).toThrow(
+      /greater than/,
+    );
     expect(loadConfig({ KNOWLEDGE_TTL_DAYS: '29' }).knowledgeTtlDays).toBe(29);
   });
 
   it('requires DATABASE_URL only in production', () => {
-    expect(() => loadConfig({ NODE_ENV: 'production' })).toThrow(/DATABASE_URL/);
-    expect(() => loadConfig({ NODE_ENV: 'production', DATABASE_URL: '' })).toThrow(/DATABASE_URL/);
-    const production = loadConfig({ ...productionEmailEnv, NODE_ENV: 'production', DATABASE_URL: 'postgresql://x' });
+    expect(() => loadConfig({ NODE_ENV: 'production' })).toThrow(
+      /DATABASE_URL/,
+    );
+    expect(() =>
+      loadConfig({ NODE_ENV: 'production', DATABASE_URL: '' }),
+    ).toThrow(/DATABASE_URL/);
+    const production = loadConfig({
+      ...productionEmailEnv,
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://x',
+    });
     expect(production.isProduction).toBe(true);
     expect(loadConfig({ NODE_ENV: 'development' }).isProduction).toBe(false);
     expect(loadConfig({}).databaseUrl).toBeUndefined();
@@ -55,10 +67,21 @@ describe('loadConfig', () => {
     expect(loadConfig({ NODE_ENV: 'development' }).nodeEnv).toBe('development');
     expect(loadConfig({ NODE_ENV: 'test' }).nodeEnv).toBe('test');
     expect(loadConfig({ NODE_ENV: 'test' }).isProduction).toBe(false);
-    expect(loadConfig({ ...productionEmailEnv, NODE_ENV: 'production', DATABASE_URL: 'postgresql://x' }).nodeEnv).toBe(
-      'production',
-    );
-    for (const value of ['prod', 'Production', 'PRODUCTION', 'staging', ' production', 'production ']) {
+    expect(
+      loadConfig({
+        ...productionEmailEnv,
+        NODE_ENV: 'production',
+        DATABASE_URL: 'postgresql://x',
+      }).nodeEnv,
+    ).toBe('production');
+    for (const value of [
+      'prod',
+      'Production',
+      'PRODUCTION',
+      'staging',
+      ' production',
+      'production ',
+    ]) {
       expect(() => loadConfig({ NODE_ENV: value }), value).toThrow(/NODE_ENV/);
     }
   });
@@ -73,7 +96,11 @@ describe('loadConfig', () => {
   });
 
   describe('email settings', () => {
-    const production = { ...productionEmailEnv, NODE_ENV: 'production', DATABASE_URL: 'postgresql://x' };
+    const production = {
+      ...productionEmailEnv,
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://x',
+    };
 
     it('uses the development defaults', () => {
       const config = loadConfig({});
@@ -98,7 +125,12 @@ describe('loadConfig', () => {
       expect(config.appBaseUrl).toBe('http://localhost:4173');
       expect(config.emailDailyLimit).toBe(10);
 
-      const empty = loadConfig({ EMAIL_FROM_NAME: '', APP_BASE_URL: '', EMAIL_DAILY_LIMIT: '', BREVO_API_KEY: '' });
+      const empty = loadConfig({
+        EMAIL_FROM_NAME: '',
+        APP_BASE_URL: '',
+        EMAIL_DAILY_LIMIT: '',
+        BREVO_API_KEY: '',
+      });
       expect(empty.emailFromName).toBe('TechRemind');
       expect(empty.appBaseUrl).toBe('http://localhost:5173');
       expect(empty.emailDailyLimit).toBe(250);
@@ -114,9 +146,15 @@ describe('loadConfig', () => {
 
     it('requires the Brevo variables and APP_BASE_URL in production', () => {
       expect(loadConfig(production).isProduction).toBe(true);
-      expect(() => loadConfig({ ...production, BREVO_API_KEY: '' })).toThrow(/BREVO_API_KEY/);
-      expect(() => loadConfig({ ...production, EMAIL_FROM: undefined })).toThrow(/EMAIL_FROM/);
-      expect(() => loadConfig({ ...production, APP_BASE_URL: undefined })).toThrow(/APP_BASE_URL/);
+      expect(() => loadConfig({ ...production, BREVO_API_KEY: '' })).toThrow(
+        /BREVO_API_KEY/,
+      );
+      expect(() =>
+        loadConfig({ ...production, EMAIL_FROM: undefined }),
+      ).toThrow(/EMAIL_FROM/);
+      expect(() =>
+        loadConfig({ ...production, APP_BASE_URL: undefined }),
+      ).toThrow(/APP_BASE_URL/);
     });
 
     it('does not require them outside production', () => {
@@ -124,17 +162,37 @@ describe('loadConfig', () => {
     });
 
     it('requires a sender address when the Brevo key is set in development', () => {
-      expect(() => loadConfig({ BREVO_API_KEY: 'xkeysib-fake' })).toThrow(/EMAIL_FROM/);
+      expect(() => loadConfig({ BREVO_API_KEY: 'xkeysib-fake' })).toThrow(
+        /EMAIL_FROM/,
+      );
       expect(() => loadConfig({ EMAIL_FROM: 'not-an-email' })).toThrow();
     });
 
     it('requires APP_BASE_URL to be https in production and to have no trailing slash', () => {
-      expect(() => loadConfig({ ...production, APP_BASE_URL: 'http://techremind.example.com' })).toThrow(/https/);
-      expect(() => loadConfig({ ...production, APP_BASE_URL: 'https://techremind.example.com/' })).toThrow(/slash/);
-      expect(() => loadConfig({ ...production, APP_BASE_URL: 'techremind.example.com' })).toThrow(/APP_BASE_URL/);
-      expect(() => loadConfig({ APP_BASE_URL: 'http://localhost:5173/' })).toThrow(/slash/);
-      expect(() => loadConfig({ APP_BASE_URL: 'ftp://localhost' })).toThrow(/http/);
-      expect(loadConfig({ APP_BASE_URL: 'http://localhost:5173' }).appBaseUrl).toBe('http://localhost:5173');
+      expect(() =>
+        loadConfig({
+          ...production,
+          APP_BASE_URL: 'http://techremind.example.com',
+        }),
+      ).toThrow(/https/);
+      expect(() =>
+        loadConfig({
+          ...production,
+          APP_BASE_URL: 'https://techremind.example.com/',
+        }),
+      ).toThrow(/slash/);
+      expect(() =>
+        loadConfig({ ...production, APP_BASE_URL: 'techremind.example.com' }),
+      ).toThrow(/APP_BASE_URL/);
+      expect(() =>
+        loadConfig({ APP_BASE_URL: 'http://localhost:5173/' }),
+      ).toThrow(/slash/);
+      expect(() => loadConfig({ APP_BASE_URL: 'ftp://localhost' })).toThrow(
+        /http/,
+      );
+      expect(
+        loadConfig({ APP_BASE_URL: 'http://localhost:5173' }).appBaseUrl,
+      ).toBe('http://localhost:5173');
     });
   });
 });

@@ -20,12 +20,17 @@ export const users = pgTable(
     passwordHash: text('password_hash').notNull(),
     role: text('role').notNull().default('user'),
     emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (table) => [
     uniqueIndex('users_email_unique').on(table.email),
     check('users_role_check', sql`${table.role} in ('user', 'admin')`),
-    check('users_email_lowercase_check', sql`${table.email} = lower(${table.email})`),
+    check(
+      'users_email_lowercase_check',
+      sql`${table.email} = lower(${table.email})`,
+    ),
   ],
 );
 
@@ -37,7 +42,9 @@ export const authSessions = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (table) => [
     index('auth_sessions_user_id_idx').on(table.userId),
@@ -52,12 +59,17 @@ export const emailVerificationTokens = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     usedAt: timestamp('used_at', { withTimezone: true }),
   },
   (table) => [
-    index('email_verification_tokens_user_id_created_at_idx').on(table.userId, table.createdAt),
+    index('email_verification_tokens_user_id_created_at_idx').on(
+      table.userId,
+      table.createdAt,
+    ),
     index('email_verification_tokens_created_at_idx').on(table.createdAt),
   ],
 );
@@ -94,13 +106,21 @@ export const questions = pgTable(
     explanationEn: text('explanation_en'),
     sortOrder: integer('sort_order').notNull(),
     retiredAt: timestamp('retired_at', { withTimezone: true }),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (table) => [
     uniqueIndex('questions_slug_unique').on(table.slug),
     index('questions_topic_id_idx').on(table.topicId),
-    index('questions_visibility_topic_id_idx').on(table.visibility, table.topicId),
-    check('questions_visibility_check', sql`${table.visibility} in ('public', 'private')`),
+    index('questions_visibility_topic_id_idx').on(
+      table.visibility,
+      table.topicId,
+    ),
+    check(
+      'questions_visibility_check',
+      sql`${table.visibility} in ('public', 'private')`,
+    ),
     check(
       'questions_public_has_slug_and_topic_check',
       sql`${table.visibility} <> 'public' or (${table.slug} is not null and ${table.topicId} is not null)`,
@@ -138,12 +158,17 @@ export const questionProgress = pgTable(
       .notNull()
       .references(() => questions.id, { onDelete: 'cascade' }),
     status: text('status').notNull(),
-    statusUpdatedAt: timestamp('status_updated_at', { withTimezone: true }).notNull(),
+    statusUpdatedAt: timestamp('status_updated_at', {
+      withTimezone: true,
+    }).notNull(),
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.questionId] }),
     index('question_progress_question_id_idx').on(table.questionId),
-    check('question_progress_status_check', sql`${table.status} in ('known', 'unknown', 'for_review')`),
+    check(
+      'question_progress_status_check',
+      sql`${table.status} in ('known', 'unknown', 'for_review')`,
+    ),
   ],
 );
 
@@ -163,7 +188,13 @@ export const trainingSessions = pgTable(
     finishedAt: timestamp('finished_at', { withTimezone: true }).notNull(),
   },
   (table) => [
-    index('training_sessions_user_id_finished_at_idx').on(table.userId, table.finishedAt),
-    check('training_sessions_mode_check', sql`${table.mode} in ('self_check', 'quiz')`),
+    index('training_sessions_user_id_finished_at_idx').on(
+      table.userId,
+      table.finishedAt,
+    ),
+    check(
+      'training_sessions_mode_check',
+      sql`${table.mode} in ('self_check', 'quiz')`,
+    ),
   ],
 );

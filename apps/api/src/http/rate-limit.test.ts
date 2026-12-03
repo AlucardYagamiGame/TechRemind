@@ -8,7 +8,10 @@ import { createGeneralLimiter } from './rate-limit.ts';
 const MINUTE = 60 * 1000;
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-29T10:00:00.000Z') });
+  vi.useFakeTimers({
+    toFake: ['Date'],
+    now: new Date('2026-11-29T10:00:00.000Z'),
+  });
 });
 
 afterEach(() => {
@@ -26,7 +29,8 @@ function createApp(limit = generalRateLimit) {
   return app;
 }
 
-const ping = (app: express.Express, ip: string) => request(app).get('/ping').set('X-Forwarded-For', ip);
+const ping = (app: express.Express, ip: string) =>
+  request(app).get('/ping').set('X-Forwarded-For', ip);
 
 describe('general limiter', () => {
   it('allows 120 requests per minute per IP and refuses the 121st with 429 too_many_requests', async () => {
@@ -36,7 +40,9 @@ describe('general limiter', () => {
     }
     const refused = await ping(app, '203.0.113.1');
     expect(refused.status).toBe(429);
-    expect(refused.body).toEqual({ error: { code: 'too_many_requests', message: expect.any(String) } });
+    expect(refused.body).toEqual({
+      error: { code: 'too_many_requests', message: expect.any(String) },
+    });
   });
 
   it('counts per IP address: another IP is not affected', async () => {

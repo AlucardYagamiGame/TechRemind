@@ -4,7 +4,13 @@ import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { hashPassword } from '../auth/password.ts';
 import type { AppConfig } from '../config/env.ts';
 import type { Db } from './client.ts';
-import { questionProgress, questions, quizOptions, topics, users } from './schema.ts';
+import {
+  questionProgress,
+  questions,
+  quizOptions,
+  topics,
+  users,
+} from './schema.ts';
 import {
   emailsToMarkVerified,
   parseSeed,
@@ -19,19 +25,29 @@ import {
   type SeedFile,
 } from './seed-data.ts';
 
-const seedPath = fileURLToPath(new URL('../../../../data/seed.json', import.meta.url));
+const seedPath = fileURLToPath(
+  new URL('../../../../data/seed.json', import.meta.url),
+);
 
 export function readSeedFile(): SeedFile {
   return parseSeed(JSON.parse(readFileSync(seedPath, 'utf8')));
 }
 
-export async function runSeed(db: Db, config: AppConfig, now: Date = new Date()) {
+export async function runSeed(
+  db: Db,
+  config: AppConfig,
+  now: Date = new Date(),
+) {
   const seed = readSeedFile();
-  const { accounts, warnings } = resolveSeedAccounts(config.seedUser, config.seedAdmin);
+  const { accounts, warnings } = resolveSeedAccounts(
+    config.seedUser,
+    config.seedAdmin,
+  );
   for (const warning of warnings) console.warn(`Seed: ${warning}`);
 
   const newAccounts: { account: SeedAccount; passwordHash: string }[] = [];
-  const existingAccounts: { email: string; emailVerifiedAt: Date | null }[] = [];
+  const existingAccounts: { email: string; emailVerifiedAt: Date | null }[] =
+    [];
   for (const account of accounts) {
     const [existing] = await db
       .select({ email: users.email, emailVerifiedAt: users.emailVerifiedAt })
@@ -40,17 +56,31 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
     if (existing) {
       existingAccounts.push(existing);
     } else {
-      newAccounts.push({ account, passwordHash: await hashPassword(account.password) });
+      newAccounts.push({
+        account,
+        passwordHash: await hashPassword(account.password),
+      });
     }
   }
 
   await db.transaction(async (tx) => {
-    const existingTopics = await tx.select({ slug: topics.slug, retiredAt: topics.retiredAt }).from(topics);
-    const topicPlan = planRetirement(existingTopics, seed.topics.map((topic) => topic.slug));
+    const existingTopics = await tx
+      .select({ slug: topics.slug, retiredAt: topics.retiredAt })
+      .from(topics);
+    const topicPlan = planRetirement(
+      existingTopics,
+      seed.topics.map((topic) => topic.slug),
+    );
     const existingQuestions = await tx
       .select({ slug: questions.slug, retiredAt: questions.retiredAt })
       .from(questions)
-      .where(and(eq(questions.visibility, 'public'), isNull(questions.ownerId), isNotNull(questions.slug)));
+      .where(
+        and(
+          eq(questions.visibility, 'public'),
+          isNull(questions.ownerId),
+          isNotNull(questions.slug),
+        ),
+      );
     const questionPlan = planRetirement(
       existingQuestions as { slug: string; retiredAt: Date | null }[],
       seed.questions.map((question) => question.slug),
@@ -76,15 +106,27 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
             })
             .returning({ id: topics.id, slug: topics.slug });
     if (topicPlan.retire.length > 0) {
-      await tx.update(topics).set({ retiredAt: now }).where(inArray(topics.slug, topicPlan.retire));
+      await tx
+        .update(topics)
+        .set({ retiredAt: now })
+        .where(inArray(topics.slug, topicPlan.retire));
     }
     if (topicPlan.unretire.length > 0) {
-      await tx.update(topics).set({ retiredAt: null }).where(inArray(topics.slug, topicPlan.unretire));
+      await tx
+        .update(topics)
+        .set({ retiredAt: null })
+        .where(inArray(topics.slug, topicPlan.unretire));
     }
-    const topicIdBySlug = new Map(savedTopics.map((topic) => [topic.slug, topic.id]));
+    const topicIdBySlug = new Map(
+      savedTopics.map((topic) => [topic.slug, topic.id]),
+    );
 
     const questionRows = seed.questions.map((question, index) =>
-      toQuestionRow(question, topicIdBySlug.get(question.topicSlug) as string, index),
+      toQuestionRow(
+        question,
+        topicIdBySlug.get(question.topicSlug) as string,
+        index,
+      ),
     );
     const savedQuestions =
       questionRows.length === 0
@@ -107,19 +149,33 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
             })
             .returning({ id: questions.id, slug: questions.slug });
     if (questionPlan.retire.length > 0) {
-      await tx.update(questions).set({ retiredAt: now }).where(inArray(questions.slug, questionPlan.retire));
+      await tx
+        .update(questions)
+        .set({ retiredAt: now })
+        .where(inArray(questions.slug, questionPlan.retire));
     }
     if (questionPlan.unretire.length > 0) {
-      await tx.update(questions).set({ retiredAt: null }).where(inArray(questions.slug, questionPlan.unretire));
+      await tx
+        .update(questions)
+        .set({ retiredAt: null })
+        .where(inArray(questions.slug, questionPlan.unretire));
     }
-    const questionIdBySlug = new Map(savedQuestions.map((question) => [question.slug as string, question.id]));
+    const questionIdBySlug = new Map(
+      savedQuestions.map((question) => [question.slug as string, question.id]),
+    );
 
     if (savedQuestions.length > 0) {
-      await tx.delete(quizOptions).where(inArray(quizOptions.questionId, [...questionIdBySlug.values()]));
+      await tx
+        .delete(quizOptions)
+        .where(inArray(quizOptions.questionId, [...questionIdBySlug.values()]));
       const optionRows = seed.questions.flatMap((question) =>
-        toQuizOptionRows(question, questionIdBySlug.get(question.slug) as string),
+        toQuizOptionRows(
+          question,
+          questionIdBySlug.get(question.slug) as string,
+        ),
       );
-      if (optionRows.length > 0) await tx.insert(quizOptions).values(optionRows);
+      if (optionRows.length > 0)
+        await tx.insert(quizOptions).values(optionRows);
     }
 
     const toVerify = emailsToMarkVerified(accounts, existingAccounts);
@@ -127,7 +183,9 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
       await tx
         .update(users)
         .set({ emailVerifiedAt: now })
-        .where(and(inArray(users.email, toVerify), isNull(users.emailVerifiedAt)));
+        .where(
+          and(inArray(users.email, toVerify), isNull(users.emailVerifiedAt)),
+        );
     }
     for (const { account, passwordHash } of newAccounts) {
       const [created] = await tx
@@ -137,14 +195,20 @@ export async function runSeed(db: Db, config: AppConfig, now: Date = new Date())
         .returning({ id: users.id });
       if (!created || account.role !== 'user') continue;
 
-      const sampleUser = seed.sampleUsers.find((sample) => sample.role === 'user');
+      const sampleUser = seed.sampleUsers.find(
+        (sample) => sample.role === 'user',
+      );
       const progressRows = (sampleUser?.progress ?? []).map((item) => ({
         userId: created.id,
         questionId: questionIdBySlug.get(item.questionSlug) as string,
         status: item.status,
         statusUpdatedAt: statusDateFromDaysAgo(now, item.statusUpdatedDaysAgo),
       }));
-      if (progressRows.length > 0) await tx.insert(questionProgress).values(progressRows).onConflictDoNothing();
+      if (progressRows.length > 0)
+        await tx
+          .insert(questionProgress)
+          .values(progressRows)
+          .onConflictDoNothing();
     }
   });
 }

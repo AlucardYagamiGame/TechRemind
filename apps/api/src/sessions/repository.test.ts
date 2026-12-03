@@ -1,17 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { createRecordingDb, type RecordedQuery } from '../test-support/recording-db.ts';
+import {
+  createRecordingDb,
+  type RecordedQuery,
+} from '../test-support/recording-db.ts';
 import { createSessionsRepository } from './repository.ts';
 
 describe('findTopics', () => {
   it('reads the asked Topics and leaves out retired ones', async () => {
-    const { db, queries } = createRecordingDb([['topic-js', 'javascript', true]]);
+    const { db, queries } = createRecordingDb([
+      ['topic-js', 'javascript', true],
+    ]);
 
-    const found = await createSessionsRepository(db).findTopics(['javascript', 'react']);
+    const found = await createSessionsRepository(db).findTopics([
+      'javascript',
+      'react',
+    ]);
 
     const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(/"topics"\."slug" in \(\$1, \$2\) and "topics"\."retired_at" is null/);
+    expect(text).toMatch(
+      /"topics"\."slug" in \(\$1, \$2\) and "topics"\."retired_at" is null/,
+    );
     expect(params).toEqual(['javascript', 'react']);
-    expect(found).toEqual([{ id: 'topic-js', slug: 'javascript', quizEnabled: true }]);
+    expect(found).toEqual([
+      { id: 'topic-js', slug: 'javascript', quizEnabled: true },
+    ]);
   });
 });
 
@@ -22,36 +34,63 @@ describe('listQuestions', () => {
     await createSessionsRepository(db).listQuestions(['topic-js']);
 
     const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(/inner join "topics" on "questions"\."topic_id" = "topics"\."id"/);
-    expect(text).toMatch(/"questions"\."topic_id" in \(\$1\) and "questions"\."visibility" = \$2 and "questions"\."retired_at" is null/);
+    expect(text).toMatch(
+      /inner join "topics" on "questions"\."topic_id" = "topics"\."id"/,
+    );
+    expect(text).toMatch(
+      /"questions"\."topic_id" in \(\$1\) and "questions"\."visibility" = \$2 and "questions"\."retired_at" is null/,
+    );
     expect(params).toEqual(['topic-js', 'public']);
   });
 });
 
 describe('listProgress', () => {
   it('reads only the progress of this User for the asked Questions', async () => {
-    const { db, queries } = createRecordingDb([['question-1', 'known', '2026-12-01T10:00:00.000Z']]);
+    const { db, queries } = createRecordingDb([
+      ['question-1', 'known', '2026-12-01T10:00:00.000Z'],
+    ]);
 
-    const found = await createSessionsRepository(db).listProgress('user-1', ['question-1']);
+    const found = await createSessionsRepository(db).listProgress('user-1', [
+      'question-1',
+    ]);
 
     const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(/"question_progress"\."user_id" = \$1 and "question_progress"\."question_id" in \(\$2\)/);
+    expect(text).toMatch(
+      /"question_progress"\."user_id" = \$1 and "question_progress"\."question_id" in \(\$2\)/,
+    );
     expect(params).toEqual(['user-1', 'question-1']);
     expect(found).toEqual([
-      { questionId: 'question-1', status: 'known', statusUpdatedAt: new Date('2026-12-01T10:00:00.000Z') },
+      {
+        questionId: 'question-1',
+        status: 'known',
+        statusUpdatedAt: new Date('2026-12-01T10:00:00.000Z'),
+      },
     ]);
   });
 });
 
 describe('listQuizOptions', () => {
   it('reads the options of the asked Questions', async () => {
-    const { db, queries } = createRecordingDb([['question-1', 'так', 'yes', true]]);
+    const { db, queries } = createRecordingDb([
+      ['question-1', 'так', 'yes', true],
+    ]);
 
-    const found = await createSessionsRepository(db).listQuizOptions(['question-1']);
+    const found = await createSessionsRepository(db).listQuizOptions([
+      'question-1',
+    ]);
 
     const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(/from "quiz_options" where "quiz_options"\."question_id" in \(\$1\)/);
+    expect(text).toMatch(
+      /from "quiz_options" where "quiz_options"\."question_id" in \(\$1\)/,
+    );
     expect(params).toEqual(['question-1']);
-    expect(found).toEqual([{ questionId: 'question-1', textUk: 'так', textEn: 'yes', isCorrect: true }]);
+    expect(found).toEqual([
+      {
+        questionId: 'question-1',
+        textUk: 'так',
+        textEn: 'yes',
+        isCorrect: true,
+      },
+    ]);
   });
 });

@@ -1,6 +1,12 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cookieFrom, createTestEnv, setCookieLine, sha256, tokenOfCookie } from '../test-support/auth-env.ts';
+import {
+  cookieFrom,
+  createTestEnv,
+  setCookieLine,
+  sha256,
+  tokenOfCookie,
+} from '../test-support/auth-env.ts';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -23,9 +29,18 @@ async function loggedIn(options: Parameters<typeof createTestEnv>[0] = {}) {
   const env = createTestEnv(options);
   await env.addUser({ email, password, verified: true });
 
-  const headers: Record<string, string> = options.isProduction ? { Origin: 'https://app.test', Host: 'app.test' } : {};
-  const response = await env.post('/api/auth/login', { email, password }, { headers });
-  const cookie = cookieFrom(response, options.isProduction ? '__Host-auth' : 'auth') as string;
+  const headers: Record<string, string> = options.isProduction
+    ? { Origin: 'https://app.test', Host: 'app.test' }
+    : {};
+  const response = await env.post(
+    '/api/auth/login',
+    { email, password },
+    { headers },
+  );
+  const cookie = cookieFrom(
+    response,
+    options.isProduction ? '__Host-auth' : 'auth',
+  ) as string;
   return { env, cookie, response };
 }
 
@@ -46,7 +61,9 @@ describe('GET /api/auth/me', () => {
 
   it('finds the cookie among other cookies', async () => {
     const { env, cookie } = await loggedIn();
-    const response = await env.get('/api/auth/me', { cookie: `theme=dark; ${cookie}; other=1` });
+    const response = await env.get('/api/auth/me', {
+      cookie: `theme=dark; ${cookie}; other=1`,
+    });
     expect(response.body).toEqual({ user: { email, role: 'user' } });
   });
 
@@ -64,14 +81,18 @@ describe('GET /api/auth/me', () => {
 
   it('does not accept the development cookie name in production', async () => {
     const { env, cookie } = await loggedIn({ isProduction: true });
-    const response = await env.get('/api/auth/me', { cookie: `auth=${tokenOfCookie(cookie)}` });
+    const response = await env.get('/api/auth/me', {
+      cookie: `auth=${tokenOfCookie(cookie)}`,
+    });
     expect(response.body).toEqual({ user: null });
   });
 
   it('an expired session gives a Guest and its row is deleted', async () => {
     const { env, cookie } = await loggedIn();
     advance(30 * DAY - 1);
-    expect((await env.get('/api/auth/me', { cookie })).body.user).not.toBeNull();
+    expect(
+      (await env.get('/api/auth/me', { cookie })).body.user,
+    ).not.toBeNull();
 
     advance(30 * DAY + HOUR);
     const response = await env.get('/api/auth/me', { cookie });
@@ -86,7 +107,9 @@ describe('GET /api/auth/me', () => {
     const cookie = cookieFrom(login) as string;
 
     advance(30 * DAY);
-    expect((await env.get('/api/auth/me', { cookie })).body).toEqual({ user: null });
+    expect((await env.get('/api/auth/me', { cookie })).body).toEqual({
+      user: null,
+    });
     expect(env.sessions.size).toBe(0);
   });
 });
@@ -112,7 +135,9 @@ describe('the expiry is extended at most once per day', () => {
     advance(DAY);
     const first = await env.get('/api/auth/me', { cookie });
     expect(first.body.user).not.toBeNull();
-    expect(env.sessions.get(key)?.expiresAt.getTime()).toBe(Date.now() + 30 * DAY);
+    expect(env.sessions.get(key)?.expiresAt.getTime()).toBe(
+      Date.now() + 30 * DAY,
+    );
     const line = setCookieLine(first, 'auth') as string;
     expect(line).toBeDefined();
     expect(line).toMatch(/Max-Age=2592000/);
@@ -121,10 +146,14 @@ describe('the expiry is extended at most once per day', () => {
     advance(HOUR);
     const second = await env.get('/api/auth/me', { cookie });
     expect(second.headers['set-cookie']).toBeUndefined();
-    expect(env.sessions.get(key)?.expiresAt.getTime()).toBe(startTime.getTime() + DAY + 30 * DAY);
+    expect(env.sessions.get(key)?.expiresAt.getTime()).toBe(
+      startTime.getTime() + DAY + 30 * DAY,
+    );
 
     advance(DAY);
-    expect((await env.get('/api/auth/me', { cookie })).headers['set-cookie']).toBeDefined();
+    expect(
+      (await env.get('/api/auth/me', { cookie })).headers['set-cookie'],
+    ).toBeDefined();
   });
 });
 
@@ -147,7 +176,9 @@ describe('POST /api/auth/logout', () => {
   it('the cookie no longer logs in afterwards (a Guest again)', async () => {
     const { env, cookie } = await loggedIn();
     await env.post('/api/auth/logout', undefined, { cookie });
-    expect((await env.get('/api/auth/me', { cookie })).body).toEqual({ user: null });
+    expect((await env.get('/api/auth/me', { cookie })).body).toEqual({
+      user: null,
+    });
   });
 
   it('only deletes the session of this cookie (other devices stay logged in)', async () => {
@@ -158,20 +189,31 @@ describe('POST /api/auth/logout', () => {
     await env.post('/api/auth/logout', undefined, { cookie });
 
     expect(env.sessions.size).toBe(1);
-    expect((await env.get('/api/auth/me', { cookie: otherCookie })).body.user).not.toBeNull();
+    expect(
+      (await env.get('/api/auth/me', { cookie: otherCookie })).body.user,
+    ).not.toBeNull();
   });
 
   it('is fine without a cookie and with an unknown cookie (204, nothing changes)', async () => {
     const { env } = await loggedIn();
     expect((await env.post('/api/auth/logout')).status).toBe(204);
-    expect((await env.post('/api/auth/logout', undefined, { cookie: 'auth=unknown' })).status).toBe(204);
+    expect(
+      (
+        await env.post('/api/auth/logout', undefined, {
+          cookie: 'auth=unknown',
+        })
+      ).status,
+    ).toBe(204);
     expect(env.sessions.size).toBe(1);
   });
 
   it('clears the __Host-auth cookie with Secure in production', async () => {
     const { env, cookie } = await loggedIn({ isProduction: true });
     const headers = { Origin: 'https://app.test', Host: 'app.test' };
-    const response = await env.post('/api/auth/logout', undefined, { cookie, headers });
+    const response = await env.post('/api/auth/logout', undefined, {
+      cookie,
+      headers,
+    });
 
     expect(response.status).toBe(204);
     const line = setCookieLine(response, '__Host-auth') as string;
@@ -196,7 +238,11 @@ describe('the login cookie', () => {
   it('login sets __Host-auth in production: Secure, Path=/, no Domain', async () => {
     const env = createTestEnv({ isProduction: true });
     await env.addUser({ email, password, verified: true });
-    const response = await env.post('/api/auth/login', { email, password }, { headers: { Origin: 'https://app.test', Host: 'app.test' } });
+    const response = await env.post(
+      '/api/auth/login',
+      { email, password },
+      { headers: { Origin: 'https://app.test', Host: 'app.test' } },
+    );
 
     expect(response.status).toBe(200);
     const line = setCookieLine(response, '__Host-auth') as string;

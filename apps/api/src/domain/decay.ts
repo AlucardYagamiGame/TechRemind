@@ -7,9 +7,16 @@ export interface DecayTtls {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function effectiveStatus(status: SavedStatus, statusUpdatedAt: Date, now: Date, ttls: DecayTtls): SavedStatus {
+export function effectiveStatus(
+  status: SavedStatus,
+  statusUpdatedAt: Date,
+  now: Date,
+  ttls: DecayTtls,
+): SavedStatus {
   const age = now.getTime() - statusUpdatedAt.getTime();
-  if (status === 'unknown' || age >= ttls.reviewTtlDays * DAY_MS) return 'unknown';
-  if (status === 'known' && age >= ttls.knowledgeTtlDays * DAY_MS) return 'for_review';
+  if (status === 'unknown' || age >= ttls.reviewTtlDays * DAY_MS)
+    return 'unknown';
+  if (status === 'known' && age >= ttls.knowledgeTtlDays * DAY_MS)
+    return 'for_review';
   return status;
 }

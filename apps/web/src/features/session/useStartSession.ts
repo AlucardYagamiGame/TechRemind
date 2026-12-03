@@ -16,7 +16,11 @@ export function useStartSession() {
   const onPage = useOnPage();
 
   return async ({ mode, topics, count }: StartSessionInput) => {
-    const { questions } = await createSession({ mode, topicSlugs: topics.map((topic) => topic.slug), count });
+    const { questions } = await createSession({
+      mode,
+      topicSlugs: topics.map((topic) => topic.slug),
+      count,
+    });
     if (!onPage.current) return;
 
     start({ mode, topics, questions });

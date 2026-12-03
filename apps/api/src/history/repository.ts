@@ -22,7 +22,12 @@ export interface TopicRecord {
   nameEn: string;
 }
 
-const topicColumns = { id: topics.id, slug: topics.slug, nameUk: topics.nameUk, nameEn: topics.nameEn };
+const topicColumns = {
+  id: topics.id,
+  slug: topics.slug,
+  nameUk: topics.nameUk,
+  nameEn: topics.nameEn,
+};
 
 export interface HistoryRepository {
   findTopicsBySlugs(slugs: string[]): Promise<TopicRecord[]>;
@@ -37,11 +42,17 @@ export interface HistoryRepository {
 export function createHistoryRepository(db: Db): HistoryRepository {
   return {
     async findTopicsBySlugs(slugs) {
-      return db.select(topicColumns).from(topics).where(inArray(topics.slug, slugs));
+      return db
+        .select(topicColumns)
+        .from(topics)
+        .where(inArray(topics.slug, slugs));
     },
 
     async findTopicsByIds(ids) {
-      return db.select(topicColumns).from(topics).where(inArray(topics.id, ids));
+      return db
+        .select(topicColumns)
+        .from(topics)
+        .where(inArray(topics.id, ids));
     },
 
     async insert(record) {
@@ -60,17 +71,26 @@ export function createHistoryRepository(db: Db): HistoryRepository {
     async deleteOlderThan(userId, date) {
       await db
         .delete(trainingSessions)
-        .where(and(eq(trainingSessions.userId, userId), lt(trainingSessions.finishedAt, date)));
+        .where(
+          and(
+            eq(trainingSessions.userId, userId),
+            lt(trainingSessions.finishedAt, date),
+          ),
+        );
     },
 
     async deleteAll(userId) {
-      await db.delete(trainingSessions).where(eq(trainingSessions.userId, userId));
+      await db
+        .delete(trainingSessions)
+        .where(eq(trainingSessions.userId, userId));
     },
 
     async deleteOne(userId, id) {
       const rows = await db
         .delete(trainingSessions)
-        .where(and(eq(trainingSessions.userId, userId), eq(trainingSessions.id, id)))
+        .where(
+          and(eq(trainingSessions.userId, userId), eq(trainingSessions.id, id)),
+        )
         .returning({ id: trainingSessions.id });
       return rows.length > 0;
     },

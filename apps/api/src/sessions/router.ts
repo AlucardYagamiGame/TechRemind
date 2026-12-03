@@ -16,15 +16,26 @@ export interface SessionsRouterOptions {
   limit?: LimitValue;
 }
 
-export function createSessionsRouter({ service, optionalUser, limit }: SessionsRouterOptions): Router {
+export function createSessionsRouter({
+  service,
+  optionalUser,
+  limit,
+}: SessionsRouterOptions): Router {
   const router = Router();
 
-  const guards = [createSessionsLimiter(limit), validateBody(createSessionSchema), optionalUser];
+  const guards = [
+    createSessionsLimiter(limit),
+    validateBody(createSessionSchema),
+    optionalUser,
+  ];
 
   router.post('/', ...guards, async (request, response) => {
     const { userId } = response.locals as UserLocals;
     const body: SessionsResponse = {
-      questions: await service.createSession(request.body as CreateSessionInput, userId),
+      questions: await service.createSession(
+        request.body as CreateSessionInput,
+        userId,
+      ),
     };
     response.json(body);
   });

@@ -3,13 +3,22 @@ import type { Language } from '../lib/language.ts';
 import { en, type MessageKey } from './en.ts';
 import { uk } from './uk.ts';
 
-export const dictionaries: Record<Language, Record<MessageKey, string>> = { en, uk };
+export const dictionaries: Record<Language, Record<MessageKey, string>> = {
+  en,
+  uk,
+};
 
 export type MessageParams = Record<string, string | number>;
 
-export function translate(language: Language, key: MessageKey, params: MessageParams = {}): string {
-  return dictionaries[language][key].replace(/\{(\w+)\}/g, (placeholder, name: string) =>
-    name in params ? String(params[name]) : placeholder,
+export function translate(
+  language: Language,
+  key: MessageKey,
+  params: MessageParams = {},
+): string {
+  return dictionaries[language][key].replace(
+    /\{(\w+)\}/g,
+    (placeholder, name: string) =>
+      name in params ? String(params[name]) : placeholder,
   );
 }
 

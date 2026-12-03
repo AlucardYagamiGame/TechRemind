@@ -4,7 +4,13 @@ import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey, type ClientErrorCode } from '../../i18n/errors.ts';
 import { ResendButton } from './ResendButton.tsx';
 
-export function ResendNotice({ email, message }: { email: string; message: string }) {
+export function ResendNotice({
+  email,
+  message,
+}: {
+  email: string;
+  message: string;
+}) {
   const { t } = useI18n();
   const [result, setResult] = useState<'sent' | ClientErrorCode | null>(null);
 
@@ -15,7 +21,13 @@ export function ResendNotice({ email, message }: { email: string; message: strin
   return (
     <Alert
       tone={result === 'sent' ? 'info' : 'error'}
-      action={<ResendButton email={email} onSent={() => setResult('sent')} onFailed={setResult} />}
+      action={
+        <ResendButton
+          email={email}
+          onSent={() => setResult('sent')}
+          onFailed={setResult}
+        />
+      }
     >
       {text}
     </Alert>

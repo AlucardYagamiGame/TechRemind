@@ -27,7 +27,12 @@ export function errorKey(code: ClientErrorCode): MessageKey {
   return errorKeys[code] ?? 'errors.unknown';
 }
 
-export function fieldErrorKey(field: 'email' | 'password', code: string): MessageKey {
+export function fieldErrorKey(
+  field: 'email' | 'password',
+  code: string,
+): MessageKey {
   if (field === 'email') return 'auth.field.invalidEmail';
-  return code === 'too_long' ? 'auth.field.passwordTooLong' : 'auth.field.passwordTooShort';
+  return code === 'too_long'
+    ? 'auth.field.passwordTooLong'
+    : 'auth.field.passwordTooShort';
 }

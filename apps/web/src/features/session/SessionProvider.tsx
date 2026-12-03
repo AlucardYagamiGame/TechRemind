@@ -2,7 +2,13 @@ import { useMemo, useReducer, type ReactNode } from 'react';
 import { SessionContext, type SessionStore } from './SessionContext.ts';
 import { sessionReducer } from './sessionReducer.ts';
 
-export function SessionProvider({ viewer, children }: { viewer: string | null; children: ReactNode }) {
+export function SessionProvider({
+  viewer,
+  children,
+}: {
+  viewer: string | null;
+  children: ReactNode;
+}) {
   const [stored, dispatch] = useReducer(sessionReducer, null);
   const session = stored?.viewer === viewer ? stored : null;
 
@@ -17,5 +23,7 @@ export function SessionProvider({ viewer, children }: { viewer: string | null; c
     [session, viewer],
   );
 
-  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+  );
 }

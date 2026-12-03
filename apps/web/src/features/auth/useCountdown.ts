@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 
 export function useCountdown(defaultSeconds: number, initialSeconds = 0) {
-  const [endsAt, setEndsAt] = useState<number | null>(() => (initialSeconds ? Date.now() + initialSeconds * 1000 : null));
+  const [endsAt, setEndsAt] = useState<number | null>(() =>
+    initialSeconds ? Date.now() + initialSeconds * 1000 : null,
+  );
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
 
   useEffect(() => {

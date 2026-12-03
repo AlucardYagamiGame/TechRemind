@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { matchingPreset, presetOptions } from './presets.ts';
 
-const values = (available: number) => presetOptions(available).map((option) => option.value);
+const values = (available: number) =>
+  presetOptions(available).map((option) => option.value);
 const enabled = (available: number) =>
   presetOptions(available)
     .filter((option) => !option.disabled)

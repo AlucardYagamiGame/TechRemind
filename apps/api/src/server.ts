@@ -57,7 +57,10 @@ export function createApp(options: AppOptions = {}): Express {
   instance.set('trust proxy', 1);
 
   instance.use('/api', createGeneralLimiter(options.generalLimit));
-  instance.use('/api', createOriginCheck({ isProduction: options.isProduction ?? false }));
+  instance.use(
+    '/api',
+    createOriginCheck({ isProduction: options.isProduction ?? false }),
+  );
   instance.use('/api', express.json());
 
   instance.get('/api/version', (_request, response) => {
@@ -65,9 +68,12 @@ export function createApp(options: AppOptions = {}): Express {
   });
   if (options.authRouter) instance.use('/api/auth', options.authRouter);
   if (options.topicsRouter) instance.use('/api/topics', options.topicsRouter);
-  if (options.sessionsRouter) instance.use('/api/sessions', options.sessionsRouter);
-  if (options.progressRouter) instance.use('/api/progress', options.progressRouter);
-  if (options.historyRouter) instance.use('/api/training-sessions', options.historyRouter);
+  if (options.sessionsRouter)
+    instance.use('/api/sessions', options.sessionsRouter);
+  if (options.progressRouter)
+    instance.use('/api/progress', options.progressRouter);
+  if (options.historyRouter)
+    instance.use('/api/training-sessions', options.historyRouter);
   instance.use('/api', apiNotFound);
 
   if (options.webDist) serveFrontend(instance, options.webDist);
@@ -92,9 +98,11 @@ if (import.meta.main) {
   const config = loadConfig();
   const port = config.port;
 
-  const runningBuild = path.basename(path.dirname(fileURLToPath(import.meta.url))) === 'dist';
+  const runningBuild =
+    path.basename(path.dirname(fileURLToPath(import.meta.url))) === 'dist';
   const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
-  const serveBuiltFrontend = runningBuild && existsSync(path.join(webDist, 'index.html'));
+  const serveBuiltFrontend =
+    runningBuild && existsSync(path.join(webDist, 'index.html'));
   if (serveBuiltFrontend) console.log(`Serving the frontend from ${webDist}`);
 
   let authRouter: Router | undefined;
@@ -120,25 +128,48 @@ if (import.meta.main) {
       appBaseUrl: config.appBaseUrl,
       dailyLimit: config.emailDailyLimit,
     });
-    const authService = createAuthService({ repository: createAuthRepository(db), verification });
-    authRouter = createAuthRouter({ service: authService, limiters: createLimiters(), isProduction: config.isProduction });
-    const ttls = { knowledgeTtlDays: config.knowledgeTtlDays, reviewTtlDays: config.reviewTtlDays };
-    const optionalUser = createOptionalUser({ service: authService, isProduction: config.isProduction });
+    const authService = createAuthService({
+      repository: createAuthRepository(db),
+      verification,
+    });
+    authRouter = createAuthRouter({
+      service: authService,
+      limiters: createLimiters(),
+      isProduction: config.isProduction,
+    });
+    const ttls = {
+      knowledgeTtlDays: config.knowledgeTtlDays,
+      reviewTtlDays: config.reviewTtlDays,
+    };
+    const optionalUser = createOptionalUser({
+      service: authService,
+      isProduction: config.isProduction,
+    });
     topicsRouter = createTopicsRouter({
-      service: createTopicsService({ repository: createTopicsRepository(db), ttls }),
+      service: createTopicsService({
+        repository: createTopicsRepository(db),
+        ttls,
+      }),
       optionalUser,
     });
     sessionsRouter = createSessionsRouter({
-      service: createSessionsService({ repository: createSessionsRepository(db), ttls }),
+      service: createSessionsService({
+        repository: createSessionsRepository(db),
+        ttls,
+      }),
       optionalUser,
     });
     progressRouter = createProgressRouter({
-      service: createProgressService({ repository: createProgressRepository(db) }),
+      service: createProgressService({
+        repository: createProgressRepository(db),
+      }),
       optionalUser,
     });
 
     historyRouter = createHistoryRouter({
-      service: createHistoryService({ repository: createHistoryRepository(db) }),
+      service: createHistoryService({
+        repository: createHistoryRepository(db),
+      }),
       optionalUser,
     });
 
@@ -149,7 +180,9 @@ if (import.meta.main) {
       logError('Cleanup on start failed', error);
     }
   } else {
-    console.warn('DATABASE_URL is not set: migrations, seed, the auth, topics, sessions, progress and training history endpoints are skipped');
+    console.warn(
+      'DATABASE_URL is not set: migrations, seed, the auth, topics, sessions, progress and training history endpoints are skipped',
+    );
   }
 
   const server = createApp({

@@ -5,5 +5,7 @@ import { SessionProvider } from './features/session/SessionProvider.tsx';
 export function SessionRoot({ children }: { children: ReactNode }) {
   const { user } = useAuth();
 
-  return <SessionProvider viewer={user?.email ?? null}>{children}</SessionProvider>;
+  return (
+    <SessionProvider viewer={user?.email ?? null}>{children}</SessionProvider>
+  );
 }

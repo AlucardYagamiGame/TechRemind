@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App.tsx';
 
 const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
 
 const javascript = {
   slug: 'javascript',
@@ -25,7 +28,8 @@ const question = (id: string) => ({
   status: 'new',
 });
 
-const queue = () => json(200, { questions: [question('one'), question('two')] });
+const queue = () =>
+  json(200, { questions: [question('one'), question('two')] });
 
 interface Backend {
   user?: { email: string; role: string };
@@ -36,11 +40,16 @@ function stubBackend(
   session: () => Promise<Response> | Response = queue,
   { user, save = () => json(200, {}) }: Backend = {},
 ) {
-  const topic = user ? { ...javascript, reviewedCount: 0, readinessPercent: 0 } : javascript;
-  const fetchMock = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>((path) => {
+  const topic = user
+    ? { ...javascript, reviewedCount: 0, readinessPercent: 0 }
+    : javascript;
+  const fetchMock = vi.fn<
+    (path: string, init?: RequestInit) => Promise<Response>
+  >((path) => {
     if (path === '/api/sessions') return Promise.resolve(session());
     if (path.startsWith('/api/progress/')) return Promise.resolve(save());
-    if (path === '/api/topics') return Promise.resolve(json(200, { topics: [topic] }));
+    if (path === '/api/topics')
+      return Promise.resolve(json(200, { topics: [topic] }));
     return Promise.resolve(json(200, { user: user ?? null }));
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -52,9 +61,11 @@ const member = { email: 'a@b.co', role: 'user' };
 const savedRequests = (fetchMock: ReturnType<typeof stubBackend>) =>
   fetchMock.mock.calls.filter(([path]) => path.startsWith('/api/progress/'));
 
-const questionHeading = (id: string) => screen.findByRole('heading', { level: 1, name: `Prompt ${id} about this` });
+const questionHeading = (id: string) =>
+  screen.findByRole('heading', { level: 1, name: `Prompt ${id} about this` });
 
-const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const click = (name: string) =>
+  fireEvent.click(screen.getByRole('button', { name }));
 
 async function openSession(asUser = false) {
   renderApp();
@@ -71,14 +82,22 @@ const renderApp = (path = '/') =>
     </MemoryRouter>,
   );
 
-const selectJavaScript = async () => fireEvent.click(await screen.findByRole('checkbox', { name: 'JavaScript Core' }));
+const selectJavaScript = async () =>
+  fireEvent.click(
+    await screen.findByRole('checkbox', { name: 'JavaScript Core' }),
+  );
 
-const setup = () => within(screen.getByRole('complementary', { name: 'Start a session' }));
+const setup = () =>
+  within(screen.getByRole('complementary', { name: 'Start a session' }));
 
-const startSession = () => fireEvent.click(setup().getByRole('button', { name: 'Start session' }));
+const startSession = () =>
+  fireEvent.click(setup().getByRole('button', { name: 'Start session' }));
 
 beforeEach(() => {
-  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined });
+  vi.stubGlobal('localStorage', {
+    getItem: () => null,
+    setItem: () => undefined,
+  });
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en']);
 });
 
@@ -92,10 +111,14 @@ describe('starting a Session', () => {
 
     expect(await screen.findByText('Question 1 of 2')).toBeInTheDocument();
     expect(screen.getByText('Self-Check')).toBeInTheDocument();
-    const progress = screen.getByRole('progressbar', { name: 'Session progress' });
+    const progress = screen.getByRole('progressbar', {
+      name: 'Session progress',
+    });
     expect(progress).toHaveAttribute('aria-valuenow', '1');
     expect(progress).toHaveAttribute('aria-valuemax', '2');
-    const call = fetchMock.mock.calls.find(([path]) => path === '/api/sessions');
+    const call = fetchMock.mock.calls.find(
+      ([path]) => path === '/api/sessions',
+    );
     expect(JSON.parse(call?.[1]?.body as string)).toEqual({
       mode: 'self_check',
       topicSlugs: ['javascript'],
@@ -107,9 +130,18 @@ describe('starting a Session', () => {
     stubBackend();
     renderApp();
     await selectJavaScript();
-    fireEvent.click(within(screen.getByRole('group', { name: 'Mode' })).getByRole('button', { name: 'Quiz' }));
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Mode' })).getByRole('button', {
+        name: 'Quiz',
+      }),
+    );
 
-    fireEvent.click(within(screen.getByRole('region', { name: 'Session' })).getByRole('button', { name: /^Start/ }));
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Session' })).getByRole(
+        'button',
+        { name: /^Start/ },
+      ),
+    );
 
     expect(await screen.findByText('Question 1 of 2')).toBeInTheDocument();
     expect(screen.getByText('Quiz')).toBeInTheDocument();
@@ -126,14 +158,20 @@ describe('starting a Session', () => {
   });
 
   it('stays on the Dashboard and shows why the Session did not start', async () => {
-    stubBackend(() => json(429, { error: { code: 'too_many_requests', message: 'x' } }));
+    stubBackend(() =>
+      json(429, { error: { code: 'too_many_requests', message: 'x' } }),
+    );
     renderApp();
     await selectJavaScript();
 
     startSession();
 
-    expect(await setup().findByText('Too many requests, please wait a moment.')).toBeInTheDocument();
-    expect(setup().getByRole('button', { name: 'Start session' })).toBeEnabled();
+    expect(
+      await setup().findByText('Too many requests, please wait a moment.'),
+    ).toBeInTheDocument();
+    expect(
+      setup().getByRole('button', { name: 'Start session' }),
+    ).toBeEnabled();
   });
 
   it('does not pull the User back after they left the Dashboard', async () => {
@@ -143,7 +181,9 @@ describe('starting a Session', () => {
     await selectJavaScript();
     startSession();
 
-    fireEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Log in' }));
+    fireEvent.click(
+      within(screen.getByRole('banner')).getByRole('link', { name: 'Log in' }),
+    );
     await act(async () => answer(queue()));
 
     expect(screen.queryByText('Question 1 of 2')).not.toBeInTheDocument();
@@ -160,8 +200,12 @@ describe('Session page', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Session Result' })).toBeInTheDocument();
-    expect(screen.queryByRole('progressbar', { name: 'Session progress' })).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Session Result' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('progressbar', { name: 'Session progress' }),
+    ).not.toBeInTheDocument();
   });
 
   it('opens the Dashboard when there is no Session', async () => {
@@ -169,7 +213,12 @@ describe('Session page', () => {
 
     renderApp('/session');
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Interview Preparation' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Interview Preparation',
+      }),
+    ).toBeInTheDocument();
   });
 });
 
@@ -183,7 +232,9 @@ describe('Self-Check', () => {
     expect(within(heading).getByText('this').tagName).toBe('CODE');
     expect(screen.getByText('JavaScript Core')).toBeInTheDocument();
     expect(screen.queryByText('Answer one')).not.toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Rate your answer' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: 'Rate your answer' }),
+    ).toBeInTheDocument();
   });
 
   it('reveals the reference answer and keeps the ratings', async () => {
@@ -195,9 +246,17 @@ describe('Self-Check', () => {
     const answer = screen.getByRole('region', { name: 'Reference answer' });
     expect(answer).toHaveTextContent('Answer one');
     expect(answer).toHaveFocus();
-    const ratings = within(screen.getByRole('group', { name: 'Rate your answer' })).getAllByRole('button');
-    expect(ratings.map((button) => button.textContent)).toEqual(['Known', 'For Review', 'Unknown']);
-    expect(screen.queryByRole('button', { name: 'Show answer' })).not.toBeInTheDocument();
+    const ratings = within(
+      screen.getByRole('group', { name: 'Rate your answer' }),
+    ).getAllByRole('button');
+    expect(ratings.map((button) => button.textContent)).toEqual([
+      'Known',
+      'For Review',
+      'Unknown',
+    ]);
+    expect(
+      screen.queryByRole('button', { name: 'Show answer' }),
+    ).not.toBeInTheDocument();
   });
 
   it('can be rated without showing the answer', async () => {
@@ -218,7 +277,9 @@ describe('Self-Check', () => {
     click('UK');
 
     expect(screen.getByText('Питання 2 з 2')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Питання two' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Питання two' }),
+    ).toBeInTheDocument();
   });
 
   it('moves a Guest on at once and saves nothing', async () => {
@@ -258,7 +319,10 @@ describe('Self-Check', () => {
 
     expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Known' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'For Review' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'For Review' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     const [path, init] = savedRequests(fetchMock)[0] ?? [];
     expect(path).toBe('/api/progress/one');
     expect(JSON.parse(init?.body as string)).toEqual({ status: 'for_review' });
@@ -269,13 +333,19 @@ describe('Self-Check', () => {
   });
 
   it('stays and explains when saving fails, then moves on', async () => {
-    stubBackend(queue, { user: member, save: () => json(500, { error: { code: 'internal_error', message: 'x' } }) });
+    stubBackend(queue, {
+      user: member,
+      save: () =>
+        json(500, { error: { code: 'internal_error', message: 'x' } }),
+    });
     await openSession(true);
     click('Show answer');
 
     click('Known');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('We couldn’t save your answer.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We couldn’t save your answer.',
+    );
     expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Unknown' })).toBeDisabled();
 
@@ -287,7 +357,10 @@ describe('Self-Check', () => {
 
   it('ignores a save that ends after its Session was finished', async () => {
     let finishSaving: (response: Response) => void = () => undefined;
-    stubBackend(queue, { user: member, save: () => new Promise<Response>((resolve) => (finishSaving = resolve)) });
+    stubBackend(queue, {
+      user: member,
+      save: () => new Promise<Response>((resolve) => (finishSaving = resolve)),
+    });
     await openSession(true);
     click('Show answer');
     click('Known');
@@ -309,6 +382,8 @@ describe('Self-Check', () => {
     click('Skip question');
     click('Skip question');
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Session Result' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Session Result' }),
+    ).toBeInTheDocument();
   });
 });

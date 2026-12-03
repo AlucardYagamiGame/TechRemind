@@ -1,10 +1,16 @@
 import { verificationLinkTtlHours } from '../config/rate-limits.ts';
-import { isVerificationLinkValid, verificationLinkExpiresAt } from '../domain/verification-link.ts';
+import {
+  isVerificationLinkValid,
+  verificationLinkExpiresAt,
+} from '../domain/verification-link.ts';
 import { verificationEmail, type Language } from '../email/templates.ts';
 import type { EmailSender } from '../email/send-email.ts';
 import { AppError } from '../http/errors.ts';
 import { generateToken, hashToken } from './token.ts';
-import type { UpdateExecutor, VerificationRepository } from './verification-repository.ts';
+import type {
+  UpdateExecutor,
+  VerificationRepository,
+} from './verification-repository.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 export const dailyWindowMs = 24 * HOUR_MS;
@@ -39,21 +45,32 @@ export function createVerificationService(options: VerificationServiceOptions) {
   const now = options.now ?? (() => new Date());
   const newToken = options.newToken ?? generateToken;
 
-  const invalidLink = () => new AppError('invalid_or_expired_link', 'The link is invalid or has expired');
+  const invalidLink = () =>
+    new AppError(
+      'invalid_or_expired_link',
+      'The link is invalid or has expired',
+    );
 
   async function assertDailyLimitNotReached(): Promise<void> {
     const since = new Date(now().getTime() - dailyWindowMs);
     const sent = await repository.countCreatedSince(since);
     if (sent >= dailyLimit) {
-      throw new AppError('email_daily_limit_reached', 'Emails cannot be sent right now, try again later');
+      throw new AppError(
+        'email_daily_limit_reached',
+        'Emails cannot be sent right now, try again later',
+      );
     }
   }
 
   async function cleanupOldTokens(): Promise<void> {
-    await repository.deleteCreatedBefore(new Date(now().getTime() - tokenRetentionMs));
+    await repository.deleteCreatedBefore(
+      new Date(now().getTime() - tokenRetentionMs),
+    );
   }
 
-  async function sendVerificationEmail(input: SendVerificationEmailInput): Promise<void> {
+  async function sendVerificationEmail(
+    input: SendVerificationEmailInput,
+  ): Promise<void> {
     try {
       await cleanupOldTokens();
     } catch {
@@ -72,29 +89,46 @@ export function createVerificationService(options: VerificationServiceOptions) {
 
     try {
       const link = `${appBaseUrl}/verify-email?token=${token}`;
-      await sendEmail({ to: input.email, ...verificationEmail(input.language, link) });
+      await sendEmail({
+        to: input.email,
+        ...verificationEmail(input.language, link),
+      });
     } catch (error) {
       try {
         await repository.deleteToken(tokenId);
       } catch {
-        console.error('Deleting the verification token after a failed send failed');
+        console.error(
+          'Deleting the verification token after a failed send failed',
+        );
       }
-      if (error instanceof AppError && error.code === 'email_send_failed') throw error;
+      if (error instanceof AppError && error.code === 'email_send_failed')
+        throw error;
       console.error('Email sending failed: unexpected error');
       throw new AppError('email_send_failed', 'Could not send the email');
     }
   }
 
-  async function findValidToken(token: string): Promise<ValidVerificationToken> {
+  async function findValidToken(
+    token: string,
+  ): Promise<ValidVerificationToken> {
     const record = await repository.findToken(hashToken(token));
     if (!record || !isVerificationLinkValid(record, now())) throw invalidLink();
     return { tokenId: record.id, userId: record.userId };
   }
 
-  async function claimToken(tokenId: string, executor?: UpdateExecutor): Promise<void> {
+  async function claimToken(
+    tokenId: string,
+    executor?: UpdateExecutor,
+  ): Promise<void> {
     const claimed = await repository.claimToken(tokenId, now(), executor);
     if (!claimed) throw invalidLink();
   }
 
-  return { assertDailyLimitNotReached, cleanupOldTokens, sendVerificationEmail, findValidToken, claimToken };
+  return {
+    assertDailyLimitNotReached,
+    cleanupOldTokens,
+    sendVerificationEmail,
+    findValidToken,
+    claimToken,
+  };
 }

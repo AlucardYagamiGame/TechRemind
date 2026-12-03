@@ -20,7 +20,9 @@ describe('dictionaries', () => {
 
 describe('translate', () => {
   it('fills placeholders and keeps the ones without a value', () => {
-    expect(translate('en', 'auth.resend.countdown', { time: '42 s' })).toBe('Resend email in 42 s');
+    expect(translate('en', 'auth.resend.countdown', { time: '42 s' })).toBe(
+      'Resend email in 42 s',
+    );
     expect(translate('uk', 'auth.checkEmail.text')).toContain('{email}');
   });
 });
@@ -31,7 +33,11 @@ describe('error texts', () => {
     expect(errorKey('quiz_not_enabled')).toBe('errors.quiz_not_enabled');
     expect(errorKey('internal_error')).toBe('errors.unknown');
     expect(fieldErrorKey('email', 'required')).toBe('auth.field.invalidEmail');
-    expect(fieldErrorKey('password', 'too_long')).toBe('auth.field.passwordTooLong');
-    expect(fieldErrorKey('password', 'required')).toBe('auth.field.passwordTooShort');
+    expect(fieldErrorKey('password', 'too_long')).toBe(
+      'auth.field.passwordTooLong',
+    );
+    expect(fieldErrorKey('password', 'required')).toBe(
+      'auth.field.passwordTooShort',
+    );
   });
 });

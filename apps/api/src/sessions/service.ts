@@ -23,7 +23,10 @@ export interface SessionQuestion {
 }
 
 export interface SessionsService {
-  createSession(input: CreateSessionInput, userId?: string): Promise<SessionQuestion[]>;
+  createSession(
+    input: CreateSessionInput,
+    userId?: string,
+  ): Promise<SessionQuestion[]>;
 }
 
 export interface SessionsServiceOptions {
@@ -38,7 +41,9 @@ const toOption = (row: QuizOptionRow): SessionOption => ({
   isCorrect: row.isCorrect,
 });
 
-export function createSessionsService(options: SessionsServiceOptions): SessionsService {
+export function createSessionsService(
+  options: SessionsServiceOptions,
+): SessionsService {
   const { repository, ttls } = options;
   const now = options.now ?? (() => new Date());
   const random = options.random ?? Math.random;
@@ -46,27 +51,51 @@ export function createSessionsService(options: SessionsServiceOptions): Sessions
   return {
     async createSession({ mode, topicSlugs, count }, userId) {
       const topics = await repository.findTopics(topicSlugs);
-      if (topics.length < topicSlugs.length) throw new AppError('not_found', 'Topic not found');
+      if (topics.length < topicSlugs.length)
+        throw new AppError('not_found', 'Topic not found');
       if (mode === 'quiz' && topics.some((topic) => !topic.quizEnabled)) {
-        throw new AppError('quiz_not_enabled', 'Quiz is not enabled for one of the Topics');
+        throw new AppError(
+          'quiz_not_enabled',
+          'Quiz is not enabled for one of the Topics',
+        );
       }
 
-      const questions = await repository.listQuestions(topics.map((topic) => topic.id));
-      if (count > questions.length) throw new AppError('validation_error', 'Invalid request', { count: 'too_big' });
+      const questions = await repository.listQuestions(
+        topics.map((topic) => topic.id),
+      );
+      if (count > questions.length)
+        throw new AppError('validation_error', 'Invalid request', {
+          count: 'too_big',
+        });
 
-      const progress = userId ? await repository.listProgress(userId, questions.map((question) => question.id)) : [];
-      const progressById = new Map(progress.map((item) => [item.questionId, item]));
+      const progress = userId
+        ? await repository.listProgress(
+            userId,
+            questions.map((question) => question.id),
+          )
+        : [];
+      const progressById = new Map(
+        progress.map((item) => [item.questionId, item]),
+      );
       const current = now();
       const candidates = questions.map((question) => {
         const saved = progressById.get(question.id);
         const status: QuestionStatus = saved
           ? effectiveStatus(saved.status, saved.statusUpdatedAt, current, ttls)
           : 'new';
-        return { id: question.id, status, statusUpdatedAt: saved?.statusUpdatedAt ?? null, question };
+        return {
+          id: question.id,
+          status,
+          statusUpdatedAt: saved?.statusUpdatedAt ?? null,
+          question,
+        };
       });
 
       const queue = buildQueue(candidates, count, random);
-      const quizOptions = mode === 'quiz' ? await repository.listQuizOptions(queue.map((item) => item.id)) : [];
+      const quizOptions =
+        mode === 'quiz'
+          ? await repository.listQuizOptions(queue.map((item) => item.id))
+          : [];
 
       return queue.map(({ question, status }) => {
         const { explanationUk, explanationEn } = question;
@@ -77,12 +106,17 @@ export function createSessionsService(options: SessionsServiceOptions): Sessions
           mode,
           prompt: { uk: question.promptUk, en: question.promptEn },
           answer: { uk: question.answerUk, en: question.answerEn },
-          explanation: explanationUk && explanationEn ? { uk: explanationUk, en: explanationEn } : null,
+          explanation:
+            explanationUk && explanationEn
+              ? { uk: explanationUk, en: explanationEn }
+              : null,
           status,
         };
         if (mode !== 'quiz') return item;
 
-        const own = quizOptions.filter((option) => option.questionId === question.id);
+        const own = quizOptions.filter(
+          (option) => option.questionId === question.id,
+        );
         return { ...item, options: shuffle(own, random).map(toOption) };
       });
     },

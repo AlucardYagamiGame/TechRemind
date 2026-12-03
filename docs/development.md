@@ -31,7 +31,7 @@ Practical instructions for running, testing and debugging the project.
 
 ## Requirements
 
-- Node.js **22.18 or newer** (an LTS version is recommended) and npm.
+- Node.js **22.22.1 or newer** (an LTS version is recommended) and npm.
 - Git.
 
 Check your versions:
@@ -105,11 +105,13 @@ Run from the repository root.
 | `npm run build` | Type check and build both apps (`apps/*/dist`) |
 | `npm start` | Run the production build: API + built frontend on one port |
 | `npm run lint` | Run ESLint in both apps |
+| `npm run format` | Fix with ESLint and format with Prettier (a git hook does it for staged files) |
+| `npm run format:check` | Check the formatting without changing files |
 | `npm run typecheck` | Run TypeScript checks in both apps and `e2e/` |
 | `npm run test` | Run Vitest unit tests in both apps |
 | `npm run test:e2e` | Run Playwright end-to-end tests |
 | `npm run test:e2e:install` | Download the Chromium browser for Playwright (once) |
-| `npm run verify` | lint + typecheck + test + build |
+| `npm run verify` | format check + lint + typecheck + test + build |
 
 Per app: add `-w apps/web` or `-w apps/api`, for example `npm run test -w apps/api`.
 
@@ -148,7 +150,7 @@ npm run test:e2e
 
 ### `npm install` fails
 
-- Check `node --version`. Node.js older than 22.18 is not supported; install the current LTS.
+- Check `node --version`. Node.js older than 22.22.1 is not supported; install the current LTS.
 - Run the command from the repository root (the folder with the root `package.json`).
 - Delete installed files and try again:
   ```bash

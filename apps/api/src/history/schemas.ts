@@ -11,10 +11,18 @@ export const saveHistorySchema = z
     forReviewCount: count,
     skippedCount: count,
   })
-  .refine((input) => input.knownCount + input.unknownCount + input.forReviewCount + input.skippedCount > 0, {
-    path: ['skippedCount'],
-    message: 'A Session has at least one Question',
-  });
+  .refine(
+    (input) =>
+      input.knownCount +
+        input.unknownCount +
+        input.forReviewCount +
+        input.skippedCount >
+      0,
+    {
+      path: ['skippedCount'],
+      message: 'A Session has at least one Question',
+    },
+  );
 
 export type SaveHistoryInput = z.output<typeof saveHistorySchema>;
 

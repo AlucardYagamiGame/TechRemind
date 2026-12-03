@@ -10,7 +10,11 @@ export function ScoreRing({ percent }: { percent: number | null }) {
       <svg
         viewBox="0 0 160 160"
         role="img"
-        aria-label={percent === null ? t('session.result.noAnswers') : t('session.result.ring', { percent })}
+        aria-label={
+          percent === null
+            ? t('session.result.noAnswers')
+            : t('session.result.ring', { percent })
+        }
         fill="none"
         strokeWidth="10"
         className="size-40 -rotate-90"
@@ -27,7 +31,13 @@ export function ScoreRing({ percent }: { percent: number | null }) {
           />
         )}
       </svg>
-      <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-[40px] font-bold">
+      <span
+        aria-hidden="true"
+        className="
+          absolute inset-0 flex items-center justify-center text-[40px]
+          font-bold
+        "
+      >
         {percent === null ? '—' : `${percent}%`}
       </span>
     </div>

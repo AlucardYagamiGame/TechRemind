@@ -14,7 +14,10 @@ function Probe() {
     <>
       <p>{auth.user?.email ?? 'guest'}</p>
       {failed && <p>logout failed</p>}
-      <button type="button" onClick={() => void auth.logout().catch(() => setFailed(true))}>
+      <button
+        type="button"
+        onClick={() => void auth.logout().catch(() => setFailed(true))}
+      >
         leave
       </button>
     </>
@@ -27,7 +30,9 @@ async function renderLoggedIn(logoutAnswer: () => Promise<Response>) {
     vi.fn((path: string) =>
       path === '/api/auth/logout'
         ? logoutAnswer()
-        : Promise.resolve(new Response(JSON.stringify({ user }), { status: 200 })),
+        : Promise.resolve(
+            new Response(JSON.stringify({ user }), { status: 200 }),
+          ),
     ),
   );
 
@@ -41,7 +46,9 @@ async function renderLoggedIn(logoutAnswer: () => Promise<Response>) {
 
 describe('AuthProvider', () => {
   it('forgets the User after the server confirms the logout', async () => {
-    await renderLoggedIn(() => Promise.resolve(new Response(null, { status: 204 })));
+    await renderLoggedIn(() =>
+      Promise.resolve(new Response(null, { status: 204 })),
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'leave' }));
 
@@ -49,7 +56,9 @@ describe('AuthProvider', () => {
   });
 
   it('keeps the User when the server cannot be reached', async () => {
-    await renderLoggedIn(() => Promise.reject(new TypeError('Failed to fetch')));
+    await renderLoggedIn(() =>
+      Promise.reject(new TypeError('Failed to fetch')),
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'leave' }));
 

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createRecordingDb, type RecordedQuery } from '../test-support/recording-db.ts';
+import {
+  createRecordingDb,
+  type RecordedQuery,
+} from '../test-support/recording-db.ts';
 import { createTopicsRepository } from './repository.ts';
 
 describe('listTopics', () => {
@@ -21,11 +24,24 @@ describe('listTopics', () => {
     await createTopicsRepository(db).listTopics();
 
     const { text } = queries[0] as RecordedQuery;
-    expect(text).toMatch(/where "topics"\."retired_at" is null group by "topics"\."id" order by "topics"\."sort_order" asc/);
+    expect(text).toMatch(
+      /where "topics"\."retired_at" is null group by "topics"\."id" order by "topics"\."sort_order" asc/,
+    );
   });
 
   it('maps a row and gives the count as a number', async () => {
-    const { db } = createRecordingDb([['topic-js', 'javascript', 'JavaScript', 'JavaScript', 'опис', 'about', true, '12']]);
+    const { db } = createRecordingDb([
+      [
+        'topic-js',
+        'javascript',
+        'JavaScript',
+        'JavaScript',
+        'опис',
+        'about',
+        true,
+        '12',
+      ],
+    ]);
 
     expect(await createTopicsRepository(db).listTopics()).toEqual([
       {
@@ -48,17 +64,27 @@ describe('listProgress', () => {
     await createTopicsRepository(db).listProgress('user-1');
 
     const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(/from "question_progress" inner join "questions" on "questions"\."id" = "question_progress"\."question_id"/);
+    expect(text).toMatch(
+      /from "question_progress" inner join "questions" on "questions"\."id" = "question_progress"\."question_id"/,
+    );
     expect(text).toMatch(/"question_progress"\."user_id" = \$1/);
-    expect(text).toMatch(/"questions"\."visibility" = \$2 and "questions"\."retired_at" is null/);
+    expect(text).toMatch(
+      /"questions"\."visibility" = \$2 and "questions"\."retired_at" is null/,
+    );
     expect(params).toEqual(['user-1', 'public']);
   });
 
   it('maps a row with the status date as a Date', async () => {
-    const { db } = createRecordingDb([['topic-js', 'known', '2026-12-01T10:00:00.000Z']]);
+    const { db } = createRecordingDb([
+      ['topic-js', 'known', '2026-12-01T10:00:00.000Z'],
+    ]);
 
     expect(await createTopicsRepository(db).listProgress('user-1')).toEqual([
-      { topicId: 'topic-js', status: 'known', statusUpdatedAt: new Date('2026-12-01T10:00:00.000Z') },
+      {
+        topicId: 'topic-js',
+        status: 'known',
+        statusUpdatedAt: new Date('2026-12-01T10:00:00.000Z'),
+      },
     ]);
   });
 });

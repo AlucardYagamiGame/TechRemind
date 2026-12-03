@@ -1,13 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { buildQueue, type QueueCandidate, type QuestionStatus } from './queue.ts';
+import {
+  buildQueue,
+  type QueueCandidate,
+  type QuestionStatus,
+} from './queue.ts';
 
 const now = new Date('2026-12-02T12:00:00.000Z');
 const day = 24 * 60 * 60 * 1000;
 
-const question = (id: string, status: QuestionStatus = 'new', daysAgo?: number): QueueCandidate => ({
+const question = (
+  id: string,
+  status: QuestionStatus = 'new',
+  daysAgo?: number,
+): QueueCandidate => ({
   id,
   status,
-  statusUpdatedAt: daysAgo === undefined ? null : new Date(now.getTime() - daysAgo * day),
+  statusUpdatedAt:
+    daysAgo === undefined ? null : new Date(now.getTime() - daysAgo * day),
 });
 
 const keepOrder = () => 0.999999;
@@ -25,7 +34,13 @@ const mixed = [
 
 describe('buildQueue', () => {
   it('puts For Review and Unknown first, then New, then Known', () => {
-    expect(ids(buildQueue(mixed, 5, keepOrder))).toEqual(['C', 'D', 'B', 'E', 'A']);
+    expect(ids(buildQueue(mixed, 5, keepOrder))).toEqual([
+      'C',
+      'D',
+      'B',
+      'E',
+      'A',
+    ]);
   });
 
   it('takes only the requested number from the front of that order', () => {
@@ -56,7 +71,9 @@ describe('buildQueue', () => {
     ['Known with the same date', 'known', 3],
     ['Unknown with the same date', 'unknown', 3],
   ])('orders %s questions randomly', (_name, status, daysAgo) => {
-    const questions = ['1', '2', '3'].map((id) => question(id, status, daysAgo));
+    const questions = ['1', '2', '3'].map((id) =>
+      question(id, status, daysAgo),
+    );
 
     expect(ids(buildQueue(questions, 3, keepOrder))).toEqual(['1', '2', '3']);
     expect(ids(buildQueue(questions, 3, reorder))).toEqual(['2', '3', '1']);
@@ -74,7 +91,10 @@ describe('buildQueue', () => {
   });
 
   it('keeps the other fields and does not change the given list', () => {
-    const questions = [{ ...question('A'), prompt: 'first' }, { ...question('B'), prompt: 'second' }];
+    const questions = [
+      { ...question('A'), prompt: 'first' },
+      { ...question('B'), prompt: 'second' },
+    ];
 
     const queue = buildQueue(questions, 2, reorder);
 

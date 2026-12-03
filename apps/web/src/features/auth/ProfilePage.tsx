@@ -16,31 +16,71 @@ export function ProfilePage() {
   if (!user) return checking ? null : <Navigate to="/" replace />;
 
   return (
-    <AccountShell fixedNav>
-      <main className="w-full flex-1 px-4 pt-5 pb-8 min-[600px]:px-6 min-[600px]:pt-7 min-[1024px]:px-8">
+    <AccountShell>
+      <main
+        className="
+          w-full flex-1 px-4 pt-5 pb-8
+          min-[600px]:px-6 min-[600px]:pt-7
+          min-[1024px]:px-8
+        "
+      >
         <div className="flex max-w-180 flex-col gap-5">
-          <h1 className="text-[30px] leading-9 font-bold tracking-[-0.015em]">{t('account.profile')}</h1>
+          <h1 className="text-[30px] leading-9 font-bold tracking-[-0.015em]">
+            {t('account.profile')}
+          </h1>
 
-          <section className={`flex items-center gap-4 ${card}`}>
-            <div aria-hidden="true" className="flex size-18 flex-none items-center justify-center rounded-full bg-accent-tint text-2xl font-bold text-accent">
+          <section
+            className={`
+              flex items-center gap-4
+              ${card}
+            `}
+          >
+            <div
+              aria-hidden="true"
+              className="
+                flex size-18 flex-none items-center justify-center rounded-full
+                bg-accent-tint text-2xl font-bold text-accent
+              "
+            >
               {user.email.charAt(0).toUpperCase()}
             </div>
             <div className="flex min-w-0 flex-col gap-1">
-              <span className="text-xl font-semibold break-all">{user.email}</span>
-              <span className="text-sm text-muted">{t('profile.avatarHint')}</span>
+              <span className="text-xl font-semibold break-all">
+                {user.email}
+              </span>
+              <span className="text-sm text-muted">
+                {t('profile.avatarHint')}
+              </span>
             </div>
           </section>
 
-          <section className={`flex flex-col gap-4 ${card}`}>
+          <section
+            className={`
+              flex flex-col gap-4
+              ${card}
+            `}
+          >
             <div className="flex flex-col gap-1">
-              <h2 className="text-xl font-semibold">{t('profile.languageTitle')}</h2>
-              <p className="text-sm leading-5.25 text-muted">{t('profile.languageText')}</p>
+              <h2 className="text-xl font-semibold">
+                {t('profile.languageTitle')}
+              </h2>
+              <p className="text-sm leading-5.25 text-muted">
+                {t('profile.languageText')}
+              </p>
             </div>
-            <div role="radiogroup" aria-label={t('profile.languageTitle')} className="flex flex-wrap gap-2.5">
+            <div
+              role="radiogroup"
+              aria-label={t('profile.languageTitle')}
+              className="flex flex-wrap gap-2.5"
+            >
               {languages.map((option) => (
                 <label
                   key={option}
-                  className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-field px-4.5 text-[15px] font-medium has-checked:border-accent has-checked:bg-accent-tint"
+                  className="
+                    flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl
+                    border border-line bg-field px-4.5 text-[15px] font-medium
+                    has-checked:border-accent has-checked:bg-accent-tint
+                  "
                 >
                   <input
                     type="radio"
@@ -55,12 +95,26 @@ export function ProfilePage() {
             </div>
           </section>
 
-          <section className={`flex flex-wrap items-center justify-between gap-4 ${card}`}>
+          <section
+            className={`
+              flex flex-wrap items-center justify-between gap-4
+              ${card}
+            `}
+          >
             <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
-              <h2 className="text-xl font-semibold">{t('profile.logoutTitle')}</h2>
-              <p className="text-sm leading-5.25 text-muted">{t('profile.logoutText')}</p>
+              <h2 className="text-xl font-semibold">
+                {t('profile.logoutTitle')}
+              </h2>
+              <p className="text-sm leading-5.25 text-muted">
+                {t('profile.logoutText')}
+              </p>
             </div>
-            <LogoutButton className="inline-flex items-center gap-2 rounded-xl border border-line bg-field px-4.5 font-medium" />
+            <LogoutButton
+              className="
+                inline-flex items-center gap-2 rounded-xl border border-line
+                bg-field px-4.5 font-medium
+              "
+            />
           </section>
         </div>
       </main>

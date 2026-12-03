@@ -8,7 +8,7 @@ export function HomePage() {
   const startSession = useStartSession();
 
   return (
-    <AccountShell>
+    <AccountShell fitScreen>
       <DashboardPage isGuest={!user} onStart={startSession} />
     </AccountShell>
   );

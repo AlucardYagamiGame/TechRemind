@@ -62,11 +62,12 @@ Full rules: `docs/git-workflow.md`.
 
 ```bash
 npm run lint        # ESLint for both apps
+npm run format      # Prettier writes the formatting
 npm run typecheck   # TypeScript for both apps and e2e
 npm run test        # Vitest unit tests for both apps
 npm run build       # production builds
 npm run test:e2e    # Playwright (starts both servers automatically)
-npm run verify      # lint + typecheck + test + build
+npm run verify      # format check + lint + typecheck + test + build
 ```
 
 Use `-w apps/web` or `-w apps/api` to run a script for one app only. Do not run `npm run dev` yourself: it starts long-running servers and never exits.

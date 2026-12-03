@@ -7,11 +7,13 @@ export interface PresetOption {
 }
 
 export function presetOptions(available: number): PresetOption[] {
-  const share = (part: number) => Math.max(1, Math.floor(part * available + 0.5));
+  const share = (part: number) =>
+    Math.max(1, Math.floor(part * available + 0.5));
   const easy = share(0.25);
   const medium = share(0.5);
   const hard = share(0.75);
-  const isBetween = (value: number, previous: number) => value > previous && value < available;
+  const isBetween = (value: number, previous: number) =>
+    value > previous && value < available;
 
   return [
     { preset: 'easy', value: easy, disabled: !isBetween(easy, 0) },
@@ -21,10 +23,15 @@ export function presetOptions(available: number): PresetOption[] {
   ];
 }
 
-export function matchingPreset(count: number, available: number): DifficultyPreset | null {
+export function matchingPreset(
+  count: number,
+  available: number,
+): DifficultyPreset | null {
   if (available === 0) return null;
   if (count >= available) return 'all';
 
-  const match = presetOptions(available).find((option) => option.preset !== 'all' && count <= option.value);
+  const match = presetOptions(available).find(
+    (option) => option.preset !== 'all' && count <= option.value,
+  );
   return match?.preset ?? 'hard';
 }

@@ -17,8 +17,18 @@ import {
 function validSeed() {
   return {
     topics: [
-      { slug: 'js', name: { uk: 'JS', en: 'JS' }, description: { uk: 'опис', en: 'desc' }, quizEnabled: true },
-      { slug: 'http', name: { uk: 'HTTP', en: 'HTTP' }, description: { uk: '', en: '' }, quizEnabled: false },
+      {
+        slug: 'js',
+        name: { uk: 'JS', en: 'JS' },
+        description: { uk: 'опис', en: 'desc' },
+        quizEnabled: true,
+      },
+      {
+        slug: 'http',
+        name: { uk: 'HTTP', en: 'HTTP' },
+        description: { uk: '', en: '' },
+        quizEnabled: false,
+      },
     ],
     questions: [
       {
@@ -42,14 +52,26 @@ function validSeed() {
       },
     ],
     sampleUsers: [
-      { role: 'user', progress: [{ topicSlug: 'js', questionSlug: 'q1', status: 'known', statusUpdatedDaysAgo: 2 }] },
+      {
+        role: 'user',
+        progress: [
+          {
+            topicSlug: 'js',
+            questionSlug: 'q1',
+            status: 'known',
+            statusUpdatedDaysAgo: 2,
+          },
+        ],
+      },
     ],
   };
 }
 
 describe('parseSeed', () => {
   it('accepts the real data/seed.json', () => {
-    const file = fileURLToPath(new URL('../../../../data/seed.json', import.meta.url));
+    const file = fileURLToPath(
+      new URL('../../../../data/seed.json', import.meta.url),
+    );
     const seed = parseSeed(JSON.parse(readFileSync(file, 'utf8')));
     expect(seed.topics.length).toBeGreaterThan(0);
     expect(seed.questions.length).toBeGreaterThan(0);
@@ -73,7 +95,9 @@ describe('parseSeed', () => {
     const seed = validSeed();
     seed.topics.push({ ...seed.topics[0] });
     seed.questions.push({ ...seed.questions[1] });
-    expect(() => parseSeed(seed)).toThrow(/duplicate topic slug "js"[\s\S]*duplicate question slug "q2"/);
+    expect(() => parseSeed(seed)).toThrow(
+      /duplicate topic slug "js"[\s\S]*duplicate question slug "q2"/,
+    );
   });
 
   it('rejects a question of an unknown topic', () => {
@@ -84,7 +108,9 @@ describe('parseSeed', () => {
 
   it('requires at least 2 options and exactly one correct for quiz-enabled topics', () => {
     const fewOptions = validSeed();
-    fewOptions.questions[0].quizOptions = [{ uk: 'так', en: 'yes', isCorrect: true }];
+    fewOptions.questions[0].quizOptions = [
+      { uk: 'так', en: 'yes', isCorrect: true },
+    ];
     expect(() => parseSeed(fewOptions)).toThrow(/at least 2 quiz options/);
 
     const twoCorrect = validSeed();
@@ -126,23 +152,56 @@ describe('parseSeed', () => {
 describe('mapping', () => {
   it('maps topics with their position and keeps an empty description as an empty string', () => {
     const rows = toTopicRows(parseSeed(validSeed()));
-    expect(rows[0]).toMatchObject({ slug: 'js', nameUk: 'JS', descriptionEn: 'desc', quizEnabled: true, sortOrder: 0 });
-    expect(rows[1]).toMatchObject({ slug: 'http', descriptionUk: '', descriptionEn: '', quizEnabled: false, sortOrder: 1 });
+    expect(rows[0]).toMatchObject({
+      slug: 'js',
+      nameUk: 'JS',
+      descriptionEn: 'desc',
+      quizEnabled: true,
+      sortOrder: 0,
+    });
+    expect(rows[1]).toMatchObject({
+      slug: 'http',
+      descriptionUk: '',
+      descriptionEn: '',
+      quizEnabled: false,
+      sortOrder: 1,
+    });
   });
 
   it('maps an empty explanation to null and a public question without owner', () => {
     const seed = parseSeed(validSeed());
     const empty = toQuestionRow(seed.questions[0], 'topic-id', 0);
-    expect(empty).toMatchObject({ explanationUk: null, explanationEn: null, visibility: 'public', ownerId: null });
+    expect(empty).toMatchObject({
+      explanationUk: null,
+      explanationEn: null,
+      visibility: 'public',
+      ownerId: null,
+    });
     const filled = toQuestionRow(seed.questions[1], 'topic-id', 1);
-    expect(filled).toMatchObject({ explanationUk: 'пояснення', explanationEn: 'explanation', sortOrder: 1 });
+    expect(filled).toMatchObject({
+      explanationUk: 'пояснення',
+      explanationEn: 'explanation',
+      sortOrder: 1,
+    });
   });
 
   it('maps flat quiz options to text columns with their position', () => {
     const seed = parseSeed(validSeed());
     expect(toQuizOptionRows(seed.questions[0], 'q-id')).toEqual([
-      { questionId: 'q-id', textUk: 'так', textEn: 'yes', isCorrect: true, position: 0 },
-      { questionId: 'q-id', textUk: 'ні', textEn: 'no', isCorrect: false, position: 1 },
+      {
+        questionId: 'q-id',
+        textUk: 'так',
+        textEn: 'yes',
+        isCorrect: true,
+        position: 0,
+      },
+      {
+        questionId: 'q-id',
+        textUk: 'ні',
+        textEn: 'no',
+        isCorrect: false,
+        position: 1,
+      },
     ]);
     expect(toQuizOptionRows(seed.questions[1], 'q2-id')).toEqual([]);
   });
@@ -151,8 +210,12 @@ describe('mapping', () => {
 describe('statusDateFromDaysAgo', () => {
   it('subtracts whole 24-hour days', () => {
     const now = new Date('2026-11-29T12:00:00.000Z');
-    expect(statusDateFromDaysAgo(now, 0).toISOString()).toBe('2026-11-29T12:00:00.000Z');
-    expect(statusDateFromDaysAgo(now, 18).toISOString()).toBe('2026-11-11T12:00:00.000Z');
+    expect(statusDateFromDaysAgo(now, 0).toISOString()).toBe(
+      '2026-11-29T12:00:00.000Z',
+    );
+    expect(statusDateFromDaysAgo(now, 18).toISOString()).toBe(
+      '2026-11-11T12:00:00.000Z',
+    );
   });
 });
 
@@ -164,8 +227,16 @@ describe('resolveSeedAccounts', () => {
     );
     expect(warnings).toEqual([]);
     expect(accounts).toEqual([
-      { email: 'test.user@example.com', password: 'change-me-user-password', role: 'user' },
-      { email: 'admin@example.com', password: 'change-me-admin-password', role: 'admin' },
+      {
+        email: 'test.user@example.com',
+        password: 'change-me-user-password',
+        role: 'user',
+      },
+      {
+        email: 'admin@example.com',
+        password: 'change-me-admin-password',
+        role: 'admin',
+      },
     ]);
   });
 
@@ -220,23 +291,40 @@ describe('planRetirement', () => {
   });
 
   it('does not retire a row twice (keeps the first date)', () => {
-    expect(planRetirement([{ slug: 'b', retiredAt }], [])).toEqual({ retire: [], unretire: [] });
+    expect(planRetirement([{ slug: 'b', retiredAt }], [])).toEqual({
+      retire: [],
+      unretire: [],
+    });
   });
 
   it('brings back a retired row that is in the seed again', () => {
-    expect(planRetirement([{ slug: 'a', retiredAt }], ['a'])).toEqual({ retire: [], unretire: ['a'] });
+    expect(planRetirement([{ slug: 'a', retiredAt }], ['a'])).toEqual({
+      retire: [],
+      unretire: ['a'],
+    });
   });
 
   it('does nothing when the database and the seed agree, or the database is empty', () => {
-    expect(planRetirement([{ slug: 'a', retiredAt: null }], ['a'])).toEqual({ retire: [], unretire: [] });
+    expect(planRetirement([{ slug: 'a', retiredAt: null }], ['a'])).toEqual({
+      retire: [],
+      unretire: [],
+    });
     expect(planRetirement([], ['a'])).toEqual({ retire: [], unretire: [] });
   });
 });
 
 describe('seeded accounts are verified', () => {
   const now = new Date('2026-11-29T12:00:00.000Z');
-  const user = { email: 'test.user@example.com', password: 'change-me-user-password', role: 'user' } as const;
-  const admin = { email: 'admin@example.com', password: 'change-me-admin-password', role: 'admin' } as const;
+  const user = {
+    email: 'test.user@example.com',
+    password: 'change-me-user-password',
+    role: 'user',
+  } as const;
+  const admin = {
+    email: 'admin@example.com',
+    password: 'change-me-admin-password',
+    role: 'admin',
+  } as const;
 
   it('creates a new account with emailVerifiedAt = now and keeps its role', () => {
     expect(toSeedUserRow(user, 'hash-1', now)).toEqual({
@@ -249,17 +337,31 @@ describe('seeded accounts are verified', () => {
   });
 
   it('marks an existing seeded account with an empty emailVerifiedAt as verified', () => {
-    const existing = [{ email: 'test.user@example.com', emailVerifiedAt: null }];
-    expect(emailsToMarkVerified([user, admin], existing)).toEqual(['test.user@example.com']);
+    const existing = [
+      { email: 'test.user@example.com', emailVerifiedAt: null },
+    ];
+    expect(emailsToMarkVerified([user, admin], existing)).toEqual([
+      'test.user@example.com',
+    ]);
   });
 
   it('leaves an account that is already verified alone (it keeps its date)', () => {
-    const existing = [{ email: 'admin@example.com', emailVerifiedAt: new Date('2026-01-01T00:00:00.000Z') }];
+    const existing = [
+      {
+        email: 'admin@example.com',
+        emailVerifiedAt: new Date('2026-01-01T00:00:00.000Z'),
+      },
+    ];
     expect(emailsToMarkVerified([user, admin], existing)).toEqual([]);
   });
 
   it('ignores accounts that do not exist and emails that are not seeded accounts', () => {
     expect(emailsToMarkVerified([user, admin], [])).toEqual([]);
-    expect(emailsToMarkVerified([user], [{ email: 'stranger@example.com', emailVerifiedAt: null }])).toEqual([]);
+    expect(
+      emailsToMarkVerified(
+        [user],
+        [{ email: 'stranger@example.com', emailVerifiedAt: null }],
+      ),
+    ).toEqual([]);
   });
 });

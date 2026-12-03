@@ -1,6 +1,11 @@
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
-import { questionProgress, questions, quizOptions, topics } from '../db/schema.ts';
+import {
+  questionProgress,
+  questions,
+  quizOptions,
+  topics,
+} from '../db/schema.ts';
 import type { SavedStatus } from '../domain/decay.ts';
 
 export interface SessionTopicRow {
@@ -37,7 +42,10 @@ export interface QuizOptionRow {
 export interface SessionsRepository {
   findTopics(slugs: string[]): Promise<SessionTopicRow[]>;
   listQuestions(topicIds: string[]): Promise<SessionQuestionRow[]>;
-  listProgress(userId: string, questionIds: string[]): Promise<QuestionProgressRow[]>;
+  listProgress(
+    userId: string,
+    questionIds: string[],
+  ): Promise<QuestionProgressRow[]>;
   listQuizOptions(questionIds: string[]): Promise<QuizOptionRow[]>;
 }
 
@@ -45,7 +53,11 @@ export function createSessionsRepository(db: Db): SessionsRepository {
   return {
     async findTopics(slugs) {
       return db
-        .select({ id: topics.id, slug: topics.slug, quizEnabled: topics.quizEnabled })
+        .select({
+          id: topics.id,
+          slug: topics.slug,
+          quizEnabled: topics.quizEnabled,
+        })
         .from(topics)
         .where(and(inArray(topics.slug, slugs), isNull(topics.retiredAt)));
     },
@@ -65,7 +77,13 @@ export function createSessionsRepository(db: Db): SessionsRepository {
         })
         .from(questions)
         .innerJoin(topics, eq(questions.topicId, topics.id))
-        .where(and(inArray(questions.topicId, topicIds), eq(questions.visibility, 'public'), isNull(questions.retiredAt)));
+        .where(
+          and(
+            inArray(questions.topicId, topicIds),
+            eq(questions.visibility, 'public'),
+            isNull(questions.retiredAt),
+          ),
+        );
     },
 
     async listProgress(userId, questionIds) {
@@ -76,7 +94,12 @@ export function createSessionsRepository(db: Db): SessionsRepository {
           statusUpdatedAt: questionProgress.statusUpdatedAt,
         })
         .from(questionProgress)
-        .where(and(eq(questionProgress.userId, userId), inArray(questionProgress.questionId, questionIds)));
+        .where(
+          and(
+            eq(questionProgress.userId, userId),
+            inArray(questionProgress.questionId, questionIds),
+          ),
+        );
       return rows.map((row) => ({ ...row, status: row.status as SavedStatus }));
     },
 

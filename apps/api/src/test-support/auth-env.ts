@@ -6,15 +6,25 @@ import { hashPassword } from '../auth/password.ts';
 import type { PasswordHasher } from '../auth/service.ts';
 import { createAuthRouter } from '../auth/router.ts';
 import { createAuthService } from '../auth/service.ts';
-import type { AuthRepository, AuthSessionRecord, NewAuthSession, UserRecord } from '../auth/repository.ts';
-import type { UpdateExecutor, VerificationRepository, VerificationTokenRecord } from '../auth/verification-repository.ts';
+import type {
+  AuthRepository,
+  AuthSessionRecord,
+  NewAuthSession,
+  UserRecord,
+} from '../auth/repository.ts';
+import type {
+  UpdateExecutor,
+  VerificationRepository,
+  VerificationTokenRecord,
+} from '../auth/verification-repository.ts';
 import { createVerificationService } from '../auth/verification-service.ts';
 import type { RateLimitValues } from '../config/rate-limits.ts';
 import type { EmailMessage, EmailSender } from '../email/send-email.ts';
 import { AppError } from '../http/errors.ts';
 import { createApp } from '../server.ts';
 
-export const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
+export const sha256 = (value: string) =>
+  createHash('sha256').update(value).digest('hex');
 
 export const appBaseUrl = 'https://app.test';
 
@@ -64,12 +74,20 @@ export function createTestEnv(options: TestEnvOptions = {}) {
   const tokens: StoredToken[] = [];
   const sentEmails: EmailMessage[] = [];
   const emailSending = { fail: false };
-  const hooks: { beforeCreateUser?: () => void; beforeReplacePassword?: (user: UserRecord) => void } = {};
+  const hooks: {
+    beforeCreateUser?: () => void;
+    beforeReplacePassword?: (user: UserRecord) => void;
+  } = {};
   let sequence = 0;
 
   const verificationRepository: VerificationRepository = {
     insertToken(token) {
-      tokens.push({ ...token, usedAt: null, isLatest: true, sequence: ++sequence });
+      tokens.push({
+        ...token,
+        usedAt: null,
+        isLatest: true,
+        sequence: ++sequence,
+      });
       return Promise.resolve();
     },
     deleteToken(id) {
@@ -80,7 +98,9 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     findToken(id) {
       const row = tokens.find((token) => token.id === id);
       if (!row) return Promise.resolve(undefined);
-      const isLatest = !tokens.some((other) => other.userId === row.userId && other.sequence > row.sequence);
+      const isLatest = !tokens.some(
+        (other) => other.userId === row.userId && other.sequence > row.sequence,
+      );
       return Promise.resolve({ ...row, isLatest });
     },
     claimToken(id, now) {
@@ -90,11 +110,17 @@ export function createTestEnv(options: TestEnvOptions = {}) {
       return Promise.resolve(true);
     },
     countCreatedSince(since) {
-      return Promise.resolve(tokens.filter((token) => token.createdAt.getTime() >= since.getTime()).length);
+      return Promise.resolve(
+        tokens.filter((token) => token.createdAt.getTime() >= since.getTime())
+          .length,
+      );
     },
     deleteCreatedBefore(before) {
       for (let index = tokens.length - 1; index >= 0; index -= 1) {
-        if ((tokens[index] as StoredToken).createdAt.getTime() < before.getTime()) tokens.splice(index, 1);
+        if (
+          (tokens[index] as StoredToken).createdAt.getTime() < before.getTime()
+        )
+          tokens.splice(index, 1);
       }
       return Promise.resolve();
     },
@@ -108,9 +134,16 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     },
     createUnverifiedUser(input) {
       hooks.beforeCreateUser?.();
-      if (users.some((user) => user.email === input.email)) return Promise.resolve(undefined);
+      if (users.some((user) => user.email === input.email))
+        return Promise.resolve(undefined);
       const id = `user-${users.length + 1}`;
-      users.push({ id, email: input.email, passwordHash: input.passwordHash, role: 'user', emailVerifiedAt: null });
+      users.push({
+        id,
+        email: input.email,
+        passwordHash: input.passwordHash,
+        role: 'user',
+        emailVerifiedAt: null,
+      });
       return Promise.resolve({ id });
     },
     replacePasswordOfUnverified(userId, passwordHash) {
@@ -128,7 +161,10 @@ export function createTestEnv(options: TestEnvOptions = {}) {
       const session = sessions.get(id);
       const user = session && users.find((row) => row.id === session.userId);
       if (!session || !user) return Promise.resolve(undefined);
-      const record: AuthSessionRecord = { ...session, user: { email: user.email, role: user.role } };
+      const record: AuthSessionRecord = {
+        ...session,
+        user: { email: user.email, role: user.role },
+      };
       return Promise.resolve(record);
     },
     extendSession(id, expiresAt) {
@@ -149,7 +185,11 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     async verifyEmailAndStartSession(input) {
       await input.claimToken(noExecutor);
       const user = users.find((row) => row.id === input.userId);
-      if (!user) throw new AppError('invalid_or_expired_link', 'The link is invalid or has expired');
+      if (!user)
+        throw new AppError(
+          'invalid_or_expired_link',
+          'The link is invalid or has expired',
+        );
       user.emailVerifiedAt ??= input.now;
       sessions.set(input.session.id, { ...input.session });
       return { email: user.email, role: user.role };
@@ -157,7 +197,10 @@ export function createTestEnv(options: TestEnvOptions = {}) {
   };
 
   const sendEmail: EmailSender = (message) => {
-    if (emailSending.fail) return Promise.reject(new AppError('email_send_failed', 'Could not send the email'));
+    if (emailSending.fail)
+      return Promise.reject(
+        new AppError('email_send_failed', 'Could not send the email'),
+      );
     sentEmails.push(message);
     return Promise.resolve();
   };
@@ -180,11 +223,18 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     authRouter: createAuthRouter({ service, limiters, isProduction }),
   });
 
-  async function addUser(input: { email: string; password: string; verified: boolean; role?: 'user' | 'admin' }) {
+  async function addUser(input: {
+    email: string;
+    password: string;
+    verified: boolean;
+    role?: 'user' | 'admin';
+  }) {
     const user: UserRecord = {
       id: `user-${users.length + 1}`,
       email: input.email,
-      passwordHash: options.realPasswords ? await hashPassword(input.password) : hashOf(input.password),
+      passwordHash: options.realPasswords
+        ? await hashPassword(input.password)
+        : hashOf(input.password),
       role: input.role ?? 'user',
       emailVerifiedAt: input.verified ? new Date() : null,
     };
@@ -192,17 +242,35 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     return user;
   }
 
-  async function post(path: string, body?: unknown, extra: { ip?: string; cookie?: string; headers?: Record<string, string> } = {}) {
-    let call = request(app).post(path).set('X-Forwarded-For', extra.ip ?? ipA);
+  async function post(
+    path: string,
+    body?: unknown,
+    extra: {
+      ip?: string;
+      cookie?: string;
+      headers?: Record<string, string>;
+    } = {},
+  ) {
+    let call = request(app)
+      .post(path)
+      .set('X-Forwarded-For', extra.ip ?? ipA);
     if (extra.cookie) call = call.set('Cookie', extra.cookie);
-    for (const [name, value] of Object.entries(extra.headers ?? {})) call = call.set(name, value);
-    const response = await (body === undefined ? call : call.send(body as object));
+    for (const [name, value] of Object.entries(extra.headers ?? {}))
+      call = call.set(name, value);
+    const response = await (body === undefined
+      ? call
+      : call.send(body as object));
     await settle();
     return response;
   }
 
-  async function get(path: string, extra: { ip?: string; cookie?: string } = {}) {
-    let call = request(app).get(path).set('X-Forwarded-For', extra.ip ?? ipA);
+  async function get(
+    path: string,
+    extra: { ip?: string; cookie?: string } = {},
+  ) {
+    let call = request(app)
+      .get(path)
+      .set('X-Forwarded-For', extra.ip ?? ipA);
     if (extra.cookie) call = call.set('Cookie', extra.cookie);
     const response = await call;
     await settle();
@@ -236,14 +304,24 @@ export function createTestEnv(options: TestEnvOptions = {}) {
 
 export type TestEnv = ReturnType<typeof createTestEnv>;
 
-export function cookieFrom(response: request.Response, name = 'auth'): string | undefined {
-  const header = response.headers['set-cookie'] as string[] | string | undefined;
+export function cookieFrom(
+  response: request.Response,
+  name = 'auth',
+): string | undefined {
+  const header = response.headers['set-cookie'] as
+    string[] | string | undefined;
   const lines = Array.isArray(header) ? header : header ? [header] : [];
-  return lines.map((line) => line.split(';')[0] as string).find((pair) => pair.startsWith(`${name}=`));
+  return lines
+    .map((line) => line.split(';')[0] as string)
+    .find((pair) => pair.startsWith(`${name}=`));
 }
 
-export function setCookieLine(response: request.Response, name = 'auth'): string | undefined {
-  const header = response.headers['set-cookie'] as string[] | string | undefined;
+export function setCookieLine(
+  response: request.Response,
+  name = 'auth',
+): string | undefined {
+  const header = response.headers['set-cookie'] as
+    string[] | string | undefined;
   const lines = Array.isArray(header) ? header : header ? [header] : [];
   return lines.find((line) => line.startsWith(`${name}=`));
 }

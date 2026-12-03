@@ -34,51 +34,82 @@ export interface HistoryServiceOptions {
   now?: () => Date;
 }
 
-export function createHistoryService(options: HistoryServiceOptions): HistoryService {
+export function createHistoryService(
+  options: HistoryServiceOptions,
+): HistoryService {
   const { repository } = options;
   const now = options.now ?? (() => new Date());
   const dropExpired = (userId: string, date: Date) =>
-    repository.deleteOlderThan(userId, new Date(date.getTime() - historyTtlDays * dayMs));
+    repository.deleteOlderThan(
+      userId,
+      new Date(date.getTime() - historyTtlDays * dayMs),
+    );
 
   return {
     async save(userId, { topicSlugs, ...counts }) {
       const slugs = [...new Set(topicSlugs)];
       const found = await repository.findTopicsBySlugs(slugs);
-      if (found.length !== slugs.length) throw new AppError('not_found', 'Topic not found');
+      if (found.length !== slugs.length)
+        throw new AppError('not_found', 'Topic not found');
 
       const finishedAt = now();
       await dropExpired(userId, finishedAt);
-      await repository.insert({ ...counts, userId, topicIds: found.map((topic) => topic.id), finishedAt });
+      await repository.insert({
+        ...counts,
+        userId,
+        topicIds: found.map((topic) => topic.id),
+        finishedAt,
+      });
     },
 
     async list(userId) {
       await dropExpired(userId, now());
       const records = await repository.list(userId);
       const ids = [...new Set(records.flatMap((record) => record.topicIds))];
-      const topics = ids.length > 0 ? await repository.findTopicsByIds(ids) : [];
+      const topics =
+        ids.length > 0 ? await repository.findTopicsByIds(ids) : [];
       const byId = new Map(topics.map((topic) => [topic.id, topic]));
 
       return {
-        sessions: records.map(({ id, mode, topicIds, knownCount, unknownCount, forReviewCount, skippedCount, finishedAt }) => ({
-          id,
-          mode,
-          topics: topicIds.flatMap((topicId) => {
-            const topic = byId.get(topicId);
-            return topic ? [{ slug: topic.slug, name: { uk: topic.nameUk, en: topic.nameEn } }] : [];
+        sessions: records.map(
+          ({
+            id,
+            mode,
+            topicIds,
+            knownCount,
+            unknownCount,
+            forReviewCount,
+            skippedCount,
+            finishedAt,
+          }) => ({
+            id,
+            mode,
+            topics: topicIds.flatMap((topicId) => {
+              const topic = byId.get(topicId);
+              return topic
+                ? [
+                    {
+                      slug: topic.slug,
+                      name: { uk: topic.nameUk, en: topic.nameEn },
+                    },
+                  ]
+                : [];
+            }),
+            knownCount,
+            unknownCount,
+            forReviewCount,
+            skippedCount,
+            finishedAt: finishedAt.toISOString(),
           }),
-          knownCount,
-          unknownCount,
-          forReviewCount,
-          skippedCount,
-          finishedAt: finishedAt.toISOString(),
-        })),
+        ),
       };
     },
 
     clear: (userId) => repository.deleteAll(userId),
 
     async remove(userId, id) {
-      if (!(await repository.deleteOne(userId, id))) throw new AppError('not_found', 'Session not found');
+      if (!(await repository.deleteOne(userId, id)))
+        throw new AppError('not_found', 'Session not found');
     },
   };
 }

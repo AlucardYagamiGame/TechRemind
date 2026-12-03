@@ -24,10 +24,22 @@ export function SessionPage() {
         total={session.questions.length}
         onFinish={finish}
       />
-      <main className="mx-auto w-full max-w-180 px-4 pt-6 pb-8 min-[600px]:px-6">
+      <main
+        className="
+          mx-auto w-full max-w-180 px-4 pt-6 pb-8
+          min-[600px]:px-6
+        "
+      >
         <article key={question.id} className="flex flex-col gap-5">
-          <QuestionHeading topicName={topic?.name[language] ?? ''} prompt={question.prompt[language]} />
-          <Card question={question} chosen={session.pendingAnswer} isUser={session.viewer !== null} />
+          <QuestionHeading
+            topicName={topic?.name[language] ?? ''}
+            prompt={question.prompt[language]}
+          />
+          <Card
+            question={question}
+            chosen={session.pendingAnswer}
+            isUser={session.viewer !== null}
+          />
         </article>
       </main>
     </>

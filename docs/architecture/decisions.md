@@ -19,6 +19,35 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-03 — The Topic list scrolls by itself on large screens
+
+- **Context:** There can be many Topics, and a scrollbar of the whole page made it jump when the side menu opened.
+- **Decision:** From 1024px wide and 700px high the Dashboard takes the screen height and only the Topic list scrolls, with a reserved scrollbar gutter.
+- **Alternatives:** Scrolling the whole content column: not chosen. A gutter on the whole page: the list would still not scroll by itself.
+- **Consequences:** The title, the mode and the setup panel stay in view; short and narrow screens scroll as before.
+
+### 2026-12-03 — Side menu closed by default at every width
+
+- **Context:** From 1024px the menu was pinned and the avatar led to the profile, so a User could not hide it.
+- **Decision:** The menu is closed when a page opens and the avatar opens and closes it on all pages and widths. This replaces the pinned menu from 1024px.
+- **Alternatives:** Open by default on wide screens: not chosen. Pinned: it cannot be hidden.
+- **Consequences:** More room for the content; opening another page takes one more click.
+
+### 2026-12-03 — Automatic fixes before a commit
+
+- **Context:** Prettier alone only fixes when somebody runs it and does not split long class strings.
+- **Decision:** husky runs lint-staged before a commit: ESLint with `--fix` and Prettier on the staged files. `eslint-plugin-better-tailwindcss` in `apps/web` wraps long class strings and removes duplicate classes and spare spaces. `npm run format` does the same for the whole project. Line endings are LF everywhere (`.gitattributes`).
+- **Alternatives:** A hook without the plugin: long class lists stay manual. Class sorting rules of the plugin: not enabled, they would reorder every class list.
+- **Consequences:** Staged files are fixed on commit; `git commit --no-verify` skips the hook, CI still checks. The minimum Node.js version is 22.22.1, which lint-staged requires. The sentence below about splitting class lists by hand is replaced by this.
+
+
+### 2026-12-03 — Prettier for code formatting
+
+- **Context:** ESLint checks no formatting, so lines grew to hundreds of characters and the style differed between files.
+- **Decision:** Prettier (exact version, dev dependency of the root) with `printWidth: 80` and single quotes. `npm run format` writes, `npm run format:check` is the first step of `npm run verify`, so CI runs it too. Markdown, JSON, YAML, HTML, data and migrations are not formatted.
+- **Alternatives:** ESLint stylistic rules: they report more than they fix. A Tailwind class sorting plugin: another dependency, not added.
+- **Consequences:** One style without manual work. Prettier does not split long strings, so long Tailwind class lists are split by hand and joined with `classes` of `apps/web/src/lib/classes.ts`.
+
 ### 2026-12-03 — Training history is built
 
 - **Context:** The design draft has a History page; it was planned outside the MVP.

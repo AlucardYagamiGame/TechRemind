@@ -22,7 +22,10 @@ export function useTopics(isGuest: boolean) {
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
-        setState({ status: 'error', code: error instanceof ApiError ? error.code : 'unknown' });
+        setState({
+          status: 'error',
+          code: error instanceof ApiError ? error.code : 'unknown',
+        });
       });
 
     return () => controller.abort();

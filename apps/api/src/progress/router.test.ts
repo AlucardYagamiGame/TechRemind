@@ -13,7 +13,13 @@ const path = `/api/progress/${questionId}`;
 
 const findSessionUser: AuthService['findSessionUser'] = (token) =>
   Promise.resolve(
-    token === 'valid' ? { user: { email: 'a@example.com', role: 'user' }, userId: 'user-1', extended: false } : undefined,
+    token === 'valid'
+      ? {
+          user: { email: 'a@example.com', role: 'user' },
+          userId: 'user-1',
+          extended: false,
+        }
+      : undefined,
   );
 
 function appWith({ exists = true }: { exists?: boolean } = {}) {
@@ -22,20 +28,43 @@ function appWith({ exists = true }: { exists?: boolean } = {}) {
     saveStatus: vi.fn(() => Promise.resolve()),
   } satisfies ProgressRepository;
   const service = createProgressService({ repository, now: () => now });
-  const optionalUser = createOptionalUser({ service: { findSessionUser }, isProduction: false });
-  return { app: createApp({ progressRouter: createProgressRouter({ service, optionalUser }) }), repository };
+  const optionalUser = createOptionalUser({
+    service: { findSessionUser },
+    isProduction: false,
+  });
+  return {
+    app: createApp({
+      progressRouter: createProgressRouter({ service, optionalUser }),
+    }),
+    repository,
+  };
 }
 
 describe('PUT /api/progress/:questionId', () => {
-  it.each(['known', 'unknown', 'for_review'])('saves the status %s with the current date', async (status) => {
-    const { app, repository } = appWith();
+  it.each(['known', 'unknown', 'for_review'])(
+    'saves the status %s with the current date',
+    async (status) => {
+      const { app, repository } = appWith();
 
-    const response = await request(app).put(path).set('Cookie', 'auth=valid').send({ status });
+      const response = await request(app)
+        .put(path)
+        .set('Cookie', 'auth=valid')
+        .send({ status });
 
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({ questionId, status, statusUpdatedAt: '2026-12-02T12:00:00.000Z' });
-    expect(repository.saveStatus).toHaveBeenCalledWith({ userId: 'user-1', questionId, status, statusUpdatedAt: now });
-  });
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({
+        questionId,
+        status,
+        statusUpdatedAt: '2026-12-02T12:00:00.000Z',
+      });
+      expect(repository.saveStatus).toHaveBeenCalledWith({
+        userId: 'user-1',
+        questionId,
+        status,
+        statusUpdatedAt: now,
+      });
+    },
+  );
 
   it.each([
     ['a Guest', undefined],
@@ -60,7 +89,10 @@ describe('PUT /api/progress/:questionId', () => {
   ])('rejects %s', async (_name, body) => {
     const { app, repository } = appWith();
 
-    const response = await request(app).put(path).set('Cookie', 'auth=valid').send(body);
+    const response = await request(app)
+      .put(path)
+      .set('Cookie', 'auth=valid')
+      .send(body);
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('validation_error');
@@ -71,17 +103,26 @@ describe('PUT /api/progress/:questionId', () => {
   it('rejects an id that is not a uuid', async () => {
     const { app, repository } = appWith();
 
-    const response = await request(app).put('/api/progress/closures').set('Cookie', 'auth=valid').send({ status: 'known' });
+    const response = await request(app)
+      .put('/api/progress/closures')
+      .set('Cookie', 'auth=valid')
+      .send({ status: 'known' });
 
     expect(response.status).toBe(400);
-    expect(response.body.error).toMatchObject({ code: 'validation_error', fields: { questionId: 'invalid_format' } });
+    expect(response.body.error).toMatchObject({
+      code: 'validation_error',
+      fields: { questionId: 'invalid_format' },
+    });
     expect(repository.hasPublicQuestion).not.toHaveBeenCalled();
   });
 
   it('answers not_found for a Question that is unknown, retired or not public', async () => {
     const { app, repository } = appWith({ exists: false });
 
-    const response = await request(app).put(path).set('Cookie', 'auth=valid').send({ status: 'known' });
+    const response = await request(app)
+      .put(path)
+      .set('Cookie', 'auth=valid')
+      .send({ status: 'known' });
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe('not_found');

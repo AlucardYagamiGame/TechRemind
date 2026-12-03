@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { detectLanguage, languageStorageKey, readStoredLanguage, storeLanguage } from './language.ts';
+import {
+  detectLanguage,
+  languageStorageKey,
+  readStoredLanguage,
+  storeLanguage,
+} from './language.ts';
 
 describe('detectLanguage', () => {
   it('takes the first browser language that is uk or en', () => {

@@ -9,16 +9,28 @@ export interface ProgressRouterOptions {
   optionalUser: RequestHandler;
 }
 
-export function createProgressRouter({ service, optionalUser }: ProgressRouterOptions): Router {
+export function createProgressRouter({
+  service,
+  optionalUser,
+}: ProgressRouterOptions): Router {
   const router = Router();
 
-  router.put('/:questionId', optionalUser, requireUser, async (request, response) => {
-    const { questionId } = parseInput(progressParamsSchema, request.params);
-    const { status } = parseInput(saveProgressSchema, request.body);
-    const { userId } = response.locals as Required<UserLocals>;
-    const body: SavedProgress = await service.saveStatus(userId, questionId, status);
-    response.json(body);
-  });
+  router.put(
+    '/:questionId',
+    optionalUser,
+    requireUser,
+    async (request, response) => {
+      const { questionId } = parseInput(progressParamsSchema, request.params);
+      const { status } = parseInput(saveProgressSchema, request.body);
+      const { userId } = response.locals as Required<UserLocals>;
+      const body: SavedProgress = await service.saveStatus(
+        userId,
+        questionId,
+        status,
+      );
+      response.json(body);
+    },
+  );
 
   return router;
 }

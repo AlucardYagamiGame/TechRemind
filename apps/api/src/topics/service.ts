@@ -27,14 +27,18 @@ export interface TopicsServiceOptions {
   now?: () => Date;
 }
 
-export function createTopicsService(options: TopicsServiceOptions): TopicsService {
+export function createTopicsService(
+  options: TopicsServiceOptions,
+): TopicsService {
   const { repository, ttls } = options;
   const now = options.now ?? (() => new Date());
 
   return {
     async listTopics(userId) {
       const rows = await repository.listTopics();
-      const progress = userId ? await repository.listProgress(userId) : undefined;
+      const progress = userId
+        ? await repository.listProgress(userId)
+        : undefined;
       const current = now();
 
       return rows.map((row) => {
@@ -51,7 +55,12 @@ export function createTopicsService(options: TopicsServiceOptions): TopicsServic
         return {
           ...summary,
           reviewedCount: reviewed.length,
-          readinessPercent: readinessPercent(reviewed, row.questionCount, current, ttls),
+          readinessPercent: readinessPercent(
+            reviewed,
+            row.questionCount,
+            current,
+            ttls,
+          ),
         };
       });
     },

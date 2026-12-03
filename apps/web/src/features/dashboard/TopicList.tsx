@@ -2,17 +2,30 @@ import { Button } from '../../components/Button.tsx';
 import { AlertIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey } from '../../i18n/errors.ts';
+import { classes } from '../../lib/classes.ts';
 import { TopicCard } from './TopicCard.tsx';
 import type { TopicSelection } from './useTopicSelection.ts';
 import type { TopicsState } from './useTopics.ts';
 
-const grid = 'grid grid-cols-1 gap-3 @min-[520px]:grid-cols-2 @min-[520px]:gap-4 @min-[880px]:grid-cols-3';
+const grid =
+  'grid grid-cols-1 gap-3 @min-[520px]:grid-cols-2 @min-[520px]:gap-4 @min-[880px]:grid-cols-3';
+
+const scrollArea = `
+  fit-screen:min-h-0 fit-screen:content-start fit-screen:overflow-y-auto
+  fit-screen:p-0.5 fit-screen:[scrollbar-gutter:stable]
+`;
 
 function TopicSkeletons({ label }: { label: string }) {
   return (
     <div role="status" aria-busy="true" aria-label={label} className={grid}>
       {[0, 1, 2, 3, 4, 5].map((item) => (
-        <div key={item} className="flex flex-col gap-2.5 rounded-[14px] border border-line bg-surface p-4">
+        <div
+          key={item}
+          className="
+            flex flex-col gap-2.5 rounded-[14px] border border-line bg-surface
+            p-4
+          "
+        >
           <div className="h-4 w-7/10 rounded-md bg-field motion-safe:animate-pulse" />
           <div className="h-3 w-9/20 rounded-md bg-field motion-safe:animate-pulse" />
         </div>
@@ -32,7 +45,13 @@ export function TopicList({ state, selection, onRetry }: TopicListProps) {
   const hasTopics = state.status === 'ready' && state.topics.length > 0;
 
   return (
-    <section aria-labelledby="topics-title" className="@container flex flex-col gap-3">
+    <section
+      aria-labelledby="topics-title"
+      className="
+        @container flex flex-col gap-3
+        fit-screen:min-h-0 fit-screen:flex-1
+      "
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex items-baseline gap-2">
           <h2 id="topics-title" className="text-lg font-semibold">
@@ -40,7 +59,10 @@ export function TopicList({ state, selection, onRetry }: TopicListProps) {
           </h2>
           {hasTopics && (
             <span className="text-[13px] text-muted">
-              {t('dashboard.selectedCount', { selected: selection.selected.length, total: state.topics.length })}
+              {t('dashboard.selectedCount', {
+                selected: selection.selected.length,
+                total: state.topics.length,
+              })}
             </span>
           )}
         </div>
@@ -49,21 +71,38 @@ export function TopicList({ state, selection, onRetry }: TopicListProps) {
             type="button"
             disabled={!selection.canSelect}
             onClick={selection.toggleAll}
-            className="min-h-9 cursor-pointer rounded-[10px] border border-line bg-surface px-3.5 text-[13px] font-medium disabled:cursor-not-allowed disabled:opacity-50"
+            className="
+              min-h-9 cursor-pointer rounded-[10px] border border-line
+              bg-surface px-3.5 text-[13px] font-medium
+              disabled:cursor-not-allowed disabled:opacity-50
+            "
           >
-            {t(selection.allSelected ? 'dashboard.clearSelection' : 'dashboard.selectAll')}
+            {t(
+              selection.allSelected
+                ? 'dashboard.clearSelection'
+                : 'dashboard.selectAll',
+            )}
           </button>
         )}
       </div>
 
-      {state.status === 'loading' && <TopicSkeletons label={t('dashboard.loading')} />}
+      {state.status === 'loading' && (
+        <TopicSkeletons label={t('dashboard.loading')} />
+      )}
 
       {state.status === 'error' && (
-        <div className="flex flex-col items-start gap-3 rounded-2xl border border-danger-line bg-danger-surface p-5">
+        <div
+          className="
+            flex flex-col items-start gap-3 rounded-2xl border
+            border-danger-line bg-danger-surface p-5
+          "
+        >
           <div role="alert" className="flex items-start gap-2.5">
             <AlertIcon className="mt-px size-5 flex-none text-danger" />
             <div className="flex flex-col gap-1">
-              <span className="text-[17px] font-semibold">{t('dashboard.errorTitle')}</span>
+              <span className="text-[17px] font-semibold">
+                {t('dashboard.errorTitle')}
+              </span>
               <p className="text-sm leading-5">{t(errorKey(state.code))}</p>
             </div>
           </div>
@@ -74,14 +113,23 @@ export function TopicList({ state, selection, onRetry }: TopicListProps) {
       )}
 
       {state.status === 'ready' && state.topics.length === 0 && (
-        <div className="flex flex-col gap-1.5 rounded-2xl border border-dashed border-line p-6">
-          <span className="text-[17px] font-semibold">{t('dashboard.emptyTitle')}</span>
-          <p className="text-sm leading-5 text-muted">{t('dashboard.emptyText')}</p>
+        <div
+          className="
+            flex flex-col gap-1.5 rounded-2xl border border-dashed border-line
+            p-6
+          "
+        >
+          <span className="text-[17px] font-semibold">
+            {t('dashboard.emptyTitle')}
+          </span>
+          <p className="text-sm leading-5 text-muted">
+            {t('dashboard.emptyText')}
+          </p>
         </div>
       )}
 
       {hasTopics && (
-        <ul className={grid}>
+        <ul className={classes(grid, scrollArea)}>
           {state.topics.map((topic) => (
             <TopicCard
               key={topic.slug}

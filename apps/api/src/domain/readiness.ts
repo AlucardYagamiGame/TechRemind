@@ -6,7 +6,15 @@ export interface SavedProgress {
   statusUpdatedAt: Date;
 }
 
-export function readinessPercent(progress: SavedProgress[], questionCount: number, now: Date, ttls: DecayTtls): number {
-  const known = progress.filter((item) => effectiveStatus(item.status, item.statusUpdatedAt, now, ttls) === 'known');
+export function readinessPercent(
+  progress: SavedProgress[],
+  questionCount: number,
+  now: Date,
+  ttls: DecayTtls,
+): number {
+  const known = progress.filter(
+    (item) =>
+      effectiveStatus(item.status, item.statusUpdatedAt, now, ttls) === 'known',
+  );
   return roundPercent(known.length, questionCount);
 }

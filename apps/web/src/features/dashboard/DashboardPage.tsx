@@ -26,11 +26,22 @@ export function DashboardPage({ isGuest, onStart }: DashboardPageProps) {
   const { state, retry } = useTopics(isGuest);
   const topics = state.status === 'ready' ? state.topics : [];
   const selection = useTopicSelection(topics);
-  const selectedTopics = topics.filter((topic) => selection.selected.includes(topic.slug));
-  const available = selectedTopics.reduce((sum, topic) => sum + topic.questionCount, 0);
+  const selectedTopics = topics.filter((topic) =>
+    selection.selected.includes(topic.slug),
+  );
+  const available = selectedTopics.reduce(
+    (sum, topic) => sum + topic.questionCount,
+    0,
+  );
   const questions = useQuestionCount(available);
   const hasSelection = selectedTopics.length > 0;
-  const { open: sheetOpen, show, hide, backRef, openerRef } = useSettingsSheet(hasSelection);
+  const {
+    open: sheetOpen,
+    show,
+    hide,
+    backRef,
+    openerRef,
+  } = useSettingsSheet(hasSelection);
   const { starting, error, start } = useStartRequest(onStart, hasSelection);
   const startError = error ? t(errorKey(error)) : null;
   const requestStart = () =>
@@ -48,22 +59,48 @@ export function DashboardPage({ isGuest, onStart }: DashboardPageProps) {
 
   return (
     <>
-      <main className="mx-auto flex w-full max-w-336 flex-1 flex-col gap-6 px-4 py-5 min-[600px]:px-6 min-[600px]:py-7 min-[1024px]:grid min-[1024px]:grid-cols-[minmax(0,1fr)_300px] min-[1024px]:content-start min-[1024px]:items-start min-[1024px]:px-8 min-[1024px]:py-8">
-        <div className={`@container flex min-w-0 flex-col gap-6 ${hiddenBySheet}`}>
-          <div className="empty:hidden">
-            {!isGuest && <VerifiedBanner />}
-          </div>
+      <main
+        className="
+          mx-auto flex w-full max-w-336 flex-1 flex-col gap-6 px-4 py-5
+          min-[600px]:px-6 min-[600px]:py-7
+          min-[1024px]:grid min-[1024px]:grid-cols-[minmax(0,1fr)_300px]
+          min-[1024px]:content-start min-[1024px]:items-start min-[1024px]:px-8
+          min-[1024px]:py-8
+          fit-screen:min-h-0 fit-screen:grid-rows-[minmax(0,1fr)]
+        "
+      >
+        <div
+          className={`
+            @container flex min-w-0 flex-col gap-6
+            fit-screen:min-h-0 fit-screen:self-stretch
+            ${hiddenBySheet}
+          `}
+        >
+          <div className="empty:hidden">{!isGuest && <VerifiedBanner />}</div>
 
-          <div className="flex flex-col gap-3.5 @min-[520px]:flex-row @min-[520px]:items-end @min-[520px]:justify-between">
+          <div
+            className="
+              flex flex-col gap-3.5
+              @min-[520px]:flex-row @min-[520px]:items-end
+              @min-[520px]:justify-between
+            "
+          >
             <div className="flex min-w-0 flex-col gap-1.5">
-              <h1 className="text-3xl font-bold tracking-[-0.015em]">{t('dashboard.title')}</h1>
-              <p className="text-[15px] leading-5.5 text-muted">{t('dashboard.subtitle')}</p>
+              <h1 className="text-3xl font-bold tracking-[-0.015em]">
+                {t('dashboard.title')}
+              </h1>
+              <p className="text-[15px] leading-5.5 text-muted">
+                {t('dashboard.subtitle')}
+              </p>
             </div>
             <ModeSwitch mode={selection.mode} onChange={selection.changeMode} />
           </div>
 
           {unselectedNames.length > 0 && (
-            <UnselectedNotice names={unselectedNames} onDismiss={selection.dismissNotice} />
+            <UnselectedNotice
+              names={unselectedNames}
+              onDismiss={selection.dismissNotice}
+            />
           )}
 
           {suggested.length > 0 && (
@@ -83,7 +120,12 @@ export function DashboardPage({ isGuest, onStart }: DashboardPageProps) {
             ref={backRef}
             type="button"
             onClick={hide}
-            className="-mt-2 -mb-3 -ml-3 flex min-h-11 cursor-pointer items-center gap-1.5 self-start rounded-[10px] px-3 text-sm font-medium text-muted min-[1024px]:hidden"
+            className="
+              -mt-2 -mb-3 -ml-3 flex min-h-11 cursor-pointer items-center
+              gap-1.5 self-start rounded-[10px] px-3 text-sm font-medium
+              text-muted
+              min-[1024px]:hidden
+            "
           >
             <svg
               viewBox="0 0 24 24"

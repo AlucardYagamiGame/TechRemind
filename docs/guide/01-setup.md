@@ -7,7 +7,7 @@
 | Tool | Get it |
 | --- | --- |
 | Git | [git-scm.com/downloads](https://git-scm.com/downloads) |
-| Node.js **22.18+** (LTS) | [nodejs.org](https://nodejs.org/en/download) |
+| Node.js **22.22.1+** (LTS) | [nodejs.org](https://nodejs.org/en/download) |
 | Code editor | for example [VS Code](https://code.visualstudio.com/) |
 | GitHub account | [github.com/signup](https://github.com/signup) |
 
@@ -15,7 +15,7 @@ Check:
 
 ```bash
 git --version
-node --version   # v22.18 or newer
+node --version   # v22.22.1 or newer
 ```
 
 > **Windows:** use PowerShell or Git Bash. Where commands differ, the PowerShell version is given.

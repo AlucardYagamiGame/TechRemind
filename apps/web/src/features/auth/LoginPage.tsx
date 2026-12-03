@@ -42,7 +42,10 @@ export function LoginPage() {
       if (code === 'email_not_verified') {
         setNotice({ kind: 'unverified', email });
       } else {
-        setNotice({ kind: 'error', code: code === 'validation_error' ? 'invalid_credentials' : code });
+        setNotice({
+          kind: 'error',
+          code: code === 'validation_error' ? 'invalid_credentials' : code,
+        });
       }
     } finally {
       setPending(false);
@@ -52,12 +55,23 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-[28px] leading-8.5 font-bold tracking-[-0.015em]">{t('auth.login.title')}</h1>
-        <p className="text-[15px] leading-5.5 text-muted">{t('auth.login.subtitle')}</p>
+        <h1 className="text-[28px] leading-8.5 font-bold tracking-[-0.015em]">
+          {t('auth.login.title')}
+        </h1>
+        <p className="text-[15px] leading-5.5 text-muted">
+          {t('auth.login.subtitle')}
+        </p>
       </div>
 
-      {notice?.kind === 'error' && <Alert tone="error">{t(errorKey(notice.code))}</Alert>}
-      {notice?.kind === 'unverified' && <ResendNotice email={notice.email} message={t('auth.login.emailNotVerified')} />}
+      {notice?.kind === 'error' && (
+        <Alert tone="error">{t(errorKey(notice.code))}</Alert>
+      )}
+      {notice?.kind === 'unverified' && (
+        <ResendNotice
+          email={notice.email}
+          message={t('auth.login.emailNotVerified')}
+        />
+      )}
 
       <form
         noValidate
@@ -81,12 +95,21 @@ export function LoginPage() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-        <Button type="submit" className="mt-1" disabled={pending} aria-busy={pending}>
+        <Button
+          type="submit"
+          className="mt-1"
+          disabled={pending}
+          aria-busy={pending}
+        >
           {t('auth.login.submit')}
         </Button>
       </form>
 
-      <div className="flex flex-col items-center gap-2.5 text-center text-sm text-muted">
+      <div
+        className="
+          flex flex-col items-center gap-2.5 text-center text-sm text-muted
+        "
+      >
         <span>
           {t('auth.login.noAccount')}{' '}
           <Link to="/register" className={linkClass}>

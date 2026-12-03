@@ -17,12 +17,13 @@ export const uk: Record<MessageKey, string> = {
   'account.nav': 'Головна навігація',
   'account.dashboard': 'Dashboard',
   'account.profile': 'Профіль',
-  'account.openProfile': 'Відкрити профіль',
   'profile.avatarHint': 'Значок профілю показує першу літеру вашого email.',
   'profile.languageTitle': 'Мова інтерфейсу',
-  'profile.languageText': 'Інтерфейс і публічні питання перемикаються на цю мову.',
+  'profile.languageText':
+    'Інтерфейс і публічні питання перемикаються на цю мову.',
   'profile.logoutTitle': 'Вихід',
-  'profile.logoutText': 'Ваш прогрес збережеться. Увійдіть знову, щоб продовжити.',
+  'profile.logoutText':
+    'Ваш прогрес збережеться. Увійдіть знову, щоб продовжити.',
   'account.language': 'Мова',
   'account.guest': 'Гість',
   'account.guestSubtitle': 'Прогрес не зберігається',
@@ -37,8 +38,10 @@ export const uk: Record<MessageKey, string> = {
   'auth.field.hidePassword': 'Сховати пароль',
   'auth.field.passwordHint': 'Від 8 до 128 символів.',
   'auth.field.invalidEmail': 'Введіть коректну email-адресу.',
-  'auth.field.passwordTooShort': 'Пароль закороткий: потрібно від 8 до 128 символів.',
-  'auth.field.passwordTooLong': 'Пароль задовгий: потрібно від 8 до 128 символів.',
+  'auth.field.passwordTooShort':
+    'Пароль закороткий: потрібно від 8 до 128 символів.',
+  'auth.field.passwordTooLong':
+    'Пароль задовгий: потрібно від 8 до 128 символів.',
 
   'auth.link.login': 'Увійти',
   'auth.link.createAccount': 'Створити акаунт',
@@ -46,7 +49,8 @@ export const uk: Record<MessageKey, string> = {
   'auth.link.continueAsGuest': 'Продовжити без акаунта',
 
   'auth.register.title': 'Створення акаунта',
-  'auth.register.subtitle': 'Зберігайте прогрес і бачте готовність з кожної теми.',
+  'auth.register.subtitle':
+    'Зберігайте прогрес і бачте готовність з кожної теми.',
   'auth.register.submit': 'Створити акаунт',
   'auth.register.haveAccount': 'Вже маєте акаунт?',
   'auth.register.emailTaken': 'Цей email уже зареєстрований. {link}.',
@@ -60,13 +64,15 @@ export const uk: Record<MessageKey, string> = {
 
   'auth.resend.button': 'Надіслати лист повторно',
   'auth.resend.countdown': 'Повторно через {time}',
-  'auth.resend.confirmation': 'Якщо цей email чекає на підтвердження, ми надіслали новий лист.',
+  'auth.resend.confirmation':
+    'Якщо цей email чекає на підтвердження, ми надіслали новий лист.',
 
   'auth.login.title': 'Вхід',
   'auth.login.subtitle': 'Продовжуйте з того місця, де зупинилися.',
   'auth.login.submit': 'Увійти',
   'auth.login.noAccount': 'Ще немає акаунта?',
-  'auth.login.emailNotVerified': 'Ваш email ще не підтверджений. Відкрийте посилання в листі, який ми надіслали.',
+  'auth.login.emailNotVerified':
+    'Ваш email ще не підтверджений. Відкрийте посилання в листі, який ми надіслали.',
   'auth.login.logout': 'Вийти',
 
   'auth.verify.loading': 'Підтверджуємо ваш email…',
@@ -74,7 +80,8 @@ export const uk: Record<MessageKey, string> = {
   'auth.verify.success': 'Ваш email підтверджено, ви увійшли.',
   'auth.verify.dismiss': 'Закрити',
   'auth.verify.errorTitle': 'Це посилання більше не працює',
-  'auth.verify.errorText': 'Можливо, воно прострочене, вже використане або замінене новішим листом.',
+  'auth.verify.errorText':
+    'Можливо, воно прострочене, вже використане або замінене новішим листом.',
   'auth.verify.emailLabel': 'Email',
   'auth.verify.toDashboard': 'Перейти на Dashboard',
   'auth.verify.failedTitle': 'Не вдалося підтвердити email',
@@ -92,8 +99,10 @@ export const uk: Record<MessageKey, string> = {
   'dashboard.mode.selfCheck': 'Self-Check',
   'dashboard.mode.quiz': 'Quiz',
   'dashboard.mode.quotedName': '«{name}»',
-  'dashboard.mode.unselectedOne': 'Тему {names} знято з вибору: квіз до неї ще в розробці.',
-  'dashboard.mode.unselectedMany': 'Теми {names} знято з вибору: квізи до них ще в розробці.',
+  'dashboard.mode.unselectedOne':
+    'Тему {names} знято з вибору: квіз до неї ще в розробці.',
+  'dashboard.mode.unselectedMany':
+    'Теми {names} знято з вибору: квізи до них ще в розробці.',
   'dashboard.mode.dismiss': 'Закрити',
   'dashboard.selectedCount': 'Вибрано {selected} з {total}',
   'dashboard.suggested.title': 'Потребують уваги',
@@ -140,7 +149,8 @@ export const uk: Record<MessageKey, string> = {
   'session.result.skipped': 'Пропущено',
   'session.result.note': 'Пропущені питання не враховуються у відсотку.',
   'session.result.back': 'Повернутися на Dashboard',
-  'session.saveError': 'Не вдалося зберегти відповідь. Вона врахована в результаті сесії, але збережений статус не змінився.',
+  'session.saveError':
+    'Не вдалося зберегти відповідь. Вона врахована в результаті сесії, але збережений статус не змінився.',
   'dashboard.setup.back': 'Назад',
   'dashboard.setup.close': 'Закрити налаштування',
   'dashboard.bar.label': 'Сесія',
@@ -158,16 +168,20 @@ export const uk: Record<MessageKey, string> = {
   'dashboard.topic.readiness': 'Готовність {percent}%',
   'dashboard.topic.reviewed': 'Переглянуто {reviewed} з {total}',
 
-  'errors.validation_error':'Перевірте поля та спробуйте ще раз.',
+  'errors.validation_error': 'Перевірте поля та спробуйте ще раз.',
   'errors.invalid_credentials': 'Неправильний email або пароль.',
-  'errors.email_not_verified': 'Ваш email ще не підтверджений. Відкрийте посилання в листі, який ми надіслали.',
+  'errors.email_not_verified':
+    'Ваш email ще не підтверджений. Відкрийте посилання в листі, який ми надіслали.',
   'errors.email_taken': 'Цей email уже зареєстрований.',
   'errors.invalid_or_expired_link': 'Це посилання більше не працює',
   'errors.too_many_attempts': 'Забагато спроб. Спробуйте пізніше.',
   'errors.too_many_requests': 'Забагато запитів, зачекайте трохи.',
-  'errors.email_send_failed': 'Не вдалося надіслати лист, спробуйте кнопку повторного надсилання.',
-  'errors.email_daily_limit_reached': 'Зараз ми не можемо надсилати листи, спробуйте пізніше.',
+  'errors.email_send_failed':
+    'Не вдалося надіслати лист, спробуйте кнопку повторного надсилання.',
+  'errors.email_daily_limit_reached':
+    'Зараз ми не можемо надсилати листи, спробуйте пізніше.',
   'errors.quiz_not_enabled': 'Для однієї з вибраних тем квіз ще в розробці.',
-  'errors.network_error': 'Немає зв’язку із сервером. Перевірте з’єднання та спробуйте ще раз.',
+  'errors.network_error':
+    'Немає зв’язку із сервером. Перевірте з’єднання та спробуйте ще раз.',
   'errors.unknown': 'Щось пішло не так. Спробуйте ще раз.',
 };

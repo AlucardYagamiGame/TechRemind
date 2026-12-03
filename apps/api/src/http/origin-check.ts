@@ -7,7 +7,9 @@ function forbidden(): AppError {
   return new AppError('forbidden_origin', 'Request origin is not allowed');
 }
 
-export function createOriginCheck(options: { isProduction: boolean }): RequestHandler {
+export function createOriginCheck(options: {
+  isProduction: boolean;
+}): RequestHandler {
   return (request, _response, next) => {
     if (!checkedMethods.has(request.method)) {
       next();
@@ -28,6 +30,11 @@ export function createOriginCheck(options: { isProduction: boolean }): RequestHa
       return;
     }
     const requestHost = request.get('host');
-    next(requestHost !== undefined && originHost.toLowerCase() === requestHost.toLowerCase() ? undefined : forbidden());
+    next(
+      requestHost !== undefined &&
+        originHost.toLowerCase() === requestHost.toLowerCase()
+        ? undefined
+        : forbidden(),
+    );
   };
 }

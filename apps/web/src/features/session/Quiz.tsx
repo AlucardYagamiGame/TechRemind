@@ -8,6 +8,7 @@ import { InlineText } from './InlineText.tsx';
 import { useSession } from './SessionContext.ts';
 import type { AnswerStatus } from './sessionReducer.ts';
 import { useSaveAnswer } from './useSaveAnswer.ts';
+import { classes } from '../../lib/classes.ts';
 
 const letters = ['A', 'B', 'C', 'D'];
 
@@ -38,7 +39,11 @@ export function Quiz({ question, chosen, isUser }: QuizProps) {
 
   return (
     <>
-      <div role="group" aria-label={t('session.options')} className="flex flex-col gap-2">
+      <div
+        role="group"
+        aria-label={t('session.options')}
+        className="flex flex-col gap-2"
+      >
         {question.options?.map((option, index) => {
           const right = answered && option.isCorrect;
           const wrong = answered && picked === index && !option.isCorrect;
@@ -54,22 +59,44 @@ export function Quiz({ question, chosen, isUser }: QuizProps) {
               type="button"
               disabled={answered}
               onClick={() => pick(index, option.isCorrect)}
-              className={`flex min-h-13 cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-[15px] leading-5.5 disabled:cursor-default ${tone}`}
+              className={classes(
+                `
+                  flex min-h-13 cursor-pointer items-center gap-3 rounded-xl
+                  border px-3.5 py-3 text-left text-[15px] leading-5.5
+                  disabled:cursor-default
+                `,
+                tone,
+              )}
             >
-              <span className="flex size-7 flex-none items-center justify-center rounded-lg bg-raised text-[13px] font-semibold">
+              <span
+                className="
+                  flex size-7 flex-none items-center justify-center rounded-lg
+                  bg-raised text-[13px] font-semibold
+                "
+              >
                 {letters[index]}
               </span>
               <span className="min-w-0 flex-1">
                 <InlineText text={option.text[language]} />
               </span>
               {right && (
-                <span className="flex flex-none items-center gap-1 text-[13px] font-semibold text-success">
+                <span
+                  className="
+                    flex flex-none items-center gap-1 text-[13px] font-semibold
+                    text-success
+                  "
+                >
                   <CheckIcon className="size-4" />
                   {t('session.correct')}
                 </span>
               )}
               {wrong && (
-                <span className="flex flex-none items-center gap-1 text-[13px] font-semibold text-danger">
+                <span
+                  className="
+                    flex flex-none items-center gap-1 text-[13px] font-semibold
+                    text-danger
+                  "
+                >
                   <CloseIcon className="size-4" />
                   {t('session.yourAnswer')}
                 </span>
@@ -80,8 +107,20 @@ export function Quiz({ question, chosen, isUser }: QuizProps) {
       </div>
 
       {chosen === 'unknown' && question.explanation && (
-        <div role="status" className="flex flex-col gap-2 rounded-[14px] border border-line bg-surface px-4.5 py-4">
-          <span className="text-xs font-semibold tracking-wider text-muted uppercase">{t('session.why')}</span>
+        <div
+          role="status"
+          className="
+            flex flex-col gap-2 rounded-[14px] border border-line bg-surface
+            px-4.5 py-4
+          "
+        >
+          <span
+            className="
+              text-xs font-semibold tracking-wider text-muted uppercase
+            "
+          >
+            {t('session.why')}
+          </span>
           <p className="text-base leading-6.5">
             <InlineText text={question.explanation[language]} />
           </p>
@@ -94,16 +133,32 @@ export function Quiz({ question, chosen, isUser }: QuizProps) {
       )}
       {failed && <Alert tone="error">{t('session.saveError')}</Alert>}
 
-      <div className="flex flex-col min-[600px]:flex-row min-[600px]:justify-between">
+      <div
+        className="
+          flex flex-col
+          min-[600px]:flex-row min-[600px]:justify-between
+        "
+      >
         {answered ? (
-          <Button ref={nextButton} disabled={saving} onClick={next} className="px-6 min-[600px]:ml-auto">
+          <Button
+            ref={nextButton}
+            disabled={saving}
+            onClick={next}
+            className="
+              px-6
+              min-[600px]:ml-auto
+            "
+          >
             {t(saving ? 'session.saving' : 'session.next')}
           </Button>
         ) : (
           <button
             type="button"
             onClick={next}
-            className="min-h-11 cursor-pointer rounded-xl px-4 text-[15px] font-medium text-muted"
+            className="
+              min-h-11 cursor-pointer rounded-xl px-4 text-[15px] font-medium
+              text-muted
+            "
           >
             {t('session.skip')}
           </button>

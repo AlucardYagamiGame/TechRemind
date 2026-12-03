@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 
+@custom-variant fit-screen {
+  @media (width >= 1024px) and (height >= 700px) {
+    @slot;
+  }
+}
+
 @theme {
   --font-sans: Inter, system-ui, sans-serif;
 
@@ -34,6 +40,10 @@
 }
 
 @layer base {
+  :root {
+    --side-panel: clamp(14rem, 20vw, 17rem);
+  }
+
   html {
     color-scheme: dark;
   }

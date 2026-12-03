@@ -30,7 +30,11 @@ const email = 'new.user@example.com';
 const password = 'correct horse';
 
 async function register(env: ReturnType<typeof createTestEnv>) {
-  const response = await env.post('/api/auth/register', { email, password, language: 'en' });
+  const response = await env.post('/api/auth/register', {
+    email,
+    password,
+    language: 'en',
+  });
   expect(response.status).toBe(201);
   return env.tokenOfEmail();
 }
@@ -45,7 +49,9 @@ describe('POST /api/auth/verify-email: success', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ user: { email, role: 'user' } });
     expect(JSON.stringify(response.body)).not.toMatch(/hash|password/i);
-    expect(env.users[0]?.emailVerifiedAt?.toISOString()).toBe(startTime.toISOString());
+    expect(env.users[0]?.emailVerifiedAt?.toISOString()).toBe(
+      startTime.toISOString(),
+    );
     expect(env.tokens[0]?.usedAt?.toISOString()).toBe(startTime.toISOString());
   });
 
@@ -65,8 +71,16 @@ describe('POST /api/auth/verify-email: success', () => {
 
   it('uses the __Host-auth cookie with Secure in production', async () => {
     const env = createTestEnv({ isProduction: true });
-    await env.post('/api/auth/register', { email, password, language: 'en' }, { headers: { Origin: 'https://app.test', Host: 'app.test' } });
-    const response = await env.post(path, { token: env.tokenOfEmail() }, { headers: { Origin: 'https://app.test', Host: 'app.test' } });
+    await env.post(
+      '/api/auth/register',
+      { email, password, language: 'en' },
+      { headers: { Origin: 'https://app.test', Host: 'app.test' } },
+    );
+    const response = await env.post(
+      path,
+      { token: env.tokenOfEmail() },
+      { headers: { Origin: 'https://app.test', Host: 'app.test' } },
+    );
 
     expect(response.status).toBe(200);
     const line = setCookieLine(response, '__Host-auth') as string;
@@ -87,23 +101,37 @@ describe('POST /api/auth/verify-email: success', () => {
     expect(row).toBeDefined();
     expect(row?.userId).toBe(env.users[0]?.id);
     expect(row?.expiresAt.getTime()).toBe(startTime.getTime() + 30 * 24 * HOUR);
-    expect(JSON.stringify([...env.sessions.keys()])).not.toContain(sessionToken);
+    expect(JSON.stringify([...env.sessions.keys()])).not.toContain(
+      sessionToken,
+    );
   });
 
   it('the cookie logs the User in (GET /api/auth/me)', async () => {
     const env = createTestEnv();
     const response = await env.post(path, { token: await register(env) });
 
-    const me = await env.get('/api/auth/me', { cookie: cookieFrom(response) as string });
+    const me = await env.get('/api/auth/me', {
+      cookie: cookieFrom(response) as string,
+    });
     expect(me.body).toEqual({ user: { email, role: 'user' } });
   });
 
   it('keeps the role of the account (admin)', async () => {
     const env = createTestEnv();
-    const user = await env.addUser({ email: 'boss@example.com', password, verified: false, role: 'admin' });
-    await env.post('/api/auth/resend-verification', { email: user.email, language: 'en' });
+    const user = await env.addUser({
+      email: 'boss@example.com',
+      password,
+      verified: false,
+      role: 'admin',
+    });
+    await env.post('/api/auth/resend-verification', {
+      email: user.email,
+      language: 'en',
+    });
     const response = await env.post(path, { token: env.tokenOfEmail() });
-    expect(response.body).toEqual({ user: { email: 'boss@example.com', role: 'admin' } });
+    expect(response.body).toEqual({
+      user: { email: 'boss@example.com', role: 'admin' },
+    });
   });
 });
 
@@ -133,7 +161,10 @@ describe('POST /api/auth/verify-email: the link lifetime of 24 hours', () => {
 });
 
 describe('POST /api/auth/verify-email: invalid links (one error, no cookie, no change)', () => {
-  async function expectInvalid(env: ReturnType<typeof createTestEnv>, token: string) {
+  async function expectInvalid(
+    env: ReturnType<typeof createTestEnv>,
+    token: string,
+  ) {
     const response = await env.post(path, { token });
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('invalid_or_expired_link');
@@ -208,7 +239,10 @@ describe('POST /api/auth/verify-email: invalid links (one error, no cookie, no c
     const env = createTestEnv();
     const token = await register(env);
 
-    const [first, second] = await Promise.all([env.post(path, { token }), env.post(path, { token })]);
+    const [first, second] = await Promise.all([
+      env.post(path, { token }),
+      env.post(path, { token }),
+    ]);
 
     expect([first.status, second.status].sort()).toEqual([200, 400]);
     expect(env.sessions.size).toBe(1);
@@ -220,7 +254,11 @@ describe('POST /api/auth/verify-email: invalid input (400 validation_error)', ()
   it.each([
     ['a missing token', {}, { token: 'required' }],
     ['an empty token', { token: '' }, { token: 'required' }],
-    ['a token over 200 characters', { token: 'a'.repeat(201) }, { token: 'too_long' }],
+    [
+      'a token over 200 characters',
+      { token: 'a'.repeat(201) },
+      { token: 'too_long' },
+    ],
     ['a token that is not a string', { token: 123 }, { token: 'invalid_type' }],
   ])('rejects %s', async (_name, body, fields) => {
     const env = createTestEnv();
@@ -253,14 +291,20 @@ describe('POST /api/auth/verify-email: the login counters (real limits)', () => 
     advance(61 * SECOND);
 
     for (let attempt = 0; attempt < 4; attempt += 1) {
-      expect((await env.post('/api/auth/login', wrong, { ip: ipA })).status).toBe(401);
+      expect(
+        (await env.post('/api/auth/login', wrong, { ip: ipA })).status,
+      ).toBe(401);
     }
     expect((await env.post(path, { token }, { ip: ipA })).status).toBe(200);
 
     for (let attempt = 0; attempt < 5; attempt += 1) {
-      expect((await env.post('/api/auth/login', wrong, { ip: ipA })).status).toBe(401);
+      expect(
+        (await env.post('/api/auth/login', wrong, { ip: ipA })).status,
+      ).toBe(401);
     }
-    expect((await env.post('/api/auth/login', wrong, { ip: ipA })).status).toBe(429);
+    expect((await env.post('/api/auth/login', wrong, { ip: ipA })).status).toBe(
+      429,
+    );
   });
 
   it('are NOT reset for another IP address (option B)', async () => {
@@ -269,12 +313,18 @@ describe('POST /api/auth/verify-email: the login counters (real limits)', () => 
     advance(61 * SECOND);
 
     for (let attempt = 0; attempt < 4; attempt += 1) {
-      expect((await env.post('/api/auth/login', wrong, { ip: ipB })).status).toBe(401);
+      expect(
+        (await env.post('/api/auth/login', wrong, { ip: ipB })).status,
+      ).toBe(401);
     }
     expect((await env.post(path, { token }, { ip: ipA })).status).toBe(200);
 
-    expect((await env.post('/api/auth/login', wrong, { ip: ipB })).status).toBe(401);
-    expect((await env.post('/api/auth/login', wrong, { ip: ipB })).status).toBe(429);
+    expect((await env.post('/api/auth/login', wrong, { ip: ipB })).status).toBe(
+      401,
+    );
+    expect((await env.post('/api/auth/login', wrong, { ip: ipB })).status).toBe(
+      429,
+    );
   });
 
   it('a refused verification (invalid link) resets nothing', async () => {
@@ -283,12 +333,20 @@ describe('POST /api/auth/verify-email: the login counters (real limits)', () => 
     advance(61 * SECOND);
 
     for (let attempt = 0; attempt < 4; attempt += 1) {
-      expect((await env.post('/api/auth/login', wrong, { ip: ipA })).status).toBe(401);
+      expect(
+        (await env.post('/api/auth/login', wrong, { ip: ipA })).status,
+      ).toBe(401);
     }
-    expect((await env.post(path, { token: 'a'.repeat(43) }, { ip: ipA })).status).toBe(400);
+    expect(
+      (await env.post(path, { token: 'a'.repeat(43) }, { ip: ipA })).status,
+    ).toBe(400);
 
-    expect((await env.post('/api/auth/login', wrong, { ip: ipA })).status).toBe(401);
-    expect((await env.post('/api/auth/login', wrong, { ip: ipA })).status).toBe(429);
+    expect((await env.post('/api/auth/login', wrong, { ip: ipA })).status).toBe(
+      401,
+    );
+    expect((await env.post('/api/auth/login', wrong, { ip: ipA })).status).toBe(
+      429,
+    );
   });
 
   it('after verification the correct password logs in even though earlier attempts were "not verified"', async () => {
@@ -297,11 +355,18 @@ describe('POST /api/auth/verify-email: the login counters (real limits)', () => 
     advance(61 * SECOND);
 
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const refused = await env.post('/api/auth/login', { email, password }, { ip: ipA });
+      const refused = await env.post(
+        '/api/auth/login',
+        { email, password },
+        { ip: ipA },
+      );
       expect(refused.status).toBe(403);
       expect(refused.body.error.code).toBe('email_not_verified');
     }
     expect((await env.post(path, { token }, { ip: ipA })).status).toBe(200);
-    expect((await env.post('/api/auth/login', { email, password }, { ip: ipA })).status).toBe(200);
+    expect(
+      (await env.post('/api/auth/login', { email, password }, { ip: ipA }))
+        .status,
+    ).toBe(200);
   });
 });
