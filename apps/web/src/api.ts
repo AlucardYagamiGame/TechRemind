@@ -5,6 +5,9 @@ import type {
   ResendVerificationInput,
   VerifyEmailInput,
 } from '../../api/src/auth/schemas.ts';
+import type { AdminStats } from '../../api/src/admin/service.ts';
+import type { SaveHistoryInput } from '../../api/src/history/schemas.ts';
+import type { HistoryList } from '../../api/src/history/service.ts';
 import type { ErrorBody, ErrorFields } from '../../api/src/http/errors.ts';
 import type { SaveProgressInput } from '../../api/src/progress/schemas.ts';
 import type { SessionsResponse } from '../../api/src/sessions/router.ts';
@@ -134,4 +137,23 @@ export async function saveProgress(
 ): Promise<void> {
   const timeout = AbortSignal.timeout(saveProgressTimeoutMs);
   await sendJson('PUT', `/api/progress/${questionId}`, { status }, timeout);
+}
+
+export async function saveHistory(input: SaveHistoryInput): Promise<void> {
+  await post('/api/training-sessions', input);
+}
+
+export async function fetchHistory(signal?: AbortSignal): Promise<HistoryList> {
+  return readJson(await request('/api/training-sessions', { signal }));
+}
+
+export async function deleteHistory(id?: string): Promise<void> {
+  const path = id ? `/api/training-sessions/${id}` : '/api/training-sessions';
+  await request(path, { method: 'DELETE' });
+}
+
+export async function fetchAdminStats(
+  signal?: AbortSignal,
+): Promise<AdminStats> {
+  return readJson(await request('/api/admin/stats', { signal }));
 }

@@ -1,10 +1,4 @@
-import {
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AppHeader } from '../../components/AppHeader.tsx';
 import { UserIcon } from '../../components/icons.tsx';
@@ -25,6 +19,8 @@ const columns = {
     `,
 };
 
+const phoneScreen = '(max-width: 599.98px)';
+
 const menuButtonClass = `
   flex size-11 flex-none cursor-pointer items-center justify-center rounded-full
   border-2 bg-accent-tint text-sm font-bold text-accent
@@ -40,13 +36,15 @@ export function AccountShell({
   fitScreen = false,
 }: AccountShellProps) {
   const { t } = useI18n();
-  const { user } = useAuth();
-  const [menuOpenFor, setMenuOpenFor] = useState<string | null>(null);
+  const { user, menuOpenFor, setMenuOpenFor } = useAuth();
   const menuId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const viewer = user?.email ?? 'guest';
   const isMenuOpen = menuOpenFor === viewer;
   const closeMenu = () => setMenuOpenFor(null);
+  const closeMenuOnPhone = () => {
+    if (window.matchMedia?.(phoneScreen).matches) closeMenu();
+  };
   const openColumns = user ? columns.userOpen : columns.guestOpen;
   const layoutClass = classes(
     'grid flex-1',
@@ -124,7 +122,7 @@ export function AccountShell({
           id={menuId}
           open={isMenuOpen}
           user={user}
-          onNavigate={closeMenu}
+          onNavigate={closeMenuOnPhone}
         />
         <div className={contentClass}>{children}</div>
       </div>

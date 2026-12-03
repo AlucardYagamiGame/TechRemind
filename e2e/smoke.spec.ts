@@ -16,7 +16,7 @@ test('the Dashboard shows the Topics returned by the backend', async ({
   await page.goto('/');
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Interview Preparation',
+    'Learned it? Keep it!',
   );
   for (const topic of topics) {
     await expect(

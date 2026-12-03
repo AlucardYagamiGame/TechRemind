@@ -7,6 +7,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PublicUser | null>(null);
   const [checking, setChecking] = useState(true);
 
+  const [menuOpenFor, setMenuOpenFor] = useState<string | null>(null);
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -27,13 +29,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       checking,
+      menuOpenFor,
+      setMenuOpenFor,
       setUser,
       logout: async () => {
         await logout();
         setUser(null);
+        setMenuOpenFor(null);
       },
     }),
-    [user, checking],
+    [user, checking, menuOpenFor],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

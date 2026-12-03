@@ -6,6 +6,7 @@ export const errorStatusByCode = {
   unauthorized: 401,
   forbidden_origin: 403,
   email_not_verified: 403,
+  forbidden: 403,
   not_found: 404,
   email_taken: 409,
   payload_too_large: 413,

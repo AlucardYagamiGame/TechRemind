@@ -17,6 +17,8 @@ export const uk: Record<MessageKey, string> = {
   'account.nav': 'Головна навігація',
   'account.dashboard': 'Dashboard',
   'account.profile': 'Профіль',
+  'account.history': 'Історія',
+  'account.analytics': 'Аналітика',
   'profile.avatarHint': 'Значок профілю показує першу літеру вашого email.',
   'profile.languageTitle': 'Мова інтерфейсу',
   'profile.languageText':
@@ -87,7 +89,7 @@ export const uk: Record<MessageKey, string> = {
   'auth.verify.failedTitle': 'Не вдалося підтвердити email',
   'auth.verify.retry': 'Спробувати ще раз',
 
-  'dashboard.title': 'Підготовка до співбесіди',
+  'dashboard.title': 'Знову вилетіло з голови?',
   'dashboard.subtitle': 'Обирайте теми й режим та починайте сесію.',
   'dashboard.allTopics': 'Усі теми',
   'dashboard.loading': 'Завантажуємо теми',
@@ -184,4 +186,29 @@ export const uk: Record<MessageKey, string> = {
   'errors.network_error':
     'Немає зв’язку із сервером. Перевірте з’єднання та спробуйте ще раз.',
   'errors.unknown': 'Щось пішло не так. Спробуйте ще раз.',
+  'analytics.title': 'Аналітика',
+  'analytics.total': 'Усього користувачів',
+  'analytics.totalHint': 'Підтверджені акаунти з роллю “user”, без тестового',
+  'analytics.popularity': 'Популярність топіків',
+  'analytics.popularityHint':
+    'Користувачі, які переглянули хоча б одне питання топіка. Спершу додавайте матеріал у топіки зверху.',
+  'analytics.topic': 'Топік',
+  'analytics.users': 'Користувачі',
+  'analytics.empty': 'Топіків ще немає',
+  'analytics.loading': 'Завантаження аналітики…',
+  'analytics.error': 'Не вдалося завантажити аналітику',
+  'analytics.retry': 'Спробувати ще раз',
+  'history.title': 'Історія',
+  'history.subtitle': 'Сесії за останні 30 днів, найновіші зверху.',
+  'history.clear': 'Очистити історію',
+  'history.empty': 'За останні 30 днів сесій немає',
+  'history.emptyText':
+    'Тут з’являться завершені сесії. Статуси питань і готовність не змінюються.',
+  'history.start': 'Почати тренування',
+  'history.delete': 'Видалити сесію за {date}',
+  'history.result': 'результат',
+  'history.loading': 'Завантаження історії…',
+  'history.error': 'Не вдалося завантажити історію',
+  'history.retry': 'Спробувати ще раз',
+  'history.deleteError': 'Не вдалося видалити. Спробуйте ще раз.',
 };

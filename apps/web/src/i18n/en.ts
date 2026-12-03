@@ -15,6 +15,8 @@ export const en = {
   'account.nav': 'Main',
   'account.dashboard': 'Dashboard',
   'account.profile': 'Profile',
+  'account.history': 'History',
+  'account.analytics': 'Analytics',
   'profile.avatarHint':
     'Your profile icon shows the first letter of your email.',
   'profile.languageTitle': 'Interface language',
@@ -85,7 +87,7 @@ export const en = {
   'auth.verify.failedTitle': 'We could not confirm your email',
   'auth.verify.retry': 'Try again',
 
-  'dashboard.title': 'Interview Preparation',
+  'dashboard.title': 'Learned it? Keep it!',
   'dashboard.subtitle': 'Pick topics, choose a mode and start a session.',
   'dashboard.allTopics': 'All topics',
   'dashboard.loading': 'Loading topics',
@@ -183,6 +185,32 @@ export const en = {
   'errors.network_error':
     'Cannot reach the server. Check your connection and try again.',
   'errors.unknown': 'Something went wrong. Please try again.',
+  'analytics.title': 'Analytics',
+  'analytics.total': 'Total users',
+  'analytics.totalHint':
+    'Verified accounts with role “user”, without the test account',
+  'analytics.popularity': 'Topic popularity',
+  'analytics.popularityHint':
+    'Users with at least one reviewed question in the topic. Add content to the top topics first.',
+  'analytics.topic': 'Topic',
+  'analytics.users': 'Users',
+  'analytics.empty': 'No topics yet',
+  'analytics.loading': 'Loading analytics…',
+  'analytics.error': 'Couldn’t load analytics',
+  'analytics.retry': 'Try again',
+  'history.title': 'History',
+  'history.subtitle': 'Sessions from the last 30 days, newest first.',
+  'history.clear': 'Clear history',
+  'history.empty': 'No sessions in the last 30 days',
+  'history.emptyText':
+    'Finished sessions appear here. Your question statuses and readiness stay the same.',
+  'history.start': 'Start training',
+  'history.delete': 'Delete session from {date}',
+  'history.result': 'result',
+  'history.loading': 'Loading history…',
+  'history.error': 'Couldn’t load history',
+  'history.retry': 'Try again',
+  'history.deleteError': 'We couldn’t delete it. Please try again.',
 } as const;
 
 export type MessageKey = keyof typeof en;

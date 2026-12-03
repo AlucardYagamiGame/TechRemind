@@ -176,7 +176,7 @@ describe('Session Result', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Interview Preparation',
+        name: 'Learned it? Keep it!',
       }),
     ).toBeInTheDocument();
   });
@@ -189,7 +189,7 @@ describe('Session Result', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Interview Preparation',
+        name: 'Learned it? Keep it!',
       }),
     ).toBeInTheDocument();
   });

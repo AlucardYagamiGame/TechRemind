@@ -122,7 +122,7 @@ describe('Account menu', () => {
     expect(menu.queryByText('TechRemind account')).not.toBeInTheDocument();
   });
 
-  it('closes on Escape with the focus back on the avatar, and after choosing a page', async () => {
+  it('closes on Escape with the focus back on the avatar', async () => {
     renderApp();
     const { opener, menu } = await openMenu();
 
@@ -132,11 +132,22 @@ describe('Account menu', () => {
 
     expect(opener).toHaveAttribute('aria-expanded', 'false');
     expect(opener).toHaveFocus();
+  });
 
-    fireEvent.click(opener);
-    fireEvent.click(menu.getByRole('link', { name: 'Dashboard' }));
+  it.each([
+    ['stays open', false, 'true'],
+    ['closes on a phone', true, 'false'],
+  ])('%s after choosing a page', async (_name, matches, expanded) => {
+    vi.stubGlobal('matchMedia', () => ({ matches }));
+    renderApp();
+    const { menu } = await openMenu();
 
-    expect(opener).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(menu.getByRole('link', { name: 'Profile' }));
+
+    await screen.findByRole('heading', { level: 1, name: 'Profile' });
+    expect(
+      screen.getByRole('button', { name: 'Account menu' }),
+    ).toHaveAttribute('aria-expanded', expanded);
   });
 
   it('switches the interface language', async () => {
