@@ -19,8 +19,6 @@ const asideClass = `
   motion-reduce:transition-none
 `;
 
-const userAsideClass = 'min-[1024px]:visible min-[1024px]:border-r';
-
 const panelClass = `
   sticky top-0 flex h-[calc(100dvh-4rem)] w-full flex-col overflow-y-auto
   min-[600px]:w-(--side-panel)
@@ -47,7 +45,7 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
       className={classes(
         asideClass,
         open ? 'visible border-r' : 'invisible',
-        user ? userAsideClass : 'min-[600px]:hidden',
+        user ? '' : 'min-[600px]:hidden',
       )}
     >
       <div className={panelClass}>

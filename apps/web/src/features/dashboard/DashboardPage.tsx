@@ -66,11 +66,13 @@ export function DashboardPage({ isGuest, onStart }: DashboardPageProps) {
           min-[1024px]:grid min-[1024px]:grid-cols-[minmax(0,1fr)_300px]
           min-[1024px]:content-start min-[1024px]:items-start min-[1024px]:px-8
           min-[1024px]:py-8
+          fit-screen:min-h-0 fit-screen:grid-rows-[minmax(0,1fr)]
         "
       >
         <div
           className={`
             @container flex min-w-0 flex-col gap-6
+            fit-screen:min-h-0 fit-screen:self-stretch
             ${hiddenBySheet}
           `}
         >

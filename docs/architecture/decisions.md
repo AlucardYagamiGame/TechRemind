@@ -19,6 +19,20 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-03 — The Topic list scrolls by itself on large screens
+
+- **Context:** There can be many Topics, and a scrollbar of the whole page made it jump when the side menu opened.
+- **Decision:** From 1024px wide and 700px high the Dashboard takes the screen height and only the Topic list scrolls, with a reserved scrollbar gutter.
+- **Alternatives:** Scrolling the whole content column: not chosen. A gutter on the whole page: the list would still not scroll by itself.
+- **Consequences:** The title, the mode and the setup panel stay in view; short and narrow screens scroll as before.
+
+### 2026-12-03 — Side menu closed by default at every width
+
+- **Context:** From 1024px the menu was pinned and the avatar led to the profile, so a User could not hide it.
+- **Decision:** The menu is closed when a page opens and the avatar opens and closes it on all pages and widths. This replaces the pinned menu from 1024px.
+- **Alternatives:** Open by default on wide screens: not chosen. Pinned: it cannot be hidden.
+- **Consequences:** More room for the content; opening another page takes one more click.
+
 ### 2026-12-03 — Automatic fixes before a commit
 
 - **Context:** Prettier alone only fixes when somebody runs it and does not split long class strings.

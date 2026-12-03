@@ -17,7 +17,6 @@ export const uk: Record<MessageKey, string> = {
   'account.nav': 'Головна навігація',
   'account.dashboard': 'Dashboard',
   'account.profile': 'Профіль',
-  'account.openProfile': 'Відкрити профіль',
   'profile.avatarHint': 'Значок профілю показує першу літеру вашого email.',
   'profile.languageTitle': 'Мова інтерфейсу',
   'profile.languageText':

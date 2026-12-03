@@ -23,7 +23,6 @@ const columns = {
       grid-cols-[minmax(0,1fr)_0]
       min-[600px]:grid-cols-[0_minmax(0,1fr)]
     `,
-  userPinned: 'min-[1024px]:grid-cols-[var(--side-panel)_minmax(0,1fr)]',
 };
 
 const menuButtonClass = `
@@ -31,13 +30,15 @@ const menuButtonClass = `
   border-2 bg-accent-tint text-sm font-bold text-accent
 `;
 
-const profileLinkClass = `
-  hidden size-11 flex-none items-center justify-center
-  min-[1024px]:flex
-  rounded-full bg-accent-tint text-sm font-bold text-accent
-`;
+interface AccountShellProps {
+  children: ReactNode;
+  fitScreen?: boolean;
+}
 
-export function AccountShell({ children }: { children: ReactNode }) {
+export function AccountShell({
+  children,
+  fitScreen = false,
+}: AccountShellProps) {
   const { t } = useI18n();
   const { user } = useAuth();
   const [menuOpenFor, setMenuOpenFor] = useState<string | null>(null);
@@ -53,11 +54,12 @@ export function AccountShell({ children }: { children: ReactNode }) {
       motion-reduce:transition-none
     `,
     isMenuOpen ? openColumns : columns.closed,
-    user ? columns.userPinned : '',
+    fitScreen ? 'fit-screen:min-h-0 fit-screen:grid-rows-[minmax(0,1fr)]' : '',
   );
   const contentClass = classes(
     'col-start-2 row-start-1 flex min-w-0 flex-col',
     isMenuOpen ? 'max-[600px]:hidden' : '',
+    fitScreen ? 'fit-screen:min-h-0' : '',
   );
 
   function closeOnEscape(event: KeyboardEvent) {
@@ -67,7 +69,13 @@ export function AccountShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col" onKeyDown={closeOnEscape}>
+    <div
+      className={classes(
+        'flex min-h-screen flex-col',
+        fitScreen ? 'fit-screen:h-dvh fit-screen:min-h-0' : '',
+      )}
+      onKeyDown={closeOnEscape}
+    >
       <AppHeader hideLanguageOnSmall>
         {!user && (
           <>
@@ -103,7 +111,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
           className={classes(
             menuButtonClass,
             isMenuOpen ? 'border-accent' : 'border-transparent',
-            user ? 'min-[1024px]:hidden' : 'min-[600px]:hidden',
+            user ? '' : 'min-[600px]:hidden',
           )}
         >
           {user ? (
@@ -112,15 +120,6 @@ export function AccountShell({ children }: { children: ReactNode }) {
             <UserIcon className="size-5.5" />
           )}
         </button>
-        {user && (
-          <Link
-            to="/profile"
-            aria-label={t('account.openProfile')}
-            className={profileLinkClass}
-          >
-            {user.email.charAt(0).toUpperCase()}
-          </Link>
-        )}
       </AppHeader>
 
       <div className={layoutClass}>

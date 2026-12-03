@@ -15,7 +15,6 @@ export const en = {
   'account.nav': 'Main',
   'account.dashboard': 'Dashboard',
   'account.profile': 'Profile',
-  'account.openProfile': 'Open profile',
   'profile.avatarHint':
     'Your profile icon shows the first letter of your email.',
   'profile.languageTitle': 'Interface language',

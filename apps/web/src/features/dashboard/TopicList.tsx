@@ -2,12 +2,18 @@ import { Button } from '../../components/Button.tsx';
 import { AlertIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey } from '../../i18n/errors.ts';
+import { classes } from '../../lib/classes.ts';
 import { TopicCard } from './TopicCard.tsx';
 import type { TopicSelection } from './useTopicSelection.ts';
 import type { TopicsState } from './useTopics.ts';
 
 const grid =
   'grid grid-cols-1 gap-3 @min-[520px]:grid-cols-2 @min-[520px]:gap-4 @min-[880px]:grid-cols-3';
+
+const scrollArea = `
+  fit-screen:min-h-0 fit-screen:content-start fit-screen:overflow-y-auto
+  fit-screen:p-0.5 fit-screen:[scrollbar-gutter:stable]
+`;
 
 function TopicSkeletons({ label }: { label: string }) {
   return (
@@ -41,7 +47,10 @@ export function TopicList({ state, selection, onRetry }: TopicListProps) {
   return (
     <section
       aria-labelledby="topics-title"
-      className="@container flex flex-col gap-3"
+      className="
+        @container flex flex-col gap-3
+        fit-screen:min-h-0 fit-screen:flex-1
+      "
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex items-baseline gap-2">
@@ -120,7 +129,7 @@ export function TopicList({ state, selection, onRetry }: TopicListProps) {
       )}
 
       {hasTopics && (
-        <ul className={grid}>
+        <ul className={classes(grid, scrollArea)}>
           {state.topics.map((topic) => (
             <TopicCard
               key={topic.slug}

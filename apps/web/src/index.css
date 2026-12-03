@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 
+@custom-variant fit-screen {
+  @media (width >= 1024px) and (height >= 700px) {
+    @slot;
+  }
+}
+
 @theme {
   --font-sans: Inter, system-ui, sans-serif;
 
