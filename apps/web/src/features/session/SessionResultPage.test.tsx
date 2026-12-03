@@ -123,6 +123,17 @@ describe('Session Result', () => {
     expect(screen.getByRole('img', { name: 'Known 100%' })).toBeInTheDocument();
   });
 
+  it('switches the language and keeps the result', async () => {
+    stubBackend();
+    await startSession();
+    click('Finish');
+
+    click('UK');
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Результат сесії' })).toBeInTheDocument();
+    expect(count('Пропущено')).toHaveTextContent('1');
+  });
+
   it('goes back to the Dashboard', async () => {
     stubBackend();
     await startSession();

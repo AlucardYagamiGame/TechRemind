@@ -19,6 +19,13 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-03 — Rating without revealing, language switch in a Session
+
+- **Context:** In testing, waiting for "Show answer" before rating was an unnecessary step, and the language could not be changed during a Session.
+- **Decision:** In Self-Check the ratings are shown together with the question; "Show answer" stays optional. The Session header and the Session Result page get the language switch.
+- **Alternatives:** Ratings only after revealing (the previous requirement).
+- **Consequences:** A User can mark a Question `Known` without having checked the reference answer. The design draft has no language switch in the header.
+
 ### 2026-12-02 — The running Session lives in the session feature
 
 - **Context:** The Dashboard starts a Session, and the Session and Session Result pages read it. It must outlive the change of page, features may not import each other, and the server stores no Sessions.

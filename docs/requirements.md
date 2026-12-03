@@ -23,7 +23,7 @@ Target users: developers preparing for technical screenings or interviews—both
 ## 3. User stories
 
 1. As a Guest or User, I want to browse public `Topic` cards, see total question counts and whether `Quiz` is enabled (`"Quiz is still in development"` when unavailable), select topics, set question count via slider (with `Easy`, `Medium`, `Hard` and `All` presets), and start a `Self-Check` or `Quiz` `Session`, so that I can practice immediately at the right volume.
-2. As a Guest or User, I want to practice in `Self-Check` mode where I can skip a question without changing its status or reveal the reference answer and rate myself (`Known`, `Unknown`, or `For Review`), so that I honestly check my recall before seeing the answer.
+2. As a Guest or User, I want to practice in `Self-Check` mode where I can skip a question without changing its status, or rate myself (`Known`, `Unknown`, or `For Review`) with or without revealing the reference answer first, so that I honestly check my recall.
 3. As a Guest or User, I want to practice quiz-enabled public topics in `Quiz` mode with shuffled answer options and the ability to skip, so that I verify my knowledge objectively (`correct = Known`, `incorrect = Unknown` with explanation shown) without memorizing option positions.
 4. As a Guest or User, I want a `Session Result` summary showing `Known`, `Unknown`, `For Review`, and `Skipped` counts with `Skipped` excluded from the session percentage, so that I immediately see what needs review.
 5. As a User, I want to register, confirm my email with a `Verification link` sent to me (which logs me in), and log in later with my email and password, so that my email is proven to be mine, my progress persists across sessions, the Dashboard displays per-topic `Reviewed` counts, `Readiness` percentages, and suggested lowest-readiness topics, session queues prioritize `For Review` and `Unknown` before `New` and `Known`, and statuses automatically decay (`Known` → `For Review` after 14 days and → `Unknown` after 30 days from the same answer; manual `For Review` → `Unknown` after 30 days from the mark).
@@ -83,8 +83,8 @@ Target users: developers preparing for technical screenings or interviews—both
 ### Story 2: Self-Check
 
 - Given a question is shown, when I skip it, then its saved status does not change and the next question is shown.
-- Given a question is shown, when I reveal the answer and rate it `Known`, `Unknown` or `For Review`, then for a User the status and its date are saved immediately, and for a Guest nothing is saved.
-- Given I revealed the answer but did not rate it, when I move to the next question or press the Finish button, then the question is counted as `Skipped` and its saved status does not change.
+- Given a question is shown, when I rate it `Known`, `Unknown` or `For Review`, with or without revealing the answer, then for a User the status and its date are saved immediately, and for a Guest nothing is saved.
+- Given I did not rate a question, even if I revealed the answer, when I move to the next question or press the Finish button, then the question is counted as `Skipped` and its saved status does not change.
 - Given I answered or skipped the last question, when the Session ends, then the `Session Result` is shown.
 - Given a Session has only one question, when I answer or skip it, then the `Session Result` is shown.
 - Given I am a User and I rate a question `Known`, `Unknown` or `For Review`, when saving the status fails (network or server error), then I see an error message in the interface language, the answer is still counted in the `Session Result`, and the saved status does not change.

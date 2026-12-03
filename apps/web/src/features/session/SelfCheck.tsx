@@ -44,42 +44,40 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
   return (
     <>
       {revealed && (
-        <>
-          <section
-            ref={answerRef}
-            tabIndex={-1}
-            aria-label={t('session.referenceAnswer')}
-            className="flex flex-col gap-2 rounded-[14px] border border-line bg-surface px-4.5 py-4 focus:outline-none"
-          >
-            <span aria-hidden="true" className="text-xs font-semibold tracking-wider text-muted uppercase">
-              {t('session.answer')}
-            </span>
-            <p className="text-base leading-6.5">
-              <InlineText text={question.answer[language]} />
-            </p>
-          </section>
-
-          <div className="flex flex-col gap-2.5">
-            <span className="text-sm font-medium text-muted">{t('session.rateQuestion')}</span>
-            <div role="group" aria-label={t('session.rateGroup')} className="grid grid-cols-3 gap-2">
-              {ratings.map(({ status, label, RatingIcon, tone }) => (
-                <button
-                  key={status}
-                  type="button"
-                  aria-pressed={chosen === status}
-                  disabled={chosen !== null}
-                  onClick={() => rate(status)}
-                  className="flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-line bg-surface text-sm font-semibold disabled:cursor-default aria-pressed:border-accent aria-pressed:bg-accent-tint min-[600px]:min-h-13 min-[600px]:flex-row min-[600px]:gap-2"
-                >
-                  <RatingIcon className={`size-5 ${tone}`} />
-                  {t(label)}
-                </button>
-              ))}
-            </div>
-            {failed && <Alert tone="error">{t('session.saveError')}</Alert>}
-          </div>
-        </>
+        <section
+          ref={answerRef}
+          tabIndex={-1}
+          aria-label={t('session.referenceAnswer')}
+          className="flex flex-col gap-2 rounded-[14px] border border-line bg-surface px-4.5 py-4 focus:outline-none"
+        >
+          <span aria-hidden="true" className="text-xs font-semibold tracking-wider text-muted uppercase">
+            {t('session.answer')}
+          </span>
+          <p className="text-base leading-6.5">
+            <InlineText text={question.answer[language]} />
+          </p>
+        </section>
       )}
+
+      <div className="flex flex-col gap-2.5">
+        <span className="text-sm font-medium text-muted">{t('session.rateQuestion')}</span>
+        <div role="group" aria-label={t('session.rateGroup')} className="grid grid-cols-3 gap-2">
+          {ratings.map(({ status, label, RatingIcon, tone }) => (
+            <button
+              key={status}
+              type="button"
+              aria-pressed={chosen === status}
+              disabled={chosen !== null}
+              onClick={() => rate(status)}
+              className="flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-line bg-surface text-sm font-semibold disabled:cursor-default aria-pressed:border-accent aria-pressed:bg-accent-tint min-[600px]:min-h-13 min-[600px]:flex-row min-[600px]:gap-2"
+            >
+              <RatingIcon className={`size-5 ${tone}`} />
+              {t(label)}
+            </button>
+          ))}
+        </div>
+        {failed && <Alert tone="error">{t('session.saveError')}</Alert>}
+      </div>
 
       <div className="flex flex-col-reverse gap-2.5 min-[600px]:flex-row min-[600px]:items-center min-[600px]:justify-between">
         {chosen === null ? (

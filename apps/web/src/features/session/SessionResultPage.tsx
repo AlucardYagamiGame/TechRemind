@@ -37,7 +37,7 @@ function SessionResult({ session }: { session: Session }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <AppHeader showLanguage={false} />
+      <AppHeader />
       <main className="mx-auto w-full max-w-180 flex-1 px-4 pt-6 pb-8 min-[600px]:px-6">
         <section className="flex flex-col items-center gap-6 px-4 py-6 min-[600px]:rounded-card min-[600px]:border min-[600px]:border-line min-[600px]:bg-surface min-[600px]:p-8">
           <div className="flex flex-col items-center gap-1.5 text-center">
