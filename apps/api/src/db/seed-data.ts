@@ -21,7 +21,9 @@ const seedSchema = z.object({
       topicSlug: nonEmpty,
       prompt: bilingual,
       answer: bilingual,
-      quizOptions: z.array(z.object({ uk: nonEmpty, en: nonEmpty, isCorrect: z.boolean() })),
+      quizOptions: z.array(
+        z.object({ uk: nonEmpty, en: nonEmpty, isCorrect: z.boolean() }),
+      ),
       explanation: bilingualOptional,
     }),
   ),
@@ -67,7 +69,9 @@ export function parseSeed(raw: unknown): SeedFile {
   const parsed = seedSchema.safeParse(raw);
   if (!parsed.success) {
     throw new SeedValidationError(
-      parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`),
+      parsed.error.issues.map(
+        (issue) => `${issue.path.join('.')}: ${issue.message}`,
+      ),
     );
   }
   const seed = parsed.data;
@@ -76,7 +80,9 @@ export function parseSeed(raw: unknown): SeedFile {
   for (const slug of findDuplicates(seed.topics.map((topic) => topic.slug))) {
     problems.push(`duplicate topic slug "${slug}"`);
   }
-  for (const slug of findDuplicates(seed.questions.map((question) => question.slug))) {
+  for (const slug of findDuplicates(
+    seed.questions.map((question) => question.slug),
+  )) {
     problems.push(`duplicate question slug "${slug}"`);
   }
 
@@ -84,31 +90,47 @@ export function parseSeed(raw: unknown): SeedFile {
   for (const question of seed.questions) {
     const topic = topicBySlug.get(question.topicSlug);
     if (!topic) {
-      problems.push(`question "${question.slug}" refers to unknown topic "${question.topicSlug}"`);
+      problems.push(
+        `question "${question.slug}" refers to unknown topic "${question.topicSlug}"`,
+      );
       continue;
     }
-    const correctCount = question.quizOptions.filter((option) => option.isCorrect).length;
+    const correctCount = question.quizOptions.filter(
+      (option) => option.isCorrect,
+    ).length;
     if (topic.quizEnabled) {
       if (question.quizOptions.length < 2) {
-        problems.push(`question "${question.slug}" needs at least 2 quiz options`);
+        problems.push(
+          `question "${question.slug}" needs at least 2 quiz options`,
+        );
       }
       if (correctCount !== 1) {
-        problems.push(`question "${question.slug}" needs exactly one correct quiz option`);
+        problems.push(
+          `question "${question.slug}" needs exactly one correct quiz option`,
+        );
       }
     } else if (question.quizOptions.length > 0) {
-      problems.push(`question "${question.slug}" has quiz options but its topic has quiz disabled`);
+      problems.push(
+        `question "${question.slug}" has quiz options but its topic has quiz disabled`,
+      );
     }
   }
 
-  const questionBySlug = new Map(seed.questions.map((question) => [question.slug, question]));
+  const questionBySlug = new Map(
+    seed.questions.map((question) => [question.slug, question]),
+  );
   for (const sampleUser of seed.sampleUsers) {
     const answered = new Set<string>();
     for (const item of sampleUser.progress) {
       const question = questionBySlug.get(item.questionSlug);
       if (!question) {
-        problems.push(`sample progress refers to unknown question "${item.questionSlug}"`);
+        problems.push(
+          `sample progress refers to unknown question "${item.questionSlug}"`,
+        );
       } else if (question.topicSlug !== item.topicSlug) {
-        problems.push(`sample progress "${item.questionSlug}" is not in topic "${item.topicSlug}"`);
+        problems.push(
+          `sample progress "${item.questionSlug}" is not in topic "${item.topicSlug}"`,
+        );
       }
       if (answered.has(item.questionSlug)) {
         problems.push(`sample progress has "${item.questionSlug}" twice`);
@@ -137,7 +159,11 @@ function emptyToNull(value: string): string | null {
   return value.trim() === '' ? null : value;
 }
 
-export function toQuestionRow(question: SeedFile['questions'][number], topicId: string, sortOrder: number) {
+export function toQuestionRow(
+  question: SeedFile['questions'][number],
+  topicId: string,
+  sortOrder: number,
+) {
   return {
     slug: question.slug,
     visibility: 'public',
@@ -153,7 +179,10 @@ export function toQuestionRow(question: SeedFile['questions'][number], topicId: 
   };
 }
 
-export function toQuizOptionRows(question: SeedFile['questions'][number], questionId: string) {
+export function toQuizOptionRows(
+  question: SeedFile['questions'][number],
+  questionId: string,
+) {
   return question.quizOptions.map((option, position) => ({
     questionId,
     textUk: option.uk,
@@ -171,8 +200,12 @@ export interface SeededRow {
 export function planRetirement(existing: SeededRow[], slugsInSeed: string[]) {
   const inSeed = new Set(slugsInSeed);
   return {
-    retire: existing.filter((row) => !inSeed.has(row.slug) && row.retiredAt === null).map((row) => row.slug),
-    unretire: existing.filter((row) => inSeed.has(row.slug) && row.retiredAt !== null).map((row) => row.slug),
+    retire: existing
+      .filter((row) => !inSeed.has(row.slug) && row.retiredAt === null)
+      .map((row) => row.slug),
+    unretire: existing
+      .filter((row) => inSeed.has(row.slug) && row.retiredAt !== null)
+      .map((row) => row.slug),
   };
 }
 
@@ -200,8 +233,16 @@ export function resolveSeedAccounts(
   const accounts: SeedAccount[] = [];
   const warnings: string[] = [];
   const candidates = [
-    { role: 'user', names: 'SEED_USER_EMAIL / SEED_USER_PASSWORD', credentials: seedUser },
-    { role: 'admin', names: 'SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD', credentials: seedAdmin },
+    {
+      role: 'user',
+      names: 'SEED_USER_EMAIL / SEED_USER_PASSWORD',
+      credentials: seedUser,
+    },
+    {
+      role: 'admin',
+      names: 'SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD',
+      credentials: seedAdmin,
+    },
   ] as const;
 
   for (const { role, names, credentials } of candidates) {
@@ -210,11 +251,17 @@ export function resolveSeedAccounts(
     if (!email || !password) {
       warnings.push(`${names} not set: the ${role} account is skipped`);
     } else if (!z.email().safeParse(email).success) {
-      warnings.push(`${names}: the email is not valid, the ${role} account is skipped`);
+      warnings.push(
+        `${names}: the email is not valid, the ${role} account is skipped`,
+      );
     } else if (password.length < 8 || password.length > 128) {
-      warnings.push(`${names}: the password must have 8 to 128 characters, the ${role} account is skipped`);
+      warnings.push(
+        `${names}: the password must have 8 to 128 characters, the ${role} account is skipped`,
+      );
     } else if (accounts.some((account) => account.email === email)) {
-      warnings.push(`${names}: the email is already used by another seed account, the ${role} account is skipped`);
+      warnings.push(
+        `${names}: the email is already used by another seed account, the ${role} account is skipped`,
+      );
     } else {
       accounts.push({ email, password, role });
     }
@@ -227,11 +274,29 @@ export interface ExistingAccount {
   emailVerifiedAt: Date | null;
 }
 
-export function toSeedUserRow(account: SeedAccount, passwordHash: string, now: Date) {
-  return { email: account.email, passwordHash, role: account.role, emailVerifiedAt: now };
+export function toSeedUserRow(
+  account: SeedAccount,
+  passwordHash: string,
+  now: Date,
+) {
+  return {
+    email: account.email,
+    passwordHash,
+    role: account.role,
+    emailVerifiedAt: now,
+  };
 }
 
-export function emailsToMarkVerified(accounts: SeedAccount[], existing: ExistingAccount[]): string[] {
-  const unverified = new Set(existing.filter((row) => row.emailVerifiedAt === null).map((row) => row.email));
-  return accounts.map((account) => account.email).filter((email) => unverified.has(email));
+export function emailsToMarkVerified(
+  accounts: SeedAccount[],
+  existing: ExistingAccount[],
+): string[] {
+  const unverified = new Set(
+    existing
+      .filter((row) => row.emailVerifiedAt === null)
+      .map((row) => row.email),
+  );
+  return accounts
+    .map((account) => account.email)
+    .filter((email) => unverified.has(email));
 }

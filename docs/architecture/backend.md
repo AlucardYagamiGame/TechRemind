@@ -26,7 +26,7 @@ apps/api/
       validate.ts          Zod -> error format helper
       rate-limit.ts        the general limiter of /api (120 per minute per IP)
       origin-check.ts      Origin check on state-changing requests
-      auth-middleware.ts   (not created yet) reads the cookie for the other routers (`requireUser`); for now the auth router reads it itself
+      auth-middleware.ts   reads the login cookie for the other routers (`createOptionalUser`; `requireUser` after it answers a Guest with 401); the auth router reads it itself
     auth/        router.ts, service.ts, repository.ts, password.ts (hashPassword, verify)
                  limiters.ts (login, email and register limiters and their key builders; one place, so the reset on verification uses the same key)
                  verification-service.ts, verification-repository.ts (tokens, daily cap, cleanup; see "Email verification")
@@ -34,8 +34,8 @@ apps/api/
     email/       send-email.ts (EmailSender type, Brevo sender, log-only sender), templates.ts (uk and en texts, pure)
     test-support/ in-memory repositories, fake sender and a ready test app for the auth tests; recording-db.ts (Drizzle on a fake pg client that records the SQL, for repository tests) (not in the build)
     topics/      router.ts, service.ts, repository.ts
-    sessions/    router.ts, service.ts, repository.ts
-    progress/    router.ts, service.ts, repository.ts
+    sessions/    router.ts, service.ts, repository.ts, schemas.ts (Zod body)
+    progress/    router.ts, service.ts, repository.ts, schemas.ts (Zod params and body)
     domain/      decay.ts, queue.ts, percent.ts, readiness.ts, verification-link.ts   pure functions, no DB, no Express
 ```
 
@@ -80,7 +80,7 @@ The `dev` and `start` scripts of `apps/api` run Node with `--env-file-if-exists=
 
 ## API endpoints
 
-Keep this section up to date. Status: `GET /api/version` and the `/api/auth/*` endpoints (register, verify-email, resend-verification, login, logout, me) are implemented; `GET /api/topics`, `POST /api/sessions` and `PUT /api/progress/:questionId` are approved, not implemented (marked (new)). Bodies are JSON. "Auth" = needs a logged-in User. Both languages are returned as `{ uk, en }`.
+Keep this section up to date. Status: `GET /api/version`, the `/api/auth/*` endpoints (register, verify-email, resend-verification, login, logout, me), `GET /api/topics`, `POST /api/sessions`, `PUT /api/progress/:questionId` and the `/api/training-sessions` endpoints are implemented; `GET /api/topics` adds `reviewedCount` and `readinessPercent` for a logged-in User. Bodies are JSON. "Auth" = needs a logged-in User. Both languages are returned as `{ uk, en }`.
 
 | Method | Path | Auth | Description | Success | Errors |
 | --- | --- | --- | --- | --- | --- |
@@ -91,9 +91,9 @@ Keep this section up to date. Status: `GET /api/version` and the `/api/auth/*` e
 | POST | `/api/auth/resend-verification` | no | Body `{ email, language }`. Account exists and is unverified: new token, new email, older links stop working. Unknown email or verified account: nothing is sent and the **same** response is returned | `204` (same for all three cases) | 400 `validation_error`, 429 `too_many_attempts` (60 seconds, 5 per hour per email and per IP), 502 `email_send_failed`, 503 `email_daily_limit_reached` |
 | POST | `/api/auth/logout` | no | Deletes the `auth_sessions` row, clears the cookie | `204` | |
 | GET | `/api/auth/me` | optional | Current User | `200 { user: { email, role } }` or `200 { user: null }` for a Guest | |
-| GET | `/api/topics` (new) | optional | All Topics. Guest: `slug, name, description, quizEnabled, questionCount`. User: also `reviewedCount, readinessPercent` | `200 { topics: [...] }` | |
-| POST | `/api/sessions` (new) | optional | Body `{ mode: 'self_check' \| 'quiz', topicSlugs: string[], count: number }`. Bounds (Zod): `topicSlugs` unique, 1 to 20 items, each at most 100 characters; `count` integer within `1..available`, at most 500. Builds the queue (User: priority order; Guest: random). Stores nothing. Retired Topics and Questions are ignored. Later it will also accept a collection reference | `200 { questions: [...] }` (each item has its own `mode`) | 400 `validation_error` (empty or duplicate Topics, `count` outside `1..available`), 400 `quiz_not_enabled`, 404 `not_found` (unknown Topic), 429 `too_many_requests` |
-| PUT | `/api/progress/:questionId` (new) | yes | `:questionId` is the question `id` (uuid). Body `{ status: 'known' \| 'unknown' \| 'for_review' }`; sets the status and its date to now (idempotent upsert) | `200 { questionId, status, statusUpdatedAt }` | 400 (also a non-uuid id), 401 `unauthorized`, 404 `not_found` |
+| GET | `/api/topics` | optional | All Topics. Guest: `slug, name, description, quizEnabled, questionCount`. User: also `reviewedCount, readinessPercent` | `200 { topics: [...] }` | |
+| POST | `/api/sessions` | optional | Body `{ mode: 'self_check' \| 'quiz', topicSlugs: string[], count: number }`. Bounds (Zod): `topicSlugs` unique, 1 to 20 items, each at most 100 characters; `count` integer within `1..available`, at most 500. Builds the queue (User: priority order; Guest: random). Stores nothing. Retired Topics and Questions are ignored. Later it will also accept a collection reference | `200 { questions: [...] }` (each item has its own `mode`) | 400 `validation_error` (empty or duplicate Topics, `count` outside `1..available`), 400 `quiz_not_enabled`, 404 `not_found` (unknown Topic), 429 `too_many_requests` |
+| PUT | `/api/progress/:questionId` | yes | `:questionId` is the question `id` (uuid) of a public, not retired Question. Body `{ status: 'known' \| 'unknown' \| 'for_review' }`; sets the status and its date to now (idempotent upsert) | `200 { questionId, status, statusUpdatedAt }` | 400 (also a non-uuid id), 401 `unauthorized`, 404 `not_found` |
 
 Any other `/api` path: JSON 404 `not_found`. A malformed JSON body: 400 `validation_error`. A JSON body over the `express.json()` limit (100 kB): 413 `payload_too_large`. `email` is at most 254 characters.
 
@@ -102,6 +102,15 @@ Error codes added by email verification (the full list is in the "Error format" 
 Known small information leaks, accepted: `POST /api/auth/register` answers `409 email_taken` for a verified email (the requirements ask for it, but every register request counts in the email limits, so listing emails is slow); `resend-verification` answers `503` for every address (the daily cap is checked first) and `502` only for an existing unverified account (an unknown or verified email is never sent to, so it never fails), and answers faster for an unknown email than for an existing one (no call to Brevo). Both only matter while the provider fails or the cap is reached, or for someone measuring times; the app holds no personal data beyond an email and training progress.
 
 Question item in a Session: `{ id, slug, topicSlug, mode, prompt, answer, explanation | null, status, options? }`. `id` (uuid) is the key for progress; `slug` is an extra field for public questions (null for questions without one). `status` is the current (decayed) status, `'new'` when there is no record (Guest: always `'new'`). `options` (Quiz only) is `[{ text, isCorrect }]`, shuffled for this Session. For a Question the server picks no language; the client does.
+
+Training history (`src/history/`, Users only, 401 `unauthorized` otherwise). Rows older than 30 days are deleted on the next save or read:
+
+| Method | Path | Body | Success | Errors |
+| --- | --- | --- | --- | --- |
+| POST | `/api/training-sessions` | `{ mode, topicSlugs, knownCount, unknownCount, forReviewCount, skippedCount }` of a finished Session | 204 | 400, 404 `not_found` (unknown Topic) |
+| GET | `/api/training-sessions` | | `200 { sessions }`, newest first, each with `id`, `mode`, `topics: [{ slug, name }]`, the four counts, `finishedAt` | |
+| DELETE | `/api/training-sessions` | | 204, the whole history of the User | |
+| DELETE | `/api/training-sessions/:id` | | 204 | 400, 404 `not_found` (also another User's row) |
 
 `PUT /api/progress/...` is the only write used during training; Guests never call it.
 
@@ -211,7 +220,7 @@ Things the code and the unit tests cannot prove. Do each once and record the res
 
 ## To do in Step 6 (code items from the Step 5.5 review)
 
-Done in Step 6.2: items 1, 2, 5 (without exit logic beyond the uncaught error at start), 12. Done with email verification (part 1 and 2): items 6 (the general limiter, the login keys and the email limiters), 8 (cookie name), 9 (once-a-day extension, dummy hash, `auth/password.ts`), 11 (error middleware, JSON 404, malformed JSON). Item 7 is done for `email` (at most 254); the Topics and Sessions bounds wait for those routes. Item 13 (`.env.example`, `render.yaml`) is DONE (applied by the main agent; both files now hold `NODE_ENV` and the email variables). Items 3 and 4 and the rest are not done yet.
+Done in Step 6.2: items 1, 2, 5 (without exit logic beyond the uncaught error at start), 12. Done with email verification (part 1 and 2): items 6 (the general limiter, the login keys and the email limiters), 8 (cookie name), 9 (once-a-day extension, dummy hash, `auth/password.ts`), 11 (error middleware, JSON 404, malformed JSON). Item 7 is done (`email` at most 254; `topicSlugs` and `count` bounds with `POST /api/sessions`). Item 4 is done. Item 13 (`.env.example`, `render.yaml`) is DONE (applied by the main agent; both files now hold `NODE_ENV` and the email variables). Item 3 is done. The rest are not done yet.
 
 1. DONE (migration `0001`). `db/schema.ts`: add `retiredAt` to `topics` and `questions`; drop `questions_public_has_no_owner_check`; add checks `visibility = 'public'` implies `slug` and `topicId` not null, and `email = lower(email)`.
 2. DONE (`planRetirement` in `seed-data.ts`). Seed: set and clear `retiredAt` as described above.

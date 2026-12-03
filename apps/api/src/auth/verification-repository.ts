@@ -1,5 +1,15 @@
 import { alias } from 'drizzle-orm/pg-core';
-import { and, count, eq, gt, gte, isNull, lt, notExists, sql } from 'drizzle-orm';
+import {
+  and,
+  count,
+  eq,
+  gt,
+  gte,
+  isNull,
+  lt,
+  notExists,
+  sql,
+} from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import { emailVerificationTokens } from '../db/schema.ts';
 
@@ -21,7 +31,11 @@ export interface VerificationRepository {
   insertToken(token: NewVerificationToken): Promise<void>;
   deleteToken(id: string): Promise<void>;
   findToken(id: string): Promise<VerificationTokenRecord | undefined>;
-  claimToken(id: string, now: Date, executor?: UpdateExecutor): Promise<boolean>;
+  claimToken(
+    id: string,
+    now: Date,
+    executor?: UpdateExecutor,
+  ): Promise<boolean>;
   countCreatedSince(since: Date): Promise<number>;
   deleteCreatedBefore(before: Date): Promise<void>;
 }
@@ -51,7 +65,12 @@ export function createVerificationRepository(db: Db): VerificationRepository {
             db
               .select({ one: sql`1` })
               .from(newer)
-              .where(and(eq(newer.userId, table.userId), gt(newer.createdAt, table.createdAt))),
+              .where(
+                and(
+                  eq(newer.userId, table.userId),
+                  gt(newer.createdAt, table.createdAt),
+                ),
+              ),
           )}`,
         })
         .from(table)
@@ -69,7 +88,10 @@ export function createVerificationRepository(db: Db): VerificationRepository {
     },
 
     async countCreatedSince(since) {
-      const [row] = await db.select({ value: count() }).from(table).where(gte(table.createdAt, since));
+      const [row] = await db
+        .select({ value: count() })
+        .from(table)
+        .where(gte(table.createdAt, since));
       return row?.value ?? 0;
     },
 

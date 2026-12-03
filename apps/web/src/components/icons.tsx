@@ -86,3 +86,68 @@ export function EyeIcon(props: SVGProps<SVGSVGElement>) {
     </Icon>
   );
 }
+
+export function DashboardIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="1.8" {...props}>
+      <rect x="4" y="4" width="7" height="7" rx="1.5" />
+      <rect x="13" y="4" width="7" height="7" rx="1.5" />
+      <rect x="4" y="13" width="7" height="7" rx="1.5" />
+      <rect x="13" y="13" width="7" height="7" rx="1.5" />
+    </Icon>
+  );
+}
+
+export function LogoutIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="1.8" {...props}>
+      <path
+        d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  );
+}
+
+export function UserIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="1.8" {...props}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" />
+    </Icon>
+  );
+}
+
+export function KnownIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeLinejoin="round" {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12.5 2.8 2.8L16 10" />
+    </Icon>
+  );
+}
+
+export function ForReviewIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeLinejoin="round" {...props}>
+      <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5" />
+    </Icon>
+  );
+}
+
+export function UnknownIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m9 9 6 6M15 9l-6 6" />
+    </Icon>
+  );
+}
+
+export function SkippedIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeLinejoin="round" {...props}>
+      <path d="M6 6.5 14 12l-8 5.5v-11ZM18 6v12" />
+    </Icon>
+  );
+}

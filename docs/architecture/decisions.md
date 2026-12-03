@@ -19,6 +19,84 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-03 — The Topic list scrolls by itself on large screens
+
+- **Context:** There can be many Topics, and a scrollbar of the whole page made it jump when the side menu opened.
+- **Decision:** From 1024px wide and 700px high the Dashboard takes the screen height and only the Topic list scrolls, with a reserved scrollbar gutter.
+- **Alternatives:** Scrolling the whole content column: not chosen. A gutter on the whole page: the list would still not scroll by itself.
+- **Consequences:** The title, the mode and the setup panel stay in view; short and narrow screens scroll as before.
+
+### 2026-12-03 — Side menu closed by default at every width
+
+- **Context:** From 1024px the menu was pinned and the avatar led to the profile, so a User could not hide it.
+- **Decision:** The menu is closed when a page opens and the avatar opens and closes it on all pages and widths. This replaces the pinned menu from 1024px.
+- **Alternatives:** Open by default on wide screens: not chosen. Pinned: it cannot be hidden.
+- **Consequences:** More room for the content; opening another page takes one more click.
+
+### 2026-12-03 — Automatic fixes before a commit
+
+- **Context:** Prettier alone only fixes when somebody runs it and does not split long class strings.
+- **Decision:** husky runs lint-staged before a commit: ESLint with `--fix` and Prettier on the staged files. `eslint-plugin-better-tailwindcss` in `apps/web` wraps long class strings and removes duplicate classes and spare spaces. `npm run format` does the same for the whole project. Line endings are LF everywhere (`.gitattributes`).
+- **Alternatives:** A hook without the plugin: long class lists stay manual. Class sorting rules of the plugin: not enabled, they would reorder every class list.
+- **Consequences:** Staged files are fixed on commit; `git commit --no-verify` skips the hook, CI still checks. The minimum Node.js version is 22.22.1, which lint-staged requires. The sentence below about splitting class lists by hand is replaced by this.
+
+
+### 2026-12-03 — Prettier for code formatting
+
+- **Context:** ESLint checks no formatting, so lines grew to hundreds of characters and the style differed between files.
+- **Decision:** Prettier (exact version, dev dependency of the root) with `printWidth: 80` and single quotes. `npm run format` writes, `npm run format:check` is the first step of `npm run verify`, so CI runs it too. Markdown, JSON, YAML, HTML, data and migrations are not formatted.
+- **Alternatives:** ESLint stylistic rules: they report more than they fix. A Tailwind class sorting plugin: another dependency, not added.
+- **Consequences:** One style without manual work. Prettier does not split long strings, so long Tailwind class lists are split by hand and joined with `classes` of `apps/web/src/lib/classes.ts`.
+
+### 2026-12-03 — Training history is built
+
+- **Context:** The design draft has a History page; it was planned outside the MVP.
+- **Decision:** Table `training_sessions` and `/api/training-sessions` (save, list, delete one, clear). The client sends the counts of its finished Session. Rows older than 30 days are deleted on save and read.
+- **Alternatives:** Storing every answer and counting on the server (more data and requests for the same page); a scheduled cleanup (Render free sleeps).
+- **Consequences:** A User could send counts that do not match a real Session, but only into their own history. Deleting one entry comes from the design draft.
+
+### 2026-12-03 — Rating without revealing, language switch in a Session
+
+- **Context:** In testing, waiting for "Show answer" before rating was an unnecessary step, and the language could not be changed during a Session.
+- **Decision:** In Self-Check the ratings are shown together with the question; "Show answer" stays optional. The Session header and the Session Result page get the language switch.
+- **Alternatives:** Ratings only after revealing (the previous requirement).
+- **Consequences:** A User can mark a Question `Known` without having checked the reference answer. The design draft has no language switch in the header.
+
+### 2026-12-02 — The running Session lives in the session feature
+
+- **Context:** The Dashboard starts a Session, and the Session and Session Result pages read it. It must outlive the change of page, features may not import each other, and the server stores no Sessions.
+- **Decision:** The state is in `features/session/` (a pure reducer, a context and its provider). `src/SessionRoot.tsx` puts the provider around the routes and passes it who is logged in. The Dashboard does not know about it: `HomePage` will give it a function to start.
+- **Alternatives:** The state in the shared `hooks/` folder, read by the Dashboard directly — fewer connections, but the logic of one feature would sit in a shared folder. State inside a page — lost when the page changes. `localStorage` — would survive a reload, which the requirements do not ask for, and a Session could outlive a logout.
+- **Consequences:** Everything about training is in one folder. A reload loses the running Session (statuses already saved stay saved). The Session of a User who logged out is not shown to the next viewer.
+
+### 2026-12-02 — The side menu and the logout belong to the auth feature
+
+- **Context:** Log out is part of the MVP, but a User had no way to do it and nothing showed who was logged in; a Guest on a phone had no way to reach Create account from the Dashboard. The design has a side menu for both, with a user name and the pages Profile, History and Analytics.
+- **Decision:** The header and the menu are `features/auth/AccountShell.tsx`, which `HomePage` puts around the Dashboard. The User is forgotten only after `POST /api/auth/logout` succeeds, and the Dashboard then loads the Topics again. The menu shows the email instead of a name and lists only the pages that exist.
+- **Alternatives:** Only a Log out button in the header — not in the design and would be replaced later. Keeping the header in the Dashboard — it would have to import the auth feature, which the folder rules forbid. Forgetting the User at once on a click — the screen would show a Guest while the login cookie is still valid, which is unsafe on a shared computer. A name field for the User — a new column and a new registration field that the requirements do not ask for.
+- **Consequences:** A new page gets the header and the menu by being put inside `AccountShell`, and gets its menu entry there. The open menu narrows the page, so layouts inside it must follow the width of their container, not of the window. A failed logout leaves the User logged in with an error message.
+
+### 2026-12-02 — The esbuild audit warnings of drizzle-kit are accepted
+
+- **Context:** `npm audit` reports 4 moderate warnings that are one problem, [GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99) in `esbuild` up to 0.24.2: while the dev server of esbuild itself (`serve`) runs, any website can read its answers. The chain is `drizzle-kit` 0.31.11 → `@esbuild-kit/esm-loader` (deprecated, merged into `tsx`) → `@esbuild-kit/core-utils` → `esbuild` 0.18.20.
+- **Decision:** Keep the warnings. `drizzle-kit` is a development dependency and does not reach production, no file of it refers to `@esbuild-kit`, and `core-utils` only calls `transform` and `transformSync`, never `serve`. Look at it again when `drizzle-kit` 1.0 is stable (1.0.0-rc.6 declares no dependencies).
+- **Alternatives:** `npm audit fix --force` installs `drizzle-kit` 0.18.1, a step back that breaks the migrations. `overrides` for `esbuild` — npm did not apply it to the existing lockfile (`npm ls` reported `invalid`). A new lockfile — updates many packages for a problem that does not affect this project. A release candidate of `drizzle-kit` — not stable.
+- **Consequences:** `npm audit` shows 4 moderate warnings; `npm audit --omit=dev` shows none.
+
+### 2026-12-02 — In development the frontend waits for the API; gateway errors mean an unreachable server
+
+- **Context:** The API applies migrations and the seed before it listens, while `npm run dev` started Vite at the same time and opened the browser at once. The first requests reached no server, the Vite proxy answered 502 with an empty body, and the Dashboard said "Something went wrong". Production is not affected: one process serves the page and the API.
+- **Decision:** (1) New dev dependency `wait-on`: `npm run dev` starts the frontend only after `/api/version` answers. The address is in `wait-on.config.cjs`, so `API_PORT` still works. No timeout: a developer who fixes a failing API does not have to start again. (2) In `apps/web` a 502, 503 or 504 without an error code of the API is `network_error` ("Cannot reach the server"); an error code sent by the API wins.
+- **Alternatives:** Our own waiting script — code to maintain for what a package does. Migrations as a separate step (12-factor, Render pre-deploy) — pre-deploy needs a paid Render plan, and the start order stays unguaranteed. Vite in middleware mode inside Express — one process, but a large change of the start and of the proxy decision. Repeating requests in the browser — changes the behaviour of the application.
+- **Consequences:** The browser opens a few seconds later. `npm run dev -w apps/web` does not wait.
+
+### 2026-12-02 — Difficulty Presets are shares of the available Questions, as in the design
+
+- **Context:** The glossary and the requirements had fixed limits (`Easy` up to 20, `Medium` 21 to 50, `Hard` from 51); the design has shares. The seed has 25 Questions, so with fixed limits `Hard` could never be chosen.
+- **Decision:** `Easy` 25%, `Medium` 50%, `Hard` 75%, `All` 100% of the available Questions, as in the design. Glossary and requirements are updated. This closes the open item of "2026-12-01 — The design source is the exported design folder".
+- **Alternatives:** Keep the fixed limits — differs from the design, and with the current content most presets are disabled.
+- **Consequences:** `All` is a new preset. The same preset means a different number of Questions for a different selection of Topics.
+
 ### 2026-12-02 — The PR description is written once, the title is only checked
 
 - **Context:** The workflow replaced an invalid title with the first commit message and rewrote its block of the description on every edit and push, so edits made by hand were lost, and the block was only a list of commit subjects.

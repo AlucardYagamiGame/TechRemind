@@ -5,32 +5,49 @@ const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);
 const optionalText = z.preprocess(emptyToUndefined, z.string().optional());
 
 const ttlDays = (defaultDays: number) =>
-  z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(defaultDays));
+  z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().positive().default(defaultDays),
+  );
 
 const nodeEnvironments = ['development', 'test', 'production'] as const;
 
-const port = z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(65535).optional());
+const port = z.preprocess(
+  emptyToUndefined,
+  z.coerce.number().int().min(1).max(65535).optional(),
+);
 
-const optionalEmailAddress = z.preprocess(emptyToUndefined, z.email().optional());
+const optionalEmailAddress = z.preprocess(
+  emptyToUndefined,
+  z.email().optional(),
+);
 
 const developmentAppBaseUrl = 'http://localhost:5173';
 
-function appBaseUrlProblem(value: string, requireHttps: boolean): string | undefined {
+function appBaseUrlProblem(
+  value: string,
+  requireHttps: boolean,
+): string | undefined {
   let url: URL;
   try {
     url = new URL(value);
   } catch {
     return 'APP_BASE_URL must be a valid URL';
   }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') return 'APP_BASE_URL must start with http:// or https://';
-  if (requireHttps && url.protocol !== 'https:') return 'APP_BASE_URL must start with https:// when NODE_ENV=production';
+  if (url.protocol !== 'https:' && url.protocol !== 'http:')
+    return 'APP_BASE_URL must start with http:// or https://';
+  if (requireHttps && url.protocol !== 'https:')
+    return 'APP_BASE_URL must start with https:// when NODE_ENV=production';
   if (value.endsWith('/')) return 'APP_BASE_URL must not end with a slash';
   return undefined;
 }
 
 const envSchema = z
   .object({
-    NODE_ENV: z.preprocess(emptyToUndefined, z.enum(nodeEnvironments).default('development')),
+    NODE_ENV: z.preprocess(
+      emptyToUndefined,
+      z.enum(nodeEnvironments).default('development'),
+    ),
     PORT: port,
     API_PORT: port,
     DATABASE_URL: optionalText,
@@ -42,26 +59,47 @@ const envSchema = z
     SEED_ADMIN_PASSWORD: optionalText,
     BREVO_API_KEY: optionalText,
     EMAIL_FROM: optionalEmailAddress,
-    EMAIL_FROM_NAME: z.preprocess(emptyToUndefined, z.string().default('TechRemind')),
+    EMAIL_FROM_NAME: z.preprocess(
+      emptyToUndefined,
+      z.string().default('TechRemind'),
+    ),
     APP_BASE_URL: optionalText,
-    EMAIL_DAILY_LIMIT: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(250)),
+    EMAIL_DAILY_LIMIT: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().positive().default(250),
+    ),
   })
   .superRefine((env, context) => {
     const production = env.NODE_ENV === 'production';
-    const required = (name: 'BREVO_API_KEY' | 'EMAIL_FROM' | 'APP_BASE_URL') => {
+    const required = (
+      name: 'BREVO_API_KEY' | 'EMAIL_FROM' | 'APP_BASE_URL',
+    ) => {
       if (production && !env[name]) {
-        context.addIssue({ code: 'custom', path: [name], message: `${name} is required when NODE_ENV=production` });
+        context.addIssue({
+          code: 'custom',
+          path: [name],
+          message: `${name} is required when NODE_ENV=production`,
+        });
       }
     };
     required('BREVO_API_KEY');
     required('EMAIL_FROM');
     required('APP_BASE_URL');
     if (env.BREVO_API_KEY && !env.EMAIL_FROM && !production) {
-      context.addIssue({ code: 'custom', path: ['EMAIL_FROM'], message: 'EMAIL_FROM is required when BREVO_API_KEY is set' });
+      context.addIssue({
+        code: 'custom',
+        path: ['EMAIL_FROM'],
+        message: 'EMAIL_FROM is required when BREVO_API_KEY is set',
+      });
     }
     if (env.APP_BASE_URL) {
       const problem = appBaseUrlProblem(env.APP_BASE_URL, production);
-      if (problem) context.addIssue({ code: 'custom', path: ['APP_BASE_URL'], message: problem });
+      if (problem)
+        context.addIssue({
+          code: 'custom',
+          path: ['APP_BASE_URL'],
+          message: problem,
+        });
     }
 
     if (env.REVIEW_TTL_DAYS <= env.KNOWLEDGE_TTL_DAYS) {
@@ -96,7 +134,9 @@ export interface AppConfig {
   emailDailyLimit: number;
 }
 
-export function loadConfig(source: Record<string, string | undefined> = process.env): AppConfig {
+export function loadConfig(
+  source: Record<string, string | undefined> = process.env,
+): AppConfig {
   const env = envSchema.parse(source);
   return {
     nodeEnv: env.NODE_ENV,
@@ -106,7 +146,10 @@ export function loadConfig(source: Record<string, string | undefined> = process.
     knowledgeTtlDays: env.KNOWLEDGE_TTL_DAYS,
     reviewTtlDays: env.REVIEW_TTL_DAYS,
     seedUser: { email: env.SEED_USER_EMAIL, password: env.SEED_USER_PASSWORD },
-    seedAdmin: { email: env.SEED_ADMIN_EMAIL, password: env.SEED_ADMIN_PASSWORD },
+    seedAdmin: {
+      email: env.SEED_ADMIN_EMAIL,
+      password: env.SEED_ADMIN_PASSWORD,
+    },
     brevoApiKey: env.BREVO_API_KEY,
     emailFrom: env.EMAIL_FROM,
     emailFromName: env.EMAIL_FROM_NAME,

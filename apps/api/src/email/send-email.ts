@@ -25,14 +25,24 @@ function failure(): AppError {
 }
 
 export function createBrevoSender(options: BrevoSenderOptions): EmailSender {
-  const { apiKey, fromEmail, fromName, timeoutMs = defaultTimeoutMs, fetchFn = fetch } = options;
+  const {
+    apiKey,
+    fromEmail,
+    fromName,
+    timeoutMs = defaultTimeoutMs,
+    fetchFn = fetch,
+  } = options;
 
   return async (message) => {
     let response: Response;
     try {
       response = await fetchFn(brevoSendUrl, {
         method: 'POST',
-        headers: { 'api-key': apiKey, 'content-type': 'application/json', accept: 'application/json' },
+        headers: {
+          'api-key': apiKey,
+          'content-type': 'application/json',
+          accept: 'application/json',
+        },
         body: JSON.stringify({
           sender: { name: fromName, email: fromEmail },
           to: [{ email: message.to }],
@@ -44,21 +54,29 @@ export function createBrevoSender(options: BrevoSenderOptions): EmailSender {
       });
     } catch (error) {
       const timedOut = error instanceof Error && error.name === 'TimeoutError';
-      console.error(`Email sending failed: ${timedOut ? 'timeout' : 'network error'}`);
+      console.error(
+        `Email sending failed: ${timedOut ? 'timeout' : 'network error'}`,
+      );
       throw failure();
     }
 
     await response.body?.cancel().catch(() => undefined);
     if (response.status < 200 || response.status > 299) {
-      console.error(`Email sending failed: Brevo answered HTTP ${response.status}`);
+      console.error(
+        `Email sending failed: Brevo answered HTTP ${response.status}`,
+      );
       throw failure();
     }
   };
 }
 
-export function createLogOnlySender(log: (line: string) => void = console.log): EmailSender {
+export function createLogOnlySender(
+  log: (line: string) => void = console.log,
+): EmailSender {
   return (message) => {
-    log(`Email not sent (no BREVO_API_KEY). To: ${message.to}. Subject: ${message.subject}\n${message.text}`);
+    log(
+      `Email not sent (no BREVO_API_KEY). To: ${message.to}. Subject: ${message.subject}\n${message.text}`,
+    );
     return Promise.resolve();
   };
 }
@@ -79,7 +97,9 @@ export function createEmailSender(config: EmailSenderConfig): EmailSender {
     });
   }
   if (config.isProduction) {
-    throw new Error('BREVO_API_KEY and EMAIL_FROM are required in production: the log-only email sender is not allowed');
+    throw new Error(
+      'BREVO_API_KEY and EMAIL_FROM are required in production: the log-only email sender is not allowed',
+    );
   }
   return createLogOnlySender();
 }

@@ -34,14 +34,22 @@ export interface VerifyAndStartSessionInput {
 
 export interface AuthRepository {
   findUserByEmail(email: string): Promise<UserRecord | undefined>;
-  createUnverifiedUser(input: { email: string; passwordHash: string }): Promise<{ id: string } | undefined>;
-  replacePasswordOfUnverified(userId: string, passwordHash: string): Promise<boolean>;
+  createUnverifiedUser(input: {
+    email: string;
+    passwordHash: string;
+  }): Promise<{ id: string } | undefined>;
+  replacePasswordOfUnverified(
+    userId: string,
+    passwordHash: string,
+  ): Promise<boolean>;
   insertSession(session: NewAuthSession): Promise<void>;
   findSession(id: string): Promise<AuthSessionRecord | undefined>;
   extendSession(id: string, expiresAt: Date): Promise<void>;
   deleteSession(id: string): Promise<void>;
   deleteExpiredSessions(now: Date): Promise<void>;
-  verifyEmailAndStartSession(input: VerifyAndStartSessionInput): Promise<{ email: string; role: string }>;
+  verifyEmailAndStartSession(
+    input: VerifyAndStartSessionInput,
+  ): Promise<{ email: string; role: string }>;
 }
 
 export function createAuthRepository(db: Db): AuthRepository {
@@ -63,7 +71,12 @@ export function createAuthRepository(db: Db): AuthRepository {
     async createUnverifiedUser(input) {
       const [created] = await db
         .insert(users)
-        .values({ email: input.email, passwordHash: input.passwordHash, role: 'user', emailVerifiedAt: null })
+        .values({
+          email: input.email,
+          passwordHash: input.passwordHash,
+          role: 'user',
+          emailVerifiedAt: null,
+        })
         .onConflictDoNothing({ target: users.email })
         .returning({ id: users.id });
       return created;
@@ -95,11 +108,19 @@ export function createAuthRepository(db: Db): AuthRepository {
         .innerJoin(users, eq(users.id, authSessions.userId))
         .where(eq(authSessions.id, id));
       if (!row) return undefined;
-      return { id: row.id, userId: row.userId, expiresAt: row.expiresAt, user: { email: row.email, role: row.role } };
+      return {
+        id: row.id,
+        userId: row.userId,
+        expiresAt: row.expiresAt,
+        user: { email: row.email, role: row.role },
+      };
     },
 
     async extendSession(id, expiresAt) {
-      await db.update(authSessions).set({ expiresAt }).where(eq(authSessions.id, id));
+      await db
+        .update(authSessions)
+        .set({ expiresAt })
+        .where(eq(authSessions.id, id));
     },
 
     async deleteSession(id) {
@@ -116,9 +137,18 @@ export function createAuthRepository(db: Db): AuthRepository {
         await tx
           .update(users)
           .set({ emailVerifiedAt: input.now })
-          .where(and(eq(users.id, input.userId), isNull(users.emailVerifiedAt)));
-        const [user] = await tx.select({ email: users.email, role: users.role }).from(users).where(eq(users.id, input.userId));
-        if (!user) throw new AppError('invalid_or_expired_link', 'The link is invalid or has expired');
+          .where(
+            and(eq(users.id, input.userId), isNull(users.emailVerifiedAt)),
+          );
+        const [user] = await tx
+          .select({ email: users.email, role: users.role })
+          .from(users)
+          .where(eq(users.id, input.userId));
+        if (!user)
+          throw new AppError(
+            'invalid_or_expired_link',
+            'The link is invalid or has expired',
+          );
         await tx.insert(authSessions).values(input.session);
         return user;
       });

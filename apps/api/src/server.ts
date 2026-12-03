@@ -14,10 +14,23 @@ import { createDb } from './db/client.ts';
 import { runMigrations } from './db/migrate.ts';
 import { runSeed } from './db/seed.ts';
 import { createEmailSender } from './email/send-email.ts';
+import { createHistoryRepository } from './history/repository.ts';
+import { createHistoryRouter } from './history/router.ts';
+import { createHistoryService } from './history/service.ts';
+import { createOptionalUser } from './http/auth-middleware.ts';
 import { apiNotFound, errorMiddleware } from './http/error-middleware.ts';
 import { createOriginCheck } from './http/origin-check.ts';
 import { createGeneralLimiter } from './http/rate-limit.ts';
 import { logError } from './http/safe-error-log.ts';
+import { createProgressRepository } from './progress/repository.ts';
+import { createProgressRouter } from './progress/router.ts';
+import { createProgressService } from './progress/service.ts';
+import { createSessionsRepository } from './sessions/repository.ts';
+import { createSessionsRouter } from './sessions/router.ts';
+import { createSessionsService } from './sessions/service.ts';
+import { createTopicsRepository } from './topics/repository.ts';
+import { createTopicsRouter } from './topics/router.ts';
+import { createTopicsService } from './topics/service.ts';
 
 interface PackageInfo {
   name: string;
@@ -31,6 +44,10 @@ const packageInfo = JSON.parse(
 export interface AppOptions {
   isProduction?: boolean;
   authRouter?: Router;
+  topicsRouter?: Router;
+  sessionsRouter?: Router;
+  progressRouter?: Router;
+  historyRouter?: Router;
   webDist?: string;
   generalLimit?: LimitValue;
 }
@@ -40,13 +57,23 @@ export function createApp(options: AppOptions = {}): Express {
   instance.set('trust proxy', 1);
 
   instance.use('/api', createGeneralLimiter(options.generalLimit));
-  instance.use('/api', createOriginCheck({ isProduction: options.isProduction ?? false }));
+  instance.use(
+    '/api',
+    createOriginCheck({ isProduction: options.isProduction ?? false }),
+  );
   instance.use('/api', express.json());
 
   instance.get('/api/version', (_request, response) => {
     response.json({ name: packageInfo.name, version: packageInfo.version });
   });
   if (options.authRouter) instance.use('/api/auth', options.authRouter);
+  if (options.topicsRouter) instance.use('/api/topics', options.topicsRouter);
+  if (options.sessionsRouter)
+    instance.use('/api/sessions', options.sessionsRouter);
+  if (options.progressRouter)
+    instance.use('/api/progress', options.progressRouter);
+  if (options.historyRouter)
+    instance.use('/api/training-sessions', options.historyRouter);
   instance.use('/api', apiNotFound);
 
   if (options.webDist) serveFrontend(instance, options.webDist);
@@ -71,12 +98,18 @@ if (import.meta.main) {
   const config = loadConfig();
   const port = config.port;
 
-  const runningBuild = path.basename(path.dirname(fileURLToPath(import.meta.url))) === 'dist';
+  const runningBuild =
+    path.basename(path.dirname(fileURLToPath(import.meta.url))) === 'dist';
   const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
-  const serveBuiltFrontend = runningBuild && existsSync(path.join(webDist, 'index.html'));
+  const serveBuiltFrontend =
+    runningBuild && existsSync(path.join(webDist, 'index.html'));
   if (serveBuiltFrontend) console.log(`Serving the frontend from ${webDist}`);
 
   let authRouter: Router | undefined;
+  let topicsRouter: Router | undefined;
+  let sessionsRouter: Router | undefined;
+  let progressRouter: Router | undefined;
+  let historyRouter: Router | undefined;
   if (config.databaseUrl) {
     const { pool, db } = createDb(config.databaseUrl);
     try {
@@ -95,8 +128,50 @@ if (import.meta.main) {
       appBaseUrl: config.appBaseUrl,
       dailyLimit: config.emailDailyLimit,
     });
-    const authService = createAuthService({ repository: createAuthRepository(db), verification });
-    authRouter = createAuthRouter({ service: authService, limiters: createLimiters(), isProduction: config.isProduction });
+    const authService = createAuthService({
+      repository: createAuthRepository(db),
+      verification,
+    });
+    authRouter = createAuthRouter({
+      service: authService,
+      limiters: createLimiters(),
+      isProduction: config.isProduction,
+    });
+    const ttls = {
+      knowledgeTtlDays: config.knowledgeTtlDays,
+      reviewTtlDays: config.reviewTtlDays,
+    };
+    const optionalUser = createOptionalUser({
+      service: authService,
+      isProduction: config.isProduction,
+    });
+    topicsRouter = createTopicsRouter({
+      service: createTopicsService({
+        repository: createTopicsRepository(db),
+        ttls,
+      }),
+      optionalUser,
+    });
+    sessionsRouter = createSessionsRouter({
+      service: createSessionsService({
+        repository: createSessionsRepository(db),
+        ttls,
+      }),
+      optionalUser,
+    });
+    progressRouter = createProgressRouter({
+      service: createProgressService({
+        repository: createProgressRepository(db),
+      }),
+      optionalUser,
+    });
+
+    historyRouter = createHistoryRouter({
+      service: createHistoryService({
+        repository: createHistoryRepository(db),
+      }),
+      optionalUser,
+    });
 
     try {
       await verification.cleanupOldTokens();
@@ -105,12 +180,18 @@ if (import.meta.main) {
       logError('Cleanup on start failed', error);
     }
   } else {
-    console.warn('DATABASE_URL is not set: migrations, seed and the auth endpoints are skipped');
+    console.warn(
+      'DATABASE_URL is not set: migrations, seed, the auth, topics, sessions, progress and training history endpoints are skipped',
+    );
   }
 
   const server = createApp({
     isProduction: config.isProduction,
     ...(authRouter ? { authRouter } : {}),
+    ...(topicsRouter ? { topicsRouter } : {}),
+    ...(sessionsRouter ? { sessionsRouter } : {}),
+    ...(progressRouter ? { progressRouter } : {}),
+    ...(historyRouter ? { historyRouter } : {}),
     ...(serveBuiltFrontend ? { webDist } : {}),
   });
   server.listen(port, (error) => {

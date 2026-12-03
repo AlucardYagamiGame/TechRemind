@@ -36,7 +36,8 @@ function describeOne(error: unknown, depth: number): string {
   }
   for (const name of pgFields) {
     const value = field(error, name);
-    if (typeof value === 'string' || typeof value === 'number') parts.push(`${name}: ${String(value)}`);
+    if (typeof value === 'string' || typeof value === 'number')
+      parts.push(`${name}: ${String(value)}`);
   }
   if (error.cause !== undefined && depth < maxCauseDepth) {
     parts.push(`cause: [${describeOne(error.cause, depth + 1)}]`);

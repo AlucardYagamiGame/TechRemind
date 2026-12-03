@@ -26,13 +26,13 @@ Step 2 is about the product: do it in any AI chat. **From Step 3 on, work in Cla
 
 ## Quick start
 
-Requires Git and Node.js 22.18+.
+Requires Git and Node.js 22.22.1+.
 
 ```bash
 npm install
 npm run dev        # API on http://localhost:3001, frontend on http://localhost:5173
 npm run test       # unit tests
-npm run verify     # lint + typecheck + tests + build
+npm run verify     # format check + lint + typecheck + tests + build
 ```
 
 Details: [docs/development.md](docs/development.md).

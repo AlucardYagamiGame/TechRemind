@@ -38,7 +38,8 @@ describe('verificationEmail', () => {
   });
 
   it('escapes the link in the HTML but not in the text', () => {
-    const tricky = 'https://example.com/verify-email?token=a&b="><script>alert(1)</script>';
+    const tricky =
+      'https://example.com/verify-email?token=a&b="><script>alert(1)</script>';
     const email = verificationEmail('en', tricky);
     expect(email.html).not.toContain('<script>');
     expect(email.html).toContain('a&amp;b=&quot;&gt;&lt;script&gt;');

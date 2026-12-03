@@ -9,26 +9,46 @@
     "apps/api"
   ],
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=22.22.1"
   },
   "scripts": {
-    "dev": "concurrently --names api,web --prefix-colors blue,magenta --kill-others-on-fail \"npm run dev -w apps/api\" \"npm run dev -w apps/web -- --open\"",
+    "dev": "concurrently --names api,web --prefix-colors blue,magenta --kill-others-on-fail \"npm run dev -w apps/api\" \"wait-on --log --config wait-on.config.cjs && npm run dev -w apps/web -- --open\"",
     "build": "npm run build --workspaces",
     "start": "npm run start -w apps/api",
     "lint": "npm run lint --workspaces",
+    "format": "npm run lint --workspaces -- --fix && prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces && tsc -p e2e",
     "test": "npm run test --workspaces",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium",
-    "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@types/node": "^24.19.2",
     "concurrently": "^10.0.7",
-    "typescript": "~6.0.3"
+    "eslint-plugin-better-tailwindcss": "^4.11.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "3.10.2",
+    "typescript": "~6.0.3",
+    "wait-on": "^9.5.1"
   },
   "allowScripts": {
     "fsevents": false
+  },
+  "lint-staged": {
+    "apps/web/**/*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "apps/api/**/*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "{e2e/**/*.ts,*.{ts,js,cjs},apps/web/src/**/*.css}": "prettier --write"
   }
 }

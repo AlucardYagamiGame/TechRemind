@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppError } from '../http/errors.ts';
-import { brevoSendUrl, createBrevoSender, createEmailSender, createLogOnlySender, type EmailMessage } from './send-email.ts';
+import {
+  brevoSendUrl,
+  createBrevoSender,
+  createEmailSender,
+  createLogOnlySender,
+  type EmailMessage,
+} from './send-email.ts';
 
 const apiKey = 'xkeysib-fake-key-for-tests';
 const token = 'secret-token-value';
@@ -14,8 +20,13 @@ const message: EmailMessage = {
 
 type FetchArgs = Parameters<typeof fetch>;
 
-function stubFetch(status: number, body: string | null = '{"messageId":"<1@example>"}') {
-  return vi.fn<(...args: FetchArgs) => Promise<Response>>(() => Promise.resolve(new Response(body, { status })));
+function stubFetch(
+  status: number,
+  body: string | null = '{"messageId":"<1@example>"}',
+) {
+  return vi.fn<(...args: FetchArgs) => Promise<Response>>(() =>
+    Promise.resolve(new Response(body, { status })),
+  );
 }
 
 function sender(fetchFn: typeof fetch, timeoutMs?: number) {
@@ -69,14 +80,18 @@ describe('createBrevoSender', () => {
 
   it('treats any 2xx status as success', async () => {
     for (const status of [200, 201, 202, 204]) {
-      await expect(sender(stubFetch(status, status === 204 ? null : '{}'))(message)).resolves.toBeUndefined();
+      await expect(
+        sender(stubFetch(status, status === 204 ? null : '{}'))(message),
+      ).resolves.toBeUndefined();
     }
   });
 
   it('turns a non-2xx status into email_send_failed', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     for (const status of [300, 400, 401, 429, 500, 503]) {
-      const error = await failureOf(sender(stubFetch(status, '{"code":"unauthorized"}'))(message));
+      const error = await failureOf(
+        sender(stubFetch(status, '{"code":"unauthorized"}'))(message),
+      );
       expect(error.code).toBe('email_send_failed');
       expect(error.status).toBe(502);
     }
@@ -93,10 +108,14 @@ describe('createBrevoSender', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const hangingFetch = vi.fn((_url: FetchArgs[0], init?: FetchArgs[1]) => {
       return new Promise<Response>((_resolve, reject) => {
-        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        init?.signal?.addEventListener('abort', () =>
+          reject(init.signal?.reason),
+        );
       });
     });
-    const error = await failureOf(sender(hangingFetch as unknown as typeof fetch, 20)(message));
+    const error = await failureOf(
+      sender(hangingFetch as unknown as typeof fetch, 20)(message),
+    );
     expect(error.code).toBe('email_send_failed');
     expect(log).toHaveBeenCalledWith('Email sending failed: timeout');
   });
@@ -106,7 +125,11 @@ describe('createBrevoSender', () => {
     const leakyBody = `{"message":"bad key ${apiKey} for ${link}"}`;
     await failureOf(sender(stubFetch(401, leakyBody))(message));
     await failureOf(
-      sender(vi.fn(() => Promise.reject(new TypeError(`fetch failed ${apiKey} ${link}`))))(message),
+      sender(
+        vi.fn(() =>
+          Promise.reject(new TypeError(`fetch failed ${apiKey} ${link}`)),
+        ),
+      )(message),
     );
 
     expect(log).toHaveBeenCalledTimes(2);
@@ -115,14 +138,20 @@ describe('createBrevoSender', () => {
     expect(logged).not.toContain(token);
     expect(logged).not.toContain(link);
     expect(logged).not.toContain('user@example.com');
-    expect(log).toHaveBeenCalledWith('Email sending failed: Brevo answered HTTP 401');
+    expect(log).toHaveBeenCalledWith(
+      'Email sending failed: Brevo answered HTTP 401',
+    );
     expect(log).toHaveBeenCalledWith('Email sending failed: network error');
   });
 
   it('never puts the API key, the token or the link into the error it throws', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const error = await failureOf(
-      sender(vi.fn(() => Promise.reject(new TypeError(`fetch failed ${apiKey} ${link}`))))(message),
+      sender(
+        vi.fn(() =>
+          Promise.reject(new TypeError(`fetch failed ${apiKey} ${link}`)),
+        ),
+      )(message),
     );
     const shown = `${error.message} ${error.stack ?? ''} ${JSON.stringify(error)}`;
     expect(shown).not.toContain(apiKey);
@@ -161,7 +190,9 @@ describe('createEmailSender', () => {
   it('uses the Brevo sender when the key and the sender address are set', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
-      .mockImplementation(() => Promise.resolve(new Response('{}', { status: 201 })));
+      .mockImplementation(() =>
+        Promise.resolve(new Response('{}', { status: 201 })),
+      );
     await createEmailSender({
       isProduction: false,
       brevoApiKey: apiKey,
@@ -175,7 +206,9 @@ describe('createEmailSender', () => {
   it('uses the Brevo sender in production when the key and the sender address are set', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
-      .mockImplementation(() => Promise.resolve(new Response('{}', { status: 201 })));
+      .mockImplementation(() =>
+        Promise.resolve(new Response('{}', { status: 201 })),
+      );
     await createEmailSender({
       isProduction: true,
       brevoApiKey: apiKey,
@@ -188,10 +221,30 @@ describe('createEmailSender', () => {
   it('never falls back to the log-only sender in production: it throws without the key or the sender address', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     const production = { isProduction: true, emailFromName: 'TechRemind' };
-    expect(() => createEmailSender({ ...production, brevoApiKey: undefined, emailFrom: undefined })).toThrow(/BREVO_API_KEY/);
-    expect(() => createEmailSender({ ...production, brevoApiKey: apiKey, emailFrom: undefined })).toThrow(/EMAIL_FROM/);
-    expect(() => createEmailSender({ ...production, brevoApiKey: undefined, emailFrom: 'sender@example.com' })).toThrow();
-    expect(() => createEmailSender({ ...production, brevoApiKey: '', emailFrom: '' })).toThrow();
+    expect(() =>
+      createEmailSender({
+        ...production,
+        brevoApiKey: undefined,
+        emailFrom: undefined,
+      }),
+    ).toThrow(/BREVO_API_KEY/);
+    expect(() =>
+      createEmailSender({
+        ...production,
+        brevoApiKey: apiKey,
+        emailFrom: undefined,
+      }),
+    ).toThrow(/EMAIL_FROM/);
+    expect(() =>
+      createEmailSender({
+        ...production,
+        brevoApiKey: undefined,
+        emailFrom: 'sender@example.com',
+      }),
+    ).toThrow();
+    expect(() =>
+      createEmailSender({ ...production, brevoApiKey: '', emailFrom: '' }),
+    ).toThrow();
     expect(log).not.toHaveBeenCalled();
   });
 });

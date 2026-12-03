@@ -1,0 +1,168 @@
+import { useEffect, useRef, useState } from 'react';
+import type { SessionQuestion } from '../../../../api/src/sessions/service.ts';
+import { Alert } from '../../components/Alert.tsx';
+import { Button } from '../../components/Button.tsx';
+import {
+  ForReviewIcon,
+  KnownIcon,
+  UnknownIcon,
+} from '../../components/icons.tsx';
+import { useI18n } from '../../hooks/useI18n.ts';
+import { InlineText } from './InlineText.tsx';
+import { useSession } from './SessionContext.ts';
+import type { AnswerStatus } from './sessionReducer.ts';
+import { useSaveAnswer } from './useSaveAnswer.ts';
+
+const ratings = [
+  {
+    status: 'known',
+    label: 'session.rating.known',
+    RatingIcon: KnownIcon,
+    tone: 'text-success',
+  },
+  {
+    status: 'for_review',
+    label: 'session.rating.forReview',
+    RatingIcon: ForReviewIcon,
+    tone: 'text-warning',
+  },
+  {
+    status: 'unknown',
+    label: 'session.rating.unknown',
+    RatingIcon: UnknownIcon,
+    tone: 'text-danger',
+  },
+] as const;
+
+interface SelfCheckProps {
+  question: SessionQuestion;
+  chosen: AnswerStatus | null;
+  isUser: boolean;
+}
+
+export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
+  const { t, language } = useI18n();
+  const { answer, next } = useSession();
+  const [revealed, setRevealed] = useState(chosen !== null);
+  const { saving, failed, save } = useSaveAnswer(question.id);
+  const answerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (revealed) answerRef.current?.focus();
+  }, [revealed]);
+
+  async function rate(status: AnswerStatus) {
+    answer(status);
+    if (!isUser) {
+      next();
+      return;
+    }
+    if (await save(status)) next();
+  }
+
+  return (
+    <>
+      {revealed && (
+        <section
+          ref={answerRef}
+          tabIndex={-1}
+          aria-label={t('session.referenceAnswer')}
+          className="
+            flex flex-col gap-2 rounded-[14px] border border-line bg-surface
+            px-4.5 py-4
+            focus:outline-none
+          "
+        >
+          <span
+            aria-hidden="true"
+            className="
+              text-xs font-semibold tracking-wider text-muted uppercase
+            "
+          >
+            {t('session.answer')}
+          </span>
+          <p className="text-base leading-6.5">
+            <InlineText text={question.answer[language]} />
+          </p>
+        </section>
+      )}
+
+      <div className="flex flex-col gap-2.5">
+        <span className="text-sm font-medium text-muted">
+          {t('session.rateQuestion')}
+        </span>
+        <div
+          role="group"
+          aria-label={t('session.rateGroup')}
+          className="grid grid-cols-3 gap-2"
+        >
+          {ratings.map(({ status, label, RatingIcon, tone }) => (
+            <button
+              key={status}
+              type="button"
+              aria-pressed={chosen === status}
+              disabled={chosen !== null}
+              onClick={() => rate(status)}
+              className="
+                flex min-h-16 cursor-pointer flex-col items-center
+                justify-center gap-1 rounded-xl border border-line bg-surface
+                text-sm font-semibold
+                disabled:cursor-default
+                aria-pressed:border-accent aria-pressed:bg-accent-tint
+                min-[600px]:min-h-13 min-[600px]:flex-row min-[600px]:gap-2
+              "
+            >
+              <RatingIcon
+                className={`
+                  size-5
+                  ${tone}
+                `}
+              />
+              {t(label)}
+            </button>
+          ))}
+        </div>
+        {failed && <Alert tone="error">{t('session.saveError')}</Alert>}
+      </div>
+
+      <div
+        className="
+          flex flex-col-reverse gap-2.5
+          min-[600px]:flex-row min-[600px]:items-center
+          min-[600px]:justify-between
+        "
+      >
+        {chosen === null ? (
+          <>
+            <button
+              type="button"
+              onClick={next}
+              className="
+                min-h-11 cursor-pointer rounded-xl px-4 text-[15px] font-medium
+                text-muted
+              "
+            >
+              {t('session.skip')}
+            </button>
+            {!revealed && (
+              <Button onClick={() => setRevealed(true)} className="px-6">
+                {t('session.showAnswer')}
+              </Button>
+            )}
+          </>
+        ) : (
+          <Button
+            disabled={saving}
+            onClick={next}
+            className="
+              px-6
+              min-[600px]:ml-auto
+            "
+          >
+            {t(saving ? 'session.saving' : 'session.next')}
+          </Button>
+        )}
+      </div>
+    </>
+  );
+}

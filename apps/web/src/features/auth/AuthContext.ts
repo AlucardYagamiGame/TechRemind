@@ -3,7 +3,9 @@ import type { PublicUser } from '../../../../api/src/auth/service.ts';
 
 export interface Auth {
   user: PublicUser | null;
+  checking: boolean;
   setUser: (user: PublicUser | null) => void;
+  logout: () => Promise<void>;
 }
 
 export const AuthContext = createContext<Auth | null>(null);

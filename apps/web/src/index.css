@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 
+@custom-variant fit-screen {
+  @media (width >= 1024px) and (height >= 700px) {
+    @slot;
+  }
+}
+
 @theme {
   --font-sans: Inter, system-ui, sans-serif;
 
@@ -10,6 +16,8 @@
   --color-raised: #1e2738;
   --color-line: #222938;
   --color-line-subtle: #161c29;
+  --color-control: #5a6684;
+  --color-selected: #0e1730;
 
   --color-ink: #eef2f9;
   --color-muted: #a8aebb;
@@ -26,10 +34,16 @@
   --color-success-surface: #0a2228;
   --color-success-line: #124a3e;
 
+  --color-warning: #f2b94b;
+
   --radius-card: 20px;
 }
 
 @layer base {
+  :root {
+    --side-panel: clamp(14rem, 20vw, 17rem);
+  }
+
   html {
     color-scheme: dark;
   }

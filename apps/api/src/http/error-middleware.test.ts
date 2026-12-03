@@ -8,7 +8,8 @@ import { AppError } from './errors.ts';
 import { parseInput } from './validate.ts';
 
 const queryEmail = 'person@example.com';
-const queryPasswordHash = '$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNo';
+const queryPasswordHash =
+  '$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNo';
 
 function createTestApp() {
   const app = express();
@@ -17,7 +18,10 @@ function createTestApp() {
     response.json({ ok: true });
   });
   app.post('/api/echo', (request, response) => {
-    const body = parseInput(z.object({ email: z.email(), password: z.string().min(8) }), request.body);
+    const body = parseInput(
+      z.object({ email: z.email(), password: z.string().min(8) }),
+      request.body,
+    );
     response.json(body);
   });
   app.get('/api/app-error', () => {
@@ -35,10 +39,15 @@ function createTestApp() {
   });
   app.get('/api/query-crash', async () => {
     await Promise.resolve();
-    const pgError = Object.assign(new Error('duplicate key value violates unique constraint "users_email_unique"'), {
-      code: '23505',
-      detail: `Key (email)=(${queryEmail}) already exists.`,
-    });
+    const pgError = Object.assign(
+      new Error(
+        'duplicate key value violates unique constraint "users_email_unique"',
+      ),
+      {
+        code: '23505',
+        detail: `Key (email)=(${queryEmail}) already exists.`,
+      },
+    );
     throw new DrizzleQueryError(
       'insert into "users" ("email", "password_hash") values ($1, $2)',
       [queryEmail, queryPasswordHash],
@@ -68,7 +77,9 @@ describe('errorMiddleware', () => {
   it('turns an AppError into { error: { code, message } } with its status', async () => {
     const response = await request(createTestApp()).get('/api/app-error');
     expect(response.status).toBe(403);
-    expect(response.body).toEqual({ error: { code: 'email_not_verified', message: 'Email is not verified' } });
+    expect(response.body).toEqual({
+      error: { code: 'email_not_verified', message: 'Email is not verified' },
+    });
   });
 
   it('handles an AppError thrown in an async handler (Express 5)', async () => {
@@ -78,7 +89,9 @@ describe('errorMiddleware', () => {
   });
 
   it('turns invalid input into 400 validation_error with fields', async () => {
-    const response = await request(createTestApp()).post('/api/echo').send({ email: 'nope', password: 'short' });
+    const response = await request(createTestApp())
+      .post('/api/echo')
+      .send({ email: 'nope', password: 'short' });
     expect(response.status).toBe(400);
     expect(response.body).toEqual({
       error: {
@@ -118,7 +131,12 @@ describe('errorMiddleware', () => {
       .post('/api/echo')
       .send({ email: 'a'.repeat(2000) });
     expect(response.status).toBe(413);
-    expect(response.body).toEqual({ error: { code: 'payload_too_large', message: 'Request body is too large' } });
+    expect(response.body).toEqual({
+      error: {
+        code: 'payload_too_large',
+        message: 'Request body is too large',
+      },
+    });
   });
 
   it('writes a failed query to the log without its parameters, hashes or emails', async () => {
@@ -126,12 +144,15 @@ describe('errorMiddleware', () => {
     const response = await request(createTestApp()).get('/api/query-crash');
 
     expect(response.status).toBe(500);
-    expect(response.body).toEqual({ error: { code: 'internal_error', message: 'Internal server error' } });
+    expect(response.body).toEqual({
+      error: { code: 'internal_error', message: 'Internal server error' },
+    });
     expect(log).toHaveBeenCalledOnce();
     const logged = log.mock.calls.flat().join(' ');
     expect(logged).toContain('insert into "users"');
     expect(logged).toContain('code: 23505');
-    for (const secret of [queryPasswordHash, queryEmail, 'params']) expect(logged).not.toContain(secret);
+    for (const secret of [queryPasswordHash, queryEmail, 'params'])
+      expect(logged).not.toContain(secret);
     expect(response.text).not.toContain(queryPasswordHash);
     expect(response.text).not.toContain(queryEmail);
   });
@@ -140,7 +161,9 @@ describe('errorMiddleware', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const response = await request(createTestApp()).get('/api/crash');
     expect(response.status).toBe(500);
-    expect(response.body).toEqual({ error: { code: 'internal_error', message: 'Internal server error' } });
+    expect(response.body).toEqual({
+      error: { code: 'internal_error', message: 'Internal server error' },
+    });
     expect(response.text).not.toContain('hunter2');
     expect(response.text).not.toContain('at ');
     expect(log).toHaveBeenCalledOnce();
@@ -155,7 +178,9 @@ describe('errorMiddleware', () => {
 
   it('hands the error to Express when the response has already started', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    await expect(request(createTestApp()).get('/api/late-error')).rejects.toThrow();
+    await expect(
+      request(createTestApp()).get('/api/late-error'),
+    ).rejects.toThrow();
   });
 });
 
@@ -164,7 +189,9 @@ describe('apiNotFound', () => {
     const response = await request(createTestApp()).get('/api/does-not-exist');
     expect(response.status).toBe(404);
     expect(response.headers['content-type']).toMatch(/application\/json/);
-    expect(response.body).toEqual({ error: { code: 'not_found', message: 'Not found' } });
+    expect(response.body).toEqual({
+      error: { code: 'not_found', message: 'Not found' },
+    });
   });
 
   it('also covers other methods', async () => {

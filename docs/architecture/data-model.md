@@ -218,6 +218,10 @@ Indexes: `questionId`; **partial unique index** on `questionId` where `isCorrect
 
 Primary key: `(userId, questionId)` (so "answer again" is an upsert that resets the date). Index: `questionId`.
 
+### `training_sessions`
+
+One finished Session of a User, for the History page. Columns: `id` (uuid, key), `userId` (cascade on delete), `mode` (`self_check` or `quiz`), `topicIds` (uuid array, no foreign key: Topics are retired, never deleted), `knownCount`, `unknownCount`, `forReviewCount`, `skippedCount`, `finishedAt`. Index on (`userId`, `finishedAt`). Rows older than 30 days are deleted when the User saves or reads the history. The name differs from `auth_sessions`, the login table.
+
 ## Calculated, not stored
 
 - Current status of a Question for a User: `domain/decay.ts` from `status`, `statusUpdatedAt`, `KNOWLEDGE_TTL_DAYS`, `REVIEW_TTL_DAYS`.

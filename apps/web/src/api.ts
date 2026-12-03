@@ -1,22 +1,16 @@
 import type { MeResponse, UserResponse } from '../../api/src/auth/router.ts';
-import type { LoginInput, RegisterInput, ResendVerificationInput, VerifyEmailInput } from '../../api/src/auth/schemas.ts';
+import type {
+  LoginInput,
+  RegisterInput,
+  ResendVerificationInput,
+  VerifyEmailInput,
+} from '../../api/src/auth/schemas.ts';
 import type { ErrorBody, ErrorFields } from '../../api/src/http/errors.ts';
+import type { SaveProgressInput } from '../../api/src/progress/schemas.ts';
+import type { SessionsResponse } from '../../api/src/sessions/router.ts';
+import type { CreateSessionInput } from '../../api/src/sessions/schemas.ts';
+import type { TopicsResponse } from '../../api/src/topics/router.ts';
 import type { ClientErrorCode } from './i18n/errors.ts';
-
-export interface VersionInfo {
-  name: string;
-  version: string;
-}
-
-export async function fetchVersion(signal?: AbortSignal): Promise<VersionInfo> {
-  const response = await fetch('/api/version', { signal });
-
-  if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`);
-  }
-
-  return (await response.json()) as VersionInfo;
-}
 
 export class ApiError extends Error {
   readonly code: ClientErrorCode;
@@ -24,7 +18,11 @@ export class ApiError extends Error {
   readonly fields: ErrorFields | undefined;
   readonly retryAfterSeconds: number | undefined;
 
-  constructor(code: ClientErrorCode, status: number, details: { fields?: ErrorFields; retryAfterSeconds?: number } = {}) {
+  constructor(
+    code: ClientErrorCode,
+    status: number,
+    details: { fields?: ErrorFields; retryAfterSeconds?: number } = {},
+  ) {
     super(code);
     this.name = 'ApiError';
     this.code = code;
@@ -34,11 +32,19 @@ export class ApiError extends Error {
   }
 }
 
-async function toApiError(response: Response): Promise<ApiError> {
-  const body = (await response.json().catch(() => null)) as Partial<ErrorBody> | null;
-  const retryAfter = Number(response.headers.get('Retry-After'));
+const unreachableStatuses = [502, 503, 504];
+const saveProgressTimeoutMs = 10_000;
 
-  return new ApiError(body?.error?.code ?? 'unknown', response.status, {
+async function toApiError(response: Response): Promise<ApiError> {
+  const body = (await response
+    .json()
+    .catch(() => null)) as Partial<ErrorBody> | null;
+  const retryAfter = Number(response.headers.get('Retry-After'));
+  const fallback = unreachableStatuses.includes(response.status)
+    ? 'network_error'
+    : 'unknown';
+
+  return new ApiError(body?.error?.code ?? fallback, response.status, {
     fields: body?.error?.fields,
     retryAfterSeconds: retryAfter > 0 ? retryAfter : undefined,
   });
@@ -56,12 +62,22 @@ async function request(path: string, init: RequestInit): Promise<Response> {
   return response;
 }
 
-function post(path: string, body: unknown): Promise<Response> {
+function sendJson(
+  method: 'POST' | 'PUT',
+  path: string,
+  body: unknown,
+  signal?: AbortSignal,
+): Promise<Response> {
   return request(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal,
   });
+}
+
+function post(path: string, body: unknown): Promise<Response> {
+  return sendJson('POST', path, body);
 }
 
 async function readJson<T>(response: Response): Promise<T> {
@@ -76,18 +92,46 @@ export async function fetchMe(signal?: AbortSignal): Promise<MeResponse> {
   return readJson(await request('/api/auth/me', { signal }));
 }
 
+export async function fetchTopics(
+  signal?: AbortSignal,
+): Promise<TopicsResponse> {
+  return readJson(await request('/api/topics', { signal }));
+}
+
 export async function login(input: LoginInput): Promise<UserResponse> {
   return readJson(await post('/api/auth/login', input));
+}
+
+export async function logout(): Promise<void> {
+  await request('/api/auth/logout', { method: 'POST' });
 }
 
 export async function register(input: RegisterInput): Promise<void> {
   await post('/api/auth/register', input);
 }
 
-export async function verifyEmail(token: VerifyEmailInput['token']): Promise<UserResponse> {
+export async function verifyEmail(
+  token: VerifyEmailInput['token'],
+): Promise<UserResponse> {
   return readJson(await post('/api/auth/verify-email', { token }));
 }
 
-export async function resendVerification(input: ResendVerificationInput): Promise<void> {
+export async function resendVerification(
+  input: ResendVerificationInput,
+): Promise<void> {
   await post('/api/auth/resend-verification', input);
+}
+
+export async function createSession(
+  input: CreateSessionInput,
+): Promise<SessionsResponse> {
+  return readJson(await post('/api/sessions', input));
+}
+
+export async function saveProgress(
+  questionId: string,
+  status: SaveProgressInput['status'],
+): Promise<void> {
+  const timeout = AbortSignal.timeout(saveProgressTimeoutMs);
+  await sendJson('PUT', `/api/progress/${questionId}`, { status }, timeout);
 }

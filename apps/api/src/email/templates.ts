@@ -32,13 +32,15 @@ const dictionaries: Record<Language, Dictionary> = {
   uk: {
     subject: 'Підтвердіть email у TechRemind',
     greeting: 'Вітаємо!',
-    intro: 'Підтвердіть адресу електронної пошти, щоб завершити реєстрацію в TechRemind.',
+    intro:
+      'Підтвердіть адресу електронної пошти, щоб завершити реєстрацію в TechRemind.',
     button: 'Підтвердити email',
     linkFallback: 'Або відкрийте це посилання у браузері:',
     rules:
       'Посилання діє 24 години і спрацьовує лише один раз. Якщо ви запросите новий лист, діятиме тільки найновіше посилання.',
     spam: 'Якщо ви не бачите листа, перевірте папку «Спам».',
-    ignore: 'Якщо ви не реєструвалися в TechRemind, просто проігноруйте цей лист.',
+    ignore:
+      'Якщо ви не реєструвалися в TechRemind, просто проігноруйте цей лист.',
   },
 };
 
@@ -51,7 +53,10 @@ function escapeHtml(value: string): string {
     .replaceAll("'", '&#39;');
 }
 
-export function verificationEmail(language: Language, link: string): EmailContent {
+export function verificationEmail(
+  language: Language,
+  link: string,
+): EmailContent {
   const texts = dictionaries[language];
   const text = [
     texts.greeting,

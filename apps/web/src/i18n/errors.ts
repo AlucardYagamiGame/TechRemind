@@ -15,7 +15,7 @@ const errorKeys: Record<ClientErrorCode, MessageKey> = {
   email_daily_limit_reached: 'errors.email_daily_limit_reached',
   network_error: 'errors.network_error',
   unknown: 'errors.unknown',
-  quiz_not_enabled: 'errors.unknown',
+  quiz_not_enabled: 'errors.quiz_not_enabled',
   unauthorized: 'errors.unknown',
   forbidden_origin: 'errors.unknown',
   not_found: 'errors.unknown',
@@ -27,7 +27,12 @@ export function errorKey(code: ClientErrorCode): MessageKey {
   return errorKeys[code] ?? 'errors.unknown';
 }
 
-export function fieldErrorKey(field: 'email' | 'password', code: string): MessageKey {
+export function fieldErrorKey(
+  field: 'email' | 'password',
+  code: string,
+): MessageKey {
   if (field === 'email') return 'auth.field.invalidEmail';
-  return code === 'too_long' ? 'auth.field.passwordTooLong' : 'auth.field.passwordTooShort';
+  return code === 'too_long'
+    ? 'auth.field.passwordTooLong'
+    : 'auth.field.passwordTooShort';
 }
