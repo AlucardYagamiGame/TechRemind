@@ -19,6 +19,12 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-03 — The Analytics page is for Admins only
+
+- **Context:** The design has an Analytics page and menu item for the Admin, with an "Example data" label and the hint "Accounts with role user".
+- **Decision:** `/analytics` (`features/analytics/`, put into the shell by `AnalyticsRoute.tsx`) and its menu item are shown to Admins only; others are sent to the Dashboard. The server checks the role as well. The "Example data" label is left out, and the hint says which accounts are really counted. The bars are relative to the most popular Topic.
+- **Alternatives:** Showing the page to a User with an error message: a page they can never use.
+
 ### 2026-12-03 — Admin statistics are built
 
 - **Context:** The design has an Analytics page for the Admin; it was planned for after the MVP.
@@ -30,6 +36,13 @@ Also keep the "API endpoints" section up to date.
 - **Context:** Choosing a section in the side menu closed the menu.
 - **Decision:** The open state lives in the Auth context, above the routes. Choosing a page keeps the menu open, except below 600px, where the menu covers the page and closes.
 - **Alternatives:** One shared layout route holding the menu: a larger change of the routes. Remembering the state in the browser storage: not needed.
+
+### 2026-12-03 — The History page saves and shows finished Sessions
+
+- **Context:** The history endpoints existed; the web app had no page and did not send finished Sessions.
+- **Decision:** `features/session/HistorySaver.tsx` sends a finished Session of a logged-in account once. `/history` (`features/history/`) is for every logged-in account, Admins included. Clear history has no confirmation, as in the design.
+- **Alternatives:** A message or a retry when saving fails: not built. A confirmation before clearing: not in the design.
+- **Consequences:** A Session whose save failed is missing from the history without a notice. A click on Clear history cannot be undone.
 
 ### 2026-12-03 — The Topic list scrolls by itself on large screens
 
@@ -52,6 +65,13 @@ Also keep the "API endpoints" section up to date.
 - **Alternatives:** A hook without the plugin: long class lists stay manual. Class sorting rules of the plugin: not enabled, they would reorder every class list.
 - **Consequences:** Staged files are fixed on commit; `git commit --no-verify` skips the hook, CI still checks. The minimum Node.js version is 22.22.1, which lint-staged requires. The sentence below about splitting class lists by hand is replaced by this.
 
+
+### 2026-12-03 — One side panel in a grid shell
+
+- **Context:** The design has a Profile page and the same side menu on every page; fixed widths differed between pages.
+- **Decision:** `AccountShell` is a CSS grid with a menu column and a content column, used by the Dashboard and the pages of the account. The menu width is defined once (`--side-panel`) and follows the screen. When it opens or closes, the columns change at once and only the panel slides.
+- **Alternatives:** Widths set on each page: they drift apart. Animating the column width: a scrollbar flashed during the animation.
+- **Consequences:** The content jumps to its new width while the panel slides.
 
 ### 2026-12-03 — Prettier for code formatting
 
