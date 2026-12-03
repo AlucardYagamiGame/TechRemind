@@ -1,4 +1,5 @@
 import { LogoIcon } from '../../components/icons.tsx';
+import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import type { Session } from './sessionReducer.ts';
 
@@ -15,25 +16,28 @@ export function SessionHeader({ mode, number, total, onFinish }: SessionHeaderPr
   return (
     <header className="border-b border-line bg-header">
       <div className="mx-auto flex w-full max-w-180 flex-col gap-2.5 px-4 py-3 min-[600px]:px-6">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
             <div className="flex size-7.5 flex-none items-center justify-center rounded-lg bg-accent text-white">
               <LogoIcon className="size-4.5" />
             </div>
-            <div className="flex min-w-0 flex-col">
+            <div className="flex flex-col">
               <span className="text-[15px] font-semibold">
                 {t(mode === 'quiz' ? 'dashboard.mode.quiz' : 'dashboard.mode.selfCheck')}
               </span>
               <span className="text-[13px] text-muted">{t('session.questionNumber', { number, total })}</span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onFinish}
-            className="min-h-10 flex-none cursor-pointer rounded-[10px] border border-line bg-surface px-4 text-sm font-medium"
-          >
-            {t('session.finish')}
-          </button>
+          <div className="ml-auto flex flex-none items-center gap-2">
+            <LanguageToggle />
+            <button
+              type="button"
+              onClick={onFinish}
+              className="min-h-10 cursor-pointer rounded-[10px] border border-line bg-surface px-4 text-sm font-medium"
+            >
+              {t('session.finish')}
+            </button>
+          </div>
         </div>
         <div
           role="progressbar"

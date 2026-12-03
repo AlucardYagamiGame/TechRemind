@@ -174,7 +174,7 @@ describe('Session page', () => {
 });
 
 describe('Self-Check', () => {
-  it('shows the Topic and the question, with code marked, but no answer or ratings', async () => {
+  it('shows the Topic and the question, with code marked, with the ratings but no answer', async () => {
     stubBackend();
     await openSession();
 
@@ -183,10 +183,10 @@ describe('Self-Check', () => {
     expect(within(heading).getByText('this').tagName).toBe('CODE');
     expect(screen.getByText('JavaScript Core')).toBeInTheDocument();
     expect(screen.queryByText('Answer one')).not.toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Rate your answer' })).not.toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Rate your answer' })).toBeInTheDocument();
   });
 
-  it('reveals the reference answer and then offers the ratings', async () => {
+  it('reveals the reference answer and keeps the ratings', async () => {
     stubBackend();
     await openSession();
 
@@ -198,6 +198,27 @@ describe('Self-Check', () => {
     const ratings = within(screen.getByRole('group', { name: 'Rate your answer' })).getAllByRole('button');
     expect(ratings.map((button) => button.textContent)).toEqual(['Known', 'For Review', 'Unknown']);
     expect(screen.queryByRole('button', { name: 'Show answer' })).not.toBeInTheDocument();
+  });
+
+  it('can be rated without showing the answer', async () => {
+    const fetchMock = stubBackend(queue, { user: member });
+    await openSession(true);
+
+    click('For Review');
+
+    expect(await questionHeading('two')).toBeInTheDocument();
+    expect(savedRequests(fetchMock)).toHaveLength(1);
+  });
+
+  it('switches the language without losing the place', async () => {
+    stubBackend();
+    await openSession();
+    click('Skip question');
+
+    click('UK');
+
+    expect(screen.getByText('Питання 2 з 2')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Питання two' })).toBeInTheDocument();
   });
 
   it('moves a Guest on at once and saves nothing', async () => {
