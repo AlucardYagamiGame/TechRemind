@@ -1,0 +1,56 @@
+import { act, renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { HistorySaver } from './HistorySaver.tsx';
+import { useSession } from './SessionContext.ts';
+import { SessionProvider } from './SessionProvider.tsx';
+
+function finishSession(viewer: string | null) {
+  const fetchMock = vi.fn(() =>
+    Promise.resolve(new Response(null, { status: 201 })),
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  const { result } = renderHook(useSession, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <SessionProvider viewer={viewer}>
+        <HistorySaver />
+        {children}
+      </SessionProvider>
+    ),
+  });
+  act(() =>
+    result.current.start({
+      mode: 'quiz',
+      topics: [{ slug: 'react', name: { uk: 'React', en: 'React' } }],
+      questions: [],
+    }),
+  );
+  act(() => result.current.answer('known'));
+  act(() => result.current.finish());
+  return fetchMock;
+}
+
+describe('HistorySaver', () => {
+  it('saves a finished Session of a User once', () => {
+    const fetchMock = finishSession('a@example.com');
+
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      '/api/training-sessions',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          mode: 'quiz',
+          topicSlugs: ['react'],
+          knownCount: 1,
+          unknownCount: 0,
+          forReviewCount: 0,
+          skippedCount: 0,
+        }),
+      }),
+    );
+  });
+
+  it('saves nothing for a Guest', () => {
+    expect(finishSession(null)).not.toHaveBeenCalled();
+  });
+});
