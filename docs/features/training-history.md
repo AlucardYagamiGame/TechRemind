@@ -1,6 +1,6 @@
 # Feature: Training history
 
-> **Status:** planned — do not implement as part of the MVP
+> **Status:** in progress since 2026-12-03 (backend done, page not built); the rules are in `docs/requirements.md`
 
 ## Idea
 

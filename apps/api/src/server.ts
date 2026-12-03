@@ -14,6 +14,9 @@ import { createDb } from './db/client.ts';
 import { runMigrations } from './db/migrate.ts';
 import { runSeed } from './db/seed.ts';
 import { createEmailSender } from './email/send-email.ts';
+import { createHistoryRepository } from './history/repository.ts';
+import { createHistoryRouter } from './history/router.ts';
+import { createHistoryService } from './history/service.ts';
 import { createOptionalUser } from './http/auth-middleware.ts';
 import { apiNotFound, errorMiddleware } from './http/error-middleware.ts';
 import { createOriginCheck } from './http/origin-check.ts';
@@ -44,6 +47,7 @@ export interface AppOptions {
   topicsRouter?: Router;
   sessionsRouter?: Router;
   progressRouter?: Router;
+  historyRouter?: Router;
   webDist?: string;
   generalLimit?: LimitValue;
 }
@@ -63,6 +67,7 @@ export function createApp(options: AppOptions = {}): Express {
   if (options.topicsRouter) instance.use('/api/topics', options.topicsRouter);
   if (options.sessionsRouter) instance.use('/api/sessions', options.sessionsRouter);
   if (options.progressRouter) instance.use('/api/progress', options.progressRouter);
+  if (options.historyRouter) instance.use('/api/training-sessions', options.historyRouter);
   instance.use('/api', apiNotFound);
 
   if (options.webDist) serveFrontend(instance, options.webDist);
@@ -96,6 +101,7 @@ if (import.meta.main) {
   let topicsRouter: Router | undefined;
   let sessionsRouter: Router | undefined;
   let progressRouter: Router | undefined;
+  let historyRouter: Router | undefined;
   if (config.databaseUrl) {
     const { pool, db } = createDb(config.databaseUrl);
     try {
@@ -131,6 +137,11 @@ if (import.meta.main) {
       optionalUser,
     });
 
+    historyRouter = createHistoryRouter({
+      service: createHistoryService({ repository: createHistoryRepository(db) }),
+      optionalUser,
+    });
+
     try {
       await verification.cleanupOldTokens();
       await authService.cleanupExpiredSessions();
@@ -138,7 +149,7 @@ if (import.meta.main) {
       logError('Cleanup on start failed', error);
     }
   } else {
-    console.warn('DATABASE_URL is not set: migrations, seed, the auth, topics, sessions and progress endpoints are skipped');
+    console.warn('DATABASE_URL is not set: migrations, seed, the auth, topics, sessions, progress and training history endpoints are skipped');
   }
 
   const server = createApp({
@@ -147,6 +158,7 @@ if (import.meta.main) {
     ...(topicsRouter ? { topicsRouter } : {}),
     ...(sessionsRouter ? { sessionsRouter } : {}),
     ...(progressRouter ? { progressRouter } : {}),
+    ...(historyRouter ? { historyRouter } : {}),
     ...(serveBuiltFrontend ? { webDist } : {}),
   });
   server.listen(port, (error) => {

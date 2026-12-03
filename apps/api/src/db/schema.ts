@@ -146,3 +146,24 @@ export const questionProgress = pgTable(
     check('question_progress_status_check', sql`${table.status} in ('known', 'unknown', 'for_review')`),
   ],
 );
+
+export const trainingSessions = pgTable(
+  'training_sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    mode: text('mode').notNull(),
+    topicIds: uuid('topic_ids').array().notNull(),
+    knownCount: integer('known_count').notNull(),
+    unknownCount: integer('unknown_count').notNull(),
+    forReviewCount: integer('for_review_count').notNull(),
+    skippedCount: integer('skipped_count').notNull(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index('training_sessions_user_id_finished_at_idx').on(table.userId, table.finishedAt),
+    check('training_sessions_mode_check', sql`${table.mode} in ('self_check', 'quiz')`),
+  ],
+);
