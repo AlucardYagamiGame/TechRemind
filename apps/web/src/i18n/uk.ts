@@ -17,6 +17,7 @@ export const uk: Record<MessageKey, string> = {
   'account.nav': 'Головна навігація',
   'account.dashboard': 'Dashboard',
   'account.profile': 'Профіль',
+  'account.history': 'Історія',
   'profile.avatarHint': 'Значок профілю показує першу літеру вашого email.',
   'profile.languageTitle': 'Мова інтерфейсу',
   'profile.languageText':
@@ -184,4 +185,17 @@ export const uk: Record<MessageKey, string> = {
   'errors.network_error':
     'Немає зв’язку із сервером. Перевірте з’єднання та спробуйте ще раз.',
   'errors.unknown': 'Щось пішло не так. Спробуйте ще раз.',
+  'history.title': 'Історія',
+  'history.subtitle': 'Сесії за останні 30 днів, найновіші зверху.',
+  'history.clear': 'Очистити історію',
+  'history.empty': 'За останні 30 днів сесій немає',
+  'history.emptyText':
+    'Тут з’являться завершені сесії. Статуси питань і готовність не змінюються.',
+  'history.start': 'Почати тренування',
+  'history.delete': 'Видалити сесію за {date}',
+  'history.result': 'результат',
+  'history.loading': 'Завантаження історії…',
+  'history.error': 'Не вдалося завантажити історію',
+  'history.retry': 'Спробувати ще раз',
+  'history.deleteError': 'Не вдалося видалити. Спробуйте ще раз.',
 };
