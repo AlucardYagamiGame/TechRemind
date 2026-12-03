@@ -89,7 +89,7 @@ export const uk: Record<MessageKey, string> = {
   'auth.verify.failedTitle': 'Не вдалося підтвердити email',
   'auth.verify.retry': 'Спробувати ще раз',
 
-  'dashboard.title': 'Підготовка до співбесіди',
+  'dashboard.title': 'Знову вилетіло з голови?',
   'dashboard.subtitle': 'Обирайте теми й режим та починайте сесію.',
   'dashboard.allTopics': 'Усі теми',
   'dashboard.loading': 'Завантажуємо теми',
