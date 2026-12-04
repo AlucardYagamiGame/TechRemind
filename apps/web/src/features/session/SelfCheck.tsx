@@ -19,18 +19,21 @@ const ratings = [
     label: 'session.rating.known',
     RatingIcon: KnownIcon,
     tone: 'text-success',
+    surface: 'border-success/25 bg-success/10',
   },
   {
     status: 'for_review',
     label: 'session.rating.forReview',
     RatingIcon: ForReviewIcon,
     tone: 'text-warning',
+    surface: 'border-warning/25 bg-warning/10',
   },
   {
     status: 'unknown',
     label: 'session.rating.unknown',
     RatingIcon: UnknownIcon,
     tone: 'text-danger',
+    surface: 'border-danger/25 bg-danger/10',
   },
 ] as const;
 
@@ -122,21 +125,21 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
           aria-label={t('session.rateGroup')}
           className="grid grid-cols-3 gap-2"
         >
-          {ratings.map(({ status, label, RatingIcon, tone }) => (
+          {ratings.map(({ status, label, RatingIcon, tone, surface }) => (
             <button
               key={status}
               type="button"
               aria-pressed={chosen === status}
               disabled={chosen !== null}
               onClick={() => rate(status)}
-              className="
+              className={`
                 flex min-h-16 cursor-pointer flex-col items-center
-                justify-center gap-1 rounded-xl border border-line bg-surface
-                text-sm font-semibold
+                justify-center gap-1 rounded-xl border text-sm font-semibold
                 disabled:cursor-default
                 aria-pressed:border-accent aria-pressed:bg-accent-tint
                 min-[600px]:min-h-13 min-[600px]:flex-row min-[600px]:gap-2
-              "
+                ${surface}
+              `}
             >
               <RatingIcon
                 className={`

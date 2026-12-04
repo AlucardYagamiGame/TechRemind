@@ -128,7 +128,7 @@ export const uk: Record<MessageKey, string> = {
   'session.showAnswer': 'Показати відповідь',
   'session.referenceAnswer': 'Еталонна відповідь',
   'session.answer': 'Відповідь',
-  'session.rateQuestion': 'Наскільки добре ви це знали?',
+  'session.rateQuestion': 'Оцініть себе, щоб перейти далі',
   'session.rateGroup': 'Оцініть свою відповідь',
   'session.rating.known': 'Знаю',
   'session.rating.forReview': 'Повторити',

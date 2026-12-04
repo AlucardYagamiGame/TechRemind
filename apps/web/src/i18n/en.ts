@@ -126,7 +126,7 @@ export const en = {
   'session.showAnswer': 'Show answer',
   'session.referenceAnswer': 'Reference answer',
   'session.answer': 'Answer',
-  'session.rateQuestion': 'How well did you know it?',
+  'session.rateQuestion': 'Rate yourself to continue',
   'session.rateGroup': 'Rate your answer',
   'session.rating.known': 'Known',
   'session.rating.forReview': 'For Review',
