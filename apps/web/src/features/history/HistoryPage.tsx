@@ -18,9 +18,16 @@ export function HistoryPage() {
           w-full flex-1 px-4 pt-5 pb-8
           min-[600px]:px-6 min-[600px]:pt-7
           min-[1024px]:px-8
+          fit-screen:flex fit-screen:min-h-0 fit-screen:flex-col
         "
       >
-        <div className="flex max-w-180 flex-col gap-5">
+        <div
+          className="
+            flex max-w-180 flex-col gap-5
+            min-[1024px]:max-w-none
+            fit-screen:min-h-0 fit-screen:flex-1
+          "
+        >
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-col gap-1.5">
               <h1 className="text-3xl font-bold tracking-[-0.015em]">
@@ -80,14 +87,26 @@ export function HistoryPage() {
             </div>
           )}
 
-          {sessions.map((session) => (
-            <HistoryItem
-              key={session.id}
-              session={session}
-              disabled={deleting}
-              onDelete={() => remove(session.id)}
-            />
-          ))}
+          {sessions.length > 0 && (
+            <div
+              className="
+                flex flex-col gap-5
+                fit-screen:-mr-8 fit-screen:min-h-0 fit-screen:overflow-y-auto
+                fit-screen:py-0.5 fit-screen:pr-8 fit-screen:pl-0.5
+                fit-screen:[scrollbar-color:var(--color-line)_transparent]
+                fit-screen:[scrollbar-width:thin]
+              "
+            >
+              {sessions.map((session) => (
+                <HistoryItem
+                  key={session.id}
+                  session={session}
+                  disabled={deleting}
+                  onDelete={() => remove(session.id)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </main>
       <AppFooter />
