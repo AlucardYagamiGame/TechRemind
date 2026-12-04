@@ -8,6 +8,8 @@ export function AppFooter() {
       className="
         flex justify-between gap-4 border-t border-line-subtle p-4 text-xs
         text-muted
+        max-[1024px]:sticky max-[1024px]:bottom-0 max-[1024px]:z-20
+        max-[1024px]:bg-canvas
       "
     >
       <span>{t('app.name')}</span>

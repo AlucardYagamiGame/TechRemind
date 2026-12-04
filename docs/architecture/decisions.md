@@ -19,6 +19,20 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-04 — The footer stays at the bottom below 1024px
+
+- **Context:** On phones and tablets the footer scrolled with the page.
+- **Decision:** Below 1024px the footer is sticky at the bottom; the Dashboard session bar sticks right above it.
+- **Alternatives:** Hiding the footer on small screens: not chosen.
+- **Consequences:** Less height for content on short screens.
+
+### 2026-12-04 — Headers stay at the top on every screen
+
+- **Context:** On phones and tablets the header scrolled away with the page.
+- **Decision:** The application header and the Session header are sticky at every width; the side menu and the desktop setup panel stick below the application header.
+- **Alternatives:** A phone screen of fixed height with only the content scrolling: it fights the browser address bar.
+- **Consequences:** Less height for content on short screens.
+
 ### 2026-12-04 — The History list scrolls by itself on large screens
 
 - **Context:** With many Sessions the whole page scrolled, so the header left the screen and the side menu ended above the bottom.
