@@ -52,7 +52,7 @@ export function SessionSetup({
         `
           flex-col gap-4.5 rounded-2xl border border-line bg-surface p-5
           max-[1024px]:mx-auto max-[1024px]:w-full max-[1024px]:max-w-120
-          min-[1024px]:sticky min-[1024px]:top-6 min-[1024px]:flex
+          min-[1024px]:sticky min-[1024px]:top-22 min-[1024px]:flex
           fit-screen:max-h-full
         `,
         sheetOpen ? 'flex' : 'hidden',

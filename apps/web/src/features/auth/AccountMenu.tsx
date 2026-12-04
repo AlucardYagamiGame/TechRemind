@@ -26,7 +26,7 @@ const asideClass = `
 `;
 
 const panelClass = `
-  sticky top-0 flex h-[calc(100dvh-4rem)] w-full flex-col overflow-y-auto
+  sticky top-16 flex h-[calc(100dvh-4rem)] w-full flex-col overflow-y-auto
   border-r border-line bg-surface transition-transform duration-250
   motion-reduce:transition-none
   min-[600px]:w-(--side-panel)

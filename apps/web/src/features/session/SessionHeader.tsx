@@ -25,7 +25,7 @@ export function SessionHeader({
   return (
     <header
       className="
-        border-b border-line bg-header
+        sticky top-0 z-40 border-b border-line bg-header
         min-[1024px]:grid min-[1024px]:grid-cols-[1fr_minmax(0,60rem)_1fr]
         min-[1024px]:items-center
       "

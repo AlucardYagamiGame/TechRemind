@@ -17,8 +17,8 @@ export function AppHeader({
   return (
     <header
       className="
-        flex min-h-16 flex-wrap items-center gap-2 border-b border-line
-        bg-header px-4
+        sticky top-0 z-40 flex min-h-16 flex-wrap items-center gap-2 border-b
+        border-line bg-header px-4
       "
     >
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
