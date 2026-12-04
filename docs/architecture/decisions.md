@@ -19,6 +19,19 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-04 — The History list scrolls by itself on large screens
+
+- **Context:** With many Sessions the whole page scrolled, so the header left the screen and the side menu ended above the bottom.
+- **Decision:** From 1024px wide and 700px high the History page takes the screen height and only the list of Sessions scrolls, as the Topic list does on the Dashboard.
+- **Alternatives:** A sticky header and menu with a scrolling page: the page would still have its own scrollbar.
+- **Consequences:** The title and Clear history stay in view; short and narrow screens scroll as before.
+
+### 2026-12-04 — The Self-Check ratings say that they lead on
+
+- **Context:** With several buttons on the screen it was not clear how to move to the next question.
+- **Decision:** The heading above the ratings is "Rate yourself to continue", and all three ratings have a 10% background and a thin border in their own colour. Choosing a rating still moves on at once.
+- **Alternatives:** A Next question button after the rating: one more click on every question. A green Known only: it would look like the recommended answer.
+
 ### 2026-12-04 — The desktop Session screen is wider
 
 - **Context:** On a desktop the header was small and crowded, the question column narrow and the sides empty.
