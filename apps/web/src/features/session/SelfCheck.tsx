@@ -61,7 +61,7 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-8 pt-2">
       {revealed && (
         <section
           ref={answerRef}
@@ -87,7 +87,33 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
         </section>
       )}
 
-      <div className="flex flex-col gap-2.5">
+      {chosen === null && (
+        <div
+          className="
+            flex flex-col-reverse gap-3
+            min-[600px]:flex-row min-[600px]:items-center
+            min-[600px]:justify-between
+          "
+        >
+          <button
+            type="button"
+            onClick={next}
+            className="
+              min-h-11 cursor-pointer rounded-xl px-4 text-[15px] font-medium
+              text-muted
+            "
+          >
+            {t('session.skip')}
+          </button>
+          {!revealed && (
+            <Button onClick={() => setRevealed(true)} className="px-6">
+              {t('session.showAnswer')}
+            </Button>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-3">
         <span className="text-sm font-medium text-muted">
           {t('session.rateQuestion')}
         </span>
@@ -125,44 +151,18 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
         {failed && <Alert tone="error">{t('session.saveError')}</Alert>}
       </div>
 
-      <div
-        className="
-          flex flex-col-reverse gap-2.5
-          min-[600px]:flex-row min-[600px]:items-center
-          min-[600px]:justify-between
-        "
-      >
-        {chosen === null ? (
-          <>
-            <button
-              type="button"
-              onClick={next}
-              className="
-                min-h-11 cursor-pointer rounded-xl px-4 text-[15px] font-medium
-                text-muted
-              "
-            >
-              {t('session.skip')}
-            </button>
-            {!revealed && (
-              <Button onClick={() => setRevealed(true)} className="px-6">
-                {t('session.showAnswer')}
-              </Button>
-            )}
-          </>
-        ) : (
-          <Button
-            disabled={saving}
-            onClick={next}
-            className="
-              px-6
-              min-[600px]:ml-auto
-            "
-          >
-            {t(saving ? 'session.saving' : 'session.next')}
-          </Button>
-        )}
-      </div>
-    </>
+      {chosen !== null && (
+        <Button
+          disabled={saving}
+          onClick={next}
+          className="
+            px-6
+            min-[600px]:self-end
+          "
+        >
+          {t(saving ? 'session.saving' : 'session.next')}
+        </Button>
+      )}
+    </div>
   );
 }
