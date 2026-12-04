@@ -19,6 +19,31 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-04 — The desktop Session screen is wider
+
+- **Context:** On a desktop the header was small and crowded, the question column narrow and the sides empty.
+- **Decision:** From 1024px the column is 960px, the mode name and logo are bigger, and the question number and progress bar stand above the Topic and question, without a frame, with more space before the answer actions. Finish stays a button with the word, moved to the right corner of the header, apart from the language switch.
+- **Alternatives:** A close icon at the left of the header, or a large ✕ under the answers: not chosen.
+
+### 2026-12-03 — Finish is below the question on phones and tablets
+
+- **Context:** Next to the language switch, a User could end the Session while only changing the language.
+- **Decision:** Below 1024px the Finish button is a ✕ under the question and its answers; from 1024px it stays in the header with the word. `hooks/useMediaQuery.ts` renders it in one place only. This replaces "Finish is a ✕ icon on phones".
+- **Alternatives:** Pinned to the bottom of the screen: it would cover long answers. Two buttons hidden by CSS: the same button twice in the page.
+- **Consequences:** After a long answer the button is reached by scrolling.
+
+### 2026-12-03 — Self-Check ratings come after Show answer
+
+- **Context:** The ratings, Skip and Show answer stood close to each other, with the ratings first.
+- **Decision:** The order is: reference answer (when revealed), Skip and Show answer, ratings. Next, shown after a rating, stays below them. The blocks have more space between them. This differs from the design.
+- **Alternatives:** The order of the design, ratings first: replaced.
+
+### 2026-12-03 — Finish is a ✕ icon on phones
+
+- **Context:** On a 360px screen the language switch and the Finish button wrapped to a second row of the Session header.
+- **Decision:** Below 600px the button shows a ✕ icon; its name stays for screen readers. From 600px it shows the word.
+- **Alternatives:** A smaller switch and button without the logo: still tight at 320px. The switch under the progress bar: a taller header.
+
 ### 2026-12-03 — The Analytics page is for Admins only
 
 - **Context:** The design has an Analytics page and menu item for the Admin, with an "Example data" label and the hint "Accounts with role user".

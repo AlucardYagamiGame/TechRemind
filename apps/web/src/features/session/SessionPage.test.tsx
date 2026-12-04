@@ -208,6 +208,33 @@ describe('Session page', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('puts Finish below the question on a phone or a tablet', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    stubBackend();
+    await openSession();
+
+    const finish = screen.getByRole('button', { name: 'Finish' });
+    expect(screen.getByRole('main')).toContainElement(finish);
+    expect(screen.getByRole('banner')).not.toContainElement(finish);
+    fireEvent.click(finish);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Session Result' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps Finish in the header and the question number below it on a desktop', async () => {
+    stubBackend();
+    await openSession();
+
+    const header = screen.getByRole('banner');
+    expect(header).not.toHaveTextContent('Question 1 of 2');
+    expect(header).toContainElement(
+      screen.getByRole('button', { name: 'Finish' }),
+    );
+    expect(screen.getByRole('main')).toHaveTextContent('Question 1 of 2');
+  });
+
   it('opens the Dashboard when there is no Session', async () => {
     stubBackend();
 
