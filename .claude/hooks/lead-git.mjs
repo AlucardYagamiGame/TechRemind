@@ -28,6 +28,14 @@ const allowed = [
 // Chaining, redirects, substitutions, and options that write a file.
 const forbidden = /[;&|<>`\n]|\$\(|--output/;
 
+const unquoted = command.replace(/["']/g, '');
+const variants = [unquoted.replace(/\\/g, ''), unquoted.replace(/\\/g, '/')];
+const outsideRepo = /--no-index|\$|(^|[\s={,])(\/|~|[A-Za-z]:|\.\.([\s/},]|$))|\/\.\.([\s/},]|$)/;
+
+if (variants.some((text) => outsideRepo.test(text))) {
+  block(`git must not read outside the repository (--no-index, absolute or ../ paths, $). Tried: ${command}`);
+}
+
 if (forbidden.test(command) || !allowed.some((re) => re.test(command))) {
   block(`this role may only run git status/diff/log/show, git branch --show-current and git fetch. Tried: ${command}`);
 }

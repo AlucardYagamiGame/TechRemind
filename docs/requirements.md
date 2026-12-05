@@ -2,7 +2,7 @@
 
 > **Status:** MVP requirements ready
 
-This file describes **what** TechRemind must do. AI agents read it before planning or implementing anything (it is loaded automatically through `opencode.jsonc`), so clear requirements lead to better code. Write it in English.
+This file describes **what** TechRemind must do. Write it in English.
 
 Keep **how** it is built (technical decisions) in `docs/architecture/`. Domain terms are defined in `docs/glossary.md`: use them exactly.
 
@@ -237,4 +237,3 @@ In the current seed every Question in a Topic with `quizEnabled: true` has 3 or 
 ## 7. Open questions
 
 1. **Delivery check.** Before release, verification emails must be tested on 2-3 real mailboxes (for example Gmail and ukr.net), including the Spam folder; the result is recorded in `docs/architecture/decisions.md`.
-2. **Email language.** Proposed default: the interface language at the time of the request. "Resend email" from another language setting sends the email in that language.

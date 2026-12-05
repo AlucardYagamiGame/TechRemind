@@ -24,6 +24,14 @@ const allowedStart = /^\s*git\s+(status|diff|log|show)(\s|$)/;
 // Chaining, redirects, substitutions, and options that write a file.
 const forbidden = /[;&|<>`\n]|\$\(|--output/;
 
+const unquoted = command.replace(/["']/g, '');
+const variants = [unquoted.replace(/\\/g, ''), unquoted.replace(/\\/g, '/')];
+const outsideRepo = /--no-index|\$|(^|[\s={,])(\/|~|[A-Za-z]:|\.\.([\s/},]|$))|\/\.\.([\s/},]|$)/;
+
+if (variants.some((text) => outsideRepo.test(text))) {
+  block(`git must not read outside the repository (--no-index, absolute or ../ paths, $). Tried: ${command}`);
+}
+
 if (!allowedStart.test(command) || forbidden.test(command)) {
   block(`this role may only run git status, git diff, git log or git show. Tried: ${command}`);
 }
