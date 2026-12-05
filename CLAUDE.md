@@ -15,7 +15,7 @@
 - Implementing roles run their own checks (see backend.md / frontend.md). For an independent full check, use the verifier role.
 - Facts about the code and check results come only from files you read or commands run in this session. If you have not checked, say so.
 - Do not ask me to run what you can check yourself. git add, commit and push are mine.
-- Keep answers short; show plans, diffs and check results in full.
+- Keep answers short; show plans and check results in full, code and diffs only when I ask.
 
 # Gotchas
 - Without BREVO_API_KEY the Verification link is only logged; production refuses to start without BREVO_API_KEY and EMAIL_FROM.

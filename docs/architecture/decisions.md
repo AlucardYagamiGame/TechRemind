@@ -1,6 +1,6 @@
 # Decisions
 
-The decision log. Keep it up to date: AI agents read it before every task.
+The decision log. Keep it up to date.
 
 ## How to document a decision
 

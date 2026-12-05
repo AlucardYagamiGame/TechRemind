@@ -1,6 +1,6 @@
 # Glossary
 
-The exact domain words of **TechRemind** and what they mean in this application. AI agents read this file before every task (via `opencode.jsonc`). Use these exact terms in requirements, UI texts, code, and tests. If you rename a term, update it here first.
+The exact domain words of **TechRemind** and what they mean in this application. Use these exact terms in requirements, UI texts, code, and tests. If you rename a term, update it here first.
 
 ## Terms
 
