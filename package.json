@@ -1,8 +1,8 @@
 {
-  "name": "ai-fullstack-starter",
+  "name": "techremind",
   "version": "0.1.0",
   "private": true,
-  "description": "A minimal React + Express TypeScript starter for AI-assisted development with OpenCode.",
+  "description": "TechRemind, a trainer for technical interviews.",
   "type": "module",
   "workspaces": [
     "apps/web",
