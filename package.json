@@ -2,7 +2,7 @@
   "name": "techremind",
   "version": "0.1.0",
   "private": true,
-  "description": "TechRemind, a trainer for technical interviews.",
+  "description": "TechRemind, a universal trainer for revising knowledge and preparing for tests, exams and interviews.",
   "type": "module",
   "workspaces": [
     "apps/web",

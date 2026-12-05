@@ -1,6 +1,8 @@
 # TechRemind
 
-A trainer for technical interviews with no AI at its core: pick topics, answer questions and see an honest picture of what you still remember.
+A universal trainer for revising and checking your knowledge, with no AI at its core: pick topics, answer questions and see an honest picture of what you still remember.
+
+It is meant for any subject and any goal: a school pupil revising history, a student preparing for a test, an exam or admission, or a developer getting ready for an interview. The first public topics are technical; creating your own topics (private `Collection` decks) is [planned](docs/features/personal-collections-import.md).
 
 **Live app:** https://techremind.onrender.com/ (free hosting plan, so the first load may take a while)
 

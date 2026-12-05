@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository.
 
 ## Project
 
-TechRemind, a trainer for technical interviews, built on a full-stack TypeScript starter. The application to build is described in `docs/requirements.md`; what is already built and why is recorded in `docs/architecture/`.
+TechRemind, a universal trainer for revising knowledge and preparing for tests, exams and interviews in any subject, built on a full-stack TypeScript starter. The application to build is described in `docs/requirements.md`; what is already built and why is recorded in `docs/architecture/`.
 
 ```
 apps/web/   React 19 + Vite + Tailwind CSS 4 frontend (Vitest + React Testing Library)
