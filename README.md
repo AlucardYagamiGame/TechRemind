@@ -1,52 +1,95 @@
-# AI-Ready Full-Stack Starter
+# TechRemind
 
-A starter repository for learning **AI-first development** with [Claude Code](https://claude.com/claude-code) and free AI models.
+A universal trainer for revising and checking your knowledge, with no AI at its core: pick topics, answer questions and see an honest picture of what you still remember.
 
-It gives you a working React + Express app with tests and a configured AI environment, but **no product features**. You come up with your own idea and build it with an AI coding agent: requirements → plan → code → checks → deploy.
+It is meant for any subject and any goal: a school pupil revising history, a student preparing for a test, an exam or admission, or a developer getting ready for an interview. The first public topics are technical; creating your own topics (private `Collection` decks) is [planned](docs/features/personal-collections-import.md).
 
-Everything here is free. You do not need a paid AI subscription.
+**Live app:** https://techremind.onrender.com/ (free hosting plan, so the first load may take a while)
 
-## The guide
+## What it does
 
-Follow the steps in order. Every step ends with a concrete result you can check.
+- **Public topics** in Ukrainian and English: JavaScript, React, SQL & Databases, HTTP & Web Security.
+- **Two training modes:** `Self-Check` (reveal the reference answer and rate yourself) and `Quiz` (shuffled options with an immediate check, for the topics where it is ready).
+- **Session size** set with a slider or the `Easy`, `Medium`, `Hard` and `All` presets.
+- **Session Result** after every run; skipped questions do not lower the score.
+- **Works without an account** as a `Guest`.
 
-Step 2 is about the product: do it in any AI chat. **From Step 3 on, work in Claude Code** inside your repository: the agent reads your requirements and planned feature, explains the trade-offs and records decisions in your files.
+With an account (email verified by a link):
 
-| Step | What you do | Result |
-| --- | --- | --- |
-| [1. Setup](docs/guide/01-setup.md) | Create your repo, run the app, connect Claude Code | App runs, tests pass, the agent answers |
-| [2. Idea and scope](docs/guide/02-idea-and-scope.md) | Pick a unique idea, a small MVP and the next feature (any AI chat) | Brief, `docs/glossary.md`, `docs/features/`, `data/seed.json` |
-| [3. Data, key decisions and hosting](docs/guide/03-data-and-hosting.md) | Decide storage, key decisions and hosting; connect the database | Decisions in `docs/architecture/decisions.md`, `.env` |
-| [4. Requirements](docs/guide/04-requirements.md) | Turn the brief into testable requirements with the agent | Complete `docs/requirements.md` |
-| [5. Architecture](docs/guide/05-architecture.md) | Agree on data model, code structure and libraries with an architect agent | `docs/architecture/` folder, `architect` agent |
-| [6. Build the MVP](docs/guide/06-build-the-mvp.md) | Plan → implement → verify, one story at a time | Working MVP, green checks, commits |
-| [7. Add a feature](docs/guide/07-add-a-feature.md) *(optional)* | Add one substantial feature with the full AI workflow | Feature merged with tests and updated docs |
-| [8. Deploy](docs/guide/08-deploy.md) *(optional)* | Put the app online for free | Public URL |
-| [9. Portfolio](docs/guide/09-portfolio.md) | Make the repo describe **your** app, remove this guide | Portfolio-ready repository |
+- **Readiness** per topic and three suggested weak topics on the Dashboard.
+- **Knowledge decay:** a `Known` answer becomes `For Review` after 14 days and `Unknown` after 30.
+- **Smart queue:** questions to review come first, then new ones, then known ones.
+- **Training history** for the last 30 days.
 
-## Quick start
+An `Admin` also sees Analytics: total users and topic popularity.
 
-Requires Git and Node.js 22.22.1+.
+## Tech stack
+
+| Part | Technology |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router |
+| Backend | Node.js, Express 5, TypeScript, Zod |
+| Database | Neon PostgreSQL, Drizzle ORM |
+| Authentication | Email and password (Argon2id), HTTP-only session cookie |
+| Email | Brevo HTTP API |
+| Tests | Vitest, React Testing Library, Supertest, Playwright |
+| CI and hosting | GitHub Actions, Render |
+
+## About this project
+
+The repository began as a minimal starter skeleton with documentation templates and no product features. The TechRemind code base, architecture and business logic were built from scratch on top of it.
+
+It was developed with [Claude Code](https://claude.com/claude-code) in a plan → implement → verify workflow: requirements and technical decisions are written down first, and the roles and commands that drive the work live in [.claude/](.claude/).
+
+## Run locally
+
+Requires Git, Node.js 22.22.1+ and a PostgreSQL database (the project uses [Neon](https://neon.tech)).
 
 ```bash
 npm install
-npm run dev        # API on http://localhost:3001, frontend on http://localhost:5173
-npm run test       # unit tests
-npm run verify     # format check + lint + typecheck + tests + build
+cp .env.example .env   # then edit .env
+npm run dev            # API on http://localhost:3001, frontend on http://localhost:5173
 ```
 
-Details: [docs/development.md](docs/development.md).
+In PowerShell use `Copy-Item .env.example .env`.
 
-## What is inside
+Main variables in `.env`:
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string. Migrations and the seed run when the server starts |
+| `DATABASE_URL_TEST` | Separate database for integration tests; without it they are skipped |
+| `SEED_USER_EMAIL`, `SEED_USER_PASSWORD` | Seeded demo user |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Seeded admin |
+| `BREVO_API_KEY`, `EMAIL_FROM` | Sending verification emails. Without a key the link is only logged |
+| `APP_BASE_URL` | Address used to build the verification link |
+
+All variables and defaults: [docs/architecture/backend.md](docs/architecture/backend.md).
+
+## Checks
+
+```bash
+npm run verify             # format check, lint, typecheck, unit tests, build
+npm run test:e2e:install   # once: downloads Chromium
+npm run test:e2e           # end-to-end tests
+```
+
+## Project structure
 
 ```
-apps/web/        React 19 + Vite + Tailwind CSS frontend
-apps/api/        Express 5 backend (one endpoint: GET /api/version)
-e2e/             Playwright end-to-end tests
-docs/            requirements.md, architecture/, glossary.md, development.md, git-workflow.md, guide/, demo/ (webinar notes)
-.claude/         AI agents (analyst; subagents frontend, backend, reviewer) and commands (/plan-feature, /implement, /verify)
-AGENTS.md        rules for AI agents
-CLAUDE.md        Claude Code instructions (loads AGENTS.md and the docs)
+apps/web/    React frontend
+apps/api/    Express API, database schema and migrations
+e2e/         Playwright tests
+data/        seed.json: public topics and questions
+docs/        requirements, architecture, glossary, guides
+.claude/     Claude Code agents, commands and hooks
 ```
 
-React · Vite · Tailwind CSS · TypeScript · Node.js · Express · Vitest · React Testing Library · Supertest · Playwright · ESLint
+## Documentation
+
+- [Requirements](docs/requirements.md)
+- [Architecture](docs/architecture/README.md) and [decision log](docs/architecture/decisions.md)
+- [Glossary](docs/glossary.md)
+- [Development guide](docs/development.md)
+- [Git workflow](docs/git-workflow.md)
+- [Planned features](docs/features/)

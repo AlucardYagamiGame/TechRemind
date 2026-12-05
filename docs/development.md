@@ -8,21 +8,26 @@ Practical instructions for running, testing and debugging the project.
 .
 ├── apps/
 │   ├── api/                    Express backend
-│   │   ├── src/server.ts       the whole API (exports `app`)
-│   │   ├── src/server.test.ts  API tests (Vitest + Supertest)
+│   │   ├── src/server.ts       `createApp` and server start (exports `app`)
+│   │   ├── src/<feature>/      router, service and repository per feature
+│   │   ├── src/domain/         pure business rules
+│   │   ├── drizzle/            database migrations
 │   │   ├── tsconfig.json       type checking (source + tests)
 │   │   ├── tsconfig.build.json production build (src → dist)
 │   │   └── eslint.config.js
 │   └── web/                    React frontend
-│       ├── src/App.tsx         starter page
+│       ├── src/App.tsx         providers and routes
 │       ├── src/api.ts          functions that call the backend
-│       ├── src/App.test.tsx    component tests (Vitest + React Testing Library)
+│       ├── src/features/       pages and logic by feature
+│       ├── src/components/     shared components
+│       ├── src/i18n/           `uk` and `en` dictionaries
 │       ├── src/test/setup.ts   test setup (jest-dom matchers, cleanup)
 │       ├── vite.config.ts      Vite, /api proxy and Vitest settings
 │       └── eslint.config.js
+├── data/seed.json              public topics and questions
 ├── e2e/                        Playwright tests
 ├── docs/                       requirements, architecture, this guide
-├── .claude/                    Claude Code agents and commands
+├── .claude/                    Claude Code agents, commands and hooks
 ├── AGENTS.md                   instructions for AI agents
 ├── CLAUDE.md                   Claude Code instructions
 ├── playwright.config.ts
@@ -127,7 +132,7 @@ npm run test:watch -w apps/api      # backend, re-run on every save
 
 - Test files live next to the code and end with `.test.ts` or `.test.tsx`.
 - Backend example: `apps/api/src/server.test.ts` sends requests to the exported `app` with Supertest. No server is started.
-- Frontend example: `apps/web/src/App.test.tsx` renders the component in a simulated browser (jsdom), replaces `fetch` with a mock and checks what the user sees.
+- Frontend example: `apps/web/src/features/dashboard/DashboardPage.test.tsx` renders the page in a simulated browser (jsdom), replaces `fetch` with a mock and checks what the user sees.
 
 To add a test, copy the structure of an existing test: `describe` → `it` → arrange, act, assert.
 
@@ -192,7 +197,7 @@ Errors such as `EADDRINUSE: address already in use :::3001` or `Port 5173 is alr
 ### Tests fail
 
 - Read the first error message: it shows the expected and the actual value.
-- Run one app or one file: `npm run test -w apps/web -- App.test.tsx`.
+- Run one app or one file: `npm run test -w apps/web -- DashboardPage.test.tsx`.
 - Use watch mode while fixing: `npm run test:watch -w apps/web`.
 - A frontend test cannot find an element: use `await screen.findBy...` for content that appears after a request, and check the exact text or role.
 
@@ -206,18 +211,3 @@ Errors such as `EADDRINUSE: address already in use :::3001` or `Port 5173 is alr
 
 - `npm run typecheck` and `npm run lint` print the file and line. Fix the first error first; later ones are often caused by it.
 - Backend import errors (`Cannot find module './routes'`): relative imports in `apps/api` need the `.ts` extension, e.g. `./routes.ts`.
-
-### Claude Code cannot use a model
-
-- Run `/login` and check that you are signed in, then pick a model with `/model`.
-- `Model unavailable` or a payment request: the free model was removed, is not available in your region, or is no longer free. Pick another one.
-- Check `claude --version` and your internet connection.
-
-### A free model hit its limit
-
-- Wait (limits are often daily) or switch to another free model with `/models`.
-- Save requests: start a new session (`/new`) for each task, write specific prompts, attach only the files that matter (`@file`).
-
-### The agent wrote broken or incomplete code
-
-This is normal. Run the checks, give the agent the **exact** error, make the step smaller, undo with `/undo` or `git restore .`, start a fresh session with `/new`, or try another model. More tips: [docs/guide/06-build-the-mvp.md](guide/06-build-the-mvp.md#64-when-the-agent-gets-stuck).

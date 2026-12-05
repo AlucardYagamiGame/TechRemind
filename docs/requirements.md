@@ -10,9 +10,9 @@ Keep **how** it is built (technical decisions) in `docs/architecture/`. Domain t
 
 ## 1. Product overview
 
-**TechRemind** is a deterministic trainer for technical interviews and tech checks with no AI at its core. Questions are grouped into public topics (such as JavaScript, React, and SQL) in Ukrainian and English, and the application tracks honest per-topic readiness including two-stage knowledge decay (14 days to `For Review`, 30 days to `Unknown`, both counted from the same `Known` answer).
+**TechRemind** is a universal deterministic trainer for revising and checking knowledge in any subject, with no AI at its core: for tests, exams, admission or interviews. The first public topics are technical, and own topics (private `Collection` decks) are a planned feature (section 4, "Out of scope"). Questions are grouped into public topics (such as JavaScript, React, and SQL) in Ukrainian and English, and the application tracks honest per-topic readiness including two-stage knowledge decay (14 days to `For Review`, 30 days to `Unknown`, both counted from the same `Known` answer).
 
-Target users: developers preparing for technical screenings or interviews—both guests trying a quick session and registered users tracking long-term readiness across topics.
+Target users: anyone revising a subject, such as school pupils and students preparing for tests, exams or admission, and developers preparing for technical interviews—both guests trying a quick session and registered users tracking long-term readiness across topics.
 
 ## 2. Users
 
@@ -27,7 +27,7 @@ Target users: developers preparing for technical screenings or interviews—both
 3. As a Guest or User, I want to practice quiz-enabled public topics in `Quiz` mode with shuffled answer options and the ability to skip, so that I verify my knowledge objectively (`correct = Known`, `incorrect = Unknown` with explanation shown) without memorizing option positions.
 4. As a Guest or User, I want a `Session Result` summary showing `Known`, `Unknown`, `For Review`, and `Skipped` counts with `Skipped` excluded from the session percentage, so that I immediately see what needs review.
 5. As a User, I want to register, confirm my email with a `Verification link` sent to me (which logs me in), and log in later with my email and password, so that my email is proven to be mine, my progress persists across sessions, the Dashboard displays per-topic `Reviewed` counts, `Readiness` percentages, and suggested lowest-readiness topics, session queues prioritize `For Review` and `Unknown` before `New` and `Known`, and statuses automatically decay (`Known` → `For Review` after 14 days and → `Unknown` after 30 days from the same answer; manual `For Review` → `Unknown` after 30 days from the mark).
-6. As a Guest or User, I want to switch the interface and public questions between Ukrainian (`uk`) and English (`en`), so that I can prepare in the language of my target interview.
+6. As a Guest or User, I want to switch the interface and public questions between Ukrainian (`uk`) and English (`en`), so that I can prepare in the language of my target exam or interview.
 
 ## 4. Scope
 
