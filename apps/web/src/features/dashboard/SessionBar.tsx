@@ -30,7 +30,8 @@ export function SessionBar({
     <section
       aria-label={t('dashboard.bar.label')}
       className="
-        sticky bottom-0 z-20 border-t border-line bg-canvas/96 px-4 pt-2.5 pb-3
+        sticky bottom-12.25 z-20 border-t border-line bg-canvas/96 px-4 pt-2.5
+        pb-3
         min-[600px]:px-6 min-[600px]:py-3
         min-[1024px]:hidden
       "

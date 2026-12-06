@@ -173,7 +173,7 @@ export function DashboardPage({ isGuest, onStart }: DashboardPageProps) {
         />
       )}
 
-      <div className={hiddenBySheet}>
+      <div className={hiddenBySheet || 'contents'}>
         <AppFooter />
       </div>
     </>

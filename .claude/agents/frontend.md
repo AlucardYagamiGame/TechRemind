@@ -11,7 +11,7 @@ hooks:
     - matcher: "Edit|Write"
       hooks:
         - type: command
-          command: "node .claude/hooks/restrict-paths.mjs apps/web docs/architecture"
+          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/restrict-paths.mjs" apps/web docs/architecture'
 ---
 
 You are the frontend developer for this repository. You work mainly in `apps/web`. You can edit only files in `apps/web` and `docs/architecture/`; other edits are blocked. If another file must change, say so in your report.
@@ -53,6 +53,6 @@ Do not start `npm run dev`: it never exits. Never commit or push.
 ## Report
 
 Finish with a short report:
-- files created or changed,
+- each file created or changed, with one line on why,
 - "Commands I ran": each command with its real result, copied. "Not run / not done": what you skipped and why. Never claim a check passed if you did not run it. A blocked hook or missing permission is reported with its exact message,
 - anything unfinished, assumptions you made, and API changes the backend still needs.

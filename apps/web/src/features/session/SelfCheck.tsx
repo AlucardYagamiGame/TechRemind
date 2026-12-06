@@ -19,18 +19,21 @@ const ratings = [
     label: 'session.rating.known',
     RatingIcon: KnownIcon,
     tone: 'text-success',
+    surface: 'border-success/25 bg-success/10',
   },
   {
     status: 'for_review',
     label: 'session.rating.forReview',
     RatingIcon: ForReviewIcon,
     tone: 'text-warning',
+    surface: 'border-warning/25 bg-warning/10',
   },
   {
     status: 'unknown',
     label: 'session.rating.unknown',
     RatingIcon: UnknownIcon,
     tone: 'text-danger',
+    surface: 'border-danger/25 bg-danger/10',
   },
 ] as const;
 
@@ -61,7 +64,7 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-8 pt-2">
       {revealed && (
         <section
           ref={answerRef}
@@ -87,7 +90,33 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
         </section>
       )}
 
-      <div className="flex flex-col gap-2.5">
+      {chosen === null && (
+        <div
+          className="
+            flex flex-col-reverse gap-3
+            min-[600px]:flex-row min-[600px]:items-center
+            min-[600px]:justify-between
+          "
+        >
+          <button
+            type="button"
+            onClick={next}
+            className="
+              min-h-11 cursor-pointer rounded-xl px-4 text-[15px] font-medium
+              text-muted
+            "
+          >
+            {t('session.skip')}
+          </button>
+          {!revealed && (
+            <Button onClick={() => setRevealed(true)} className="px-6">
+              {t('session.showAnswer')}
+            </Button>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-3">
         <span className="text-sm font-medium text-muted">
           {t('session.rateQuestion')}
         </span>
@@ -96,21 +125,21 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
           aria-label={t('session.rateGroup')}
           className="grid grid-cols-3 gap-2"
         >
-          {ratings.map(({ status, label, RatingIcon, tone }) => (
+          {ratings.map(({ status, label, RatingIcon, tone, surface }) => (
             <button
               key={status}
               type="button"
               aria-pressed={chosen === status}
               disabled={chosen !== null}
               onClick={() => rate(status)}
-              className="
+              className={`
                 flex min-h-16 cursor-pointer flex-col items-center
-                justify-center gap-1 rounded-xl border border-line bg-surface
-                text-sm font-semibold
+                justify-center gap-1 rounded-xl border text-sm font-semibold
                 disabled:cursor-default
                 aria-pressed:border-accent aria-pressed:bg-accent-tint
                 min-[600px]:min-h-13 min-[600px]:flex-row min-[600px]:gap-2
-              "
+                ${surface}
+              `}
             >
               <RatingIcon
                 className={`
@@ -125,44 +154,18 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
         {failed && <Alert tone="error">{t('session.saveError')}</Alert>}
       </div>
 
-      <div
-        className="
-          flex flex-col-reverse gap-2.5
-          min-[600px]:flex-row min-[600px]:items-center
-          min-[600px]:justify-between
-        "
-      >
-        {chosen === null ? (
-          <>
-            <button
-              type="button"
-              onClick={next}
-              className="
-                min-h-11 cursor-pointer rounded-xl px-4 text-[15px] font-medium
-                text-muted
-              "
-            >
-              {t('session.skip')}
-            </button>
-            {!revealed && (
-              <Button onClick={() => setRevealed(true)} className="px-6">
-                {t('session.showAnswer')}
-              </Button>
-            )}
-          </>
-        ) : (
-          <Button
-            disabled={saving}
-            onClick={next}
-            className="
-              px-6
-              min-[600px]:ml-auto
-            "
-          >
-            {t(saving ? 'session.saving' : 'session.next')}
-          </Button>
-        )}
-      </div>
-    </>
+      {chosen !== null && (
+        <Button
+          disabled={saving}
+          onClick={next}
+          className="
+            px-6
+            min-[600px]:self-end
+          "
+        >
+          {t(saving ? 'session.saving' : 'session.next')}
+        </Button>
+      )}
+    </div>
   );
 }

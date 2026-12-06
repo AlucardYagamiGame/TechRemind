@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository.
 
 ## Project
 
-TechRemind, a trainer for technical interviews, built on a full-stack TypeScript starter. The application to build is described in `docs/requirements.md`; what is already built and why is recorded in `docs/architecture/`.
+TechRemind, a universal trainer for revising knowledge and preparing for tests, exams and interviews in any subject, built on a full-stack TypeScript starter. The application to build is described in `docs/requirements.md`; what is already built and why is recorded in `docs/architecture/`.
 
 ```
 apps/web/   React 19 + Vite + Tailwind CSS 4 frontend (Vitest + React Testing Library)
@@ -13,9 +13,9 @@ e2e/        Playwright end-to-end tests (playwright.config.ts at the root)
 docs/       requirements.md (what to build), architecture/ (how it is built, decisions), glossary.md (domain terms),
             development.md (how to run),
             features/ (planned features: do not implement unless asked)
-.claude/    Claude Code roles: lead (main session, delegates, cannot edit), analyst (docs/, data/),
-            architect (docs/architecture/), backend, frontend, reviewer, verifier;
-            commands /plan-feature, /implement, /verify
+.claude/    Claude Code roles: lead (only on demand, `claude --agent lead`: the main session delegates and
+            cannot edit), analyst (docs/, data/), architect (docs/architecture/), backend, frontend,
+            reviewer, verifier; commands /plan-feature, /implement, /verify
 ```
 
 - npm workspaces, one `package.json` at the root. Run commands from the root.
@@ -23,10 +23,16 @@ docs/       requirements.md (what to build), architecture/ (how it is built, dec
 
 ## Before implementing a feature
 
-1. Read `docs/requirements.md`. Implement only what it asks for. If it is empty or unclear, ask instead of guessing.
-2. Read `docs/architecture/README.md` and `docs/architecture/decisions.md` and follow the decisions recorded there. Read `backend.md`, `data-model.md` or `frontend.md` in the same folder for the part you change. Files in `docs/features/` describe planned features: keep the design compatible with them, but do not build them until asked.
+1. Read the parts of `docs/requirements.md` that relate to the task. Implement only what it asks for. If it is empty or unclear, ask instead of guessing.
+2. Follow the decisions recorded in `docs/architecture/decisions.md`. `requirements.md` and the files in `docs/architecture/` are large: search them first and read only the matching sections (`README.md`, `decisions.md`, and `backend.md`, `data-model.md` or `frontend.md` for the part you change). The `analyst` and `architect` roles may read them in full. Files in `docs/features/` describe planned features: keep the design compatible with them, but do not build them until asked.
 3. Read the code you are about to change.
 4. For anything larger than a small fix, propose a short plan first (or use `/plan-feature`).
+
+## Reviewable changes
+
+- At most 500 changed lines of code (added plus deleted) per step and per PR. Tests count; docs, lock files and generated migrations do not. If more is needed, propose a split first. Stop after each step.
+- Run `git status --short` before a step, so that earlier changes are not reported as yours.
+- After a step, report from the real diff, not from memory: one line per changed file (what and why) and the `git diff --numstat` totals, including new files. Paste code or diffs only when asked.
 
 ## Conventions
 

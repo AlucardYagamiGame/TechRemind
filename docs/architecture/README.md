@@ -1,6 +1,6 @@
 # Architecture
 
-This folder records **how** the application is built and **why**. Keep it short and up to date: AI agents read this file and `decisions.md` before every task (they are loaded automatically through `CLAUDE.md`), and so will anyone who reviews your project.
+This folder records **how** the application is built and **why**. Keep it short and up to date.
 
 | File | Content |
 | --- | --- |

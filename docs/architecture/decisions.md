@@ -1,6 +1,6 @@
 # Decisions
 
-The decision log. Keep it up to date: AI agents read it before every task.
+The decision log. Keep it up to date.
 
 ## How to document a decision
 
@@ -18,6 +18,58 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 Also keep the "API endpoints" section up to date.
 
 ## Decision log
+
+### 2026-12-04 — The footer stays at the bottom below 1024px
+
+- **Context:** On phones and tablets the footer scrolled with the page.
+- **Decision:** Below 1024px the footer is sticky at the bottom; the Dashboard session bar sticks right above it.
+- **Alternatives:** Hiding the footer on small screens: not chosen.
+- **Consequences:** Less height for content on short screens.
+
+### 2026-12-04 — Headers stay at the top on every screen
+
+- **Context:** On phones and tablets the header scrolled away with the page.
+- **Decision:** The application header and the Session header are sticky at every width; the side menu and the desktop setup panel stick below the application header.
+- **Alternatives:** A phone screen of fixed height with only the content scrolling: it fights the browser address bar.
+- **Consequences:** Less height for content on short screens.
+
+### 2026-12-04 — The History list scrolls by itself on large screens
+
+- **Context:** With many Sessions the whole page scrolled, so the header left the screen and the side menu ended above the bottom.
+- **Decision:** From 1024px wide and 700px high the History page takes the screen height and only the list of Sessions scrolls, as the Topic list does on the Dashboard.
+- **Alternatives:** A sticky header and menu with a scrolling page: the page would still have its own scrollbar.
+- **Consequences:** The title and Clear history stay in view; short and narrow screens scroll as before.
+
+### 2026-12-04 — The Self-Check ratings say that they lead on
+
+- **Context:** With several buttons on the screen it was not clear how to move to the next question.
+- **Decision:** The heading above the ratings is "Rate yourself to continue", and all three ratings have a 10% background and a thin border in their own colour. Choosing a rating still moves on at once.
+- **Alternatives:** A Next question button after the rating: one more click on every question. A green Known only: it would look like the recommended answer.
+
+### 2026-12-04 — The desktop Session screen is wider
+
+- **Context:** On a desktop the header was small and crowded, the question column narrow and the sides empty.
+- **Decision:** From 1024px the column is 960px, the mode name and logo are bigger, and the question number and progress bar stand above the Topic and question, without a frame, with more space before the answer actions. Finish stays a button with the word, moved to the right corner of the header, apart from the language switch.
+- **Alternatives:** A close icon at the left of the header, or a large ✕ under the answers: not chosen.
+
+### 2026-12-03 — Finish is below the question on phones and tablets
+
+- **Context:** Next to the language switch, a User could end the Session while only changing the language.
+- **Decision:** Below 1024px the Finish button is a ✕ under the question and its answers; from 1024px it stays in the header with the word. `hooks/useMediaQuery.ts` renders it in one place only. This replaces "Finish is a ✕ icon on phones".
+- **Alternatives:** Pinned to the bottom of the screen: it would cover long answers. Two buttons hidden by CSS: the same button twice in the page.
+- **Consequences:** After a long answer the button is reached by scrolling.
+
+### 2026-12-03 — Self-Check ratings come after Show answer
+
+- **Context:** The ratings, Skip and Show answer stood close to each other, with the ratings first.
+- **Decision:** The order is: reference answer (when revealed), Skip and Show answer, ratings. Next, shown after a rating, stays below them. The blocks have more space between them. This differs from the design.
+- **Alternatives:** The order of the design, ratings first: replaced.
+
+### 2026-12-03 — Finish is a ✕ icon on phones
+
+- **Context:** On a 360px screen the language switch and the Finish button wrapped to a second row of the Session header.
+- **Decision:** Below 600px the button shows a ✕ icon; its name stays for screen readers. From 600px it shows the word.
+- **Alternatives:** A smaller switch and button without the logo: still tight at 320px. The switch under the progress bar: a taller header.
 
 ### 2026-12-03 — The Analytics page is for Admins only
 

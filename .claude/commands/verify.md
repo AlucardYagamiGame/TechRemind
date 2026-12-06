@@ -1,5 +1,6 @@
 ---
-description: Run lint, type checks, tests, build and E2E, then review the changes against the requirements
+description: Run format check, lint, type checks, tests, build and E2E, then review the changes against the requirements
+disable-model-invocation: true
 ---
 
 Verify the current state of the application and the recent changes. Do not change any files while verifying: only run checks, review, and report.
@@ -14,18 +15,21 @@ Changed files compared to the last commit:
 
 Extra focus (optional): $ARGUMENTS
 
+If you are the `lead` role, you cannot run these checks: ask the `verifier` subagent to run steps 1–6 (pass it the extra focus), use only its real results in the table, and continue from step 7 yourself. Otherwise run steps 1–6 yourself.
+
 Run each check from the repository root, one by one, and record the real result. Continue with the next check even if one fails.
 
-1. Lint: `npm run lint`
-2. Type check: `npm run typecheck`
-3. Unit tests: `npm run test`
-4. Build: `npm run build`
-5. End-to-end tests: `npm run test:e2e`. If it fails because the Playwright browser is not installed, report it as NOT RUN and tell me to run `npm run test:e2e:install`.
+1. Format check: `npm run format:check`
+2. Lint: `npm run lint`
+3. Type check: `npm run typecheck`
+4. Unit tests: `npm run test`
+5. Build: `npm run build`
+6. End-to-end tests: `npm run test:e2e`. If it fails because the Playwright browser is not installed, report it as NOT RUN and tell me to run `npm run test:e2e:install`.
 
 Then review the work:
 
-6. Read `docs/requirements.md` and check the implementation against its user stories and acceptance criteria. List which criteria are met, partly met or not met.
-7. If there are code changes, ask the `reviewer` subagent to review them. Give it the list of changed files and the results of steps 1–5.
+7. Search `docs/requirements.md` for the parts that relate to the changes and check the implementation against those user stories and acceptance criteria. List which criteria are met, partly met or not met.
+8. If there are code changes, ask the `reviewer` subagent to review them. Give it the list of changed files and the results of steps 1–6.
 
 Report in this format:
 

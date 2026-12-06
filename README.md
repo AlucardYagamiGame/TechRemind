@@ -1,52 +1,152 @@
-# AI-Ready Full-Stack Starter
+# TechRemind
 
-A starter repository for learning **AI-first development** with [Claude Code](https://claude.com/claude-code) and free AI models.
+[![CI](https://github.com/AlucardYagamiGame/TechRemind/actions/workflows/ci.yml/badge.svg)](https://github.com/AlucardYagamiGame/TechRemind/actions/workflows/ci.yml)
 
-It gives you a working React + Express app with tests and a configured AI environment, but **no product features**. You come up with your own idea and build it with an AI coding agent: requirements → plan → code → checks → deploy.
+**A universal trainer for revising and checking knowledge.** Pick topics, practice in two modes and get an honest per-topic picture of what you still remember, because knowledge you do not repeat expires.
 
-Everything here is free. You do not need a paid AI subscription.
+**Live demo:** https://techremind.onrender.com/ (free hosting plan, the first load can take up to a minute)
 
-## The guide
+![TechRemind dashboard](docs/images/dashboard.webp)
 
-Follow the steps in order. Every step ends with a concrete result you can check.
+## Why TechRemind
 
-Step 2 is about the product: do it in any AI chat. **From Step 3 on, work in Claude Code** inside your repository: the agent reads your requirements and planned feature, explains the trade-offs and records decisions in your files.
+Unlike flashcard apps that only track what you have studied, TechRemind tracks what you still remember. Every answer has a timestamp, and a `Known` status decays over time unless it is re-confirmed. Question selection, queue order and readiness scores follow deterministic rules.
 
-| Step | What you do | Result |
-| --- | --- | --- |
-| [1. Setup](docs/guide/01-setup.md) | Create your repo, run the app, connect Claude Code | App runs, tests pass, the agent answers |
-| [2. Idea and scope](docs/guide/02-idea-and-scope.md) | Pick a unique idea, a small MVP and the next feature (any AI chat) | Brief, `docs/glossary.md`, `docs/features/`, `data/seed.json` |
-| [3. Data, key decisions and hosting](docs/guide/03-data-and-hosting.md) | Decide storage, key decisions and hosting; connect the database | Decisions in `docs/architecture/decisions.md`, `.env` |
-| [4. Requirements](docs/guide/04-requirements.md) | Turn the brief into testable requirements with the agent | Complete `docs/requirements.md` |
-| [5. Architecture](docs/guide/05-architecture.md) | Agree on data model, code structure and libraries with an architect agent | `docs/architecture/` folder, `architect` agent |
-| [6. Build the MVP](docs/guide/06-build-the-mvp.md) | Plan → implement → verify, one story at a time | Working MVP, green checks, commits |
-| [7. Add a feature](docs/guide/07-add-a-feature.md) *(optional)* | Add one substantial feature with the full AI workflow | Feature merged with tests and updated docs |
-| [8. Deploy](docs/guide/08-deploy.md) *(optional)* | Put the app online for free | Public URL |
-| [9. Portfolio](docs/guide/09-portfolio.md) | Make the repo describe **your** app, remove this guide | Portfolio-ready repository |
+It fits any subject and any goal: a pupil revising history, a student preparing for a test, an exam or admission, or a developer getting ready for an interview. The first public topics are technical (JavaScript, React, SQL & Databases, HTTP & Web Security); private topics created by users are [planned](docs/features/personal-collections-import.md).
 
-## Quick start
+## Features
 
-Requires Git and Node.js 22.22.1+.
+- **Two training modes.** `Self-Check`: reveal the reference answer and rate yourself `Known`, `Unknown` or `For Review`. `Quiz`: shuffled answer options, an instant check and an explanation after a wrong answer.
+- **Session setup.** Choose topics, then set the volume with a slider or the `Easy`, `Medium`, `Hard` and `All` presets.
+- **Session Result.** A score after every run; skipped questions never lower it.
+- **Works without an account.** A `Guest` can practice every public topic; signing up saves the progress.
+- **Bilingual.** The interface and the public questions switch between Ukrainian and English.
+- **Responsive dark UI** with loading, error and empty states.
+
+For a registered `User` (email confirmed by a link):
+
+- **Readiness per topic** on the Dashboard and three suggested topics that need attention.
+- **Spaced review.** Statuses decay over time (see below) and the queue starts with what needs repeating.
+- **Training history** of finished sessions, kept for 30 days and deletable.
+- **Profile** with the email, the language and log out.
+
+An `Admin` also sees **Analytics**: total users and topic popularity.
+
+## How the knowledge model works
+
+| Rule | Behaviour |
+| --- | --- |
+| `Known` after 14 days | becomes `For Review`, so topic `Readiness` drops |
+| `Known` after 30 days | becomes `Unknown` (counted from the same answer) |
+| Manual `For Review` after 30 days | becomes `Unknown` |
+| Answering again | resets the date and the countdown |
+| Queue order | `For Review` and `Unknown` first, then `New`, then `Known`; no duplicates |
+| `Readiness` | `Known / all questions in the topic` |
+| `Session Result` | `Known / (questions in the session - Skipped)` |
+
+Both periods are configurable (`KNOWLEDGE_TTL_DAYS`, `REVIEW_TTL_DAYS`). The rules live in pure functions in [apps/api/src/domain](apps/api/src/domain) and are covered by unit tests. The terms are defined in the [glossary](docs/glossary.md).
+
+## Tech stack
+
+| Part | Technology |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, own i18n dictionaries |
+| Backend | Node.js, Express 5, TypeScript, Zod |
+| Database | Neon PostgreSQL, Drizzle ORM with SQL migrations applied on start |
+| Authentication | Email and password, Argon2id, sessions in the database, HTTP-only cookie |
+| Email | Brevo transactional email over its HTTP API |
+| Testing | Vitest, React Testing Library, Supertest, Playwright |
+| Tooling | ESLint, Prettier, Husky, lint-staged, GitHub Actions |
+| Hosting | Render, one Node.js service for the API and the built frontend |
+
+## Engineering highlights
+
+- **Layered backend.** Each feature has a router, a service and a repository; business rules are pure functions in `domain/`, and SQL stays in repositories.
+- **One error format.** Every failure is JSON `{ error: { code, message, fields? } }`; the UI translates the `code`, so errors are localized.
+- **Validation everywhere.** Zod checks request bodies, environment variables and the seed data.
+- **Careful authentication.**
+  - Argon2id password hashing.
+  - A password check against a dummy hash for unknown emails, so response time does not reveal which emails exist.
+  - A `__Host-` prefixed HTTP-only cookie in production.
+  - An `Origin` check on state-changing requests.
+  - Rate limits on login, registration and email sending.
+- **Email verification** with a one-use link valid for 24 hours, and a global daily cap on sent emails.
+- **Safe logging.** Unexpected errors go through one function that never writes query parameters, hashes, emails or links.
+- **One deployable.** In production Express serves the API and the built frontend on one origin, so there is no CORS setup.
+- **Types shared without a package.** The frontend uses `import type` from the API, and ESLint forbids value imports across apps.
+
+## Testing and quality
+
+- **653 unit and component tests** (481 in the API, 172 in the web app): domain rules, services, routers with Supertest, and React components.
+- **Playwright end-to-end tests** for the Dashboard and the authentication screens, running against the real backend.
+- `npm run verify` runs the format check, lint, typecheck, tests and build; the same command runs in CI on every pull request.
+- A pre-commit hook formats and lints staged files.
+
+## How it was built
+
+The project was built specification first. The [requirements](docs/requirements.md) hold user stories and Given/When/Then acceptance criteria, and every technical choice is recorded with its context, decision and rejected alternatives in the [decision log](docs/architecture/decisions.md). Work went in small reviewable steps (at most 500 changed lines each) on short-lived branches, following [GitFlow-style rules](docs/git-workflow.md) with Conventional Commits and squash-merged pull requests. AI assistance came from Claude Code, with its roles and commands kept in [.claude](.claude).
+
+## Run locally
+
+Requires Git, Node.js 22.22.1+ and a PostgreSQL database (the project uses [Neon](https://neon.tech)).
 
 ```bash
 npm install
-npm run dev        # API on http://localhost:3001, frontend on http://localhost:5173
-npm run test       # unit tests
-npm run verify     # format check + lint + typecheck + tests + build
+cp .env.example .env   # then fill in the values
+npm run dev            # API on http://localhost:3001, frontend on http://localhost:5173
 ```
 
-Details: [docs/development.md](docs/development.md).
+In PowerShell use `Copy-Item .env.example .env`.
 
-## What is inside
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string; migrations and the seed run on server start |
+| `SEED_USER_EMAIL`, `SEED_USER_PASSWORD` | Seeded demo user |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Seeded admin |
+| `BREVO_API_KEY`, `EMAIL_FROM` | Verification emails; without a key the link is only logged in development |
+| `APP_BASE_URL` | Public address used to build the verification link |
+
+All variables and defaults are described in [docs/architecture/backend.md](docs/architecture/backend.md).
+
+```bash
+npm run verify             # format check, lint, typecheck, unit tests, build
+npm run test:e2e:install   # once: downloads Chromium
+npm run test:e2e           # end-to-end tests
+npm run build && npm start # production build on http://localhost:3001
+```
+
+## Project structure
 
 ```
-apps/web/        React 19 + Vite + Tailwind CSS frontend
-apps/api/        Express 5 backend (one endpoint: GET /api/version)
-e2e/             Playwright end-to-end tests
-docs/            requirements.md, architecture/, glossary.md, development.md, git-workflow.md, guide/, demo/ (webinar notes)
-.claude/         AI agents (analyst; subagents frontend, backend, reviewer) and commands (/plan-feature, /implement, /verify)
-AGENTS.md        rules for AI agents
-CLAUDE.md        Claude Code instructions (loads AGENTS.md and the docs)
+apps/web/    React frontend
+apps/api/    Express API, database schema and migrations
+e2e/         Playwright tests
+data/        seed.json: public topics and questions (uk, en)
+docs/        requirements, architecture, glossary, planned features
+.claude/     Claude Code agents, commands and hooks
 ```
 
-React · Vite · Tailwind CSS · TypeScript · Node.js · Express · Vitest · React Testing Library · Supertest · Playwright · ESLint
+## Roadmap
+
+Not built yet:
+
+**Quality**
+
+- Integration tests against a separate Neon test branch (decided in the [decision log](docs/architecture/decisions.md), not written yet).
+- More end-to-end tests: a full training session and registration with email verification.
+
+**Product** (each one is described in [docs/features](docs/features/))
+
+- [Personal collections and file import](docs/features/personal-collections-import.md): private topics, `.md` and `.txt` import with duplicate detection.
+- [Mixed mode](docs/features/mixed-mode.md): `Self-Check` and `Quiz` in one session.
+- [Guest progress sync](docs/features/guest-progress-sync.md): keep a guest's progress in the browser and merge it on sign-up.
+- [Public question requests](docs/features/public-question-requests.md): users suggest questions, admins review them.
+- [Question freshness](docs/features/question-freshness.md): technology version, sources and verified date.
+- [PDF and DOCX import](docs/features/import-pdf-docx.md).
+
+## Documentation
+
+- [Requirements](docs/requirements.md)
+- [Architecture](docs/architecture/README.md) and [decision log](docs/architecture/decisions.md)
+- [Glossary](docs/glossary.md)
+- [Development guide](docs/development.md)
