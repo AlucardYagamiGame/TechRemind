@@ -19,6 +19,20 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-13 — Missing files get 404 and hashed assets are cached
+
+- **Context:** The SPA fallback answered every non-`/api` GET with `index.html`, so Lighthouse read HTML as `robots.txt` and `llms.txt`. Files under `/assets` were revalidated on every visit.
+- **Decision:** A GET for a missing file (the path has an extension or starts with `/.well-known/`) gets 404. Files under `/assets` are sent with `Cache-Control: public, max-age=31536000, immutable`; everything else is revalidated. `robots.txt` allows indexing, `llms.txt` describes the site. No ARD manifest.
+- **Alternatives:** Only adding the two files: other missing files would still get HTML. An ARD manifest: there is nothing to publish to agents and the specification is still changing. Redis: it does not speed up file loading and adds a service to run.
+- **Consequences:** A client route must not contain a dot. A file under `/assets` must have a content hash in its name, or the browser keeps the old copy for a year.
+
+### 2026-12-10 — An external ping keeps the Render service awake
+
+- **Context:** Render free spins the service down after 15 minutes without inbound traffic, and the next visitor waits up to a minute. Users and recruiters opening the demo should not wait. The budget is zero.
+- **Decision:** A cron-job.org job sends `GET /api/version` every 10 minutes. The endpoint does not touch the database, so Neon still scales to zero and spends no CU-hours. TechRemind stays the only free web service on Render: running all month uses at most 744 of the 750 free instance hours (31 × 24).
+- **Alternatives:** Pinging an endpoint that queries the database: Neon would never sleep and would need about 186 CU-hours a month (744 × 0.25) against the 100 of the free plan. Render Starter ($7/month): not zero cost. Moving to an Oracle Cloud Always Free VM with DuckDNS and Caddy: no sleep, same code, but a card is required, the free VM can be reclaimed when idle and the server has to be maintained; kept as the fallback. Rewriting the API for Cloudflare Workers: a new backend, and PBKDF2 within the free CPU limit is weaker than Argon2id.
+- **Consequences:** No cold start for visitors, except when Render restarts the free service on its own. A second free web service on Render would share the 750 hours and suspend both before the month ends; then the ping must run only in the daytime. The ping interval must stay under 15 minutes.
+
 ### 2026-12-04 — The footer stays at the bottom below 1024px
 
 - **Context:** On phones and tablets the footer scrolled with the page.
