@@ -89,9 +89,23 @@ export function createApp(options: AppOptions = {}): Express {
 export const app = createApp();
 
 export function serveFrontend(target: Express, distDir: string) {
+  target.use(
+    '/assets',
+    express.static(path.join(distDir, 'assets'), {
+      immutable: true,
+      maxAge: '1y',
+    }),
+  );
   target.use(express.static(distDir));
   target.use((request, response, next) => {
-    if (request.method !== 'GET' || request.path.startsWith('/api')) {
+    const isFileRequest =
+      path.extname(request.path) !== '' ||
+      request.path.startsWith('/.well-known/');
+    if (
+      request.method !== 'GET' ||
+      request.path.startsWith('/api') ||
+      isFileRequest
+    ) {
       next();
       return;
     }
