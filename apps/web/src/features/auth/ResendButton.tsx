@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ApiError, resendVerification } from '../../api.ts';
+import { ApiError } from '../../api.ts';
 import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import type { ClientErrorCode } from '../../i18n/errors.ts';
@@ -8,11 +8,9 @@ import { useCountdown } from './useCountdown.ts';
 const pauseSeconds = 60;
 
 interface ResendButtonProps {
-  email: string;
+  send: () => Promise<void>;
   onSent: () => void;
   onFailed: (code: ClientErrorCode) => void;
-  variant?: 'danger' | 'secondary' | 'primary';
-  type?: 'button' | 'submit';
   startPaused?: boolean;
 }
 
@@ -21,14 +19,12 @@ function formatSeconds(seconds: number): string {
 }
 
 export function ResendButton({
-  email,
+  send,
   onSent,
   onFailed,
-  variant = 'danger',
-  type = 'button',
   startPaused = false,
 }: ResendButtonProps) {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const { secondsLeft, start } = useCountdown(
     pauseSeconds,
     startPaused ? pauseSeconds : 0,
@@ -38,7 +34,7 @@ export function ResendButton({
   async function resend() {
     setSending(true);
     try {
-      await resendVerification({ email, language });
+      await send();
       start();
       onSent();
     } catch (error) {
@@ -57,14 +53,13 @@ export function ResendButton({
 
   return (
     <Button
-      type={type}
-      variant={variant}
+      variant="secondary"
       disabled={sending || secondsLeft > 0}
       onClick={() => void resend()}
     >
       {secondsLeft > 0
-        ? t('auth.resend.countdown', { time })
-        : t('auth.resend.button')}
+        ? t('auth.code.resendCountdown', { time })
+        : t('auth.code.resend')}
     </Button>
   );
 }

@@ -2,7 +2,7 @@
 
 Decisions that affect the model are in [decisions.md](decisions.md) (storage, authentication, email verification, question ownership, decay on read, no stored Sessions, seeding, data model approval).
 
-> **Status of the email verification changes (users.emailVerifiedAt, email_verification_tokens):** decided on 2026-11-29 and implemented in the backend: schema in `db/schema.ts`, migration `0002_married_shotgun` (not applied by the assistant; it runs on the next server start), seed rule in `db/seed.ts`. The frontend is not done.
+> **Registration with a `Verification code` (2026-12-14):** table `registration_codes`, migration `0004_reflective_cloak`. `email_verification_tokens` is no longer used by the code and is dropped by a migration one release later.
 
 PostgreSQL on Neon, accessed with Drizzle ORM. Table names are plural `snake_case`; in TypeScript the columns are `camelCase` (shown below as in code). Primary keys are `uuid` with `gen_random_uuid()`, except where noted. Timestamps are `timestamptz`.
 
@@ -125,10 +125,10 @@ users 1 ── * questions (ownerId nullable, planned for private questions)
 | `email` | text | Not null. Stored trimmed and lowercased. **Unique index.** Check `users_email_lowercase_check`: `email = lower(email)`. |
 | `passwordHash` | text | Not null. Argon2id hash. Never returned or logged. |
 | `role` | text | Not null, default `'user'`, check in (`'user'`, `'admin'`). |
-| `emailVerifiedAt` | timestamptz | **Nullable.** Empty = `Unverified account`; set when a valid `Verification link` is used. Seeded accounts get it from the seed (see "Seed"). Never cleared once set. No index: it is only read together with the row found by `email`. |
+| `emailVerifiedAt` | timestamptz | **Nullable.** Empty = `Unverified account`; set when registration is completed. Seeded accounts get it from the seed (see "Seed"). Never cleared once set. No index: it is only read together with the row found by `email`. |
 | `createdAt` | timestamptz | Not null, default now. |
 
-An `Unverified account` is never deleted automatically (requirement). `auth_sessions` rows are created only for accounts with `emailVerifiedAt` set (login after the check, and the verification endpoint).
+An `Unverified account` is never deleted automatically (requirement). `auth_sessions` rows are created only for accounts with `emailVerifiedAt` set (login and `register/complete`).
 
 ### `auth_sessions`
 
@@ -141,27 +141,11 @@ Login sessions (not training Sessions).
 | `expiresAt` | timestamptz | Not null. |
 | `createdAt` | timestamptz | Not null, default now. |
 
-Indexes: `userId`; `expiresAt` (to delete expired rows). `expiresAt` is extended at most once per day while the User is active; login and `verify-email` always create a new row with a new token (register does not: it creates no `auth_sessions` row). Expired rows are deleted when they are found during a request and on server start; no scheduler.
+Indexes: `userId`; `expiresAt` (to delete expired rows). `expiresAt` is extended at most once per day while the User is active; login and `register/complete` always create a new row with a new token. Expired rows are deleted when they are found during a request and on server start; no scheduler.
 
 ### `email_verification_tokens`
 
-One row per email that contains a `Verification link` (first registration, registering again with an unverified email, "Resend email"). The token itself is never stored: the link carries a random token, the table has only its SHA-256 hash (same pattern as `auth_sessions`).
-
-| Column | Type | Rules |
-| --- | --- | --- |
-| `id` | text | PK. SHA-256 hash (hex) of the token. The token (32 random bytes, base64url) exists only in the email link. |
-| `userId` | uuid | Not null, FK `users.id`, on delete cascade. |
-| `createdAt` | timestamptz | Not null, default now. This is the moment the email was sent. The row is created just before sending and deleted if sending fails, so every row means "an email was sent". |
-| `expiresAt` | timestamptz | Not null. `createdAt` + `VerificationLinkTtl` (24 hours, from `config/rate-limits.ts`). The link works while `now < expiresAt` (at exactly 24 hours it does not). |
-| `usedAt` | timestamptz | Nullable. Set once, when the link is used (the claim is an atomic `update ... where used_at is null`). The row is kept (history for the daily email count). |
-
-Valid link = the row exists AND `usedAt is null` AND `now < expiresAt` AND it is the **latest** row of that User (no row of the same `userId` with a greater `createdAt`). So a new email makes all older links invalid without touching them. "Latest" is computed by the repository query; the rest is the pure function in `domain/`.
-
-Indexes: `(userId, createdAt)` (latest row of a User); `createdAt` (daily count and cleanup).
-
-Retention: rows with `createdAt` older than 2 days are deleted on server start and whenever a new row is created (one `delete` statement, no scheduler). Two days keep the 24-hour email count correct. `users` rows of unverified accounts stay.
-
-Per-email and per-IP rate limits (60 seconds, 5 per hour) are NOT derived from this table: they must also work for emails that have no account (the answer must not show which emails are registered), so they live in memory (see [backend.md](backend.md)). The table is used for the validity of links and for the daily email count (`EMAIL_DAILY_LIMIT`, default 250: the number of rows with `createdAt` in the last 24 hours; decided by the owner).
+Left from the earlier registration by link. No code reads or writes it. It stays for one release, so that the release can be rolled back, and is then dropped by a migration (columns in `db/schema.ts`).
 
 ### `topics`
 
@@ -227,7 +211,7 @@ One finished Session of a User, for the History page. Columns: `id` (uuid, key),
 - Current status of a Question for a User: `domain/decay.ts` from `status`, `statusUpdatedAt`, `KNOWLEDGE_TTL_DAYS`, `REVIEW_TTL_DAYS`.
 - `reviewedCount` (rows of the User in the Topic), `readinessPercent` (decayed `known` / questions in Topic, rounded half up with integer arithmetic; a Topic with 0 questions gives 0, no division by zero). Only questions with `retiredAt is null` are counted.
 - Training Sessions and `Session Result`: not stored.
-- Whether a `Verification link` works: `domain/` function from the row (`usedAt`, `expiresAt`, is-latest flag) and `now`.
+- Whether a `Verification code` works: `domain/verification-code.ts` from the row (`usedAt`, `expiresAt`, `failedAttempts`) and `now`.
 
 ## Seed (`data/seed.json`)
 
@@ -240,6 +224,24 @@ Facts about the current file (read from the file):
 - Mismatch to note: `requirements.md` section 6 describes a quiz option as `text {uk,en}` + `isCorrect`; the seed has `uk`/`en` directly on the option. The database follows the requirements (`textUk`, `textEn`); the seed loader maps the flat form. The analyst may align the wording later.
 
 Seed behaviour: validate the whole file with Zod; upsert Topics and Questions by `slug`; for each seeded Question replace its `quiz_options` (nothing references an option, so progress is safe); create the test user (`SEED_USER_EMAIL`, `SEED_USER_PASSWORD`) and the admin (`SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`) if missing, with `emailVerifiedAt = now` (seeded accounts are never `Unverified account`); for a seeded email whose account already exists with `emailVerifiedAt` empty (created by an earlier seed run, before the verification migration), the seed sets `emailVerifiedAt = now` too. This is the only change the seed makes to an existing account (it still does not touch its role or password). Accepted edge: if a seed pair is configured later and a stranger already registered that email, that account becomes verified; the seed emails belong to the owner, so this is low risk; if a pair is not configured, skip that account and log a warning; apply `sampleUsers[role=user].progress` once, when the test user is created, with `statusUpdatedAt = now - statusUpdatedDaysAgo * 24h`. A Topic or Question missing from `seed.json` gets `retiredAt = now` (if not already set; for Questions only seeded ones: public, no owner, with a slug) and `retiredAt` is cleared when it reappears; nothing is deleted and progress rows are kept.
+
+## `registration_codes` (decided 2026-12-14)
+
+One row per sent code. No foreign key: the User does not exist yet.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | uuid | Primary key |
+| `attemptId` | uuid | The `Registration attempt`; "Resend code" adds a row with the same value |
+| `email` | text | Lowercase |
+| `codeHash` | text | HMAC-SHA-256 of `attemptId:code` with `AUTH_SECRET`; the code is never stored |
+| `createdAt`, `expiresAt` | timestamptz | `expiresAt` = `createdAt` + 15 minutes |
+| `usedAt` | timestamptz | Nullable |
+| `failedAttempts` | integer | Default 0, at most 5 |
+
+Indexes: `(attemptId, createdAt)`, `(createdAt)`. Only the latest row of an attempt works. Rows older than 2 days are deleted on server start and when a row is created.
+
+`users` keeps its columns. `email_verification_tokens` is dropped by a migration one release after the new routes are live in production, so that the release can be rolled back. Existing `Unverified account` rows are not deleted.
 
 ## Migration for email verification
 

@@ -10,8 +10,6 @@ interface Dictionary {
   subject: string;
   greeting: string;
   intro: string;
-  button: string;
-  linkFallback: string;
   rules: string;
   spam: string;
   ignore: string;
@@ -19,25 +17,20 @@ interface Dictionary {
 
 const dictionaries: Record<Language, Dictionary> = {
   en: {
-    subject: 'Confirm your email for TechRemind',
+    subject: 'Your TechRemind verification code',
     greeting: 'Hello!',
-    intro: 'Confirm your email address to finish signing up for TechRemind.',
-    button: 'Confirm email',
-    linkFallback: 'Or open this link in your browser:',
+    intro: 'Enter this code to continue signing up for TechRemind:',
     rules:
-      'The link works for 24 hours and can be used only once. If you request another email, only the newest link works.',
+      'The code works for 15 minutes and can be used only once. If you request a new code on the same page, only the newest one works.',
     spam: 'If you do not see the email, check the Spam folder.',
     ignore: 'If you did not sign up for TechRemind, ignore this email.',
   },
   uk: {
-    subject: 'Підтвердіть email у TechRemind',
+    subject: 'Ваш код підтвердження TechRemind',
     greeting: 'Вітаємо!',
-    intro:
-      'Підтвердіть адресу електронної пошти, щоб завершити реєстрацію в TechRemind.',
-    button: 'Підтвердити email',
-    linkFallback: 'Або відкрийте це посилання у браузері:',
+    intro: 'Введіть цей код, щоб продовжити реєстрацію в TechRemind:',
     rules:
-      'Посилання діє 24 години і спрацьовує лише один раз. Якщо ви запросите новий лист, діятиме тільки найновіше посилання.',
+      'Код діє 15 хвилин і спрацьовує лише один раз. Якщо ви запросите новий код на тій самій сторінці, діятиме тільки найновіший.',
     spam: 'Якщо ви не бачите листа, перевірте папку «Спам».',
     ignore:
       'Якщо ви не реєструвалися в TechRemind, просто проігноруйте цей лист.',
@@ -53,9 +46,9 @@ function escapeHtml(value: string): string {
     .replaceAll("'", '&#39;');
 }
 
-export function verificationEmail(
+export function registrationCodeEmail(
   language: Language,
-  link: string,
+  code: string,
 ): EmailContent {
   const texts = dictionaries[language];
   const text = [
@@ -63,19 +56,17 @@ export function verificationEmail(
     '',
     texts.intro,
     '',
-    link,
+    code,
     '',
     texts.rules,
     texts.spam,
     '',
     texts.ignore,
   ].join('\n');
-  const safeLink = escapeHtml(link);
   const html = [
     `<p>${escapeHtml(texts.greeting)}</p>`,
     `<p>${escapeHtml(texts.intro)}</p>`,
-    `<p><a href="${safeLink}">${escapeHtml(texts.button)}</a></p>`,
-    `<p>${escapeHtml(texts.linkFallback)}<br>${safeLink}</p>`,
+    `<p><strong>${escapeHtml(code)}</strong></p>`,
     `<p>${escapeHtml(texts.rules)}</p>`,
     `<p>${escapeHtml(texts.spam)}</p>`,
     `<p>${escapeHtml(texts.ignore)}</p>`,

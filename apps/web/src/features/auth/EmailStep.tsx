@@ -1,0 +1,125 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { ApiError, requestCode } from '../../api.ts';
+import { Alert } from '../../components/Alert.tsx';
+import { Button } from '../../components/Button.tsx';
+import { TextField } from '../../components/TextField.tsx';
+import { useI18n } from '../../hooks/useI18n.ts';
+import {
+  errorKey,
+  fieldErrorKey,
+  type ClientErrorCode,
+} from '../../i18n/errors.ts';
+import { linkClass } from './linkClass.ts';
+
+interface EmailStepProps {
+  initialEmail: string;
+  onSent: (email: string, attemptId: string) => void;
+}
+
+export function EmailStep({ initialEmail, onSent }: EmailStepProps) {
+  const { t, language } = useI18n();
+  const [email, setEmail] = useState(initialEmail);
+  const [pending, setPending] = useState(false);
+  const [fieldError, setFieldError] = useState<string>();
+  const [failure, setFailure] = useState<ClientErrorCode | null>(null);
+
+  async function submit() {
+    const address = email.trim();
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address);
+    setFieldError(valid ? undefined : 'invalid_email');
+    setFailure(null);
+    if (!valid) return;
+
+    setPending(true);
+    try {
+      const { attemptId } = await requestCode({ email: address, language });
+      onSent(address, attemptId);
+    } catch (error) {
+      const apiError = error instanceof ApiError ? error : undefined;
+      if (apiError?.fields?.email) setFieldError(apiError.fields.email);
+      else setFailure(apiError?.code ?? 'unknown');
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function failureText(code: ClientErrorCode) {
+    if (code !== 'email_taken') return t(errorKey(code));
+
+    const [beforeLink, afterLink] = t('auth.register.emailTaken').split(
+      '{link}',
+    );
+    return (
+      <>
+        {beforeLink}
+        <Link to="/login" className={linkClass}>
+          {t('auth.register.emailTakenLink')}
+        </Link>
+        {afterLink}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-[28px] leading-8.5 font-bold tracking-[-0.015em]">
+          {t('auth.register.title')}
+        </h1>
+        <p className="text-[15px] leading-5.5 text-muted">
+          {t('auth.register.subtitle')}
+        </p>
+      </div>
+
+      {failure && <Alert tone="error">{failureText(failure)}</Alert>}
+
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <TextField
+          label={t('auth.field.email')}
+          type="email"
+          autoComplete="email"
+          autoFocus={initialEmail !== ''}
+          placeholder={t('auth.field.emailPlaceholder')}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          error={fieldError && t(fieldErrorKey('email', fieldError))}
+        />
+        <Button
+          type="submit"
+          className="mt-1"
+          disabled={pending}
+          aria-busy={pending}
+        >
+          {t('auth.register.sendCode')}
+        </Button>
+      </form>
+
+      <div
+        className="
+          flex flex-col items-center gap-2.5 text-center text-sm text-muted
+        "
+      >
+        <span>
+          {t('auth.register.haveAccount')}{' '}
+          <Link to="/login" className={linkClass}>
+            {t('auth.link.login')}
+          </Link>
+        </span>
+        <span>
+          {t('auth.link.practice')}{' '}
+          <Link to="/" className={linkClass}>
+            {t('auth.link.continueAsGuest')}
+          </Link>
+        </span>
+      </div>
+    </>
+  );
+}

@@ -15,9 +15,63 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 - **Consequences:** What becomes easier or harder?
 ```
 
+## Decision log
+
+### 2026-12-14 — `Verification code` stored as HMAC with a server secret
+
+- **Context:** A 6-digit code has a million values, so its plain SHA-256 can be reversed at once by anyone who reads the database.
+- **Decision (owner):** Store HMAC-SHA-256 of `attemptId:code` keyed with `AUTH_SECRET`, which `render.yaml` already generates. Required in production.
+- **Alternatives:** Plain SHA-256 (what was there). Argon2 (slower on every entry, and still guessable without a secret). A new variable (`AUTH_SECRET` was unused).
+- **Consequences:** The database alone no longer reveals a code. A changed secret stops the codes already sent (they live 15 minutes).
+
+### 2026-12-14 — Registration: email, then `Verification code`, then password
+
+- **Context:** Security scan finding F1: anyone could set the password of a pending account and the owner's click on the link activated it. The link also allowed login CSRF (F5) and failed sends left `users` rows (F9).
+- **Decision (owner):**
+  - Three steps on `/register`: email, 6-digit `Verification code`, password. The `users` row is created only at the last step. This replaces the `Verification link` of the "Email verification" decision (2026-11-29) and the accepted pre-hijacking risk. Brevo, the daily cap and the email limit values stay.
+  - A code belongs to a `Registration attempt` (random `attemptId`, held by the page), not to the email, so a request by someone else does not invalidate it.
+  - Code: 15 minutes, 5 wrong entries, one use.
+  - The new routes replace the old ones in the same release. The table `email_verification_tokens` is dropped one release later.
+  - Login is unchanged: email and password, no email is sent.
+- **Alternatives:** Asking for the password on the page behind the link (smallest fix for F1, keeps unverified accounts). A code on every login (spends the Brevo quota). One valid code per email (a stranger could invalidate the User's code). Not overwriting the stored password (the first to register would win).
+- **Consequences:** `Unverified account` and `email_not_verified` disappear for new registrations. Closing the tab means starting again. Not solved here and left for a later step: F2, F3, F4, F6, F7, F8 and the email limiters not counting failed sends. Password reset is planned: [password-reset.md](../features/password-reset.md).
+
+### 2026-12-14 — HSTS header in production
+
+- **Context:** Render redirects `http://` to `https://`, but the first plain request of a visit can be intercepted on a foreign network before the redirect. The API sent no `Strict-Transport-Security` header.
+- **Decision:** With `NODE_ENV=production`, `createApp` sets `Strict-Transport-Security: max-age=31536000` on every response, with a few lines of middleware.
+- **Alternatives:** The `helmet` package (a new dependency and many other headers that were not asked for). `includeSubDomains` and `preload` (the app has no domain of its own).
+- **Consequences:** After one visit over HTTPS a browser refuses plain HTTP for the site for a year. The very first visit is still not covered.
+
 Also keep the "API endpoints" section up to date.
 
-## Decision log
+### 2026-12-13 — A hook keeps AI agents inside the folder structure
+
+- **Context:** Written folder rules did not stop files from appearing against them.
+- **Decision:** A `PreToolUse` hook on `Write` (`.claude/hooks/folder-structure.mjs`) blocks a new file under `apps/` that needs a new folder, and a new file in the root of `apps/web/src` or `apps/api/src`. The owner creates new folders.
+- **Alternatives:** Only a line in the instructions: it can be ignored. A check in `npm run verify`: it reports after the file is written.
+- **Consequences:** A new feature starts with the owner creating its folder. The hook does not see files made with shell commands, and it cannot tell whether a file is in the right existing folder.
+
+### 2026-12-13 — Features are combined only in App.tsx
+
+- **Context:** `HomePage.tsx`, `HistoryRoute.tsx`, `AnalyticsRoute.tsx` and `SessionRoot.tsx` combined features from new files in `src/`, against the folder rules of 2026-12-02.
+- **Decision:** Their components live in `App.tsx`; `HomePage` is renamed to `HomeRoute` like the other route components. This replaces the file names `HomePage.tsx`, `HistoryRoute.tsx`, `AnalyticsRoute.tsx` and `src/SessionRoot.tsx` in older entries.
+- **Alternatives:** A folder `src/app/` for these files: a new folder and rule, while the existing rule already names the place.
+- **Consequences:** The root of `src/` stays small. `App.tsx` grows with every page that combines features.
+
+### 2026-12-13 — Missing files get 404 and hashed assets are cached
+
+- **Context:** The SPA fallback answered every non-`/api` GET with `index.html`, so Lighthouse read HTML as `robots.txt` and `llms.txt`. Files under `/assets` were revalidated on every visit.
+- **Decision:** A GET for a missing file (the path has an extension or starts with `/.well-known/`) gets 404. Files under `/assets` are sent with `Cache-Control: public, max-age=31536000, immutable`; everything else is revalidated. `robots.txt` allows indexing, `llms.txt` describes the site. No ARD manifest.
+- **Alternatives:** Only adding the two files: other missing files would still get HTML. An ARD manifest: there is nothing to publish to agents and the specification is still changing. Redis: it does not speed up file loading and adds a service to run.
+- **Consequences:** A client route must not contain a dot. A file under `/assets` must have a content hash in its name, or the browser keeps the old copy for a year.
+
+### 2026-12-10 — An external ping keeps the Render service awake
+
+- **Context:** Render free spins the service down after 15 minutes without inbound traffic, and the next visitor waits up to a minute. Users and recruiters opening the demo should not wait. The budget is zero.
+- **Decision:** A cron-job.org job sends `GET /api/version` every 10 minutes. The endpoint does not touch the database, so Neon still scales to zero and spends no CU-hours. TechRemind stays the only free web service on Render: running all month uses at most 744 of the 750 free instance hours (31 × 24).
+- **Alternatives:** Pinging an endpoint that queries the database: Neon would never sleep and would need about 186 CU-hours a month (744 × 0.25) against the 100 of the free plan. Render Starter ($7/month): not zero cost. Moving to an Oracle Cloud Always Free VM with DuckDNS and Caddy: no sleep, same code, but a card is required, the free VM can be reclaimed when idle and the server has to be maintained; kept as the fallback. Rewriting the API for Cloudflare Workers: a new backend, and PBKDF2 within the free CPU limit is weaker than Argon2id.
+- **Consequences:** No cold start for visitors, except when Render restarts the free service on its own. A second free web service on Render would share the 750 hours and suspend both before the month ends; then the ping must run only in the daytime. The ping interval must stay under 15 minutes.
 
 ### 2026-12-04 — The footer stays at the bottom below 1024px
 

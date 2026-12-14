@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { LogoIcon } from '../../components/icons.tsx';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
@@ -44,20 +45,18 @@ export function SessionHeader({
               min-[1024px]:gap-3
             "
           >
-            <div
-              className="
-                flex size-7.5 flex-none items-center justify-center rounded-lg
-                bg-accent text-white
-                min-[1024px]:size-10 min-[1024px]:rounded-[10px]
-              "
+            <Link
+              to="/"
+              aria-label={t('app.name')}
+              className="flex-none rounded-full"
             >
               <LogoIcon
                 className="
-                  size-4.5
-                  min-[1024px]:size-6
+                  size-9
+                  min-[1024px]:size-12
                 "
               />
-            </div>
+            </Link>
             <div className="flex flex-col">
               <span
                 className="

@@ -1,9 +1,13 @@
-import type { MeResponse, UserResponse } from '../../api/src/auth/router.ts';
 import type {
+  MeResponse,
+  RequestCodeResponse,
+  UserResponse,
+} from '../../api/src/auth/router.ts';
+import type {
+  CheckCodeInput,
+  CompleteRegistrationInput,
+  RequestCodeInput,
   LoginInput,
-  RegisterInput,
-  ResendVerificationInput,
-  VerifyEmailInput,
 } from '../../api/src/auth/schemas.ts';
 import type { AdminStats } from '../../api/src/admin/service.ts';
 import type { SaveHistoryInput } from '../../api/src/history/schemas.ts';
@@ -109,20 +113,20 @@ export async function logout(): Promise<void> {
   await request('/api/auth/logout', { method: 'POST' });
 }
 
-export async function register(input: RegisterInput): Promise<void> {
-  await post('/api/auth/register', input);
+export async function requestCode(
+  input: RequestCodeInput,
+): Promise<RequestCodeResponse> {
+  return readJson(await post('/api/auth/register/request-code', input));
 }
 
-export async function verifyEmail(
-  token: VerifyEmailInput['token'],
+export async function checkCode(input: CheckCodeInput): Promise<void> {
+  await post('/api/auth/register/check-code', input);
+}
+
+export async function completeRegistration(
+  input: CompleteRegistrationInput,
 ): Promise<UserResponse> {
-  return readJson(await post('/api/auth/verify-email', { token }));
-}
-
-export async function resendVerification(
-  input: ResendVerificationInput,
-): Promise<void> {
-  await post('/api/auth/resend-verification', input);
+  return readJson(await post('/api/auth/register/complete', input));
 }
 
 export async function createSession(

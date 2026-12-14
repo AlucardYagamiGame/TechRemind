@@ -10,11 +10,6 @@ import { errorKey, type ClientErrorCode } from '../../i18n/errors.ts';
 import { useAuth } from './AuthContext.ts';
 import { AuthLayout } from './AuthLayout.tsx';
 import { linkClass } from './linkClass.ts';
-import { ResendNotice } from './ResendNotice.tsx';
-
-type Notice =
-  | { kind: 'error'; code: ClientErrorCode }
-  | { kind: 'unverified'; email: string };
 
 export function LoginPage() {
   const { t } = useI18n();
@@ -22,13 +17,13 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<ClientErrorCode | null>(null);
 
   if (user) return <Navigate to="/" replace />;
 
   async function submit() {
     if (!email.trim() || !password) {
-      setNotice({ kind: 'error', code: 'invalid_credentials' });
+      setNotice('invalid_credentials');
       return;
     }
 
@@ -39,14 +34,7 @@ export function LoginPage() {
       setUser(response.user);
     } catch (error) {
       const code = error instanceof ApiError ? error.code : 'unknown';
-      if (code === 'email_not_verified') {
-        setNotice({ kind: 'unverified', email });
-      } else {
-        setNotice({
-          kind: 'error',
-          code: code === 'validation_error' ? 'invalid_credentials' : code,
-        });
-      }
+      setNotice(code === 'validation_error' ? 'invalid_credentials' : code);
     } finally {
       setPending(false);
     }
@@ -63,15 +51,7 @@ export function LoginPage() {
         </p>
       </div>
 
-      {notice?.kind === 'error' && (
-        <Alert tone="error">{t(errorKey(notice.code))}</Alert>
-      )}
-      {notice?.kind === 'unverified' && (
-        <ResendNotice
-          email={notice.email}
-          message={t('auth.login.emailNotVerified')}
-        />
-      )}
+      {notice && <Alert tone="error">{t(errorKey(notice))}</Alert>}
 
       <form
         noValidate

@@ -6,6 +6,7 @@ description: >-
   problems, mismatches with docs/requirements.md, and security or maintainability
   concerns. It reports findings with concrete fixes and never modifies files.
 tools: Read, Grep, Glob, Bash
+model: sonnet
 hooks:
   PreToolUse:
     - matcher: "Bash"

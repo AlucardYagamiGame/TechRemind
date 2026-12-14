@@ -37,6 +37,7 @@ docs/       requirements.md (what to build), architecture/ (how it is built, dec
 ## Conventions
 
 - Use the terms from `docs/glossary.md` exactly — in code, UI texts and tests. Do not mix up terms the glossary marks as different. If a needed term is missing, ask instead of inventing one.
+- Before creating or moving a file, follow the folder rules in `docs/architecture/frontend.md` or `backend.md`. Never invent a folder, a layer or a location; if no rule fits, ask. `.claude/hooks/folder-structure.mjs` blocks new folders and new files in the root of `src/`: do not work around it with the shell.
 - TypeScript strict mode everywhere. Avoid `any`; type API request and response shapes.
 - No comments in code or config files (including tests). Keep only directives a tool needs (`eslint-disable`, `@ts-expect-error`, triple-slash references). Record reasons in `docs/architecture/` instead.
 - Prefer simple, readable code over abstractions. Do not add files, layers or features "for later".

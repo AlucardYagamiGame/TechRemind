@@ -1,5 +1,4 @@
 @AGENTS.md
-@docs/glossary.md
 
 # Where to read (when the task needs it, not upfront)
 - What to build: docs/requirements.md. Read before planning or changing behaviour.
@@ -18,6 +17,6 @@
 - Keep answers short; show plans and check results in full, code and diffs only when I ask.
 
 # Gotchas
-- Without BREVO_API_KEY the Verification link is only logged; production refuses to start without BREVO_API_KEY and EMAIL_FROM.
+- Without BREVO_API_KEY the email with the Verification code is only logged; production refuses to start without BREVO_API_KEY and EMAIL_FROM.
 - Log unexpected errors only through logError (apps/api/src/http/safe-error-log.ts); never log query params, query error messages or pg detail.
 - Integration tests need DATABASE_URL_TEST (a separate Neon branch); without it they are skipped.

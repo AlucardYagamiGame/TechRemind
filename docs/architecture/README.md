@@ -41,8 +41,8 @@ Browser ──► Vite dev server (localhost:5173) ──/api/*──► Express
 | --- | --- |
 | Database | Neon PostgreSQL, Drizzle ORM + `pg`, drizzle-kit migrations applied on server start, then the seed |
 | Validation | Zod (requests, env, seed) |
-| Authentication | Own email + password, Argon2id, sessions in Neon, HTTP-only cookie. Email verification by a one-use `Verification link`; the verified User is logged in by the link (see "Email verification" in [decisions.md](decisions.md)) |
-| Email | Brevo transactional email over its HTTP API (plain `fetch`, no dependency), sender `tech-remind@ukr.net`; in development without a key the link is only logged. Variables `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `APP_BASE_URL`, `EMAIL_DAILY_LIMIT` ([backend.md](backend.md)) |
+| Authentication | Own email + password, Argon2id, sessions in Neon, HTTP-only cookie. Registration is email, then a 6-digit `Verification code`, then the password; the account is created at the last step (see [decisions.md](decisions.md)) |
+| Email | Brevo transactional email over its HTTP API (plain `fetch`, no dependency), sender `tech-remind@ukr.net`; in development without a key the message is only logged. Variables `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `EMAIL_DAILY_LIMIT` ([backend.md](backend.md)) |
 | API | JSON under `/api`; errors `{ error: { code, message, fields? } }`; endpoints in [backend.md](backend.md) |
 | Backend | By feature: router -> service -> repository; pure rules in `domain/` |
 | Frontend | `react-router`, plain `fetch` in `api.ts`, own i18n dictionaries (uk/en), Tailwind only |
@@ -58,18 +58,18 @@ This list only points to where each rule is defined.
 
 - **Errors:** one JSON format `{ error: { code, message, fields? } }` built by one error middleware. See "Error format" in [decisions.md](decisions.md) and "Rules" in [backend.md](backend.md). The UI translates `error.code`.
 - **Validation:** Zod for request bodies and params, env variables and `data/seed.json`. See "Validation with Zod" in [decisions.md](decisions.md) and `http/validate.ts` in [backend.md](backend.md).
-- **Email:** one `EmailSender` function (Brevo, or log-only in development without a key); templates in `uk` and `en`; the `Verification link` is built only from `APP_BASE_URL`. The production server does not start without the Brevo variables, and `createEmailSender` throws in production instead of using the log-only sender.
-- **Logging:** unexpected errors are logged only through `logError` (`http/safe-error-log.ts`): never query parameters, hashes, emails or links. See "Logging" in [backend.md](backend.md). See "Email verification" in [backend.md](backend.md).
+- **Email:** one `EmailSender` function (Brevo, or log-only in development without a key); templates in `uk` and `en`; The production server does not start without the Brevo variables, and `createEmailSender` throws in production instead of using the log-only sender.
+- **Logging:** unexpected errors are logged only through `logError` (`http/safe-error-log.ts`): never query parameters, hashes, emails or codes. See "Logging" in [backend.md](backend.md). See "Registration and email" in [backend.md](backend.md).
 - **Configuration and env:** read and validated once in `config/env.ts`; variables, defaults and `.env` loading are in "Environment variables" in [backend.md](backend.md). Secrets only from environment variables; `.env.example` is kept up to date (`AGENTS.md`).
 - **Reuse:** see "Reuse rules" in [decisions.md](decisions.md) (one function per business rule, SQL only in repositories, UI texts only from dictionaries, glossary terms in code names, a shared component on its second use).
 
 ## Still open
 
-The seed rules, the rate limit of `POST /api/sessions`, the cookie and Origin check, and the data model are decided (see [decisions.md](decisions.md)). Email verification is decided (2026-11-29) and implemented in the backend (the frontend is not done): the daily cap (count in the database, `EMAIL_DAILY_LIMIT`, default 250, 503 `email_daily_limit_reached`), the reset of the login counters after verification (for the IP and email of the verification request) and the limit values as constants in `config/rate-limits.ts`. The owner has registered Brevo and the sender `tech-remind@ukr.net` was accepted. Still open:
+The seed rules, the rate limit of `POST /api/sessions`, the cookie and Origin check, the data model and registration with a `Verification code` are decided (see [decisions.md](decisions.md)). Still open:
 
 1. **Deliverability test** with 2 to 3 real mailboxes (Gmail, `ukr.net`, another) after the setup; the result goes into [decisions.md](decisions.md).
 2. **Brevo free daily limit:** the owner confirms the real number (about 300; the default cap is 250) and whether the account needs a review before it can send.
-3. **Migrations `0000` and `0001`** (in `origin/develop`, not in `master`): whether they are applied in the owner's Neon. It does not change the plan: email verification uses a NEW migration in any case.
+3. **Migrations `0000` and `0001`** (in `origin/develop`, not in `master`): whether they are applied in the owner's Neon. It does not change the plan: every schema change uses a NEW migration in any case.
 4. `helmet` (security headers) is still not decided.
-5. **Not done yet for email verification:** the frontend (`/verify-email`, the "check your email" block, the Resend button) and integration tests on the Neon test branch. The email variables in `.env.example` and `render.yaml` are done.
+5. **Not done yet:** integration tests on the Neon test branch, and the migration that drops `email_verification_tokens` (one release after the new registration is in production).
 6. **Deploy checklist** ("Deploy checklist" in [backend.md](backend.md)): check once after the first deploy that `req.ip` is the real client address behind Render's proxy (the per-IP limits depend on it); the deliverability test; the Brevo daily limit and the API key IP restriction; run the Neon integration tests once.

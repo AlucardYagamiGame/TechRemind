@@ -20,10 +20,10 @@ describe('dictionaries', () => {
 
 describe('translate', () => {
   it('fills placeholders and keeps the ones without a value', () => {
-    expect(translate('en', 'auth.resend.countdown', { time: '42 s' })).toBe(
-      'Resend email in 42 s',
+    expect(translate('en', 'auth.code.resendCountdown', { time: '42 s' })).toBe(
+      'Resend code in 42 s',
     );
-    expect(translate('uk', 'auth.checkEmail.text')).toContain('{email}');
+    expect(translate('uk', 'auth.code.text')).toContain('{email}');
   });
 });
 

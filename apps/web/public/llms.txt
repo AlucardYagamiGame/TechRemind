@@ -1,0 +1,9 @@
+# TechRemind
+
+> A universal trainer for revising knowledge and preparing for tests, exams and interviews in any subject. The interface is available in Ukrainian and English.
+
+## Pages
+
+- [Topics](https://techremind.onrender.com/): choose topics and start a training session
+- [Register](https://techremind.onrender.com/register): create an account to keep your progress
+- [Log in](https://techremind.onrender.com/login): continue with an existing account

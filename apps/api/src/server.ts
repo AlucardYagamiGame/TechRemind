@@ -5,12 +5,12 @@ import express, { type Express, type Router } from 'express';
 import { createAdminRepository } from './admin/repository.ts';
 import { createAdminRouter } from './admin/router.ts';
 import { createAdminService } from './admin/service.ts';
+import { createRegistrationCodeRepository } from './auth/registration-code-repository.ts';
+import { createRegistrationService } from './auth/registration-service.ts';
 import { createAuthRepository } from './auth/repository.ts';
 import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
 import { createLimiters } from './auth/limiters.ts';
-import { createVerificationRepository } from './auth/verification-repository.ts';
-import { createVerificationService } from './auth/verification-service.ts';
 import { loadConfig } from './config/env.ts';
 import type { LimitValue } from './config/rate-limits.ts';
 import { createDb } from './db/client.ts';
@@ -60,6 +60,13 @@ export function createApp(options: AppOptions = {}): Express {
   const instance = express();
   instance.set('trust proxy', 1);
 
+  if (options.isProduction) {
+    instance.use((_request, response, next) => {
+      response.set('Strict-Transport-Security', 'max-age=31536000');
+      next();
+    });
+  }
+
   instance.use('/api', createGeneralLimiter(options.generalLimit));
   instance.use(
     '/api',
@@ -89,9 +96,23 @@ export function createApp(options: AppOptions = {}): Express {
 export const app = createApp();
 
 export function serveFrontend(target: Express, distDir: string) {
+  target.use(
+    '/assets',
+    express.static(path.join(distDir, 'assets'), {
+      immutable: true,
+      maxAge: '1y',
+    }),
+  );
   target.use(express.static(distDir));
   target.use((request, response, next) => {
-    if (request.method !== 'GET' || request.path.startsWith('/api')) {
+    const isFileRequest =
+      path.extname(request.path) !== '' ||
+      request.path.startsWith('/.well-known/');
+    if (
+      request.method !== 'GET' ||
+      request.path.startsWith('/api') ||
+      isFileRequest
+    ) {
       next();
       return;
     }
@@ -128,18 +149,19 @@ if (import.meta.main) {
       process.exit(1);
     }
 
-    const verification = createVerificationService({
-      repository: createVerificationRepository(db),
-      sendEmail: createEmailSender(config),
-      appBaseUrl: config.appBaseUrl,
+    const sendEmail = createEmailSender(config);
+    const authRepository = createAuthRepository(db);
+    const authService = createAuthService({ repository: authRepository });
+    const registration = createRegistrationService({
+      repository: createRegistrationCodeRepository(db),
+      users: authRepository,
+      sendEmail,
       dailyLimit: config.emailDailyLimit,
-    });
-    const authService = createAuthService({
-      repository: createAuthRepository(db),
-      verification,
+      codeSecret: config.authSecret,
     });
     authRouter = createAuthRouter({
       service: authService,
+      registration,
       limiters: createLimiters(),
       isProduction: config.isProduction,
     });
@@ -188,7 +210,7 @@ if (import.meta.main) {
     });
 
     try {
-      await verification.cleanupOldTokens();
+      await registration.cleanupOldCodes();
       await authService.cleanupExpiredSessions();
     } catch (error) {
       logError('Cleanup on start failed', error);
