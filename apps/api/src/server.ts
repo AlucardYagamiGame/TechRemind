@@ -60,6 +60,13 @@ export function createApp(options: AppOptions = {}): Express {
   const instance = express();
   instance.set('trust proxy', 1);
 
+  if (options.isProduction) {
+    instance.use((_request, response, next) => {
+      response.set('Strict-Transport-Security', 'max-age=31536000');
+      next();
+    });
+  }
+
   instance.use('/api', createGeneralLimiter(options.generalLimit));
   instance.use(
     '/api',

@@ -153,6 +153,35 @@ describe('createApp wiring', () => {
     expect((await request(production).get('/api/version')).status).toBe(200);
   });
 
+  it('in production every response, refused ones too, carries Strict-Transport-Security', async () => {
+    const production = createApp({
+      isProduction: true,
+      generalLimit: { limit: 2, windowMs: 60_000 },
+    });
+
+    const responses = [
+      await request(production).get('/api/version'),
+      await request(production).post('/api/anything'),
+      await request(production).get('/api/version'),
+      await request(production).get('/not-a-page'),
+    ];
+
+    expect(responses.map((response) => response.status)).toEqual([
+      200, 403, 429, 404,
+    ]);
+    for (const response of responses) {
+      expect(response.headers['strict-transport-security']).toBe(
+        'max-age=31536000',
+      );
+    }
+  });
+
+  it('outside production there is no Strict-Transport-Security, so localhost stays on http', async () => {
+    const response = await request(app).get('/api/version');
+
+    expect(response.headers['strict-transport-security']).toBeUndefined();
+  });
+
   it('the Origin check runs before the body is parsed: a foreign Origin with bad JSON is 403', async () => {
     const response = await request(app)
       .post('/api/anything')

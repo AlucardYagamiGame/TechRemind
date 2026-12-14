@@ -15,6 +15,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 - **Consequences:** What becomes easier or harder?
 ```
 
+### 2026-12-14 — HSTS header in production
+
+- **Context:** Render redirects `http://` to `https://`, but the first plain request of a visit can be intercepted on a foreign network before the redirect. The API sent no `Strict-Transport-Security` header.
+- **Decision:** With `NODE_ENV=production`, `createApp` sets `Strict-Transport-Security: max-age=31536000` on every response, with a few lines of middleware.
+- **Alternatives:** The `helmet` package (a new dependency and many other headers that were not asked for). `includeSubDomains` and `preload` (the app has no domain of its own).
+- **Consequences:** After one visit over HTTPS a browser refuses plain HTTP for the site for a year. The very first visit is still not covered.
+
 Also keep the "API endpoints" section up to date.
 
 ## Decision log
