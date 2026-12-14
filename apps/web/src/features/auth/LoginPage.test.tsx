@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App.tsx';
@@ -122,65 +122,6 @@ describe('LoginPage', () => {
     logIn();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Too many attempts. Please try again later.',
-    );
-  });
-
-  it('resends the email for an unverified account, then pauses for 60 seconds', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const fetchMock = stubBackend({
-      '/api/auth/login': refusal(403, 'email_not_verified'),
-      '/api/auth/resend-verification': () =>
-        new Response(null, { status: 204 }),
-    });
-    renderLogin();
-    logIn();
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Your email is not verified yet.',
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Resend email' }));
-
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'If this email is waiting for confirmation',
-    );
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/auth/resend-verification',
-      expect.objectContaining({
-        body: JSON.stringify({ email: 'a@b.co', language: 'en' }),
-      }),
-    );
-    expect(
-      screen.getByRole('button', { name: 'Resend email in 60 s' }),
-    ).toBeDisabled();
-
-    await act(() => vi.advanceTimersByTimeAsync(18_000));
-    expect(
-      screen.getByRole('button', { name: 'Resend email in 42 s' }),
-    ).toBeDisabled();
-
-    await act(() => vi.advanceTimersByTimeAsync(42_000));
-    expect(screen.getByRole('button', { name: 'Resend email' })).toBeEnabled();
-  });
-
-  it('waits as long as the server asks when a resend is refused', async () => {
-    stubBackend({
-      '/api/auth/login': refusal(403, 'email_not_verified'),
-      '/api/auth/resend-verification': refusal(429, 'too_many_attempts', {
-        'Retry-After': '845',
-      }),
-    });
-    renderLogin();
-    logIn();
-
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Resend email' }),
-    );
-
-    expect(
-      await screen.findByRole('button', { name: 'Resend email in 14:05' }),
-    ).toBeDisabled();
-    expect(screen.getByRole('alert')).toHaveTextContent(
       'Too many attempts. Please try again later.',
     );
   });

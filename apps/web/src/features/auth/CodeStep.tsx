@@ -101,12 +101,8 @@ export function CodeStep({
       </form>
 
       <ResendButton
-        email={email}
-        variant="secondary"
         startPaused={!initialError}
         send={resend}
-        labelKey="auth.code.resend"
-        countdownKey="auth.code.resendCountdown"
         onSent={() => setResult('sent')}
         onFailed={setResult}
       />

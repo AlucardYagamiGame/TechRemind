@@ -45,7 +45,6 @@ export function EmailStep({ initialEmail, onSent }: EmailStepProps) {
   }
 
   function failureText(code: ClientErrorCode) {
-    if (code === 'email_send_failed') return t('auth.register.sendFailed');
     if (code !== 'email_taken') return t(errorKey(code));
 
     const [beforeLink, afterLink] = t('auth.register.emailTaken').split(

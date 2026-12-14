@@ -7,7 +7,6 @@ import {
   login,
   logout,
   requestCode,
-  resendVerification,
   saveProgress,
 } from './api.ts';
 
@@ -106,14 +105,6 @@ describe('api', () => {
       code: 'network_error',
       status: 0,
     });
-  });
-
-  it('accepts an empty 204 answer', async () => {
-    stubFetch(new Response(null, { status: 204 }));
-
-    await expect(
-      resendVerification({ email: 'a@b.co', language: 'uk' }),
-    ).resolves.toBeUndefined();
   });
 
   it('logs out with a POST without a body', async () => {

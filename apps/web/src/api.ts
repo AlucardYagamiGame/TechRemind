@@ -8,8 +8,6 @@ import type {
   CompleteRegistrationInput,
   RequestCodeInput,
   LoginInput,
-  RegisterInput,
-  ResendVerificationInput,
 } from '../../api/src/auth/schemas.ts';
 import type { AdminStats } from '../../api/src/admin/service.ts';
 import type { SaveHistoryInput } from '../../api/src/history/schemas.ts';
@@ -115,10 +113,6 @@ export async function logout(): Promise<void> {
   await request('/api/auth/logout', { method: 'POST' });
 }
 
-export async function register(input: RegisterInput): Promise<void> {
-  await post('/api/auth/register', input);
-}
-
 export async function requestCode(
   input: RequestCodeInput,
 ): Promise<RequestCodeResponse> {
@@ -133,12 +127,6 @@ export async function completeRegistration(
   input: CompleteRegistrationInput,
 ): Promise<UserResponse> {
   return readJson(await post('/api/auth/register/complete', input));
-}
-
-export async function resendVerification(
-  input: ResendVerificationInput,
-): Promise<void> {
-  await post('/api/auth/resend-verification', input);
 }
 
 export async function createSession(

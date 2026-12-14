@@ -51,9 +51,7 @@ export const en = {
   'auth.register.title': 'Create account',
   'auth.register.subtitle':
     'Save your progress and see readiness for each topic.',
-  'auth.register.submit': 'Create account',
   'auth.register.sendCode': 'Get the code',
-  'auth.register.sendFailed': 'We could not send the email, please try again.',
   'auth.register.haveAccount': 'Already have an account?',
   'auth.register.emailTaken': 'This email is already registered. {link}.',
   'auth.register.emailTakenLink': 'Log in instead',
@@ -71,36 +69,15 @@ export const en = {
   'auth.password.title': 'Choose a password',
   'auth.password.text': 'The address {email} is confirmed.',
   'auth.password.submit': 'Create account',
-  'auth.checkEmail.title': 'Check your email',
-  'auth.checkEmail.text':
-    'We sent an email to {email}. Click the link in it to confirm your email. The link works for 24 hours.',
-  'auth.checkEmail.spamHint': 'Can’t find it? Check the Spam folder.',
-  'auth.checkEmail.backToLogin': 'Back to log in',
-
-  'auth.resend.button': 'Resend email',
-  'auth.resend.countdown': 'Resend email in {time}',
-  'auth.resend.confirmation':
-    'If this email is waiting for confirmation, we sent a new email.',
 
   'auth.login.title': 'Log in',
   'auth.login.subtitle': 'Continue where you left off.',
   'auth.login.submit': 'Log in',
   'auth.login.noAccount': 'No account yet?',
-  'auth.login.emailNotVerified':
-    'Your email is not verified yet. Open the link in the email we sent you.',
   'auth.login.logout': 'Log out',
 
-  'auth.verify.loading': 'Confirming your email…',
-  'auth.verify.loadingHint': 'This takes a moment.',
   'auth.verify.success': 'Your email is verified, you are logged in.',
   'auth.verify.dismiss': 'Dismiss',
-  'auth.verify.errorTitle': 'This link no longer works',
-  'auth.verify.errorText':
-    'It may have expired, been used already, or been replaced by a newer email.',
-  'auth.verify.emailLabel': 'Email',
-  'auth.verify.toDashboard': 'Go to the Dashboard',
-  'auth.verify.failedTitle': 'We could not confirm your email',
-  'auth.verify.retry': 'Try again',
 
   'dashboard.title': 'Learned it? Keep it!',
   'dashboard.subtitle': 'Pick topics, choose a mode and start a session.',
@@ -192,8 +169,7 @@ export const en = {
   'errors.invalid_or_expired_code': 'The code is wrong or no longer works',
   'errors.too_many_attempts': 'Too many attempts. Please try again later.',
   'errors.too_many_requests': 'Too many requests, please wait a moment.',
-  'errors.email_send_failed':
-    'We could not send the email, try again with Resend.',
+  'errors.email_send_failed': 'We could not send the email, please try again.',
   'errors.email_daily_limit_reached':
     'We cannot send emails right now, please try again later.',
   'errors.quiz_not_enabled':

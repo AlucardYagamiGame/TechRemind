@@ -127,6 +127,25 @@ describe('CodeStep', () => {
     expect(props.onAttemptChange).toHaveBeenCalledWith('attempt-1');
     expect(screen.getByRole('status')).toHaveTextContent('A new code');
   });
+
+  it('waits as long as the server asks when a resend is refused', async () => {
+    vi.useFakeTimers();
+    stubFetch(
+      new Response(JSON.stringify({ error: { code: 'too_many_attempts' } }), {
+        status: 429,
+        headers: { 'Retry-After': '845' },
+      }),
+    );
+    renderStep(<CodeStep {...codeProps()} />);
+    await act(() => vi.advanceTimersByTimeAsync(60_000));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Resend code' }));
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Resend code in 14:05' }),
+    ).toBeDisabled();
+  });
 });
 
 const passwordProps = () => ({
