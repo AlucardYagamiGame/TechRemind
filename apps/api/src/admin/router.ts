@@ -1,5 +1,5 @@
 import { Router, type RequestHandler } from 'express';
-import { requireAdmin, requireUser } from '../http/auth-middleware.ts';
+import { requireAdmin, requireUser } from '../http/authorization-middleware.ts';
 import type { AdminService, AdminStats } from './service.ts';
 
 export interface AdminRouterOptions {

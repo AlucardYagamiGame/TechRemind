@@ -1,5 +1,6 @@
 import { Router, type RequestHandler, type Response } from 'express';
-import { requireUser, type UserLocals } from '../http/auth-middleware.ts';
+import type { UserLocals } from '../http/authentication-middleware.ts';
+import { requireUser } from '../http/authorization-middleware.ts';
 import { parseInput } from '../http/validate.ts';
 import { historyParamsSchema, saveHistorySchema } from './schemas.ts';
 import type { HistoryList, HistoryService } from './service.ts';

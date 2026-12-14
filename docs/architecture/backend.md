@@ -26,7 +26,8 @@ apps/api/
       validate.ts          Zod -> error format helper
       rate-limit.ts        the general limiter of /api (120 per minute per IP)
       origin-check.ts      Origin check on state-changing requests
-      auth-middleware.ts   reads the login cookie for the other routers (`createOptionalUser`; `requireUser` after it answers a Guest with 401); the auth router reads it itself
+      authentication-middleware.ts   who is calling: reads the login cookie for the other routers (`createOptionalUser`); the auth router reads it itself
+      authorization-middleware.ts    what the caller may do: `requireUser` (401 for a Guest), `requireAdmin` (403)
     auth/        router.ts, service.ts, repository.ts, password.ts (hashPassword, verify)
                  limiters.ts (login and email limiters and their key builders; one place, so the reset after registration uses the same key)
                  registration-service.ts, registration-code-repository.ts (codes, daily cap, cleanup; see "Registration and email"), token.ts

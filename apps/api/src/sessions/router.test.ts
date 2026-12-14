@@ -2,7 +2,7 @@ import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthService } from '../auth/service.ts';
 import type { LimitValue } from '../config/rate-limits.ts';
-import { createOptionalUser } from '../http/auth-middleware.ts';
+import { createOptionalUser } from '../http/authentication-middleware.ts';
 import { createApp } from '../server.ts';
 import type {
   QuestionProgressRow,

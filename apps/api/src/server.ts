@@ -20,7 +20,7 @@ import { createEmailSender } from './email/send-email.ts';
 import { createHistoryRepository } from './history/repository.ts';
 import { createHistoryRouter } from './history/router.ts';
 import { createHistoryService } from './history/service.ts';
-import { createOptionalUser } from './http/auth-middleware.ts';
+import { createOptionalUser } from './http/authentication-middleware.ts';
 import { apiNotFound, errorMiddleware } from './http/error-middleware.ts';
 import { createOriginCheck } from './http/origin-check.ts';
 import { createGeneralLimiter } from './http/rate-limit.ts';

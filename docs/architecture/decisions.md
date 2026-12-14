@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-14 — Authentication and authorization middleware in separate files
+
+- **Context:** `http/auth-middleware.ts` held both "who is calling" and "what the caller may do", and the word `auth` does not tell them apart.
+- **Decision (owner):** `http/authentication-middleware.ts` (`createOptionalUser`, `UserLocals`) and `http/authorization-middleware.ts` (`requireUser`, `requireAdmin`). The `auth/` folders and the `/api/auth` routes keep their names. Renamed from `http/auth-middleware.ts` in older entries.
+- **Alternatives:** Renaming the `auth/` folders and routes: many files and a change of the API.
+- **Consequences:** The file name says which of the two processes it holds. No behaviour changes.
+
 ### 2026-12-14 — `Verification code` stored as HMAC with a server secret
 
 - **Context:** A 6-digit code has a million values, so its plain SHA-256 can be reversed at once by anyone who reads the database.
