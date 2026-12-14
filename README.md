@@ -103,8 +103,8 @@ In PowerShell use `Copy-Item .env.example .env`.
 | `DATABASE_URL` | PostgreSQL connection string; migrations and the seed run on server start |
 | `SEED_USER_EMAIL`, `SEED_USER_PASSWORD` | Seeded demo user |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Seeded admin |
-| `BREVO_API_KEY`, `EMAIL_FROM` | Verification emails; without a key the link is only logged in development |
-| `APP_BASE_URL` | Public address used to build the verification link |
+| `BREVO_API_KEY`, `EMAIL_FROM` | Registration code emails; without a key the message with the code is only logged in development |
+| `APP_BASE_URL` | Public address of the site; required in production |
 
 All variables and defaults are described in [docs/architecture/backend.md](docs/architecture/backend.md).
 
@@ -133,7 +133,7 @@ Not built yet:
 **Quality**
 
 - Integration tests against a separate Neon test branch (decided in the [decision log](docs/architecture/decisions.md), not written yet).
-- More end-to-end tests: a full training session and registration with email verification.
+- More end-to-end tests: a full training session and registration up to a logged-in User.
 
 **Product** (each one is described in [docs/features](docs/features/))
 
