@@ -77,6 +77,8 @@ export const uk: Record<MessageKey, string> = {
   'auth.login.submit': 'Увійти',
   'auth.login.noAccount': 'Ще немає акаунта?',
   'auth.login.logout': 'Вийти',
+  'auth.logout.title': 'Вийти з акаунта?',
+  'auth.logout.cancel': 'Скасувати',
 
   'auth.verify.success': 'Ваш email підтверджено, ви увійшли.',
   'auth.verify.dismiss': 'Закрити',
