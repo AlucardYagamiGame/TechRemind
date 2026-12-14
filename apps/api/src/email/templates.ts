@@ -44,6 +44,32 @@ const dictionaries: Record<Language, Dictionary> = {
   },
 };
 
+type CodeDictionary = Pick<
+  Dictionary,
+  'subject' | 'greeting' | 'intro' | 'rules' | 'spam' | 'ignore'
+>;
+
+const codeDictionaries: Record<Language, CodeDictionary> = {
+  en: {
+    subject: 'Your TechRemind verification code',
+    greeting: 'Hello!',
+    intro: 'Enter this code to continue signing up for TechRemind:',
+    rules:
+      'The code works for 15 minutes and can be used only once. If you request a new code on the same page, only the newest one works.',
+    spam: dictionaries.en.spam,
+    ignore: dictionaries.en.ignore,
+  },
+  uk: {
+    subject: 'Ваш код підтвердження TechRemind',
+    greeting: 'Вітаємо!',
+    intro: 'Введіть цей код, щоб продовжити реєстрацію в TechRemind:',
+    rules:
+      'Код діє 15 хвилин і спрацьовує лише один раз. Якщо ви запросите новий код на тій самій сторінці, діятиме тільки найновіший.',
+    spam: dictionaries.uk.spam,
+    ignore: dictionaries.uk.ignore,
+  },
+};
+
 function escapeHtml(value: string): string {
   return value
     .replaceAll('&', '&amp;')
@@ -76,6 +102,34 @@ export function verificationEmail(
     `<p>${escapeHtml(texts.intro)}</p>`,
     `<p><a href="${safeLink}">${escapeHtml(texts.button)}</a></p>`,
     `<p>${escapeHtml(texts.linkFallback)}<br>${safeLink}</p>`,
+    `<p>${escapeHtml(texts.rules)}</p>`,
+    `<p>${escapeHtml(texts.spam)}</p>`,
+    `<p>${escapeHtml(texts.ignore)}</p>`,
+  ].join('\n');
+  return { subject: texts.subject, text, html };
+}
+
+export function registrationCodeEmail(
+  language: Language,
+  code: string,
+): EmailContent {
+  const texts = codeDictionaries[language];
+  const text = [
+    texts.greeting,
+    '',
+    texts.intro,
+    '',
+    code,
+    '',
+    texts.rules,
+    texts.spam,
+    '',
+    texts.ignore,
+  ].join('\n');
+  const html = [
+    `<p>${escapeHtml(texts.greeting)}</p>`,
+    `<p>${escapeHtml(texts.intro)}</p>`,
+    `<p><strong>${escapeHtml(code)}</strong></p>`,
     `<p>${escapeHtml(texts.rules)}</p>`,
     `<p>${escapeHtml(texts.spam)}</p>`,
     `<p>${escapeHtml(texts.ignore)}</p>`,

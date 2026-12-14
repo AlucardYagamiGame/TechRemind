@@ -25,6 +25,9 @@ export const rateLimits: RateLimitValues = {
 
 export const verificationLinkTtlHours = 24;
 
+export const verificationCodeTtlMinutes = 15;
+export const verificationCodeMaxFailedAttempts = 5;
+
 export const generalRateLimit: LimitValue = { limit: 120, windowMs: MINUTE_MS };
 
 export const sessionsRateLimit: LimitValue = { limit: 60, windowMs: MINUTE_MS };
