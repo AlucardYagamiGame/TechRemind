@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ApiError } from '../../api.ts';
 import { Alert } from '../../components/Alert.tsx';
+import { Button } from '../../components/Button.tsx';
 import { LogoutIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey, type ClientErrorCode } from '../../i18n/errors.ts';
@@ -19,6 +20,9 @@ export function LogoutButton({
   const { logout } = useAuth();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ClientErrorCode | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const textId = useId();
 
   async function leave() {
     setPending(true);
@@ -33,22 +37,56 @@ export function LogoutButton({
 
   return (
     <>
-      {error && <Alert tone="error">{t(errorKey(error))}</Alert>}
       <button
         type="button"
-        disabled={pending}
-        onClick={() => void leave()}
-        className={classes(
-          `
-            min-h-11 cursor-pointer text-[15px]
-            disabled:cursor-wait disabled:opacity-50
-          `,
-          className,
-        )}
+        aria-haspopup="dialog"
+        onClick={() => {
+          setError(null);
+          dialogRef.current?.showModal();
+        }}
+        className={classes('min-h-11 cursor-pointer text-[15px]', className)}
       >
         <LogoutIcon className="size-5 flex-none text-muted" />
         {t('auth.login.logout')}
       </button>
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={titleId}
+        aria-describedby={textId}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') event.stopPropagation();
+        }}
+        onCancel={(event) => {
+          if (pending) event.preventDefault();
+        }}
+        className="
+          m-auto w-[calc(100%-2rem)] max-w-sm rounded-card border border-line
+          bg-surface p-6 text-left text-ink
+          backdrop:bg-black/70
+        "
+      >
+        <div className="flex flex-col gap-4">
+          <h2 id={titleId} className="text-xl font-bold">
+            {t('auth.logout.title')}
+          </h2>
+          <p id={textId} className="text-sm text-muted">
+            {t('profile.logoutText')}
+          </p>
+          {error && <Alert tone="error">{t(errorKey(error))}</Alert>}
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button
+              variant="secondary"
+              disabled={pending}
+              onClick={() => dialogRef.current?.close()}
+            >
+              {t('auth.logout.cancel')}
+            </Button>
+            <Button disabled={pending} onClick={() => void leave()}>
+              {t('auth.login.logout')}
+            </Button>
+          </div>
+        </div>
+      </dialog>
     </>
   );
 }

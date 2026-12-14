@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n/I18nProvider.tsx';
 import { Alert } from './Alert.tsx';
+import { AppFooter } from './AppFooter.tsx';
 import { Button } from './Button.tsx';
 import { LanguageToggle } from './LanguageToggle.tsx';
 import { PasswordField } from './PasswordField.tsx';
@@ -88,5 +89,15 @@ describe('LanguageToggle', () => {
     expect(
       screen.getByRole('group', { name: 'Мова інтерфейсу' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('AppFooter', () => {
+  it('links to the work email', () => {
+    renderInEnglish(<AppFooter />);
+
+    expect(
+      screen.getByRole('link', { name: 'tech-remind@ukr.net' }),
+    ).toHaveAttribute('href', 'mailto:tech-remind@ukr.net');
   });
 });

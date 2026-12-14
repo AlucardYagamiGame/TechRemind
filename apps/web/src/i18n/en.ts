@@ -75,6 +75,8 @@ export const en = {
   'auth.login.submit': 'Log in',
   'auth.login.noAccount': 'No account yet?',
   'auth.login.logout': 'Log out',
+  'auth.logout.title': 'Log out?',
+  'auth.logout.cancel': 'Cancel',
 
   'auth.verify.success': 'Your email is verified, you are logged in.',
   'auth.verify.dismiss': 'Dismiss',
