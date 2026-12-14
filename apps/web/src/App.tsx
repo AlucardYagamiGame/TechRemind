@@ -57,7 +57,7 @@ function AnalyticsRoute() {
   if (user?.role !== 'admin') return <Navigate to="/" replace />;
 
   return (
-    <AccountShell>
+    <AccountShell fitScreen>
       <AnalyticsPage />
     </AccountShell>
   );
