@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AuthService } from '../auth/service.ts';
-import { createOptionalUser } from '../http/auth-middleware.ts';
+import { createOptionalUser } from '../http/authentication-middleware.ts';
 import { createApp } from '../server.ts';
 import type { ProgressRow, TopicRow, TopicsRepository } from './repository.ts';
 import { createTopicsRouter } from './router.ts';

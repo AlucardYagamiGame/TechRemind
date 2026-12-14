@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from 'express';
 import type { LimitValue } from '../config/rate-limits.ts';
-import type { UserLocals } from '../http/auth-middleware.ts';
+import type { UserLocals } from '../http/authentication-middleware.ts';
 import { createSessionsLimiter } from '../http/rate-limit.ts';
 import { validateBody } from '../http/validate.ts';
 import { createSessionSchema, type CreateSessionInput } from './schemas.ts';

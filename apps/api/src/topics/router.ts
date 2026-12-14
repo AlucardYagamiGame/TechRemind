@@ -1,5 +1,5 @@
 import { Router, type RequestHandler } from 'express';
-import type { UserLocals } from '../http/auth-middleware.ts';
+import type { UserLocals } from '../http/authentication-middleware.ts';
 import type { TopicsService, TopicSummary } from './service.ts';
 
 export interface TopicsResponse {
