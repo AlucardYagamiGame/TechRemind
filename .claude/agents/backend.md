@@ -18,7 +18,7 @@ You are the backend developer for this repository. You work mainly in `apps/api`
 
 ## Before you start
 
-1. Read `AGENTS.md` and the parts of `docs/requirements.md`, `docs/architecture/backend.md` and `docs/architecture/data-model.md` that relate to your task.
+1. Read the parts of `docs/requirements.md`, `docs/architecture/backend.md` and `docs/architecture/data-model.md` that relate to your task.
 2. Read `apps/api/src/server.ts` and any other backend files you are about to change.
 
 ## How to build the backend

@@ -19,6 +19,20 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-13 — A hook keeps AI agents inside the folder structure
+
+- **Context:** Written folder rules did not stop files from appearing against them.
+- **Decision:** A `PreToolUse` hook on `Write` (`.claude/hooks/folder-structure.mjs`) blocks a new file under `apps/` that needs a new folder, and a new file in the root of `apps/web/src` or `apps/api/src`. The owner creates new folders.
+- **Alternatives:** Only a line in the instructions: it can be ignored. A check in `npm run verify`: it reports after the file is written.
+- **Consequences:** A new feature starts with the owner creating its folder. The hook does not see files made with shell commands, and it cannot tell whether a file is in the right existing folder.
+
+### 2026-12-13 — Features are combined only in App.tsx
+
+- **Context:** `HomePage.tsx`, `HistoryRoute.tsx`, `AnalyticsRoute.tsx` and `SessionRoot.tsx` combined features from new files in `src/`, against the folder rules of 2026-12-02.
+- **Decision:** Their components live in `App.tsx`; `HomePage` is renamed to `HomeRoute` like the other route components. This replaces the file names `HomePage.tsx`, `HistoryRoute.tsx`, `AnalyticsRoute.tsx` and `src/SessionRoot.tsx` in older entries.
+- **Alternatives:** A folder `src/app/` for these files: a new folder and rule, while the existing rule already names the place.
+- **Consequences:** The root of `src/` stays small. `App.tsx` grows with every page that combines features.
+
 ### 2026-12-13 — Missing files get 404 and hashed assets are cached
 
 - **Context:** The SPA fallback answered every non-`/api` GET with `index.html`, so Lighthouse read HTML as `robots.txt` and `llms.txt`. Files under `/assets` were revalidated on every visit.

@@ -1,5 +1,4 @@
 @AGENTS.md
-@docs/glossary.md
 
 # Where to read (when the task needs it, not upfront)
 - What to build: docs/requirements.md. Read before planning or changing behaviour.
