@@ -34,13 +34,8 @@ export function InfoIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-export function LogoIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <Icon strokeWidth="1.7" strokeLinejoin="round" {...props}>
-      <path d="M9.5 4a3.5 3.5 0 0 0-3.4 4.3A3.5 3.5 0 0 0 6 15a3.5 3.5 0 0 0 5 3.2V5.2A3.5 3.5 0 0 0 9.5 4Z" />
-      <path d="M14.5 4a3.5 3.5 0 0 1 3.4 4.3A3.5 3.5 0 0 1 18 15a3.5 3.5 0 0 1-5 3.2V5.2A3.5 3.5 0 0 1 14.5 4Z" />
-    </Icon>
-  );
+export function LogoIcon({ className }: { className?: string }) {
+  return <img src="/favicon.svg" alt="" className={className} />;
 }
 
 export function MailIcon(props: SVGProps<SVGSVGElement>) {
