@@ -15,6 +15,15 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 - **Consequences:** What becomes easier or harder?
 ```
 
+## Decision log
+
+### 2026-12-14 — `Verification code` stored as HMAC with a server secret
+
+- **Context:** A 6-digit code has a million values, so its plain SHA-256 can be reversed at once by anyone who reads the database.
+- **Decision (owner):** Store HMAC-SHA-256 of `attemptId:code` keyed with `AUTH_SECRET`, which `render.yaml` already generates. Required in production.
+- **Alternatives:** Plain SHA-256 (what was there). Argon2 (slower on every entry, and still guessable without a secret). A new variable (`AUTH_SECRET` was unused).
+- **Consequences:** The database alone no longer reveals a code. A changed secret stops the codes already sent (they live 15 minutes).
+
 ### 2026-12-14 — Registration: email, then `Verification code`, then password
 
 - **Context:** Security scan finding F1: anyone could set the password of a pending account and the owner's click on the link activated it. The link also allowed login CSRF (F5) and failed sends left `users` rows (F9).
@@ -35,8 +44,6 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 - **Consequences:** After one visit over HTTPS a browser refuses plain HTTP for the site for a year. The very first visit is still not covered.
 
 Also keep the "API endpoints" section up to date.
-
-## Decision log
 
 ### 2026-12-13 — A hook keeps AI agents inside the folder structure
 

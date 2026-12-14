@@ -64,7 +64,7 @@ Tests sit next to the code (`*.test.ts`).
 | `DATABASE_URL_TEST` | Neon test branch, integration tests only | tests skipped when unset |
 | `KNOWLEDGE_TTL_DAYS` | `Known` -> `For Review` | `14` |
 | `REVIEW_TTL_DAYS` | `Known` / `For Review` -> `Unknown` | `30` |
-| `AUTH_SECRET` | not used yet | none |
+| `AUTH_SECRET` | Server secret for the HMAC of `Verification code`s, at least 32 characters (Render generates it). Changing it stops the codes already sent. Sessions do not use it | in development a random one per start (codes stop working after a restart); required when `NODE_ENV=production` |
 | `PORT`, `API_PORT` | port | `3001` |
 | `SEED_USER_EMAIL`, `SEED_USER_PASSWORD` | seeded test user (role `user`) | none; if not set the account is skipped and a warning is logged |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | seeded admin (role `admin`) | none; if not set the account is skipped and a warning is logged |
@@ -151,7 +151,7 @@ Origin check (`http/origin-check.ts`): applies to POST, PUT and DELETE. `Origin`
 
 - The email of `check-code` and `complete` comes from the stored row, never from the request.
 - "Resend code" adds a row for the same `attemptId`: the new code replaces the older one of that attempt only, so a stranger with the same email cannot invalidate it.
-- A code works for 15 minutes, once, and refuses everything after 5 wrong entries, counted with one atomic `UPDATE`. Only its SHA-256 hash is stored.
+- A code works for 15 minutes, once, and refuses everything after 5 wrong entries, counted with one atomic `UPDATE`. Only its HMAC-SHA-256 with `AUTH_SECRET`, over `attemptId:code`, is stored.
 - `complete` checks the code **before** hashing the password with Argon2. In one transaction it claims the code, creates the User (or verifies an `Unverified account` and replaces its password hash) and creates the `auth_sessions` row.
 - A failed send deletes the new row, so the earlier code of the attempt keeps working.
 

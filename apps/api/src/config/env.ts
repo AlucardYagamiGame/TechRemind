@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 
 const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);
@@ -21,6 +22,8 @@ const optionalEmailAddress = z.preprocess(
   emptyToUndefined,
   z.email().optional(),
 );
+
+const minAuthSecretLength = 32;
 
 const developmentAppBaseUrl = 'http://localhost:5173';
 
@@ -64,6 +67,16 @@ const envSchema = z
       z.string().default('TechRemind'),
     ),
     APP_BASE_URL: optionalText,
+    AUTH_SECRET: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .min(
+          minAuthSecretLength,
+          `AUTH_SECRET must be at least ${minAuthSecretLength} characters`,
+        )
+        .optional(),
+    ),
     EMAIL_DAILY_LIMIT: z.preprocess(
       emptyToUndefined,
       z.coerce.number().int().positive().default(250),
@@ -72,7 +85,7 @@ const envSchema = z
   .superRefine((env, context) => {
     const production = env.NODE_ENV === 'production';
     const required = (
-      name: 'BREVO_API_KEY' | 'EMAIL_FROM' | 'APP_BASE_URL',
+      name: 'BREVO_API_KEY' | 'EMAIL_FROM' | 'APP_BASE_URL' | 'AUTH_SECRET',
     ) => {
       if (production && !env[name]) {
         context.addIssue({
@@ -85,6 +98,7 @@ const envSchema = z
     required('BREVO_API_KEY');
     required('EMAIL_FROM');
     required('APP_BASE_URL');
+    required('AUTH_SECRET');
     if (env.BREVO_API_KEY && !env.EMAIL_FROM && !production) {
       context.addIssue({
         code: 'custom',
@@ -132,6 +146,7 @@ export interface AppConfig {
   emailFromName: string;
   appBaseUrl: string;
   emailDailyLimit: number;
+  authSecret: string;
 }
 
 export function loadConfig(
@@ -155,5 +170,6 @@ export function loadConfig(
     emailFromName: env.EMAIL_FROM_NAME,
     appBaseUrl: env.APP_BASE_URL ?? developmentAppBaseUrl,
     emailDailyLimit: env.EMAIL_DAILY_LIMIT,
+    authSecret: env.AUTH_SECRET ?? randomBytes(32).toString('base64url'),
   };
 }
