@@ -54,6 +54,8 @@ export const uk: Record<MessageKey, string> = {
   'auth.register.subtitle':
     'Зберігайте прогрес і бачте готовність з кожної теми.',
   'auth.register.submit': 'Створити акаунт',
+  'auth.register.sendCode': 'Отримати код',
+  'auth.register.sendFailed': 'Не вдалося надіслати лист, спробуйте ще раз.',
   'auth.register.haveAccount': 'Вже маєте акаунт?',
   'auth.register.emailTaken': 'Цей email уже зареєстрований. {link}.',
   'auth.register.emailTakenLink': 'Увійдіть',

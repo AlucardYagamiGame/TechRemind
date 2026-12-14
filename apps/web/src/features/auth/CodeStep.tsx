@@ -103,7 +103,7 @@ export function CodeStep({
       <ResendButton
         email={email}
         variant="secondary"
-        startPaused
+        startPaused={!initialError}
         send={resend}
         labelKey="auth.code.resend"
         countdownKey="auth.code.resendCountdown"

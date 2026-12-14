@@ -52,6 +52,8 @@ export const en = {
   'auth.register.subtitle':
     'Save your progress and see readiness for each topic.',
   'auth.register.submit': 'Create account',
+  'auth.register.sendCode': 'Get the code',
+  'auth.register.sendFailed': 'We could not send the email, please try again.',
   'auth.register.haveAccount': 'Already have an account?',
   'auth.register.emailTaken': 'This email is already registered. {link}.',
   'auth.register.emailTakenLink': 'Log in instead',
