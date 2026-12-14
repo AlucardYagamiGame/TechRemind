@@ -6,8 +6,6 @@ import { errorKey } from '../../i18n/errors.ts';
 import { ModeSwitch } from './ModeSwitch.tsx';
 import { SessionBar } from './SessionBar.tsx';
 import { SessionSetup } from './SessionSetup.tsx';
-import { SuggestedTopics } from './SuggestedTopics.tsx';
-import { suggestedTopics } from './suggestedTopics.ts';
 import { TopicList } from './TopicList.tsx';
 import { UnselectedNotice } from './UnselectedNotice.tsx';
 import { useQuestionCount } from './useQuestionCount.ts';
@@ -52,7 +50,6 @@ export function DashboardPage({ isGuest, onStart }: DashboardPageProps) {
     });
   const panelId = useId();
   const hiddenBySheet = sheetOpen ? 'max-[1024px]:hidden' : '';
-  const suggested = isGuest ? [] : suggestedTopics(topics, language);
   const unselectedNames = topics
     .filter((topic) => selection.unselectedByMode.includes(topic.slug))
     .map((topic) => topic.name[language]);
@@ -100,15 +97,6 @@ export function DashboardPage({ isGuest, onStart }: DashboardPageProps) {
             <UnselectedNotice
               names={unselectedNames}
               onDismiss={selection.dismissNotice}
-            />
-          )}
-
-          {suggested.length > 0 && (
-            <SuggestedTopics
-              topics={suggested}
-              selected={selection.selected}
-              isDisabled={selection.isDisabled}
-              onToggle={selection.toggle}
             />
           )}
 
