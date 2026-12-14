@@ -1,4 +1,18 @@
 {
+  "enableWorkflows": true,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/folder-structure.mjs\""
+          }
+        ]
+      }
+    ]
+  },
   "permissions": {
     "allow": [
       "Bash(git status:*)",
@@ -93,10 +107,8 @@
       "Bash(cat .env)",
       "Read(./.env)",
       "Edit(./.env)",
-      "Write(./.env)",
       "Read(**/.env)",
       "Edit(**/.env)",
-      "Write(**/.env)",
       "Bash(git diff *--no-index*)",
       "Bash(git diff */dev/null*)",
       "PowerShell(git diff *--no-index*)",

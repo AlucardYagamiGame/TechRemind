@@ -19,6 +19,13 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-13 — A hook keeps AI agents inside the folder structure
+
+- **Context:** Written folder rules did not stop files from appearing against them.
+- **Decision:** A `PreToolUse` hook on `Write` (`.claude/hooks/folder-structure.mjs`) blocks a new file under `apps/` that needs a new folder, and a new file in the root of `apps/web/src` or `apps/api/src`. The owner creates new folders.
+- **Alternatives:** Only a line in the instructions: it can be ignored. A check in `npm run verify`: it reports after the file is written.
+- **Consequences:** A new feature starts with the owner creating its folder. The hook does not see files made with shell commands, and it cannot tell whether a file is in the right existing folder.
+
 ### 2026-12-13 — Features are combined only in App.tsx
 
 - **Context:** `HomePage.tsx`, `HistoryRoute.tsx`, `AnalyticsRoute.tsx` and `SessionRoot.tsx` combined features from new files in `src/`, against the folder rules of 2026-12-02.
