@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-15 — On desktop the footer is as high as the "Log out" block
+
+- **Context:** The footer was lower than the "Log out" block of the side menu, so their top borders did not form one line.
+- **Decision (owner):** From 1024px the footer has the height of that block and its texts are centered vertically. Below 1024px the footer does not change.
+- **Alternatives:** Making the "Log out" block lower: the button would become too small.
+- **Consequences:** The height is set in `AppFooter`; a change of the "Log out" block has to change it too. A Guest's block with two buttons stays higher.
+
 ### 2026-12-14 — Contact us is a section that emails the message
 
 - **Context:** The work email stood in the footer and the side menu, and there was no way to write from the application.
