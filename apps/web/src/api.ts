@@ -1,5 +1,12 @@
-import type { MeResponse, UserResponse } from '../../api/src/auth/router.ts';
 import type {
+  MeResponse,
+  RequestCodeResponse,
+  UserResponse,
+} from '../../api/src/auth/router.ts';
+import type {
+  CheckCodeInput,
+  CompleteRegistrationInput,
+  RequestCodeInput,
   LoginInput,
   RegisterInput,
   ResendVerificationInput,
@@ -111,6 +118,22 @@ export async function logout(): Promise<void> {
 
 export async function register(input: RegisterInput): Promise<void> {
   await post('/api/auth/register', input);
+}
+
+export async function requestCode(
+  input: RequestCodeInput,
+): Promise<RequestCodeResponse> {
+  return readJson(await post('/api/auth/register/request-code', input));
+}
+
+export async function checkCode(input: CheckCodeInput): Promise<void> {
+  await post('/api/auth/register/check-code', input);
+}
+
+export async function completeRegistration(
+  input: CompleteRegistrationInput,
+): Promise<UserResponse> {
+  return readJson(await post('/api/auth/register/complete', input));
 }
 
 export async function verifyEmail(

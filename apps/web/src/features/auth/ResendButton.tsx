@@ -3,6 +3,7 @@ import { ApiError, resendVerification } from '../../api.ts';
 import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import type { ClientErrorCode } from '../../i18n/errors.ts';
+import type { MessageKey } from '../../i18n/en.ts';
 import { useCountdown } from './useCountdown.ts';
 
 const pauseSeconds = 60;
@@ -14,6 +15,9 @@ interface ResendButtonProps {
   variant?: 'danger' | 'secondary' | 'primary';
   type?: 'button' | 'submit';
   startPaused?: boolean;
+  send?: () => Promise<void>;
+  labelKey?: MessageKey;
+  countdownKey?: MessageKey;
 }
 
 function formatSeconds(seconds: number): string {
@@ -27,6 +31,9 @@ export function ResendButton({
   variant = 'danger',
   type = 'button',
   startPaused = false,
+  send,
+  labelKey = 'auth.resend.button',
+  countdownKey = 'auth.resend.countdown',
 }: ResendButtonProps) {
   const { t, language } = useI18n();
   const { secondsLeft, start } = useCountdown(
@@ -38,7 +45,7 @@ export function ResendButton({
   async function resend() {
     setSending(true);
     try {
-      await resendVerification({ email, language });
+      await (send ? send() : resendVerification({ email, language }));
       start();
       onSent();
     } catch (error) {
@@ -62,9 +69,7 @@ export function ResendButton({
       disabled={sending || secondsLeft > 0}
       onClick={() => void resend()}
     >
-      {secondsLeft > 0
-        ? t('auth.resend.countdown', { time })
-        : t('auth.resend.button')}
+      {secondsLeft > 0 ? t(countdownKey, { time }) : t(labelKey)}
     </Button>
   );
 }
