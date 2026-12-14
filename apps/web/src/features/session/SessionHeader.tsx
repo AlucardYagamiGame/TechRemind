@@ -44,20 +44,12 @@ export function SessionHeader({
               min-[1024px]:gap-3
             "
           >
-            <div
+            <LogoIcon
               className="
-                flex size-7.5 flex-none items-center justify-center rounded-lg
-                bg-accent text-white
-                min-[1024px]:size-10 min-[1024px]:rounded-[10px]
+                size-9 flex-none
+                min-[1024px]:size-12
               "
-            >
-              <LogoIcon
-                className="
-                  size-4.5
-                  min-[1024px]:size-6
-                "
-              />
-            </div>
+            />
             <div className="flex flex-col">
               <span
                 className="
