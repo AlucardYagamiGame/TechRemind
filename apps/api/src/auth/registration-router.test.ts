@@ -1,0 +1,219 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  createTestEnv,
+  ipB,
+  relaxedLimits,
+  type TestEnv,
+} from '../test-support/auth-env.ts';
+
+const email = 'user@example.com';
+const requestPath = '/api/auth/register/request-code';
+const checkPath = '/api/auth/register/check-code';
+
+async function requestCode(env: TestEnv, extra: object = {}, ip?: string) {
+  const response = await env.post(
+    requestPath,
+    { email, language: 'en', ...extra },
+    ip ? { ip } : {},
+  );
+  return { response, attemptId: response.body.attemptId as string };
+}
+
+const check = (env: TestEnv, attemptId: string, code: string) =>
+  env.post(checkPath, { attemptId, code });
+
+const otherThan = (code: string) => (code === '000000' ? '000001' : '000000');
+
+beforeEach(() => {
+  vi.useFakeTimers({
+    toFake: ['Date'],
+    now: new Date('2026-12-14T10:00:00.000Z'),
+  });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe('POST /api/auth/register/request-code', () => {
+  it('sends a code, stores only its hash and creates no account', async () => {
+    const env = createTestEnv();
+    const { response, attemptId } = await requestCode(env, {
+      email: '  User@Example.com ',
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ attemptId: expect.any(String) });
+    expect(response.headers['set-cookie']).toBeUndefined();
+    expect(env.sentEmails[0]?.to).toBe(email);
+    expect(env.codes[0]).toMatchObject({ attemptId, email });
+    expect(env.codes[0]?.codeHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(env.users).toHaveLength(0);
+  });
+
+  it('refuses the email of a verified account and sends nothing', async () => {
+    const env = createTestEnv();
+    await env.addUser({ email, password: 'password-1', verified: true });
+    const { response } = await requestCode(env);
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('email_taken');
+    expect(env.sentEmails).toHaveLength(0);
+  });
+
+  it('sends a code for an Unverified account without touching it', async () => {
+    const env = createTestEnv();
+    await env.addUser({ email, password: 'password-1', verified: false });
+    const before = env.users[0]?.passwordHash;
+    const { response } = await requestCode(env);
+
+    expect(response.status).toBe(200);
+    expect(env.users[0]?.passwordHash).toBe(before);
+  });
+
+  it('refuses invalid input', async () => {
+    const env = createTestEnv();
+    for (const extra of [{ email: 'no' }, { attemptId: 'not-a-uuid' }]) {
+      const { response } = await requestCode(env, extra);
+      expect(response.status).toBe(400);
+    }
+    expect(env.sentEmails).toHaveLength(0);
+  });
+
+  it('replaces the code of the same attempt when asked again', async () => {
+    const env = createTestEnv();
+    const { attemptId } = await requestCode(env);
+    const first = env.codeOfEmail();
+    const again = await requestCode(env, { attemptId });
+    const second = env.codeOfEmail();
+
+    expect(again.attemptId).toBe(attemptId);
+    if (first !== second)
+      expect((await check(env, attemptId, first)).status).toBe(400);
+    expect((await check(env, attemptId, second)).status).toBe(204);
+  });
+
+  it('keeps the code of one attempt working when someone else requests one for the same email', async () => {
+    const env = createTestEnv();
+    const mine = await requestCode(env);
+    const myCode = env.codeOfEmail();
+    const theirs = await requestCode(env, {}, ipB);
+
+    expect(theirs.attemptId).not.toBe(mine.attemptId);
+    expect((await check(env, mine.attemptId, myCode)).status).toBe(204);
+  });
+
+  it('starts a new attempt when the attemptId belongs to another email', async () => {
+    const env = createTestEnv();
+    const { attemptId } = await requestCode(env);
+    const other = await requestCode(env, {
+      email: 'other@example.com',
+      attemptId,
+    });
+
+    expect(other.attemptId).not.toBe(attemptId);
+  });
+
+  it('a failed send is 502, keeps the earlier code and can be repeated at once', async () => {
+    const env = createTestEnv({
+      limits: {
+        ...relaxedLimits,
+        emailPerEmailCooldown: { limit: 1, windowMs: 60_000 },
+      },
+    });
+    env.emailSending.fail = true;
+    expect((await requestCode(env)).response.status).toBe(502);
+    expect(env.codes).toHaveLength(0);
+
+    env.emailSending.fail = false;
+    expect((await requestCode(env)).response.status).toBe(200);
+  });
+
+  it('keeps the shared email limit', async () => {
+    const env = createTestEnv({
+      limits: {
+        ...relaxedLimits,
+        emailPerEmailCooldown: { limit: 1, windowMs: 60_000 },
+      },
+    });
+    await requestCode(env);
+    const { response } = await requestCode(env);
+
+    expect(response.status).toBe(429);
+    expect(response.body.error.code).toBe('too_many_attempts');
+  });
+
+  it('is 503 at the daily cap and creates nothing', async () => {
+    const env = createTestEnv({ dailyLimit: 1 });
+    await requestCode(env);
+    const { response } = await requestCode(env, {
+      email: 'other@example.com',
+    });
+
+    expect(response.status).toBe(503);
+    expect(env.codes).toHaveLength(1);
+  });
+});
+
+describe('POST /api/auth/register/check-code', () => {
+  it('accepts the right code more than once: it is not used up', async () => {
+    const env = createTestEnv();
+    const { attemptId } = await requestCode(env);
+    const code = env.codeOfEmail();
+
+    expect((await check(env, attemptId, code)).status).toBe(204);
+    expect((await check(env, attemptId, code)).status).toBe(204);
+    expect(env.codes[0]).toMatchObject({ usedAt: null, failedAttempts: 0 });
+  });
+
+  it('gives one and the same error for a wrong code and an unknown attempt', async () => {
+    const env = createTestEnv();
+    const { attemptId } = await requestCode(env);
+    const code = env.codeOfEmail();
+    const wrong = await check(env, attemptId, otherThan(code));
+    const unknown = await check(
+      env,
+      '00000000-0000-4000-8000-000000000000',
+      code,
+    );
+
+    expect(wrong.status).toBe(400);
+    expect(wrong.body.error.code).toBe('invalid_or_expired_code');
+    expect(unknown.body).toEqual(wrong.body);
+  });
+
+  it('refuses the right code after 5 wrong entries, and a new code works', async () => {
+    const env = createTestEnv();
+    const { attemptId } = await requestCode(env);
+    const code = env.codeOfEmail();
+    for (let entry = 0; entry < 5; entry += 1)
+      await check(env, attemptId, otherThan(code));
+
+    expect((await check(env, attemptId, code)).status).toBe(400);
+
+    await requestCode(env, { attemptId });
+    expect((await check(env, attemptId, env.codeOfEmail())).status).toBe(204);
+  });
+
+  it('refuses the code at 15 minutes', async () => {
+    const env = createTestEnv();
+    const { attemptId } = await requestCode(env);
+    const code = env.codeOfEmail();
+
+    vi.setSystemTime(new Date('2026-12-14T10:14:59.999Z'));
+    expect((await check(env, attemptId, code)).status).toBe(204);
+    vi.setSystemTime(new Date('2026-12-14T10:15:00.000Z'));
+    expect((await check(env, attemptId, code)).status).toBe(400);
+  });
+
+  it('a code of a wrong form is a validation error and counts no attempt', async () => {
+    const env = createTestEnv();
+    const { attemptId } = await requestCode(env);
+    const response = await check(env, attemptId, '12345');
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('validation_error');
+    expect(env.codes[0]?.failedAttempts).toBe(0);
+  });
+});

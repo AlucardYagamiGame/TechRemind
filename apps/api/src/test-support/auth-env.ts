@@ -4,6 +4,11 @@ import type { Express } from 'express';
 import { createLimiters } from '../auth/limiters.ts';
 import { hashPassword } from '../auth/password.ts';
 import type { PasswordHasher } from '../auth/service.ts';
+import type {
+  RegistrationCodeRecord,
+  RegistrationCodeRepository,
+} from '../auth/registration-code-repository.ts';
+import { createRegistrationService } from '../auth/registration-service.ts';
 import { createAuthRouter } from '../auth/router.ts';
 import { createAuthService } from '../auth/service.ts';
 import type {
@@ -72,6 +77,7 @@ export function createTestEnv(options: TestEnvOptions = {}) {
   const users: UserRecord[] = [];
   const sessions = new Map<string, NewAuthSession>();
   const tokens: StoredToken[] = [];
+  const codes: RegistrationCodeRecord[] = [];
   const sentEmails: EmailMessage[] = [];
   const emailSending = { fail: false };
   const hooks: {
@@ -121,6 +127,54 @@ export function createTestEnv(options: TestEnvOptions = {}) {
           (tokens[index] as StoredToken).createdAt.getTime() < before.getTime()
         )
           tokens.splice(index, 1);
+      }
+      return Promise.resolve();
+    },
+  };
+
+  const codeRepository: RegistrationCodeRepository = {
+    insertCode(code) {
+      const id = `code-${++sequence}`;
+      codes.push({ ...code, id, usedAt: null, failedAttempts: 0 });
+      return Promise.resolve(id);
+    },
+    deleteCode(id) {
+      const index = codes.findIndex((code) => code.id === id);
+      if (index !== -1) codes.splice(index, 1);
+      return Promise.resolve();
+    },
+    findLatestCode(attemptId) {
+      return Promise.resolve(
+        codes.findLast((code) => code.attemptId === attemptId),
+      );
+    },
+    tryCode({ id, codeHash, maxFailedAttempts }) {
+      const code = codes.find((row) => row.id === id);
+      if (!code || code.usedAt || code.failedAttempts >= maxFailedAttempts)
+        return Promise.resolve(false);
+      const matched = code.codeHash === codeHash;
+      if (!matched) code.failedAttempts += 1;
+      return Promise.resolve(matched);
+    },
+    claimCode(id, now) {
+      const code = codes.find((row) => row.id === id);
+      if (!code || code.usedAt) return Promise.resolve(false);
+      code.usedAt = now;
+      return Promise.resolve(true);
+    },
+    countCreatedSince(since) {
+      return Promise.resolve(
+        codes.filter((code) => code.createdAt.getTime() >= since.getTime())
+          .length,
+      );
+    },
+    deleteCreatedBefore(before) {
+      for (let index = codes.length - 1; index >= 0; index -= 1) {
+        if (
+          (codes[index] as RegistrationCodeRecord).createdAt.getTime() <
+          before.getTime()
+        )
+          codes.splice(index, 1);
       }
       return Promise.resolve();
     },
@@ -218,9 +272,20 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     verification,
     ...(options.realPasswords ? {} : { passwords: fake.passwords }),
   });
+  const registration = createRegistrationService({
+    repository: codeRepository,
+    users: authRepository,
+    sendEmail,
+    dailyLimit: options.dailyLimit ?? 250,
+  });
   const app: Express = createApp({
     isProduction,
-    authRouter: createAuthRouter({ service, limiters, isProduction }),
+    authRouter: createAuthRouter({
+      service,
+      registration,
+      limiters,
+      isProduction,
+    }),
   });
 
   async function addUser(input: {
@@ -284,8 +349,16 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     return match[1];
   }
 
+  function codeOfEmail(index = sentEmails.length - 1): string {
+    const match = sentEmails[index]?.text.match(/^\d{6}$/m);
+    if (!match) throw new Error(`no verification code in email ${index}`);
+    return match[0];
+  }
+
   return {
     app,
+    codes,
+    codeOfEmail,
     users,
     sessions,
     tokens,

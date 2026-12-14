@@ -5,6 +5,8 @@ import express, { type Express, type Router } from 'express';
 import { createAdminRepository } from './admin/repository.ts';
 import { createAdminRouter } from './admin/router.ts';
 import { createAdminService } from './admin/service.ts';
+import { createRegistrationCodeRepository } from './auth/registration-code-repository.ts';
+import { createRegistrationService } from './auth/registration-service.ts';
 import { createAuthRepository } from './auth/repository.ts';
 import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
@@ -149,18 +151,27 @@ if (import.meta.main) {
       process.exit(1);
     }
 
+    const sendEmail = createEmailSender(config);
+    const authRepository = createAuthRepository(db);
     const verification = createVerificationService({
       repository: createVerificationRepository(db),
-      sendEmail: createEmailSender(config),
+      sendEmail,
       appBaseUrl: config.appBaseUrl,
       dailyLimit: config.emailDailyLimit,
     });
     const authService = createAuthService({
-      repository: createAuthRepository(db),
+      repository: authRepository,
       verification,
+    });
+    const registration = createRegistrationService({
+      repository: createRegistrationCodeRepository(db),
+      users: authRepository,
+      sendEmail,
+      dailyLimit: config.emailDailyLimit,
     });
     authRouter = createAuthRouter({
       service: authService,
+      registration,
       limiters: createLimiters(),
       isProduction: config.isProduction,
     });
@@ -210,6 +221,7 @@ if (import.meta.main) {
 
     try {
       await verification.cleanupOldTokens();
+      await registration.cleanupOldCodes();
       await authService.cleanupExpiredSessions();
     } catch (error) {
       logError('Cleanup on start failed', error);

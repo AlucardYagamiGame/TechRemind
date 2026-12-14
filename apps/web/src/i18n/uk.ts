@@ -176,6 +176,7 @@ export const uk: Record<MessageKey, string> = {
     'Ваш email ще не підтверджений. Відкрийте посилання в листі, який ми надіслали.',
   'errors.email_taken': 'Цей email уже зареєстрований.',
   'errors.invalid_or_expired_link': 'Це посилання більше не працює',
+  'errors.invalid_or_expired_code': 'Код неправильний або вже не діє',
   'errors.too_many_attempts': 'Забагато спроб. Спробуйте пізніше.',
   'errors.too_many_requests': 'Забагато запитів, зачекайте трохи.',
   'errors.email_send_failed':

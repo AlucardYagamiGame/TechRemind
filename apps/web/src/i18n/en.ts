@@ -174,6 +174,7 @@ export const en = {
     'Your email is not verified yet. Open the link in the email we sent you.',
   'errors.email_taken': 'This email is already registered.',
   'errors.invalid_or_expired_link': 'This link no longer works',
+  'errors.invalid_or_expired_code': 'The code is wrong or no longer works',
   'errors.too_many_attempts': 'Too many attempts. Please try again later.',
   'errors.too_many_requests': 'Too many requests, please wait a moment.',
   'errors.email_send_failed':

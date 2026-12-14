@@ -2,13 +2,18 @@ import { Router, type Request, type Response } from 'express';
 import { AppError } from '../http/errors.ts';
 import { validateBody } from '../http/validate.ts';
 import { markLoginFailure, type Limiters } from './limiters.ts';
+import type { RegistrationService } from './registration-service.ts';
 import {
+  checkCodeSchema,
   loginSchema,
   registerSchema,
+  requestCodeSchema,
   resendVerificationSchema,
   verifyEmailSchema,
+  type CheckCodeInput,
   type LoginInput,
   type RegisterInput,
+  type RequestCodeInput,
   type ResendVerificationInput,
   type VerifyEmailInput,
 } from './schemas.ts';
@@ -22,12 +27,17 @@ import {
 
 export interface AuthRouterOptions {
   service: AuthService;
+  registration: RegistrationService;
   limiters: Limiters;
   isProduction: boolean;
 }
 
 export interface RegisterResponse {
   status: 'verification_email_sent';
+}
+
+export interface RequestCodeResponse {
+  attemptId: string;
 }
 
 export interface UserResponse {
@@ -39,7 +49,7 @@ export interface MeResponse {
 }
 
 export function createAuthRouter(options: AuthRouterOptions): Router {
-  const { service, limiters, isProduction } = options;
+  const { service, registration, limiters, isProduction } = options;
   const router = Router();
   const cookieName = sessionCookieName(isProduction);
 
@@ -57,6 +67,27 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
       await service.register(request.body as RegisterInput);
       const body: RegisterResponse = { status: 'verification_email_sent' };
       response.status(201).json(body);
+    },
+  );
+
+  router.post(
+    '/register/request-code',
+    validateBody(requestCodeSchema),
+    ...limiters.emailLimiters,
+    async (request, response) => {
+      const body: RequestCodeResponse = await registration.requestCode(
+        request.body as RequestCodeInput,
+      );
+      response.json(body);
+    },
+  );
+
+  router.post(
+    '/register/check-code',
+    validateBody(checkCodeSchema),
+    async (request, response) => {
+      await registration.checkCode(request.body as CheckCodeInput);
+      response.status(204).end();
     },
   );
 

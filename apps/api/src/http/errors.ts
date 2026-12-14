@@ -2,6 +2,7 @@ export const errorStatusByCode = {
   validation_error: 400,
   quiz_not_enabled: 400,
   invalid_or_expired_link: 400,
+  invalid_or_expired_code: 400,
   invalid_credentials: 401,
   unauthorized: 401,
   forbidden_origin: 403,

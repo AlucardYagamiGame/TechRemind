@@ -16,6 +16,17 @@ export const verifyEmailSchema = z.object({
   token: z.string().min(1).max(200),
 });
 
+export const requestCodeSchema = z.object({
+  email,
+  language,
+  attemptId: z.uuid().optional(),
+});
+
+export const checkCodeSchema = z.object({
+  attemptId: z.uuid(),
+  code: z.string().regex(/^\d{6}$/),
+});
+
 export const loginSchema = z.object({
   email,
   password: z.string().min(1).max(128),
@@ -24,4 +35,6 @@ export const loginSchema = z.object({
 export type RegisterInput = z.output<typeof registerSchema>;
 export type ResendVerificationInput = z.output<typeof resendVerificationSchema>;
 export type VerifyEmailInput = z.output<typeof verifyEmailSchema>;
+export type RequestCodeInput = z.output<typeof requestCodeSchema>;
+export type CheckCodeInput = z.output<typeof checkCodeSchema>;
 export type LoginInput = z.output<typeof loginSchema>;
