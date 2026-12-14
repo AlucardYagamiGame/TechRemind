@@ -12,6 +12,8 @@ import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
 import { createLimiters } from './auth/limiters.ts';
 import { loadConfig } from './config/env.ts';
+import { createContactRouter } from './contact/router.ts';
+import { createContactService } from './contact/service.ts';
 import type { LimitValue } from './config/rate-limits.ts';
 import { createDb } from './db/client.ts';
 import { runMigrations } from './db/migrate.ts';
@@ -52,6 +54,7 @@ export interface AppOptions {
   progressRouter?: Router;
   historyRouter?: Router;
   adminRouter?: Router;
+  contactRouter?: Router;
   webDist?: string;
   generalLimit?: LimitValue;
 }
@@ -86,6 +89,8 @@ export function createApp(options: AppOptions = {}): Express {
   if (options.historyRouter)
     instance.use('/api/training-sessions', options.historyRouter);
   if (options.adminRouter) instance.use('/api/admin', options.adminRouter);
+  if (options.contactRouter)
+    instance.use('/api/contact', options.contactRouter);
   instance.use('/api', apiNotFound);
 
   if (options.webDist) serveFrontend(instance, options.webDist);
@@ -137,6 +142,7 @@ if (import.meta.main) {
   let progressRouter: Router | undefined;
   let historyRouter: Router | undefined;
   let adminRouter: Router | undefined;
+  let contactRouter: Router | undefined;
   if (config.databaseUrl) {
     const { pool, db } = createDb(config.databaseUrl);
     try {
@@ -209,6 +215,11 @@ if (import.meta.main) {
       optionalUser,
     });
 
+    contactRouter = createContactRouter({
+      service: createContactService({ sendEmail }),
+      optionalUser,
+    });
+
     try {
       await registration.cleanupOldCodes();
       await authService.cleanupExpiredSessions();
@@ -217,7 +228,7 @@ if (import.meta.main) {
     }
   } else {
     console.warn(
-      'DATABASE_URL is not set: migrations, seed, the auth, topics, sessions, progress, training history and admin endpoints are skipped',
+      'DATABASE_URL is not set: migrations, seed, the auth, topics, sessions, progress, training history, admin and contact endpoints are skipped',
     );
   }
 
@@ -229,6 +240,7 @@ if (import.meta.main) {
     ...(progressRouter ? { progressRouter } : {}),
     ...(historyRouter ? { historyRouter } : {}),
     ...(adminRouter ? { adminRouter } : {}),
+    ...(contactRouter ? { contactRouter } : {}),
     ...(serveBuiltFrontend ? { webDist } : {}),
   });
   server.listen(port, (error) => {

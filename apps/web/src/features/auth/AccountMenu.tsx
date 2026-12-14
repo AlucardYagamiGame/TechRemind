@@ -4,6 +4,7 @@ import {
   DashboardIcon,
   ChartIcon,
   HistoryIcon,
+  MailIcon,
   UserIcon,
 } from '../../components/icons.tsx';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
@@ -35,6 +36,8 @@ const panelClass = `
 const navLinkClass = `
   flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] font-medium
   aria-[current=page]:bg-accent-tint aria-[current=page]:text-accent
+  max-[600px]:min-h-14 max-[600px]:gap-4 max-[600px]:text-lg
+  max-[600px]:[&_svg]:size-6
 `;
 
 const avatarClass = `
@@ -126,6 +129,16 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
             >
               <ChartIcon className="size-5 flex-none" />
               {t('account.analytics')}
+            </NavLink>
+          )}
+          {user && (
+            <NavLink
+              to="/contact"
+              onClick={onNavigate}
+              className={navLinkClass}
+            >
+              <MailIcon className="size-5 flex-none" />
+              {t('account.contact')}
             </NavLink>
           )}
         </nav>

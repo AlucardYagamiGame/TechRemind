@@ -109,6 +109,13 @@ export async function login(input: LoginInput): Promise<UserResponse> {
   return readJson(await post('/api/auth/login', input));
 }
 
+export async function sendContactMessage(input: {
+  topic: 'support' | 'feedback';
+  message: string;
+}): Promise<void> {
+  await post('/api/contact', input);
+}
+
 export async function logout(): Promise<void> {
   await request('/api/auth/logout', { method: 'POST' });
 }

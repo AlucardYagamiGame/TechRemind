@@ -26,4 +26,6 @@ export const verificationCodeMaxFailedAttempts = 5;
 
 export const generalRateLimit: LimitValue = { limit: 120, windowMs: MINUTE_MS };
 
+export const contactRateLimit: LimitValue = { limit: 3, windowMs: HOUR_MS };
+
 export const sessionsRateLimit: LimitValue = { limit: 60, windowMs: MINUTE_MS };

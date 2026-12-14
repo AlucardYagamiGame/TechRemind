@@ -2,6 +2,7 @@ import { AppError } from '../http/errors.ts';
 
 export interface EmailMessage {
   to: string;
+  replyTo?: string;
   subject: string;
   text: string;
   html: string;
@@ -46,6 +47,7 @@ export function createBrevoSender(options: BrevoSenderOptions): EmailSender {
         body: JSON.stringify({
           sender: { name: fromName, email: fromEmail },
           to: [{ email: message.to }],
+          ...(message.replyTo ? { replyTo: { email: message.replyTo } } : {}),
           subject: message.subject,
           htmlContent: message.html,
           textContent: message.text,

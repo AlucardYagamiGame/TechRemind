@@ -17,6 +17,41 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-14 — Contact us is a section that emails the message
+
+- **Context:** The work email stood in the footer and the side menu, and there was no way to write from the application.
+- **Decision (owner):** A `/contact` page for logged-in viewers only, with a topic (Support or Feedback) and a message up to 450 characters. `POST /api/contact` sends it through the existing email sender to `tech-remind@ukr.net` with the viewer's email as the reply address; 3 messages an hour from one IP. The address is shown only on that page. This replaces the email in the footer and in the side menu.
+- **Alternatives:** Guests too, with their own email field: more spam.
+- **Consequences:** Nothing is stored in the database. A Guest sees neither the page nor the address. Each message counts against the Brevo daily limit.
+
+### 2026-12-14 — Profile, History and Analytics do not move with the side menu
+
+- **Context:** Opening or closing the side menu changed both the place and the width of the blocks on these pages.
+- **Decision (owner):** From 1024px they share one 900px column centered in the window, so the menu opens in the free space on the left. This replaces following the Topic column of the Dashboard.
+- **Alternatives:** The menu over the page; a menu that is always open.
+- **Consequences:** `lib/pageColumnClass.ts` holds the column; on narrow windows it still moves to stay clear of the menu.
+
+### 2026-12-14 — The Dashboard suggests no Topics
+
+- **Context:** The "Needs attention" block repeated the Readiness already shown on the Topic cards.
+- **Decision (owner):** The block and the choice of suggested Topics are removed on every screen. This replaces the suggested Topics of the older entries.
+- **Alternatives:** Hiding the block on phones only.
+- **Consequences:** `SuggestedTopics` and `suggestedTopics` are deleted; the API does not change.
+
+### 2026-12-14 — Finish is a button with the word on every screen
+
+- **Context:** Below 1024px Finish was a ✕ icon, which did not read as ending the Session.
+- **Decision (owner):** The same "Finish" button on every screen; below 1024px it stays under the question and its answers. This replaces the ✕ of the older entry about Finish.
+- **Alternatives:** Keeping the ✕ with a visible caption: two elements for one action.
+- **Consequences:** `FinishButton` has one look.
+
+### 2026-12-14 — The Session header shows only the mode
+
+- **Context:** From 600px the header held the mode, the question number and the progress bar together, and they read as one block.
+- **Decision (owner):** On every screen the question number and progress bar stand below the header; on phones the mode and the logo in it are larger. Below 600px "Previous" stands on the left above the question; from 600px it stands in the answer actions, to the left of "Skip question".
+- **Alternatives:** A divider inside the header: the two parts would still share one bar.
+- **Consequences:** `SessionPage` reads two breakpoints (600px and 1024px).
+
 ### 2026-12-14 — Authentication and authorization middleware in separate files
 
 - **Context:** `http/auth-middleware.ts` held both "who is calling" and "what the caller may do", and the word `auth` does not tell them apart.
