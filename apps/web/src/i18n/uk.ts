@@ -53,41 +53,33 @@ export const uk: Record<MessageKey, string> = {
   'auth.register.title': 'Створення акаунта',
   'auth.register.subtitle':
     'Зберігайте прогрес і бачте готовність з кожної теми.',
-  'auth.register.submit': 'Створити акаунт',
+  'auth.register.sendCode': 'Отримати код',
   'auth.register.haveAccount': 'Вже маєте акаунт?',
   'auth.register.emailTaken': 'Цей email уже зареєстрований. {link}.',
   'auth.register.emailTakenLink': 'Увійдіть',
 
-  'auth.checkEmail.title': 'Перевірте пошту',
-  'auth.checkEmail.text':
-    'Ми надіслали лист на {email}. Натисніть посилання в ньому, щоб підтвердити email. Посилання діє 24 години.',
-  'auth.checkEmail.spamHint': 'Не знаходите листа? Перевірте папку «Спам».',
-  'auth.checkEmail.backToLogin': 'Назад до входу',
-
-  'auth.resend.button': 'Надіслати лист повторно',
-  'auth.resend.countdown': 'Повторно через {time}',
-  'auth.resend.confirmation':
-    'Якщо цей email чекає на підтвердження, ми надіслали новий лист.',
+  'auth.code.title': 'Введіть код',
+  'auth.code.text': 'Ми надіслали код із 6 цифр на {email}.',
+  'auth.code.spamHint': 'Не бачите листа? Перевірте папку «Спам».',
+  'auth.code.label': 'Код із листа',
+  'auth.code.format': 'Введіть 6 цифр.',
+  'auth.code.submit': 'Продовжити',
+  'auth.code.resend': 'Надіслати код ще раз',
+  'auth.code.resendCountdown': 'Надіслати код ще раз через {time}',
+  'auth.code.resent': 'Новий код уже в дорозі.',
+  'auth.code.changeEmail': 'Змінити email',
+  'auth.password.title': 'Придумайте пароль',
+  'auth.password.text': 'Адресу {email} підтверджено.',
+  'auth.password.submit': 'Створити акаунт',
 
   'auth.login.title': 'Вхід',
   'auth.login.subtitle': 'Продовжуйте з того місця, де зупинилися.',
   'auth.login.submit': 'Увійти',
   'auth.login.noAccount': 'Ще немає акаунта?',
-  'auth.login.emailNotVerified':
-    'Ваш email ще не підтверджений. Відкрийте посилання в листі, який ми надіслали.',
   'auth.login.logout': 'Вийти',
 
-  'auth.verify.loading': 'Підтверджуємо ваш email…',
-  'auth.verify.loadingHint': 'Це займе мить.',
   'auth.verify.success': 'Ваш email підтверджено, ви увійшли.',
   'auth.verify.dismiss': 'Закрити',
-  'auth.verify.errorTitle': 'Це посилання більше не працює',
-  'auth.verify.errorText':
-    'Можливо, воно прострочене, вже використане або замінене новішим листом.',
-  'auth.verify.emailLabel': 'Email',
-  'auth.verify.toDashboard': 'Перейти на Dashboard',
-  'auth.verify.failedTitle': 'Не вдалося підтвердити email',
-  'auth.verify.retry': 'Спробувати ще раз',
 
   'dashboard.title': 'Знову вилетіло з голови?',
   'dashboard.subtitle': 'Обирайте теми й режим та починайте сесію.',
@@ -172,14 +164,11 @@ export const uk: Record<MessageKey, string> = {
 
   'errors.validation_error': 'Перевірте поля та спробуйте ще раз.',
   'errors.invalid_credentials': 'Неправильний email або пароль.',
-  'errors.email_not_verified':
-    'Ваш email ще не підтверджений. Відкрийте посилання в листі, який ми надіслали.',
   'errors.email_taken': 'Цей email уже зареєстрований.',
-  'errors.invalid_or_expired_link': 'Це посилання більше не працює',
+  'errors.invalid_or_expired_code': 'Код неправильний або вже не діє',
   'errors.too_many_attempts': 'Забагато спроб. Спробуйте пізніше.',
   'errors.too_many_requests': 'Забагато запитів, зачекайте трохи.',
-  'errors.email_send_failed':
-    'Не вдалося надіслати лист, спробуйте кнопку повторного надсилання.',
+  'errors.email_send_failed': 'Не вдалося надіслати лист, спробуйте ще раз.',
   'errors.email_daily_limit_reached':
     'Зараз ми не можемо надсилати листи, спробуйте пізніше.',
   'errors.quiz_not_enabled': 'Для однієї з вибраних тем квіз ще в розробці.',

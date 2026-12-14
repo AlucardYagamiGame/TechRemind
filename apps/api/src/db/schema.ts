@@ -74,6 +74,33 @@ export const emailVerificationTokens = pgTable(
   ],
 );
 
+export const registrationCodes = pgTable(
+  'registration_codes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    attemptId: uuid('attempt_id').notNull(),
+    email: text('email').notNull(),
+    codeHash: text('code_hash').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    failedAttempts: integer('failed_attempts').notNull().default(0),
+  },
+  (table) => [
+    index('registration_codes_attempt_id_created_at_idx').on(
+      table.attemptId,
+      table.createdAt,
+    ),
+    index('registration_codes_created_at_idx').on(table.createdAt),
+    check(
+      'registration_codes_email_lowercase_check',
+      sql`${table.email} = lower(${table.email})`,
+    ),
+  ],
+);
+
 export const topics = pgTable(
   'topics',
   {

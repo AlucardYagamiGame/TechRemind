@@ -2,15 +2,16 @@ import { Router, type Request, type Response } from 'express';
 import { AppError } from '../http/errors.ts';
 import { validateBody } from '../http/validate.ts';
 import { markLoginFailure, type Limiters } from './limiters.ts';
+import type { RegistrationService } from './registration-service.ts';
 import {
+  checkCodeSchema,
+  completeRegistrationSchema,
   loginSchema,
-  registerSchema,
-  resendVerificationSchema,
-  verifyEmailSchema,
+  requestCodeSchema,
+  type CheckCodeInput,
+  type CompleteRegistrationInput,
   type LoginInput,
-  type RegisterInput,
-  type ResendVerificationInput,
-  type VerifyEmailInput,
+  type RequestCodeInput,
 } from './schemas.ts';
 import type { AuthService, PublicUser } from './service.ts';
 import {
@@ -22,12 +23,13 @@ import {
 
 export interface AuthRouterOptions {
   service: AuthService;
+  registration: RegistrationService;
   limiters: Limiters;
   isProduction: boolean;
 }
 
-export interface RegisterResponse {
-  status: 'verification_email_sent';
+export interface RequestCodeResponse {
+  attemptId: string;
 }
 
 export interface UserResponse {
@@ -39,7 +41,7 @@ export interface MeResponse {
 }
 
 export function createAuthRouter(options: AuthRouterOptions): Router {
-  const { service, limiters, isProduction } = options;
+  const { service, registration, limiters, isProduction } = options;
   const router = Router();
   const cookieName = sessionCookieName(isProduction);
 
@@ -50,36 +52,37 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
     readCookie(request.headers.cookie, cookieName);
 
   router.post(
-    '/register',
-    validateBody(registerSchema),
+    '/register/request-code',
+    validateBody(requestCodeSchema),
     ...limiters.emailLimiters,
     async (request, response) => {
-      await service.register(request.body as RegisterInput);
-      const body: RegisterResponse = { status: 'verification_email_sent' };
-      response.status(201).json(body);
-    },
-  );
-
-  router.post(
-    '/verify-email',
-    validateBody(verifyEmailSchema),
-    async (request, response) => {
-      const { token } = request.body as VerifyEmailInput;
-      const { user, sessionToken } = await service.verifyEmail(token);
-      setSessionCookie(response, sessionToken);
-      await limiters.resetLoginCounters(request.ip, user.email);
-      const body: UserResponse = { user };
+      const body: RequestCodeResponse = await registration.requestCode(
+        request.body as RequestCodeInput,
+      );
       response.json(body);
     },
   );
 
   router.post(
-    '/resend-verification',
-    validateBody(resendVerificationSchema),
-    ...limiters.emailLimiters,
+    '/register/check-code',
+    validateBody(checkCodeSchema),
     async (request, response) => {
-      await service.resendVerification(request.body as ResendVerificationInput);
+      await registration.checkCode(request.body as CheckCodeInput);
       response.status(204).end();
+    },
+  );
+
+  router.post(
+    '/register/complete',
+    validateBody(completeRegistrationSchema),
+    async (request, response) => {
+      const { user, sessionToken } = await registration.complete(
+        request.body as CompleteRegistrationInput,
+      );
+      setSessionCookie(response, sessionToken);
+      await limiters.resetLoginCounters(request.ip, user.email);
+      const body: UserResponse = { user };
+      response.status(201).json(body);
     },
   );
 
@@ -87,7 +90,6 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
     '/login',
     validateBody(loginSchema),
     limiters.loginFailed,
-    limiters.loginNotVerified,
     async (request, response) => {
       try {
         const { user, sessionToken } = await service.login(
@@ -97,12 +99,8 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
         const body: UserResponse = { user };
         response.json(body);
       } catch (error) {
-        if (
-          error instanceof AppError &&
-          (error.code === 'invalid_credentials' ||
-            error.code === 'email_not_verified')
-        ) {
-          markLoginFailure(response, error.code);
+        if (error instanceof AppError && error.code === 'invalid_credentials') {
+          markLoginFailure(response);
         }
         throw error;
       }

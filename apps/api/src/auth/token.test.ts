@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateToken, hashToken } from './token.ts';
+import { generateToken, generateVerificationCode, hashToken } from './token.ts';
 
 describe('generateToken', () => {
   it('gives 32 random bytes as base64url', () => {
@@ -11,6 +11,14 @@ describe('generateToken', () => {
   it('gives a different token every time', () => {
     const tokens = new Set(Array.from({ length: 50 }, () => generateToken()));
     expect(tokens.size).toBe(50);
+  });
+});
+
+describe('generateVerificationCode', () => {
+  it('gives 6 digits, leading zeros kept', () => {
+    const codes = Array.from({ length: 200 }, () => generateVerificationCode());
+    for (const code of codes) expect(code).toMatch(/^\d{6}$/);
+    expect(new Set(codes).size).toBeGreaterThan(190);
   });
 });
 

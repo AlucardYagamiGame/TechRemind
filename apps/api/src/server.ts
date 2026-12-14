@@ -5,12 +5,12 @@ import express, { type Express, type Router } from 'express';
 import { createAdminRepository } from './admin/repository.ts';
 import { createAdminRouter } from './admin/router.ts';
 import { createAdminService } from './admin/service.ts';
+import { createRegistrationCodeRepository } from './auth/registration-code-repository.ts';
+import { createRegistrationService } from './auth/registration-service.ts';
 import { createAuthRepository } from './auth/repository.ts';
 import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
 import { createLimiters } from './auth/limiters.ts';
-import { createVerificationRepository } from './auth/verification-repository.ts';
-import { createVerificationService } from './auth/verification-service.ts';
 import { loadConfig } from './config/env.ts';
 import type { LimitValue } from './config/rate-limits.ts';
 import { createDb } from './db/client.ts';
@@ -149,18 +149,18 @@ if (import.meta.main) {
       process.exit(1);
     }
 
-    const verification = createVerificationService({
-      repository: createVerificationRepository(db),
-      sendEmail: createEmailSender(config),
-      appBaseUrl: config.appBaseUrl,
+    const sendEmail = createEmailSender(config);
+    const authRepository = createAuthRepository(db);
+    const authService = createAuthService({ repository: authRepository });
+    const registration = createRegistrationService({
+      repository: createRegistrationCodeRepository(db),
+      users: authRepository,
+      sendEmail,
       dailyLimit: config.emailDailyLimit,
-    });
-    const authService = createAuthService({
-      repository: createAuthRepository(db),
-      verification,
     });
     authRouter = createAuthRouter({
       service: authService,
+      registration,
       limiters: createLimiters(),
       isProduction: config.isProduction,
     });
@@ -209,7 +209,7 @@ if (import.meta.main) {
     });
 
     try {
-      await verification.cleanupOldTokens();
+      await registration.cleanupOldCodes();
       await authService.cleanupExpiredSessions();
     } catch (error) {
       logError('Cleanup on start failed', error);

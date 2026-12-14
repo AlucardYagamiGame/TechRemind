@@ -34,40 +34,25 @@ const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
 const ipA = '203.0.113.7';
 const ipB = '203.0.113.8';
 
-const unverifiedEmails = new Set(['new@example.com']);
-
 function createLoginApp(limiters: Limiters) {
   const handler = vi.fn();
   const app = express();
   app.set('trust proxy', true);
   app.use(express.json());
-  app.post(
-    '/login',
-    limiters.loginFailed,
-    limiters.loginNotVerified,
-    (req, res, next) => {
-      handler();
-      const { email, password } = req.body as {
-        email: string;
-        password: string;
-      };
-      if (password === 'boom') {
-        next(new Error('database down'));
-        return;
-      }
-      if (password !== 'right') {
-        markLoginFailure(res, 'invalid_credentials');
-        next(new AppError('invalid_credentials', 'Invalid email or password'));
-        return;
-      }
-      if (unverifiedEmails.has(email.trim().toLowerCase())) {
-        markLoginFailure(res, 'email_not_verified');
-        next(new AppError('email_not_verified', 'Email is not verified'));
-        return;
-      }
-      res.json({ ok: true });
-    },
-  );
+  app.post('/login', limiters.loginFailed, (req, res, next) => {
+    handler();
+    const { password } = req.body as { password: string };
+    if (password === 'boom') {
+      next(new Error('database down'));
+      return;
+    }
+    if (password !== 'right') {
+      markLoginFailure(res);
+      next(new AppError('invalid_credentials', 'Invalid email or password'));
+      return;
+    }
+    res.json({ ok: true });
+  });
   app.use(errorMiddleware);
   return { app, handler };
 }
@@ -91,7 +76,7 @@ async function codeOf(promise: Promise<request.Response>): Promise<string> {
   return response.status === 200 ? 'ok' : (response.body.error.code as string);
 }
 
-describe('login limiters (real values 5 and 3 per 15 minutes)', () => {
+describe('login limiters (real value 5 per 15 minutes)', () => {
   it('uses the values from config/rate-limits.ts by default', async () => {
     const limiters = createLimiters();
     const { app } = createLoginApp(limiters);
@@ -125,51 +110,6 @@ describe('login limiters (real values 5 and 3 per 15 minutes)', () => {
     expect(handler).toHaveBeenCalledTimes(5);
   });
 
-  it('counts a mix of wrong passwords and not-verified refusals together: 5 of any mix refuse the 6th', async () => {
-    const { app } = createLoginApp(createLimiters());
-    for (const password of ['wrong', 'right', 'wrong', 'right', 'wrong']) {
-      await login(app, 'new@example.com', password);
-    }
-    expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe(
-      'too_many_attempts',
-    );
-  });
-
-  it('refuses the 4th email_not_verified after 3 (limit 3)', async () => {
-    const { app } = createLoginApp(createLimiters());
-    for (let attempt = 0; attempt < 3; attempt++) {
-      expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe(
-        'email_not_verified',
-      );
-    }
-    expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe(
-      'too_many_attempts',
-    );
-  });
-
-  it('refuses the next attempt after 3 wrong passwords + 2 email_not_verified', async () => {
-    const { app } = createLoginApp(createLimiters());
-    for (let attempt = 0; attempt < 3; attempt++)
-      await login(app, 'new@example.com', 'wrong');
-    for (let attempt = 0; attempt < 2; attempt++) {
-      expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe(
-        'email_not_verified',
-      );
-    }
-    expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe(
-      'too_many_attempts',
-    );
-  });
-
-  it('still answers email_not_verified after 2 email_not_verified and then the correct password', async () => {
-    const { app } = createLoginApp(createLimiters());
-    for (let attempt = 0; attempt < 2; attempt++)
-      await login(app, 'new@example.com', 'right');
-    expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe(
-      'email_not_verified',
-    );
-  });
-
   it('does not count successful logins', async () => {
     const { app } = createLoginApp(createLimiters());
     for (let attempt = 0; attempt < 4; attempt++)
@@ -188,17 +128,16 @@ describe('login limiters (real values 5 and 3 per 15 minutes)', () => {
   it('does not count refusals made by a limiter (429)', async () => {
     const limiters = createLimiters();
     const { app } = createLoginApp(limiters);
-    const key = loginKey(ipA, 'new@example.com');
-    for (let attempt = 0; attempt < 3; attempt++)
-      await login(app, 'new@example.com', 'right');
+    const key = loginKey(ipA, 'a@example.com');
+    for (let attempt = 0; attempt < 5; attempt++)
+      await login(app, 'a@example.com', 'wrong');
     for (let attempt = 0; attempt < 5; attempt++) {
-      expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe(
+      expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe(
         'too_many_attempts',
       );
     }
     await settle();
-    expect((await limiters.loginFailed.getKey(key))?.totalHits).toBe(3);
-    expect((await limiters.loginNotVerified.getKey(key))?.totalHits).toBe(3);
+    expect((await limiters.loginFailed.getKey(key))?.totalHits).toBe(5);
   });
 
   it('does not count an unexpected server error', async () => {
@@ -268,17 +207,10 @@ describe('login limiters (real values 5 and 3 per 15 minutes)', () => {
     const small: RateLimitValues = {
       ...rateLimits,
       loginFailed: { limit: 2, windowMs: 10 * SECOND },
-      loginNotVerified: { limit: 1, windowMs: 10 * SECOND },
     };
 
     it('follows the configured numbers', async () => {
       const { app } = createLoginApp(createLimiters(small));
-      expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe(
-        'email_not_verified',
-      );
-      expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe(
-        'too_many_attempts',
-      );
       expect(await codeOf(login(app, 'a@example.com', 'wrong'))).toBe(
         'invalid_credentials',
       );
@@ -306,21 +238,6 @@ describe('resetLoginCounters', () => {
 
     await limiters.resetLoginCounters(ipA, ' A@Example.com ');
     expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe('ok');
-  });
-
-  it('also resets the not-verified counter', async () => {
-    const limiters = createLimiters();
-    const { app } = createLoginApp(limiters);
-    for (let attempt = 0; attempt < 3; attempt++)
-      await login(app, 'new@example.com', 'right');
-    expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe(
-      'too_many_attempts',
-    );
-
-    await limiters.resetLoginCounters(ipA, 'new@example.com');
-    expect(await codeOf(login(app, 'new@example.com', 'right'))).toBe(
-      'email_not_verified',
-    );
   });
 
   it('does not reset the counters of another IP address or another email', async () => {

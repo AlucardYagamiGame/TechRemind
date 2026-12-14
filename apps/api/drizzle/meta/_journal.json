@@ -29,6 +29,13 @@
       "when": 1796290978214,
       "tag": "0003_swift_king_cobra",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797232912145,
+      "tag": "0004_reflective_cloak",
+      "breakpoints": true
     }
   ]
 }

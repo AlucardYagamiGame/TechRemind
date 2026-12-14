@@ -11,20 +11,12 @@ import {
 import { normalizeEmail } from '../domain/email.ts';
 import { AppError } from '../http/errors.ts';
 
-export type LoginFailureKind = 'invalid_credentials' | 'email_not_verified';
-
-export function markLoginFailure(
-  response: Response,
-  kind: LoginFailureKind,
-): void {
-  response.locals['loginFailure'] = kind;
+export function markLoginFailure(response: Response): void {
+  response.locals['loginFailed'] = true;
 }
 
-function loginFailureOf(response: Response): LoginFailureKind | undefined {
-  const kind: unknown = response.locals['loginFailure'];
-  return kind === 'invalid_credentials' || kind === 'email_not_verified'
-    ? kind
-    : undefined;
+function isLoginFailure(response: Response): boolean {
+  return response.locals['loginFailed'] === true;
 }
 
 function markRefused(response: Response): void {
@@ -86,7 +78,6 @@ function createLimiter(settings: LimiterSettings): RateLimitRequestHandler {
 
 export interface Limiters {
   loginFailed: RateLimitRequestHandler;
-  loginNotVerified: RateLimitRequestHandler;
   emailPerEmailCooldown: RateLimitRequestHandler;
   emailPerEmailHour: RateLimitRequestHandler;
   emailPerIpHour: RateLimitRequestHandler;
@@ -101,14 +92,8 @@ export function createLimiters(values: RateLimitValues = rateLimits): Limiters {
   const loginFailed = createLimiter({
     ...values.loginFailed,
     key: loginKeyOf,
-    notCounted: (response) => loginFailureOf(response) === undefined,
+    notCounted: (response) => !isLoginFailure(response),
   });
-  const loginNotVerified = createLimiter({
-    ...values.loginNotVerified,
-    key: loginKeyOf,
-    notCounted: (response) => loginFailureOf(response) !== 'email_not_verified',
-  });
-
   const emailKey = (request: Request) => emailOf(request);
   const emailNotCounted = (response: Response) =>
     wasRefused(response) || emailNotSent(response);
@@ -130,17 +115,12 @@ export function createLimiters(values: RateLimitValues = rateLimits): Limiters {
 
   return {
     loginFailed,
-    loginNotVerified,
     emailPerEmailCooldown,
     emailPerEmailHour,
     emailPerIpHour,
     emailLimiters: [emailPerEmailCooldown, emailPerEmailHour, emailPerIpHour],
     async resetLoginCounters(ip, email) {
-      const key = loginKey(ip, email);
-      await Promise.all([
-        loginFailed.resetKey(key),
-        loginNotVerified.resetKey(key),
-      ]);
+      await loginFailed.resetKey(loginKey(ip, email));
     },
   };
 }

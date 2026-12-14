@@ -2,9 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   ApiError,
   createSession,
+  checkCode,
+  completeRegistration,
   login,
   logout,
-  resendVerification,
+  requestCode,
   saveProgress,
 } from './api.ts';
 
@@ -105,14 +107,6 @@ describe('api', () => {
     });
   });
 
-  it('accepts an empty 204 answer', async () => {
-    stubFetch(new Response(null, { status: 204 }));
-
-    await expect(
-      resendVerification({ email: 'a@b.co', language: 'uk' }),
-    ).resolves.toBeUndefined();
-  });
-
   it('logs out with a POST without a body', async () => {
     const fetchMock = stubFetch(new Response(null, { status: 204 }));
 
@@ -178,5 +172,30 @@ describe('api', () => {
     });
     expect(timeout).toHaveBeenCalledWith(10_000);
     timeout.mockRestore();
+  });
+});
+
+describe('registration requests', () => {
+  it('posts to the three registration routes', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(json(200, { attemptId: 'attempt-1' })),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(
+      requestCode({ email: 'a@b.co', language: 'en' }),
+    ).resolves.toEqual({ attemptId: 'attempt-1' });
+    await checkCode({ attemptId: 'attempt-1', code: '012345' });
+    await completeRegistration({
+      attemptId: 'attempt-1',
+      code: '012345',
+      password: 'secret123',
+    });
+
+    expect(fetchMock.mock.calls.map((call) => (call as unknown[])[0])).toEqual([
+      '/api/auth/register/request-code',
+      '/api/auth/register/check-code',
+      '/api/auth/register/complete',
+    ]);
   });
 });
