@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { LogoIcon } from './icons.tsx';
 import { LanguageToggle } from './LanguageToggle.tsx';
 
@@ -18,12 +19,14 @@ export function AppHeader({
         border-line bg-header px-4
       "
     >
-      <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <LogoIcon className="size-8 flex-none" />
-        <span className="text-[21px] font-bold tracking-[-0.01em]">
-          Tech
-          <span className="text-brand">Remind</span>
-        </span>
+      <div className="flex min-w-0 flex-1">
+        <Link to="/" className="flex items-center gap-1.5 rounded-md">
+          <LogoIcon className="size-8 flex-none" />
+          <span className="text-[21px] font-bold tracking-[-0.01em]">
+            Tech
+            <span className="text-brand">Remind</span>
+          </span>
+        </Link>
       </div>
       <div
         className={
