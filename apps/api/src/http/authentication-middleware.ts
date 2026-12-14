@@ -14,6 +14,7 @@ export interface OptionalUserOptions {
 export interface UserLocals {
   userId?: string;
   userRole?: string;
+  userEmail?: string;
 }
 
 export function createOptionalUser({
@@ -31,6 +32,7 @@ export function createOptionalUser({
       Object.assign(response.locals as UserLocals, {
         userId: found.userId,
         userRole: found.user.role,
+        userEmail: found.user.email,
       });
     next();
   };

@@ -93,11 +93,9 @@ describe('LanguageToggle', () => {
 });
 
 describe('AppFooter', () => {
-  it('links to the work email', () => {
+  it('shows no email address', () => {
     renderInEnglish(<AppFooter />);
 
-    expect(
-      screen.getByRole('link', { name: 'tech-remind@ukr.net' }),
-    ).toHaveAttribute('href', 'mailto:tech-remind@ukr.net');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });

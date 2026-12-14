@@ -16,8 +16,8 @@ Target users: anyone revising a subject, such as school pupils and students prep
 
 ## 2. Users
 
-- **Guest:** unauthenticated visitor. Can browse public topics, run `Self-Check` or `Quiz` sessions on public topics, and view the current `Session Result`, with no saved progress, no Dashboard readiness percentages, and no suggested topics.
-- **User:** registered user (`email` + `password`) with a verified email, who is logged in. An account is created only after the email is confirmed with a `Verification code`. An `Unverified account` can only be left over from the earlier registration by link: it cannot log in. Has all Guest capabilities, plus persistent per-question statuses (`New` by default until answered), Dashboard `Reviewed` counts and `Readiness` percentages, suggested weak topics, prioritized queues, and automatic 14-day / 30-day status expiration.
+- **Guest:** unauthenticated visitor. Can browse public topics, run `Self-Check` or `Quiz` sessions on public topics, and view the current `Session Result`, with no saved progress, and no Dashboard readiness percentages.
+- **User:** registered user (`email` + `password`) with a verified email, who is logged in. An account is created only after the email is confirmed with a `Verification code`. An `Unverified account` can only be left over from the earlier registration by link: it cannot log in. Has all Guest capabilities, plus persistent per-question statuses (`New` by default until answered), Dashboard `Reviewed` counts and `Readiness` percentages, prioritized queues, and automatic 14-day / 30-day status expiration.
 - **Admin:** seeded account with role `admin`. It has the same capabilities as a User and also sees Analytics; other admin tools are out of scope.
 
 ## 3. User stories
@@ -26,7 +26,7 @@ Target users: anyone revising a subject, such as school pupils and students prep
 2. As a Guest or User, I want to practice in `Self-Check` mode where I can skip a question without changing its status, or rate myself (`Known`, `Unknown`, or `For Review`) with or without revealing the reference answer first, so that I honestly check my recall.
 3. As a Guest or User, I want to practice quiz-enabled public topics in `Quiz` mode with shuffled answer options and the ability to skip, so that I verify my knowledge objectively (`correct = Known`, `incorrect = Unknown` with explanation shown) without memorizing option positions.
 4. As a Guest or User, I want a `Session Result` summary showing `Known`, `Unknown`, `For Review`, and `Skipped` counts with `Skipped` excluded from the session percentage, so that I immediately see what needs review.
-5. As a User, I want to register by confirming my email with a `Verification code` sent to me and then choosing a password (which logs me in), and log in later with my email and password, so that my email is proven to be mine, my progress persists across sessions, the Dashboard displays per-topic `Reviewed` counts, `Readiness` percentages, and suggested lowest-readiness topics, session queues prioritize `For Review` and `Unknown` before `New` and `Known`, and statuses automatically decay (`Known` → `For Review` after 14 days and → `Unknown` after 30 days from the same answer; manual `For Review` → `Unknown` after 30 days from the mark).
+5. As a User, I want to register by confirming my email with a `Verification code` sent to me and then choosing a password (which logs me in), and log in later with my email and password, so that my email is proven to be mine, my progress persists across sessions, the Dashboard displays per-topic `Reviewed` counts, `Readiness` percentages, session queues prioritize `For Review` and `Unknown` before `New` and `Known`, and statuses automatically decay (`Known` → `For Review` after 14 days and → `Unknown` after 30 days from the same answer; manual `For Review` → `Unknown` after 30 days from the mark).
 6. As a Guest or User, I want to switch the interface and public questions between Ukrainian (`uk`) and English (`en`), so that I can prepare in the language of my target exam or interview.
 
 ## 4. Scope
@@ -41,7 +41,7 @@ Target users: anyone revising a subject, such as school pupils and students prep
 - Login limits (fixed values in the code): at most 5 failed login attempts per 15 minutes for the same email and IP address. When registration is completed, the counter for that email and the IP address of that request is cleared; counters of other IP addresses expire by themselves within 15 minutes.
 - Dashboard (dark theme with blue accents and stat cards):
   - For **Guest**: public Topic cards with total question counts, quiz availability state, and topic selection checkboxes.
-  - For **User**: all Guest elements plus per-topic `Reviewed` count (questions with status other than `New`), `Readiness` percentage (`Known / total in Topic`), and top 3 suggested topics with lowest `Readiness` (including `0%`).
+  - For **User**: all Guest elements plus per-topic `Reviewed` count (questions with status other than `New`), `Readiness` percentage (`Known / total in Topic`).
 - Training setup: select one or more Topics, choose `Self-Check` or `Quiz` mode, and adjust question count via slider (`1..available`) with automatic `Easy` (25% of `available`), `Medium` (50%), `Hard` (75%) and `All` (100%) preset state and disabling of presets that add nothing to the choice.
 - Session queue priority for signed-in Users: `For Review` and `Unknown` first, then `New` (never answered), then `Known` last, with no duplicates in a Session.
 - `Self-Check` mode (skip leaves saved status unchanged, reveal answer, grade `Known` / `Unknown` / `For Review`) and `Quiz` mode (shuffled options per quiz, skip leaves saved status unchanged, immediate check + explanation on wrong answer).
@@ -99,6 +99,7 @@ Target users: anyone revising a subject, such as school pupils and students prep
 - Given a question is shown, when I rate it `Known`, `Unknown` or `For Review`, with or without revealing the answer, then for a User the status and its date are saved immediately, and for a Guest nothing is saved.
 - Given I did not rate a question, even if I revealed the answer, when I move to the next question or press the Finish button, then the question is counted as `Skipped` and its saved status does not change.
 - Given I answered or skipped the last question, when the Session ends, then the `Session Result` is shown.
+- Given I am past the first question of a Session (`Self-Check` or `Quiz`), when I press "Previous", then I see an earlier question with its answer and my result for it, I cannot change them and nothing is saved; going back to the current question shows it as I left it.
 - Given a Session has only one question, when I answer or skip it, then the `Session Result` is shown.
 - Given I am a User and I rate a question `Known`, `Unknown` or `For Review`, when saving the status fails (network or server error), then I see an error message in the interface language, the answer is still counted in the `Session Result`, and the saved status does not change.
 
@@ -152,8 +153,8 @@ Target users: anyone revising a subject, such as school pupils and students prep
 - Given the 15-minute limit window has ended, when I try to log in again, then the attempt is checked normally. Successful logins are not counted towards the limit.
 - Given I had 5 failed login attempts for an email from one IP address, when I complete registration for that email from the same IP address, log out and log in within the same 15 minutes, then the login is checked normally. Counters of other IP addresses are not cleared and expire by themselves.
 - Given I am logged in, when I log out, then I see the Dashboard as a Guest and requests for User data are refused.
-- Given I am a Guest, when I open the Dashboard, then I see no `Reviewed` counts, no `Readiness` percentages and no suggested Topics.
-- Given I am a User, when I open the Dashboard, then I see `Reviewed` and `Readiness` for every Topic and the suggested Topics: the Topics are sorted by `Readiness` in ascending order (including `0%`), Topics with equal `Readiness` are sorted by Topic name in alphabetical order, using the Topic name in the current interface language and compared case-insensitively using the locale collation of the interface language (for `uk`, the letters `і`, `ї`, `є` follow the Ukrainian alphabet), and the first three are shown.
+- Given I am a Guest, when I open the Dashboard, then I see no `Reviewed` counts, and no `Readiness` percentages.
+- Given I am a User, when I open the Dashboard, then I see `Reviewed` and `Readiness` for every Topic.
 - Given a Topic has 40 questions and 12 are `Known`, when one `Known` answer becomes `For Review` by decay, then the Topic `Readiness` drops from 30% to 28% (11 / 40, rounded half up).
 - Given I am a User, when a Session queue is built, then `For Review` and `Unknown` questions come first (oldest status date first), then `New` questions in random order, then `Known` questions (oldest status date first), and no question appears twice. Questions with the same status date are ordered randomly.
 - Given I am a Guest, when a Session queue is built, then the questions are taken from the selected Topics in random order and no question appears twice.
@@ -237,3 +238,11 @@ In the current seed every Question in a Topic with `quizEnabled: true` has 3 or 
 ## 7. Open questions
 
 1. **Delivery check.** Before release, verification emails must be tested on 2-3 real mailboxes (for example Gmail and ukr.net), including the Spam folder; the result is recorded in `docs/architecture/decisions.md`.
+
+## Contact us
+
+As a User, I want to write to support or leave feedback from the application.
+
+- Given I am a User, when I send a topic (`Support` or `Feedback`) and a message of 1 to 450 characters, then the message is emailed to `tech-remind@ukr.net` with my email as the reply address, and I see a confirmation.
+- Given I sent 3 messages within an hour, when I send one more, then it is refused and my text stays in the field.
+- Given I am a Guest, when I open `/contact`, then I am sent to the Dashboard.
