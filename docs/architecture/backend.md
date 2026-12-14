@@ -148,6 +148,24 @@ Cookie: name `__Host-auth` in production (`NODE_ENV=production`) and `auth` othe
 
 Origin check (`http/origin-check.ts`): applies to POST, PUT and DELETE. `Origin` is compared with the request `Host`; a mismatch gives 403 `forbidden_origin`. A missing `Origin` gives 403 `forbidden_origin` in production and is allowed in development and tests.
 
+## Registration with a `Verification code` (decided 2026-12-14, not implemented yet)
+
+Replaces register, verify-email and resend-verification. The section "Email verification" below and the three routes in "API endpoints" describe the current code until the new routes are built.
+
+| Method and path | Body | Success | Errors |
+| --- | --- | --- | --- |
+| `POST /api/auth/register/request-code` | `{ email, language, attemptId? }` | `200 { attemptId }` | 400 `validation_error`, 409 `email_taken`, 429 `too_many_attempts`, 502 `email_send_failed`, 503 `email_daily_limit_reached` |
+| `POST /api/auth/register/check-code` | `{ attemptId, code }` | `204` (the code is not used up) | 400 `validation_error`, 400 `invalid_or_expired_code` |
+| `POST /api/auth/register/complete` | `{ attemptId, code, password }` | `201 { user }` and the session cookie | 400 `validation_error`, 400 `invalid_or_expired_code`, 409 `email_taken` |
+
+- `request-code` with a known `attemptId` of the same email is "Resend code": the new code replaces the older one of that attempt only. Any other `attemptId` starts a new attempt.
+- The email of `check-code` and `complete` comes from the stored row, never from the request.
+- Wrong entries are counted with one atomic `UPDATE`, in both routes.
+- `complete` checks the code **before** hashing the password with Argon2. In one transaction it claims the code, creates the User (or verifies an `Unverified account` and replaces its password hash) and creates the `auth_sessions` row. Then it clears `loginFailed` for that IP and email.
+- A failed send deletes the new row. The daily cap counts the rows of the last 24 hours. The three email limiters stay on `request-code`.
+- Removed with the old routes: `email_not_verified`, `loginNotVerified`, `domain/verification-link.ts`, `APP_BASE_URL` use in emails. Login of an `Unverified account` answers 401 `invalid_credentials`.
+- New: `auth/registration-service.ts`, `auth/registration-code-repository.ts`, `domain/verification-code.ts`, `registrationCodeEmail(language, code)`, the lifetime and attempt values in `config/rate-limits.ts`.
+
 ## Email verification (implemented in the backend, decided 2026-11-29; see decisions.md)
 
 ### Flow

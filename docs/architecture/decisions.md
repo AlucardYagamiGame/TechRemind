@@ -15,6 +15,18 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 - **Consequences:** What becomes easier or harder?
 ```
 
+### 2026-12-14 — Registration: email, then `Verification code`, then password
+
+- **Context:** Security scan finding F1: anyone could set the password of a pending account and the owner's click on the link activated it. The link also allowed login CSRF (F5) and failed sends left `users` rows (F9).
+- **Decision (owner):**
+  - Three steps on `/register`: email, 6-digit `Verification code`, password. The `users` row is created only at the last step. This replaces the `Verification link` of the "Email verification" decision (2026-11-29) and the accepted pre-hijacking risk. Brevo, the daily cap and the email limit values stay.
+  - A code belongs to a `Registration attempt` (random `attemptId`, held by the page), not to the email, so a request by someone else does not invalidate it.
+  - Code: 15 minutes, 5 wrong entries, one use.
+  - The new routes replace the old ones in the same release. The table `email_verification_tokens` is dropped one release later.
+  - Login is unchanged: email and password, no email is sent.
+- **Alternatives:** Asking for the password on the page behind the link (smallest fix for F1, keeps unverified accounts). A code on every login (spends the Brevo quota). One valid code per email (a stranger could invalidate the User's code). Not overwriting the stored password (the first to register would win).
+- **Consequences:** `Unverified account` and `email_not_verified` disappear for new registrations. Closing the tab means starting again. Not solved here and left for a later step: F2, F3, F4, F6, F7, F8 and the email limiters not counting failed sends. Password reset is planned: [password-reset.md](../features/password-reset.md).
+
 ### 2026-12-14 — HSTS header in production
 
 - **Context:** Render redirects `http://` to `https://`, but the first plain request of a visit can be intercepted on a foreign network before the redirect. The API sent no `Strict-Transport-Security` header.

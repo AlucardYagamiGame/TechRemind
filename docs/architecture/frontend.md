@@ -51,6 +51,10 @@ Tests sit next to the code (`*.test.tsx`).
 - Saving a status (`PUT /api/progress/...`) failing must show an error in the interface language, but the answer still counts in the Session Result.
 - Guest: no progress requests are made.
 
+## Registration steps (decided 2026-12-14, not implemented yet)
+
+Replaces the screens below. `/register` has three steps on one page: email, `Verification code`, password. `RegisterPage` keeps the step, `attemptId` and code in React state only; a reload starts again. New components in `features/auth/`: `EmailStep`, `CodeStep` (`inputMode="numeric"`, `autoComplete="one-time-code"`, "Resend code" with a 60-second countdown, "Change email"), `PasswordStep`. After success the User is set and `/` shows `VerifiedBanner`. Removed: `/verify-email`, `VerifyEmailPage`, `CheckEmail`, `ResendNotice`, the unverified branch of `LoginPage`. The design draft has no screens for the code and password steps.
+
 ## Email verification screens (decided 2026-11-29, built 2026-12-02)
 
 New functions in `api.ts`: `register({ email, password, language })`, `resendVerification({ email, language })`, `verifyEmail(token)`; `login` unchanged. `language` is the current interface language. Response types come from `apps/api` with `import type`. `ApiError` also carries the `Retry-After` value when the server sends it (optional, used by the countdown).

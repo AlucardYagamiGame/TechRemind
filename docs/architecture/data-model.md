@@ -241,6 +241,24 @@ Facts about the current file (read from the file):
 
 Seed behaviour: validate the whole file with Zod; upsert Topics and Questions by `slug`; for each seeded Question replace its `quiz_options` (nothing references an option, so progress is safe); create the test user (`SEED_USER_EMAIL`, `SEED_USER_PASSWORD`) and the admin (`SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`) if missing, with `emailVerifiedAt = now` (seeded accounts are never `Unverified account`); for a seeded email whose account already exists with `emailVerifiedAt` empty (created by an earlier seed run, before the verification migration), the seed sets `emailVerifiedAt = now` too. This is the only change the seed makes to an existing account (it still does not touch its role or password). Accepted edge: if a seed pair is configured later and a stranger already registered that email, that account becomes verified; the seed emails belong to the owner, so this is low risk; if a pair is not configured, skip that account and log a warning; apply `sampleUsers[role=user].progress` once, when the test user is created, with `statusUpdatedAt = now - statusUpdatedDaysAgo * 24h`. A Topic or Question missing from `seed.json` gets `retiredAt = now` (if not already set; for Questions only seeded ones: public, no owner, with a slug) and `retiredAt` is cleared when it reappears; nothing is deleted and progress rows are kept.
 
+## `registration_codes` (decided 2026-12-14, not implemented yet)
+
+One row per sent code. No foreign key: the User does not exist yet.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | uuid | Primary key |
+| `attemptId` | uuid | The `Registration attempt`; "Resend code" adds a row with the same value |
+| `email` | text | Lowercase |
+| `codeHash` | text | SHA-256 of the code; the code is never stored |
+| `createdAt`, `expiresAt` | timestamptz | `expiresAt` = `createdAt` + 15 minutes |
+| `usedAt` | timestamptz | Nullable |
+| `failedAttempts` | integer | Default 0, at most 5 |
+
+Indexes: `(attemptId, createdAt)`, `(createdAt)`. Only the latest row of an attempt works. Rows older than 2 days are deleted on server start and when a row is created.
+
+`users` keeps its columns. `email_verification_tokens` is dropped by a migration one release after the new routes are live, so that the release can be rolled back. Existing `Unverified account` rows are not deleted.
+
 ## Migration for email verification
 
 Current state (checked on 2026-11-29):
