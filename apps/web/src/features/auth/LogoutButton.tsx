@@ -8,8 +8,11 @@ import { errorKey, type ClientErrorCode } from '../../i18n/errors.ts';
 import { useAuth } from './AuthContext.ts';
 import { classes } from '../../lib/classes.ts';
 
-const menuStyle =
-  'flex w-full items-center gap-3 rounded-[10px] px-3 text-left';
+const menuStyle = `
+  flex w-full items-center gap-3 rounded-[10px] px-3 text-left
+  max-[600px]:min-h-14 max-[600px]:gap-4 max-[600px]:text-lg
+  max-[600px]:font-medium max-[600px]:[&_svg]:size-6
+`;
 
 export function LogoutButton({
   className = menuStyle,

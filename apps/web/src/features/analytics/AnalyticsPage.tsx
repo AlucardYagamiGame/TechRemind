@@ -5,6 +5,8 @@ import { Alert } from '../../components/Alert.tsx';
 import { AppFooter } from '../../components/AppFooter.tsx';
 import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import { pageColumnClass } from '../../lib/pageColumnClass.ts';
+import { classes } from '../../lib/classes.ts';
 
 type State =
   | { status: 'loading' }
@@ -44,12 +46,15 @@ export function AnalyticsPage() {
   return (
     <>
       <main
-        className="
-          flex w-full flex-1 flex-col gap-5 px-4 pt-5 pb-8
-          min-[600px]:px-6 min-[600px]:pt-7
-          min-[1024px]:px-8
-          fit-screen:min-h-0
-        "
+        className={classes(
+          `
+            flex w-full flex-1 flex-col gap-5 px-4 pt-5 pb-8
+            min-[600px]:px-6 min-[600px]:pt-7
+            min-[1024px]:px-8
+            fit-screen:min-h-0
+          `,
+          pageColumnClass,
+        )}
       >
         <h1 id={titleId} className="text-3xl font-bold tracking-[-0.015em]">
           {t('analytics.title')}
