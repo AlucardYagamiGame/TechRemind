@@ -1,8 +1,8 @@
-import { and, eq, isNull, lt } from 'drizzle-orm';
+import { eq, isNull, lt } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import { authSessions, users } from '../db/schema.ts';
 import { AppError } from '../http/errors.ts';
-import type { UpdateExecutor } from './verification-repository.ts';
+import type { UpdateExecutor } from './registration-code-repository.ts';
 
 export interface UserRecord {
   id: string;
@@ -25,13 +25,6 @@ export interface AuthSessionRecord {
   user: { email: string; role: string };
 }
 
-export interface VerifyAndStartSessionInput {
-  userId: string;
-  now: Date;
-  session: NewAuthSession;
-  claimToken: (executor: UpdateExecutor) => Promise<void>;
-}
-
 export interface CompleteRegistrationInput {
   email: string;
   passwordHash: string;
@@ -45,22 +38,11 @@ export interface AuthRepository {
     input: CompleteRegistrationInput,
   ): Promise<{ email: string; role: string }>;
   findUserByEmail(email: string): Promise<UserRecord | undefined>;
-  createUnverifiedUser(input: {
-    email: string;
-    passwordHash: string;
-  }): Promise<{ id: string } | undefined>;
-  replacePasswordOfUnverified(
-    userId: string,
-    passwordHash: string,
-  ): Promise<boolean>;
   insertSession(session: NewAuthSession): Promise<void>;
   findSession(id: string): Promise<AuthSessionRecord | undefined>;
   extendSession(id: string, expiresAt: Date): Promise<void>;
   deleteSession(id: string): Promise<void>;
   deleteExpiredSessions(now: Date): Promise<void>;
-  verifyEmailAndStartSession(
-    input: VerifyAndStartSessionInput,
-  ): Promise<{ email: string; role: string }>;
 }
 
 export function createAuthRepository(db: Db): AuthRepository {
@@ -77,29 +59,6 @@ export function createAuthRepository(db: Db): AuthRepository {
         .from(users)
         .where(eq(users.email, email));
       return row;
-    },
-
-    async createUnverifiedUser(input) {
-      const [created] = await db
-        .insert(users)
-        .values({
-          email: input.email,
-          passwordHash: input.passwordHash,
-          role: 'user',
-          emailVerifiedAt: null,
-        })
-        .onConflictDoNothing({ target: users.email })
-        .returning({ id: users.id });
-      return created;
-    },
-
-    async replacePasswordOfUnverified(userId, passwordHash) {
-      const updated = await db
-        .update(users)
-        .set({ passwordHash })
-        .where(and(eq(users.id, userId), isNull(users.emailVerifiedAt)))
-        .returning({ id: users.id });
-      return updated.length === 1;
     },
 
     async completeRegistration(input) {
@@ -165,29 +124,6 @@ export function createAuthRepository(db: Db): AuthRepository {
 
     async deleteExpiredSessions(now) {
       await db.delete(authSessions).where(lt(authSessions.expiresAt, now));
-    },
-
-    async verifyEmailAndStartSession(input) {
-      return db.transaction(async (tx) => {
-        await input.claimToken(tx);
-        await tx
-          .update(users)
-          .set({ emailVerifiedAt: input.now })
-          .where(
-            and(eq(users.id, input.userId), isNull(users.emailVerifiedAt)),
-          );
-        const [user] = await tx
-          .select({ email: users.email, role: users.role })
-          .from(users)
-          .where(eq(users.id, input.userId));
-        if (!user)
-          throw new AppError(
-            'invalid_or_expired_link',
-            'The link is invalid or has expired',
-          );
-        await tx.insert(authSessions).values(input.session);
-        return user;
-      });
     },
   };
 }

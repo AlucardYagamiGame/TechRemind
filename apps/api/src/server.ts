@@ -11,8 +11,6 @@ import { createAuthRepository } from './auth/repository.ts';
 import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
 import { createLimiters } from './auth/limiters.ts';
-import { createVerificationRepository } from './auth/verification-repository.ts';
-import { createVerificationService } from './auth/verification-service.ts';
 import { loadConfig } from './config/env.ts';
 import type { LimitValue } from './config/rate-limits.ts';
 import { createDb } from './db/client.ts';
@@ -153,16 +151,7 @@ if (import.meta.main) {
 
     const sendEmail = createEmailSender(config);
     const authRepository = createAuthRepository(db);
-    const verification = createVerificationService({
-      repository: createVerificationRepository(db),
-      sendEmail,
-      appBaseUrl: config.appBaseUrl,
-      dailyLimit: config.emailDailyLimit,
-    });
-    const authService = createAuthService({
-      repository: authRepository,
-      verification,
-    });
+    const authService = createAuthService({ repository: authRepository });
     const registration = createRegistrationService({
       repository: createRegistrationCodeRepository(db),
       users: authRepository,
@@ -220,7 +209,6 @@ if (import.meta.main) {
     });
 
     try {
-      await verification.cleanupOldTokens();
       await registration.cleanupOldCodes();
       await authService.cleanupExpiredSessions();
     } catch (error) {

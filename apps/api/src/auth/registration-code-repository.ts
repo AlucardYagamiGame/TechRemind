@@ -2,6 +2,8 @@ import { and, count, desc, eq, gte, isNull, lt, sql } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import { registrationCodes } from '../db/schema.ts';
 
+export type UpdateExecutor = Pick<Db, 'update'>;
+
 export interface NewRegistrationCode {
   attemptId: string;
   email: string;

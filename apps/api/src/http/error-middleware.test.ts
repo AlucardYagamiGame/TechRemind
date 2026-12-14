@@ -25,7 +25,7 @@ function createTestApp() {
     response.json(body);
   });
   app.get('/api/app-error', () => {
-    throw new AppError('email_not_verified', 'Email is not verified');
+    throw new AppError('forbidden', 'Forbidden');
   });
   app.get('/api/zod-error', () => {
     z.object({ name: z.string() }).parse({});
@@ -78,7 +78,7 @@ describe('errorMiddleware', () => {
     const response = await request(createTestApp()).get('/api/app-error');
     expect(response.status).toBe(403);
     expect(response.body).toEqual({
-      error: { code: 'email_not_verified', message: 'Email is not verified' },
+      error: { code: 'forbidden', message: 'Forbidden' },
     });
   });
 

@@ -7,17 +7,11 @@ import {
   checkCodeSchema,
   completeRegistrationSchema,
   loginSchema,
-  registerSchema,
   requestCodeSchema,
-  resendVerificationSchema,
-  verifyEmailSchema,
   type CheckCodeInput,
   type CompleteRegistrationInput,
   type LoginInput,
-  type RegisterInput,
   type RequestCodeInput,
-  type ResendVerificationInput,
-  type VerifyEmailInput,
 } from './schemas.ts';
 import type { AuthService, PublicUser } from './service.ts';
 import {
@@ -32,10 +26,6 @@ export interface AuthRouterOptions {
   registration: RegistrationService;
   limiters: Limiters;
   isProduction: boolean;
-}
-
-export interface RegisterResponse {
-  status: 'verification_email_sent';
 }
 
 export interface RequestCodeResponse {
@@ -60,17 +50,6 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
   };
   const sessionTokenOf = (request: Request) =>
     readCookie(request.headers.cookie, cookieName);
-
-  router.post(
-    '/register',
-    validateBody(registerSchema),
-    ...limiters.emailLimiters,
-    async (request, response) => {
-      await service.register(request.body as RegisterInput);
-      const body: RegisterResponse = { status: 'verification_email_sent' };
-      response.status(201).json(body);
-    },
-  );
 
   router.post(
     '/register/request-code',
@@ -108,33 +87,9 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
   );
 
   router.post(
-    '/verify-email',
-    validateBody(verifyEmailSchema),
-    async (request, response) => {
-      const { token } = request.body as VerifyEmailInput;
-      const { user, sessionToken } = await service.verifyEmail(token);
-      setSessionCookie(response, sessionToken);
-      await limiters.resetLoginCounters(request.ip, user.email);
-      const body: UserResponse = { user };
-      response.json(body);
-    },
-  );
-
-  router.post(
-    '/resend-verification',
-    validateBody(resendVerificationSchema),
-    ...limiters.emailLimiters,
-    async (request, response) => {
-      await service.resendVerification(request.body as ResendVerificationInput);
-      response.status(204).end();
-    },
-  );
-
-  router.post(
     '/login',
     validateBody(loginSchema),
     limiters.loginFailed,
-    limiters.loginNotVerified,
     async (request, response) => {
       try {
         const { user, sessionToken } = await service.login(
@@ -144,12 +99,8 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
         const body: UserResponse = { user };
         response.json(body);
       } catch (error) {
-        if (
-          error instanceof AppError &&
-          (error.code === 'invalid_credentials' ||
-            error.code === 'email_not_verified')
-        ) {
-          markLoginFailure(response, error.code);
+        if (error instanceof AppError && error.code === 'invalid_credentials') {
+          markLoginFailure(response);
         }
         throw error;
       }

@@ -150,11 +150,11 @@ describe('POST /api/auth/login: errors', () => {
     expect(response.body.error.code).toBe('invalid_credentials');
   });
 
-  it('the correct password for an Unverified account: 403 email_not_verified, no cookie, no session', async () => {
+  it('the correct password for an Unverified account: the same generic 401, no session', async () => {
     const env = await setup();
     const response = await env.post(path, { email: newEmail, password });
-    expect(response.status).toBe(403);
-    expect(response.body.error.code).toBe('email_not_verified');
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('invalid_credentials');
     expect(response.headers['set-cookie']).toBeUndefined();
     expect(env.sessions.size).toBe(0);
   });
@@ -192,9 +192,8 @@ describe('POST /api/auth/login: errors', () => {
   });
 });
 
-describe('POST /api/auth/login: limits (5 failed, 3 not verified per 15 minutes, per IP + email)', () => {
+describe('POST /api/auth/login: limits (5 failed per 15 minutes, per IP + email)', () => {
   const wrong = { email, password: 'wrong password' };
-  const unverifiedLogin = { email: newEmail, password };
 
   async function codes(
     env: Awaited<ReturnType<typeof setup>>,
@@ -235,38 +234,14 @@ describe('POST /api/auth/login: limits (5 failed, 3 not verified per 15 minutes,
     expect((await env.post(path, { email, password })).status).toBe(200);
   });
 
-  it('3 "not verified" refusals, then the 4th is refused with 429', async () => {
+  it('counts refusals of an Unverified account like any failed login', async () => {
     const env = await setup({ limits: rateLimits });
-    expect(
-      await codes(env, [unverifiedLogin, unverifiedLogin, unverifiedLogin]),
-    ).toEqual(Array(3).fill('email_not_verified'));
-    expect(await codes(env, [unverifiedLogin])).toEqual(['too_many_attempts']);
-  });
-
-  it('2 "not verified" refusals, then the correct password still answers email_not_verified (not 429)', async () => {
-    const env = await setup({ limits: rateLimits });
-    expect(await codes(env, [unverifiedLogin, unverifiedLogin])).toEqual([
-      'email_not_verified',
-      'email_not_verified',
+    const unverified = { email: newEmail, password };
+    await codes(env, [unverified, unverified, unverified, unverified]);
+    expect(await codes(env, [unverified, unverified])).toEqual([
+      'invalid_credentials',
+      'too_many_attempts',
     ]);
-    expect(await codes(env, [unverifiedLogin])).toEqual(['email_not_verified']);
-  });
-
-  it('3 wrong passwords + 2 "not verified" = 5 failed attempts: the 6th is refused', async () => {
-    const env = await setup({ limits: rateLimits });
-    const wrongForUnverified = { email: newEmail, password: 'wrong password' };
-    expect(
-      await codes(env, [
-        wrongForUnverified,
-        wrongForUnverified,
-        wrongForUnverified,
-      ]),
-    ).toEqual(Array(3).fill('invalid_credentials'));
-    expect(await codes(env, [unverifiedLogin, unverifiedLogin])).toEqual([
-      'email_not_verified',
-      'email_not_verified',
-    ]);
-    expect(await codes(env, [unverifiedLogin])).toEqual(['too_many_attempts']);
   });
 
   it('a successful login is not counted: 4 failures, a success, then the 5th failure is still answered', async () => {
@@ -297,7 +272,7 @@ describe('POST /api/auth/login: limits (5 failed, 3 not verified per 15 minutes,
 
     expect(await codes(env, [wrong], ipB)).toEqual(['invalid_credentials']);
     expect(await codes(env, [{ email: newEmail, password }])).toEqual([
-      'email_not_verified',
+      'invalid_credentials',
     ]);
     expect(
       await codes(env, [{ email: ' USER@example.com', password }]),

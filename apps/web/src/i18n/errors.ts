@@ -6,9 +6,7 @@ export type ClientErrorCode = ErrorCode | 'network_error' | 'unknown';
 const errorKeys: Record<ClientErrorCode, MessageKey> = {
   validation_error: 'errors.validation_error',
   invalid_credentials: 'errors.invalid_credentials',
-  email_not_verified: 'errors.email_not_verified',
   email_taken: 'errors.email_taken',
-  invalid_or_expired_link: 'errors.invalid_or_expired_link',
   invalid_or_expired_code: 'errors.invalid_or_expired_code',
   too_many_attempts: 'errors.too_many_attempts',
   too_many_requests: 'errors.too_many_requests',

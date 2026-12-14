@@ -3,19 +3,14 @@ import {
   generalRateLimit,
   rateLimits,
   sessionsRateLimit,
-  verificationLinkTtlHours,
 } from './rate-limits.ts';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 
 describe('rate-limits', () => {
-  it('has the login limits', () => {
+  it('has the login limit', () => {
     expect(rateLimits.loginFailed).toEqual({ limit: 5, windowMs: 15 * MINUTE });
-    expect(rateLimits.loginNotVerified).toEqual({
-      limit: 3,
-      windowMs: 15 * MINUTE,
-    });
   });
 
   it('has the email limits', () => {
@@ -33,9 +28,5 @@ describe('rate-limits', () => {
 
   it('has the Session limit of 60 requests per minute per IP', () => {
     expect(sessionsRateLimit).toEqual({ limit: 60, windowMs: MINUTE });
-  });
-
-  it('has the Verification link lifetime', () => {
-    expect(verificationLinkTtlHours).toBe(24);
   });
 });

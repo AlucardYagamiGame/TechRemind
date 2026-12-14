@@ -8,11 +8,11 @@ import {
 
 describe('AppError', () => {
   it('takes its HTTP status from the code', () => {
-    const error = new AppError('email_not_verified', 'Email is not verified');
+    const error = new AppError('forbidden', 'Forbidden');
     expect(error).toBeInstanceOf(Error);
-    expect(error.code).toBe('email_not_verified');
+    expect(error.code).toBe('forbidden');
     expect(error.status).toBe(403);
-    expect(error.message).toBe('Email is not verified');
+    expect(error.message).toBe('Forbidden');
     expect(error.fields).toBeUndefined();
   });
 
@@ -36,9 +36,7 @@ describe('AppError', () => {
       not_found: 404,
       quiz_not_enabled: 400,
       internal_error: 500,
-      email_not_verified: 403,
       forbidden: 403,
-      invalid_or_expired_link: 400,
       invalid_or_expired_code: 400,
       email_send_failed: 502,
       email_daily_limit_reached: 503,

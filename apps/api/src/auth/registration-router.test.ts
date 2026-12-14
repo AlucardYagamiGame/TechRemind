@@ -5,6 +5,9 @@ import {
   hashOf,
   ipB,
   relaxedLimits,
+  setCookieLine,
+  sha256,
+  tokenOfCookie,
   type TestEnv,
 } from '../test-support/auth-env.ts';
 
@@ -158,6 +161,37 @@ describe('POST /api/auth/register/request-code', () => {
   });
 });
 
+describe('POST /api/auth/register/request-code: language, cap window, cleanup', () => {
+  const hour = 60 * 60 * 1000;
+  const advance = (ms: number) => vi.setSystemTime(new Date(Date.now() + ms));
+
+  it('writes the email in the language of the request', async () => {
+    const env = createTestEnv();
+    await requestCode(env, { language: 'uk' });
+
+    expect(env.sentEmails[0]?.subject).toBe('Ваш код підтвердження TechRemind');
+  });
+
+  it('counts a rolling 24 hours towards the daily cap', async () => {
+    const env = createTestEnv({ dailyLimit: 1 });
+    await requestCode(env);
+    advance(24 * hour);
+    expect((await requestCode(env)).response.status).toBe(503);
+
+    advance(1);
+    expect((await requestCode(env)).response.status).toBe(200);
+  });
+
+  it('removes codes older than 2 days', async () => {
+    const env = createTestEnv();
+    await requestCode(env);
+    advance(48 * hour + 1);
+    await requestCode(env);
+
+    expect(env.codes).toHaveLength(1);
+  });
+});
+
 describe('POST /api/auth/register/check-code', () => {
   it('accepts the right code more than once: it is not used up', async () => {
     const env = createTestEnv();
@@ -221,6 +255,29 @@ describe('POST /api/auth/register/check-code', () => {
 });
 
 describe('POST /api/auth/register/complete', () => {
+  it('uses the __Host-auth cookie in production and stores only the hash of its token', async () => {
+    const env = createTestEnv({ isProduction: true });
+    const headers = { Origin: 'https://app.test', Host: 'app.test' };
+    const sent = await env.post(
+      requestPath,
+      { email, language: 'en' },
+      { headers },
+    );
+    const response = await env.post(
+      '/api/auth/register/complete',
+      {
+        attemptId: sent.body.attemptId as string,
+        code: env.codeOfEmail(),
+        password: 'password-1',
+      },
+      { headers },
+    );
+
+    const pair = cookieFrom(response, '__Host-auth') as string;
+    expect(setCookieLine(response, '__Host-auth')).toContain('; Secure');
+    expect(env.sessions.has(sha256(tokenOfCookie(pair)))).toBe(true);
+  });
+
   const password = 'password-1';
   const complete = (
     env: TestEnv,
