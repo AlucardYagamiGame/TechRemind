@@ -11,7 +11,7 @@ If the text above is empty, implement the next unfinished step of the most recen
 
 Follow these steps:
 
-1. **Read first.** Read `AGENTS.md`, the relevant parts of `docs/requirements.md` and `docs/architecture/`, the plan (if there is one), and the code you will change. If the request contradicts the requirements or the plan, stop and ask before writing code.
+1. **Read first.** Read the relevant parts of `docs/requirements.md` and `docs/architecture/`, the plan (if there is one), and the code you will change. If the request contradicts the requirements or the plan, stop and ask before writing code.
 2. **Implement in small steps.** Make the smallest change that fully delivers the feature. Follow the existing code style and conventions from `AGENTS.md`. Do not add dependencies, abstractions or features that were not requested.
 3. **Who edits.** By default, make the changes yourself; use the `backend` or `frontend` subagent only if I ask. If you are the `lead` role, you cannot edit files, so every change, even a small one, goes to a role: `backend` (Express API in `apps/api`) or `frontend` (React UI in `apps/web`). If a change needs a file that no role may edit (for example in `e2e/` or the repository root), tell me instead of skipping it. In both cases do the backend first when the frontend depends on a new endpoint, and give any subagent the exact API contract (method, path, request and response shape).
 4. **Test.** Add or update unit tests for the new behaviour (success, error and edge cases). Add or extend a Playwright test in `e2e/` when the feature is an important user flow across frontend and backend.
