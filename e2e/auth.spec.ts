@@ -21,20 +21,6 @@ test('a login with unknown credentials is refused by the real backend', async ({
   await expect(page).toHaveURL(/\/login$/);
 });
 
-test('a Verification link with an unknown token no longer works', async ({
-  page,
-}) => {
-  await page.goto('/verify-email?token=e2e-unknown-token');
-
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'This link no longer works',
-  );
-  await expect(page).toHaveURL(/\/verify-email$/);
-  await expect(
-    page.getByRole('button', { name: 'Resend email' }),
-  ).toBeEnabled();
-});
-
 test('login and registration lead to each other', async ({ page }) => {
   await page.goto('/login');
 

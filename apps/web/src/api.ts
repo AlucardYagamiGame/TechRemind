@@ -10,7 +10,6 @@ import type {
   LoginInput,
   RegisterInput,
   ResendVerificationInput,
-  VerifyEmailInput,
 } from '../../api/src/auth/schemas.ts';
 import type { AdminStats } from '../../api/src/admin/service.ts';
 import type { SaveHistoryInput } from '../../api/src/history/schemas.ts';
@@ -134,12 +133,6 @@ export async function completeRegistration(
   input: CompleteRegistrationInput,
 ): Promise<UserResponse> {
   return readJson(await post('/api/auth/register/complete', input));
-}
-
-export async function verifyEmail(
-  token: VerifyEmailInput['token'],
-): Promise<UserResponse> {
-  return readJson(await post('/api/auth/verify-email', { token }));
 }
 
 export async function resendVerification(
