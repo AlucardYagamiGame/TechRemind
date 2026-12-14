@@ -13,6 +13,9 @@ export function AppFooter() {
       "
     >
       <span>{t('app.name')}</span>
+      <a href="mailto:tech-remind@ukr.net" className="hover:text-ink">
+        tech-remind@ukr.net
+      </a>
       <span>{t('app.footerYear', { year: new Date().getFullYear() })}</span>
     </footer>
   );
