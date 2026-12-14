@@ -1,16 +1,68 @@
+import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
+import { AnalyticsPage } from './features/analytics/AnalyticsPage.tsx';
+import { AccountShell } from './features/auth/AccountShell.tsx';
+import { useAuth } from './features/auth/AuthContext.ts';
 import { AuthProvider } from './features/auth/AuthProvider.tsx';
 import { LoginPage } from './features/auth/LoginPage.tsx';
 import { ProfilePage } from './features/auth/ProfilePage.tsx';
 import { RegisterPage } from './features/auth/RegisterPage.tsx';
 import { VerifyEmailPage } from './features/auth/VerifyEmailPage.tsx';
+import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
+import { HistoryPage } from './features/history/HistoryPage.tsx';
+import { HistorySaver } from './features/session/HistorySaver.tsx';
 import { SessionPage } from './features/session/SessionPage.tsx';
+import { SessionProvider } from './features/session/SessionProvider.tsx';
 import { SessionResultPage } from './features/session/SessionResultPage.tsx';
-import { AnalyticsRoute } from './AnalyticsRoute.tsx';
-import { HistoryRoute } from './HistoryRoute.tsx';
-import { HomePage } from './HomePage.tsx';
+import { useStartSession } from './features/session/useStartSession.ts';
 import { I18nProvider } from './i18n/I18nProvider.tsx';
-import { SessionRoot } from './SessionRoot.tsx';
+
+function SessionRoot({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+
+  return (
+    <SessionProvider viewer={user?.email ?? null}>
+      <HistorySaver />
+      {children}
+    </SessionProvider>
+  );
+}
+
+function HomeRoute() {
+  const { user } = useAuth();
+  const startSession = useStartSession();
+
+  return (
+    <AccountShell fitScreen>
+      <DashboardPage isGuest={!user} onStart={startSession} />
+    </AccountShell>
+  );
+}
+
+function HistoryRoute() {
+  const { user, checking } = useAuth();
+
+  if (!user) return checking ? null : <Navigate to="/" replace />;
+
+  return (
+    <AccountShell fitScreen>
+      <HistoryPage />
+    </AccountShell>
+  );
+}
+
+function AnalyticsRoute() {
+  const { user, checking } = useAuth();
+
+  if (!user && checking) return null;
+  if (user?.role !== 'admin') return <Navigate to="/" replace />;
+
+  return (
+    <AccountShell>
+      <AnalyticsPage />
+    </AccountShell>
+  );
+}
 
 export default function App() {
   return (
@@ -18,7 +70,7 @@ export default function App() {
       <AuthProvider>
         <SessionRoot>
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<HomeRoute />} />
             <Route path="/session" element={<SessionPage />} />
             <Route path="/session/result" element={<SessionResultPage />} />
             <Route path="/profile" element={<ProfilePage />} />

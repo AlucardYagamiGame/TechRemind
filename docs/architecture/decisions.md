@@ -19,6 +19,13 @@ Also keep the "API endpoints" section up to date.
 
 ## Decision log
 
+### 2026-12-13 — Features are combined only in App.tsx
+
+- **Context:** `HomePage.tsx`, `HistoryRoute.tsx`, `AnalyticsRoute.tsx` and `SessionRoot.tsx` combined features from new files in `src/`, against the folder rules of 2026-12-02.
+- **Decision:** Their components live in `App.tsx`; `HomePage` is renamed to `HomeRoute` like the other route components. This replaces the file names `HomePage.tsx`, `HistoryRoute.tsx`, `AnalyticsRoute.tsx` and `src/SessionRoot.tsx` in older entries.
+- **Alternatives:** A folder `src/app/` for these files: a new folder and rule, while the existing rule already names the place.
+- **Consequences:** The root of `src/` stays small. `App.tsx` grows with every page that combines features.
+
 ### 2026-12-13 — Missing files get 404 and hashed assets are cached
 
 - **Context:** The SPA fallback answered every non-`/api` GET with `index.html`, so Lighthouse read HTML as `robots.txt` and `llms.txt`. Files under `/assets` were revalidated on every visit.
