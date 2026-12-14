@@ -5,6 +5,8 @@ import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { HistoryItem } from './HistoryItem.tsx';
 import { useHistory } from './useHistory.ts';
+import { pageColumnClass } from '../../lib/pageColumnClass.ts';
+import { classes } from '../../lib/classes.ts';
 
 export function HistoryPage() {
   const { t } = useI18n();
@@ -14,12 +16,15 @@ export function HistoryPage() {
   return (
     <>
       <main
-        className="
-          w-full flex-1 px-4 pt-5 pb-8
-          min-[600px]:px-6 min-[600px]:pt-7
-          min-[1024px]:px-8
-          fit-screen:flex fit-screen:min-h-0 fit-screen:flex-col
-        "
+        className={classes(
+          `
+            w-full flex-1 px-4 pt-5 pb-8
+            min-[600px]:px-6 min-[600px]:pt-7
+            min-[1024px]:px-8
+            fit-screen:flex fit-screen:min-h-0 fit-screen:flex-col
+          `,
+          pageColumnClass,
+        )}
       >
         <div
           className="

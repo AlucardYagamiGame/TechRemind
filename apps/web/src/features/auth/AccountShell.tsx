@@ -47,7 +47,7 @@ export function AccountShell({
   };
   const openColumns = user ? columns.userOpen : columns.guestOpen;
   const layoutClass = classes(
-    'grid flex-1',
+    'group grid flex-1',
     isMenuOpen ? openColumns : columns.closed,
     fitScreen ? 'fit-screen:min-h-0 fit-screen:grid-rows-[minmax(0,1fr)]' : '',
   );
@@ -117,7 +117,7 @@ export function AccountShell({
         </button>
       </AppHeader>
 
-      <div className={layoutClass}>
+      <div className={layoutClass} data-menu={isMenuOpen ? 'open' : 'closed'}>
         <AccountMenu
           id={menuId}
           open={isMenuOpen}

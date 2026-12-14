@@ -64,7 +64,15 @@ export function CodeStep({
       <StepHeading title={t('auth.code.title')}>
         <p className="text-[15px] leading-5.75 wrap-break-word text-muted">
           {beforeEmail}
-          <b className="font-semibold text-ink">{email}</b>
+          <b
+            className="
+              inline-block max-w-full truncate align-bottom font-semibold
+              text-ink
+            "
+            title={email}
+          >
+            {email}
+          </b>
           {afterEmail}
         </p>
         <p className="text-sm leading-5.25 text-muted">
