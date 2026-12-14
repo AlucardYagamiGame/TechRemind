@@ -21,7 +21,7 @@ export function ProfilePage() {
         className="
           w-full flex-1 px-4 pt-5 pb-8
           min-[600px]:px-6 min-[600px]:pt-7
-          min-[1024px]:px-8
+          lg:px-8
         "
       >
         <div className="flex max-w-180 flex-col gap-5">
