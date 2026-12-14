@@ -105,6 +105,7 @@ In PowerShell use `Copy-Item .env.example .env`.
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Seeded admin |
 | `BREVO_API_KEY`, `EMAIL_FROM` | Registration code emails; without a key the message with the code is only logged in development |
 | `APP_BASE_URL` | Public address of the site; required in production |
+| `AUTH_SECRET` | Secret for the hashes of registration codes, at least 32 characters; required in production |
 
 All variables and defaults are described in [docs/architecture/backend.md](docs/architecture/backend.md).
 

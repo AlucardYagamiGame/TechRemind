@@ -5,6 +5,7 @@ const productionEmailEnv = {
   BREVO_API_KEY: 'xkeysib-fake-key-for-tests',
   EMAIL_FROM: 'sender@example.com',
   APP_BASE_URL: 'https://techremind.example.com',
+  AUTH_SECRET: 'fake-auth-secret-for-tests-32-chars',
 };
 
 describe('loadConfig', () => {
@@ -155,6 +156,21 @@ describe('loadConfig', () => {
       expect(() =>
         loadConfig({ ...production, APP_BASE_URL: undefined }),
       ).toThrow(/APP_BASE_URL/);
+    });
+
+    it('requires an AUTH_SECRET of at least 32 characters in production', () => {
+      expect(() =>
+        loadConfig({ ...production, AUTH_SECRET: undefined }),
+      ).toThrow(/AUTH_SECRET/);
+      expect(() =>
+        loadConfig({ ...production, AUTH_SECRET: 'too-short' }),
+      ).toThrow(/AUTH_SECRET/);
+    });
+
+    it('makes a random secret in development when none is set', () => {
+      const first = loadConfig({}).authSecret;
+      expect(first.length).toBeGreaterThanOrEqual(32);
+      expect(loadConfig({}).authSecret).not.toBe(first);
     });
 
     it('does not require them outside production', () => {

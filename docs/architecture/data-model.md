@@ -234,7 +234,7 @@ One row per sent code. No foreign key: the User does not exist yet.
 | `id` | uuid | Primary key |
 | `attemptId` | uuid | The `Registration attempt`; "Resend code" adds a row with the same value |
 | `email` | text | Lowercase |
-| `codeHash` | text | SHA-256 of the code; the code is never stored |
+| `codeHash` | text | HMAC-SHA-256 of `attemptId:code` with `AUTH_SECRET`; the code is never stored |
 | `createdAt`, `expiresAt` | timestamptz | `expiresAt` = `createdAt` + 15 minutes |
 | `usedAt` | timestamptz | Nullable |
 | `failedAttempts` | integer | Default 0, at most 5 |

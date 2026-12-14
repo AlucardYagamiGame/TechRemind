@@ -195,6 +195,7 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     sendEmail,
     ...(options.realPasswords ? {} : { passwords: fake.passwords }),
     dailyLimit: options.dailyLimit ?? 250,
+    codeSecret: 'test-code-secret',
   });
   const app: Express = createApp({
     isProduction,

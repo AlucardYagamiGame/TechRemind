@@ -15,7 +15,12 @@ import type { RegistrationCodeRepository } from './registration-code-repository.
 import type { AuthRepository } from './repository.ts';
 import type { PasswordHasher, PublicUser } from './service.ts';
 import { hashPassword } from './password.ts';
-import { generateToken, generateVerificationCode, hashToken } from './token.ts';
+import {
+  generateToken,
+  generateVerificationCode,
+  hashToken,
+  hashVerificationCode,
+} from './token.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 const dailyWindowMs = 24 * HOUR_MS;
@@ -27,6 +32,7 @@ export interface RegistrationServiceOptions {
   passwords?: Pick<PasswordHasher, 'hash'>;
   sendEmail: EmailSender;
   dailyLimit: number;
+  codeSecret: string;
   now?: () => Date;
   newCode?: () => string;
 }
@@ -34,7 +40,7 @@ export interface RegistrationServiceOptions {
 export type RegistrationService = ReturnType<typeof createRegistrationService>;
 
 export function createRegistrationService(options: RegistrationServiceOptions) {
-  const { repository, users, sendEmail, dailyLimit } = options;
+  const { repository, users, sendEmail, dailyLimit, codeSecret } = options;
   const now = options.now ?? (() => new Date());
   const newCode = options.newCode ?? generateVerificationCode;
   const passwords = options.passwords ?? { hash: hashPassword };
@@ -89,7 +95,7 @@ export function createRegistrationService(options: RegistrationServiceOptions) {
     const id = await repository.insertCode({
       attemptId,
       email: input.email,
-      codeHash: hashToken(code),
+      codeHash: hashVerificationCode(codeSecret, attemptId, code),
       createdAt,
       expiresAt: verificationCodeExpiresAt(
         createdAt,
@@ -138,7 +144,7 @@ export function createRegistrationService(options: RegistrationServiceOptions) {
       ) &&
       (await repository.tryCode({
         id: latest.id,
-        codeHash: hashToken(input.code),
+        codeHash: hashVerificationCode(codeSecret, input.attemptId, input.code),
         maxFailedAttempts: verificationCodeMaxFailedAttempts,
       }));
     if (!matched) throw invalidCode();

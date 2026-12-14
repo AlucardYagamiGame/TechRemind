@@ -157,6 +157,7 @@ if (import.meta.main) {
       users: authRepository,
       sendEmail,
       dailyLimit: config.emailDailyLimit,
+      codeSecret: config.authSecret,
     });
     authRouter = createAuthRouter({
       service: authService,
