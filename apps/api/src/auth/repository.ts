@@ -32,7 +32,18 @@ export interface VerifyAndStartSessionInput {
   claimToken: (executor: UpdateExecutor) => Promise<void>;
 }
 
+export interface CompleteRegistrationInput {
+  email: string;
+  passwordHash: string;
+  now: Date;
+  session: Omit<NewAuthSession, 'userId'>;
+  claimCode: (executor: UpdateExecutor) => Promise<void>;
+}
+
 export interface AuthRepository {
+  completeRegistration(
+    input: CompleteRegistrationInput,
+  ): Promise<{ email: string; role: string }>;
   findUserByEmail(email: string): Promise<UserRecord | undefined>;
   createUnverifiedUser(input: {
     email: string;
@@ -89,6 +100,31 @@ export function createAuthRepository(db: Db): AuthRepository {
         .where(and(eq(users.id, userId), isNull(users.emailVerifiedAt)))
         .returning({ id: users.id });
       return updated.length === 1;
+    },
+
+    async completeRegistration(input) {
+      return db.transaction(async (tx) => {
+        await input.claimCode(tx);
+        const verified = {
+          passwordHash: input.passwordHash,
+          emailVerifiedAt: input.now,
+        };
+        const [user] = await tx
+          .insert(users)
+          .values({ email: input.email, role: 'user', ...verified })
+          .onConflictDoUpdate({
+            target: users.email,
+            set: verified,
+            setWhere: isNull(users.emailVerifiedAt),
+          })
+          .returning({ id: users.id, email: users.email, role: users.role });
+        if (!user)
+          throw new AppError('email_taken', 'This email is already registered');
+        await tx
+          .insert(authSessions)
+          .values({ ...input.session, userId: user.id });
+        return { email: user.email, role: user.role };
+      });
     },
 
     async insertSession(session) {

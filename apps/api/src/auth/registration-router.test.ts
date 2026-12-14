@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  cookieFrom,
   createTestEnv,
+  hashOf,
   ipB,
   relaxedLimits,
   type TestEnv,
@@ -215,5 +217,118 @@ describe('POST /api/auth/register/check-code', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('validation_error');
     expect(env.codes[0]?.failedAttempts).toBe(0);
+  });
+});
+
+describe('POST /api/auth/register/complete', () => {
+  const password = 'password-1';
+  const complete = (
+    env: TestEnv,
+    attemptId: string,
+    code: string,
+    secret = password,
+  ) =>
+    env.post('/api/auth/register/complete', {
+      attemptId,
+      code,
+      password: secret,
+    });
+
+  async function ready(env: TestEnv) {
+    const { attemptId } = await requestCode(env);
+    return { attemptId, code: env.codeOfEmail() };
+  }
+
+  it('creates a verified account, starts a session and sets the cookie', async () => {
+    const env = createTestEnv();
+    const { attemptId, code } = await ready(env);
+    const response = await complete(env, attemptId, code);
+
+    expect(response.status).toBe(201);
+    expect(response.body).toEqual({ user: { email, role: 'user' } });
+    expect(env.users[0]).toMatchObject({ passwordHash: hashOf(password) });
+    expect(env.users[0]?.emailVerifiedAt).not.toBeNull();
+    const me = await env.get('/api/auth/me', {
+      cookie: cookieFrom(response) as string,
+    });
+    expect(me.body.user.email).toBe(email);
+  });
+
+  it('works only once', async () => {
+    const env = createTestEnv();
+    const { attemptId, code } = await ready(env);
+    await complete(env, attemptId, code);
+    const again = await complete(env, attemptId, code, 'password-2');
+
+    expect(again.status).toBe(400);
+    expect(again.body.error.code).toBe('invalid_or_expired_code');
+    expect(env.users[0]?.passwordHash).toBe(hashOf(password));
+    expect(env.sessions.size).toBe(1);
+  });
+
+  it('refuses a wrong code and creates nothing', async () => {
+    const env = createTestEnv();
+    const { attemptId, code } = await ready(env);
+    const response = await complete(env, attemptId, otherThan(code));
+
+    expect(response.status).toBe(400);
+    expect(env.users).toHaveLength(0);
+    expect(env.codes[0]?.failedAttempts).toBe(1);
+  });
+
+  it('a password that is too short or too long does not use the code', async () => {
+    const env = createTestEnv();
+    const { attemptId, code } = await ready(env);
+    for (const secret of ['1234567', 'a'.repeat(129)]) {
+      const response = await complete(env, attemptId, code, secret);
+      expect(response.body.error.code).toBe('validation_error');
+    }
+
+    expect((await complete(env, attemptId, code)).status).toBe(201);
+  });
+
+  it('is 409 when the email became verified through another attempt, and keeps its password', async () => {
+    const env = createTestEnv();
+    const first = await ready(env);
+    const second = await ready(env);
+    await complete(env, first.attemptId, first.code);
+    const response = await complete(
+      env,
+      second.attemptId,
+      second.code,
+      'password-2',
+    );
+
+    expect(response.status).toBe(409);
+    expect(env.users).toHaveLength(1);
+    expect(env.users[0]?.passwordHash).toBe(hashOf(password));
+  });
+
+  it('replaces the password of an Unverified account and verifies it', async () => {
+    const env = createTestEnv();
+    await env.addUser({ email, password: 'stranger-1', verified: false });
+    const { attemptId, code } = await ready(env);
+    const response = await complete(env, attemptId, code);
+
+    expect(response.status).toBe(201);
+    expect(env.users).toHaveLength(1);
+    expect(env.users[0]?.passwordHash).toBe(hashOf(password));
+    expect(env.users[0]?.emailVerifiedAt).not.toBeNull();
+  });
+
+  it('clears the failed login counter of this IP and email', async () => {
+    const env = createTestEnv({
+      limits: {
+        ...relaxedLimits,
+        loginFailed: { limit: 1, windowMs: 60_000 },
+      },
+    });
+    const login = () => env.post('/api/auth/login', { email, password });
+    await login();
+    expect((await login()).status).toBe(429);
+    const { attemptId, code } = await ready(env);
+    await complete(env, attemptId, code);
+
+    expect((await login()).status).toBe(200);
   });
 });

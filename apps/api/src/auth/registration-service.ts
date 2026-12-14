@@ -9,10 +9,13 @@ import {
 } from '../domain/verification-code.ts';
 import type { EmailSender } from '../email/send-email.ts';
 import { registrationCodeEmail, type Language } from '../email/templates.ts';
+import { sessionExpiresAt } from '../domain/auth-session.ts';
 import { AppError } from '../http/errors.ts';
 import type { RegistrationCodeRepository } from './registration-code-repository.ts';
 import type { AuthRepository } from './repository.ts';
-import { generateVerificationCode, hashToken } from './token.ts';
+import type { PasswordHasher, PublicUser } from './service.ts';
+import { hashPassword } from './password.ts';
+import { generateToken, generateVerificationCode, hashToken } from './token.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 const dailyWindowMs = 24 * HOUR_MS;
@@ -20,7 +23,8 @@ const codeRetentionMs = 48 * HOUR_MS;
 
 export interface RegistrationServiceOptions {
   repository: RegistrationCodeRepository;
-  users: Pick<AuthRepository, 'findUserByEmail'>;
+  users: Pick<AuthRepository, 'findUserByEmail' | 'completeRegistration'>;
+  passwords?: Pick<PasswordHasher, 'hash'>;
   sendEmail: EmailSender;
   dailyLimit: number;
   now?: () => Date;
@@ -33,6 +37,7 @@ export function createRegistrationService(options: RegistrationServiceOptions) {
   const { repository, users, sendEmail, dailyLimit } = options;
   const now = options.now ?? (() => new Date());
   const newCode = options.newCode ?? generateVerificationCode;
+  const passwords = options.passwords ?? { hash: hashPassword };
 
   async function assertDailyLimitNotReached(): Promise<void> {
     const since = new Date(now().getTime() - dailyWindowMs);
@@ -113,10 +118,16 @@ export function createRegistrationService(options: RegistrationServiceOptions) {
     return { attemptId };
   }
 
-  async function checkCode(input: {
+  const invalidCode = () =>
+    new AppError(
+      'invalid_or_expired_code',
+      'The code is invalid or has expired',
+    );
+
+  async function matchCode(input: {
     attemptId: string;
     code: string;
-  }): Promise<void> {
+  }): Promise<{ id: string; email: string }> {
     const latest = await repository.findLatestCode(input.attemptId);
     const matched =
       latest &&
@@ -130,12 +141,47 @@ export function createRegistrationService(options: RegistrationServiceOptions) {
         codeHash: hashToken(input.code),
         maxFailedAttempts: verificationCodeMaxFailedAttempts,
       }));
-    if (!matched)
-      throw new AppError(
-        'invalid_or_expired_code',
-        'The code is invalid or has expired',
-      );
+    if (!matched) throw invalidCode();
+    return { id: latest.id, email: latest.email };
   }
 
-  return { requestCode, checkCode, cleanupOldCodes };
+  async function checkCode(input: {
+    attemptId: string;
+    code: string;
+  }): Promise<void> {
+    await matchCode(input);
+  }
+
+  async function complete(input: {
+    attemptId: string;
+    code: string;
+    password: string;
+  }): Promise<{ user: PublicUser; sessionToken: string }> {
+    const matched = await matchCode(input);
+    const passwordHash = await passwords.hash(input.password);
+    const sessionToken = generateToken();
+    const completedAt = now();
+    const user = await users.completeRegistration({
+      email: matched.email,
+      passwordHash,
+      now: completedAt,
+      session: {
+        id: hashToken(sessionToken),
+        expiresAt: sessionExpiresAt(completedAt),
+      },
+      claimCode: async (executor) => {
+        if (!(await repository.claimCode(matched.id, completedAt, executor)))
+          throw invalidCode();
+      },
+    });
+    return {
+      user: {
+        email: user.email,
+        role: user.role === 'admin' ? 'admin' : 'user',
+      },
+      sessionToken,
+    };
+  }
+
+  return { requestCode, checkCode, complete, cleanupOldCodes };
 }

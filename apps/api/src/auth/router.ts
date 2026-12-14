@@ -5,12 +5,14 @@ import { markLoginFailure, type Limiters } from './limiters.ts';
 import type { RegistrationService } from './registration-service.ts';
 import {
   checkCodeSchema,
+  completeRegistrationSchema,
   loginSchema,
   registerSchema,
   requestCodeSchema,
   resendVerificationSchema,
   verifyEmailSchema,
   type CheckCodeInput,
+  type CompleteRegistrationInput,
   type LoginInput,
   type RegisterInput,
   type RequestCodeInput,
@@ -88,6 +90,20 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
     async (request, response) => {
       await registration.checkCode(request.body as CheckCodeInput);
       response.status(204).end();
+    },
+  );
+
+  router.post(
+    '/register/complete',
+    validateBody(completeRegistrationSchema),
+    async (request, response) => {
+      const { user, sessionToken } = await registration.complete(
+        request.body as CompleteRegistrationInput,
+      );
+      setSessionCookie(response, sessionToken);
+      await limiters.resetLoginCounters(request.ip, user.email);
+      const body: UserResponse = { user };
+      response.status(201).json(body);
     },
   );
 

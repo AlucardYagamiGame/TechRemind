@@ -183,6 +183,26 @@ export function createTestEnv(options: TestEnvOptions = {}) {
   const noExecutor = {} as UpdateExecutor;
 
   const authRepository: AuthRepository = {
+    async completeRegistration(input) {
+      let user = users.find((row) => row.email === input.email);
+      if (user?.emailVerifiedAt)
+        throw new AppError('email_taken', 'This email is already registered');
+      await input.claimCode(noExecutor);
+      if (!user) {
+        user = {
+          id: `user-${users.length + 1}`,
+          email: input.email,
+          passwordHash: input.passwordHash,
+          role: 'user',
+          emailVerifiedAt: input.now,
+        };
+        users.push(user);
+      }
+      user.passwordHash = input.passwordHash;
+      user.emailVerifiedAt = input.now;
+      sessions.set(input.session.id, { ...input.session, userId: user.id });
+      return { email: user.email, role: user.role };
+    },
     findUserByEmail(email) {
       return Promise.resolve(users.find((user) => user.email === email));
     },
@@ -276,6 +296,7 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     repository: codeRepository,
     users: authRepository,
     sendEmail,
+    ...(options.realPasswords ? {} : { passwords: fake.passwords }),
     dailyLimit: options.dailyLimit ?? 250,
   });
   const app: Express = createApp({
