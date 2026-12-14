@@ -3,24 +3,14 @@ import { Link } from 'react-router';
 import { LogoIcon } from '../../components/icons.tsx';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
-import { SessionProgress } from './SessionProgress.tsx';
 import type { Session } from './sessionReducer.ts';
 
 interface SessionHeaderProps {
   mode: Session['mode'];
-  number: number;
-  total: number;
-  showProgress: boolean;
   corner?: ReactNode;
 }
 
-export function SessionHeader({
-  mode,
-  number,
-  total,
-  showProgress,
-  corner,
-}: SessionHeaderProps) {
+export function SessionHeader({ mode, corner }: SessionHeaderProps) {
   const { t } = useI18n();
 
   return (
@@ -33,7 +23,7 @@ export function SessionHeader({
     >
       <div
         className="
-          mx-auto flex w-full max-w-180 flex-col gap-2.5 px-4 py-3
+          mx-auto flex w-full max-w-180 flex-col px-4 py-3
           min-[600px]:px-6
           min-[1024px]:col-start-2 min-[1024px]:max-w-240
         "
@@ -53,6 +43,7 @@ export function SessionHeader({
               <LogoIcon
                 className="
                   size-9
+                  max-[600px]:size-12
                   min-[1024px]:size-12
                 "
               />
@@ -61,6 +52,7 @@ export function SessionHeader({
               <span
                 className="
                   text-[15px] font-semibold
+                  max-[600px]:text-2xl
                   min-[1024px]:text-xl
                 "
               >
@@ -70,18 +62,12 @@ export function SessionHeader({
                     : 'dashboard.mode.selfCheck',
                 )}
               </span>
-              {showProgress && (
-                <span className="text-[13px] text-muted">
-                  {t('session.questionNumber', { number, total })}
-                </span>
-              )}
             </div>
           </div>
           <div className="ml-auto flex flex-none items-center gap-2">
             <LanguageToggle />
           </div>
         </div>
-        {showProgress && <SessionProgress number={number} total={total} />}
       </div>
       {corner && <div className="justify-self-end px-6">{corner}</div>}
     </header>
