@@ -4,7 +4,7 @@
 
 **A universal trainer for revising and checking knowledge.** Pick topics, practice in two modes and get an honest per-topic picture of what you still remember, because knowledge you do not repeat expires.
 
-**Live demo:** https://techremind.onrender.com/ (free hosting plan, the first load can take up to a minute)
+**Live demo:** https://techremind.onrender.com/ (free hosting plan)
 
 ![TechRemind dashboard](docs/images/dashboard.webp)
 
