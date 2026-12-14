@@ -212,3 +212,24 @@ describe('Quiz', () => {
     expect(saved(fetchMock)).toEqual([]);
   });
 });
+
+describe('looking at a previous Quiz question', () => {
+  it('shows the correct option and the explanation without saving again', async () => {
+    const fetchMock = stubBackend({ user: true });
+    await openQuiz(true);
+    fireEvent.click(option(/First/));
+    await screen.findByRole('button', { name: 'Next question' });
+    click('Next question');
+
+    click('Previous');
+
+    const options = within(
+      screen.getByRole('list', { name: 'Answer options' }),
+    );
+    expect(options.getByText('Correct')).toBeInTheDocument();
+    expect(options.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('Because')).toBeInTheDocument();
+    expect(screen.getByText('Your result: Unknown')).toBeInTheDocument();
+    expect(saved(fetchMock)).toHaveLength(1);
+  });
+});

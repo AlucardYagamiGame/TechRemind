@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SessionQuestion } from '../../../../api/src/sessions/service.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
@@ -41,9 +41,15 @@ interface SelfCheckProps {
   question: SessionQuestion;
   chosen: AnswerStatus | null;
   isUser: boolean;
+  previous: ReactNode;
 }
 
-export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
+export function SelfCheck({
+  question,
+  chosen,
+  isUser,
+  previous,
+}: SelfCheckProps) {
   const { t, language } = useI18n();
   const { answer, next } = useSession();
   const [revealed, setRevealed] = useState(chosen !== null);
@@ -64,7 +70,12 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
   }
 
   return (
-    <div className="flex flex-col gap-8 pt-2">
+    <div
+      className="
+        flex flex-col gap-8 pt-2
+        max-[1024px]:gap-10
+      "
+    >
       {revealed && (
         <section
           ref={answerRef}
@@ -93,21 +104,17 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
       {chosen === null && (
         <div
           className="
-            flex flex-col-reverse gap-3
-            min-[600px]:flex-row min-[600px]:items-center
+            flex flex-col-reverse gap-5
+            min-[600px]:flex-row min-[600px]:items-center min-[600px]:gap-3
             min-[600px]:justify-between
           "
         >
-          <button
-            type="button"
-            onClick={next}
-            className="
-              min-h-11 cursor-pointer rounded-xl px-4 text-[15px] font-medium
-              text-muted
-            "
-          >
-            {t('session.skip')}
-          </button>
+          <div className="flex gap-3">
+            {previous}
+            <Button variant="secondary" onClick={next} className="flex-1 px-6">
+              {t('session.skip')}
+            </Button>
+          </div>
           {!revealed && (
             <Button onClick={() => setRevealed(true)} className="px-6">
               {t('session.showAnswer')}
@@ -116,14 +123,22 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
         </div>
       )}
 
-      <div className="flex flex-col gap-3">
+      <div
+        className="
+          flex flex-col gap-3
+          max-[1024px]:gap-4
+        "
+      >
         <span className="text-sm font-medium text-muted">
           {t('session.rateQuestion')}
         </span>
         <div
           role="group"
           aria-label={t('session.rateGroup')}
-          className="grid grid-cols-3 gap-2"
+          className="
+            grid grid-cols-3 gap-2
+            max-[1024px]:gap-3
+          "
         >
           {ratings.map(({ status, label, RatingIcon, tone, surface }) => (
             <button
@@ -155,16 +170,19 @@ export function SelfCheck({ question, chosen, isUser }: SelfCheckProps) {
       </div>
 
       {chosen !== null && (
-        <Button
-          disabled={saving}
-          onClick={next}
-          className="
-            px-6
-            min-[600px]:self-end
-          "
-        >
-          {t(saving ? 'session.saving' : 'session.next')}
-        </Button>
+        <div className="flex justify-between gap-3">
+          {previous}
+          <Button
+            disabled={saving}
+            onClick={next}
+            className="
+              flex-1 px-6
+              min-[600px]:ml-auto min-[600px]:flex-none
+            "
+          >
+            {t(saving ? 'session.saving' : 'session.next')}
+          </Button>
+        </div>
       )}
     </div>
   );

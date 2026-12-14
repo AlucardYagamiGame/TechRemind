@@ -11,17 +11,7 @@ describe('SessionHeader', () => {
         <MemoryRouter initialEntries={['/session']}>
           <Routes>
             <Route path="/" element={<p>home page</p>} />
-            <Route
-              path="/session"
-              element={
-                <SessionHeader
-                  mode="quiz"
-                  number={1}
-                  total={2}
-                  showProgress={false}
-                />
-              }
-            />
+            <Route path="/session" element={<SessionHeader mode="quiz" />} />
           </Routes>
         </MemoryRouter>
       </I18nProvider>,
