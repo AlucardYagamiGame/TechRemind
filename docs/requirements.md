@@ -116,9 +116,9 @@ Target users: anyone revising a subject, such as school pupils and students prep
 
 - Given a Session is finished, then I see the `Known`, `Unknown`, `For Review` and `Skipped` counts and the percentage `Known / (total in Session - Skipped)`. Example: 20 questions, 4 `Skipped`, 10 `Known` gives 63%.
 - Given a percentage is shown (`Session Result` or `Readiness`), then it is rounded to a whole number, half up (62.5% is shown as 63%).
-- Given every question in the Session was skipped, then a dash and the text `"No answers"` are shown instead of a percentage.
-- Given I press the Finish button before answering anything, then the same dash and `"No answers"` are shown.
-- Given I press the Finish button before the last question, then I see the `Session Result` for the answers given so far; questions not yet shown are not counted in `total in Session`. Example: 20 questions, 5 shown and answered, 3 `Known` gives 60%.
+- Given every question in the Session was skipped, then a dash is shown instead of a percentage (the ring's accessible name is `"No answers"`, with no visible caption).
+- Given I press the Finish button before answering anything, then the same dash is shown.
+- Given I press the Finish button before the last question, then I see the `Session Result` for the answers given so far; questions not yet shown are not counted in `total in Session` for the percentage, while the heading line still shows how many questions the Session had. Example: 20 questions, 5 shown and answered, 3 `Known` gives 60%.
 - Given a question is shown and I took no action on it, when I press the Finish button, then it is counted as `Skipped` and its saved status does not change.
 - Given I close the tab in the middle of a Session, then the statuses already saved stay saved and no `Session Result` is shown.
 

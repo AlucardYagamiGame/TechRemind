@@ -11,6 +11,7 @@ import { useI18n } from '../../hooks/useI18n.ts';
 import { InlineText } from './InlineText.tsx';
 import { useSession } from './SessionContext.ts';
 import type { AnswerStatus } from './sessionReducer.ts';
+import { useOnPage } from './useOnPage.ts';
 import { useSaveAnswer } from './useSaveAnswer.ts';
 
 const ratings = [
@@ -55,18 +56,24 @@ export function SelfCheck({
   const [revealed, setRevealed] = useState(chosen !== null);
   const { saving, failed, save } = useSaveAnswer(question.id);
   const answerRef = useRef<HTMLElement>(null);
+  const onPage = useOnPage();
 
   useEffect(() => {
     if (revealed) answerRef.current?.focus();
   }, [revealed]);
 
   async function rate(status: AnswerStatus) {
-    answer(status);
     if (!isUser) {
+      answer(status);
       next();
       return;
     }
-    if (await save(status)) next();
+    if (await save(status)) {
+      answer(status);
+      next();
+    } else if (onPage.current) {
+      answer(status);
+    }
   }
 
   return (
@@ -111,7 +118,12 @@ export function SelfCheck({
         >
           <div className="flex gap-3">
             {previous}
-            <Button variant="secondary" onClick={next} className="flex-1 px-6">
+            <Button
+              variant="secondary"
+              disabled={saving}
+              onClick={next}
+              className="flex-1 px-6"
+            >
               {t('session.skip')}
             </Button>
           </div>
@@ -145,7 +157,7 @@ export function SelfCheck({
               key={status}
               type="button"
               aria-pressed={chosen === status}
-              disabled={chosen !== null}
+              disabled={chosen !== null || saving}
               onClick={() => rate(status)}
               className={`
                 flex min-h-16 cursor-pointer flex-col items-center

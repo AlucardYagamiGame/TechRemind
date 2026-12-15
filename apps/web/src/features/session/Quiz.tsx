@@ -71,8 +71,9 @@ export function Quiz({ question, chosen, isUser, previous }: QuizProps) {
               onClick={() => pick(index, option.isCorrect)}
               className={classes(
                 `
-                  flex min-h-13 cursor-pointer items-center gap-3 rounded-xl
-                  border px-3.5 py-3 text-left text-[15px] leading-5.5
+                  group flex min-h-13 cursor-pointer items-center gap-3
+                  rounded-xl border px-3.5 py-3 text-left text-[15px]
+                  leading-5.5
                   transition-[border-color,background-color,translate]
                   duration-150 ease-out
                   disabled:cursor-default
@@ -83,7 +84,9 @@ export function Quiz({ question, chosen, isUser, previous }: QuizProps) {
               <span
                 className="
                   flex size-7 flex-none items-center justify-center rounded-lg
-                  bg-raised text-[13px] font-semibold
+                  bg-raised text-[13px] font-semibold transition-colors
+                  duration-150 ease-out
+                  group-enabled:group-hover:bg-brand/50
                 "
               >
                 {letters[index]}

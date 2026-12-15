@@ -107,11 +107,10 @@ describe('Session Result', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Session Result' }),
     ).toHaveFocus();
-    expect(screen.getByText('Self-Check · 3 questions')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Known 50%' })).toBeInTheDocument();
     expect(
-      screen.getByText('1 of 2 answered questions known'),
+      screen.getByText('Self-Check · 3 questions · 1 of 2 known'),
     ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Known 50%' })).toBeInTheDocument();
     expect(count('Known')).toHaveTextContent('1');
     expect(count('For Review')).toHaveTextContent('1');
     expect(count('Unknown')).toHaveTextContent('0');
@@ -126,7 +125,7 @@ describe('Session Result', () => {
 
     expect(screen.getByRole('img', { name: 'No answers' })).toBeInTheDocument();
     expect(screen.getByText('—')).toBeInTheDocument();
-    expect(screen.getByText('Self-Check · 1 question')).toBeInTheDocument();
+    expect(screen.getByText('Self-Check · 3 questions')).toBeInTheDocument();
     expect(count('Skipped')).toHaveTextContent('1');
   });
 
@@ -137,7 +136,9 @@ describe('Session Result', () => {
     rate('Unknown');
     click('Finish');
 
-    expect(screen.getByText('Self-Check · 2 questions')).toBeInTheDocument();
+    expect(
+      screen.getByText('Self-Check · 3 questions · 0 of 1 known'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Known 0%' })).toBeInTheDocument();
   });
 
