@@ -12,6 +12,7 @@ interface ResendButtonProps {
   onSent: () => void;
   onFailed: (code: ClientErrorCode) => void;
   startPaused?: boolean;
+  disabled?: boolean;
 }
 
 function formatSeconds(seconds: number): string {
@@ -23,6 +24,7 @@ export function ResendButton({
   onSent,
   onFailed,
   startPaused = false,
+  disabled = false,
 }: ResendButtonProps) {
   const { t } = useI18n();
   const { secondsLeft, start } = useCountdown(
@@ -54,7 +56,7 @@ export function ResendButton({
   return (
     <Button
       variant="secondary"
-      disabled={sending || secondsLeft > 0}
+      disabled={disabled || sending || secondsLeft > 0}
       onClick={() => void resend()}
     >
       {secondsLeft > 0

@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App.tsx';
+import type { TurnstileRenderOptions } from './turnstile.ts';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -44,16 +45,30 @@ function type(label: string, value: string) {
 const press = (name: string) =>
   fireEvent.click(screen.getByRole('button', { name }));
 
-function sendEmail(email = 'a@b.co') {
+async function sendEmail(email = 'a@b.co') {
   type('Email', email);
-  press('Get the code');
+  const button = screen.getByRole('button', { name: 'Get the code' });
+  await vi.waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+}
+
+function captureTurnstile() {
+  const options: TurnstileRenderOptions[] = [];
+  window.turnstile = {
+    render: (_container, given) => {
+      options.push(given);
+      return `widget-${options.length}`;
+    },
+    remove: () => undefined,
+  };
+  return options;
 }
 
 const heading = (name: string) =>
   screen.findByRole('heading', { level: 1, name });
 
 async function reachPassword() {
-  sendEmail();
+  await sendEmail();
   await heading('Enter the code');
   type('Code from the email', '012345');
   press('Continue');
@@ -69,10 +84,10 @@ beforeEach(() => {
 });
 
 describe('RegisterPage', () => {
-  it('asks for the email only and does not send a wrong one', () => {
+  it('asks for the email only and does not send a wrong one', async () => {
     const fetchMock = stubBackend();
     renderRegister();
-    sendEmail('name@example');
+    await sendEmail('name@example');
 
     expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(
       'Enter a valid email address.',
@@ -103,7 +118,7 @@ describe('RegisterPage', () => {
   it('returns to the email step with the address kept', async () => {
     stubBackend({ '/api/auth/register/request-code': codeSent });
     renderRegister();
-    sendEmail('  a@b.co  ');
+    await sendEmail('  a@b.co  ');
     await heading('Enter the code');
     press('Change email');
 
@@ -126,7 +141,9 @@ describe('RegisterPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'The code is wrong or no longer works',
     );
-    expect(screen.getByRole('button', { name: 'Resend code' })).toBeEnabled();
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Resend code' })).toBeEnabled(),
+    );
   });
 
   it('offers to log in when the email is already registered', async () => {
@@ -134,7 +151,7 @@ describe('RegisterPage', () => {
       '/api/auth/register/request-code': refusal(409, 'email_taken'),
     });
     renderRegister();
-    sendEmail();
+    await sendEmail();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This email is already registered. Log in instead.',
@@ -152,15 +169,81 @@ describe('RegisterPage', () => {
       'email_daily_limit_reached',
       'We cannot send emails right now, please try again later.',
     ],
+    [400, 'captcha_failed', 'The human check failed. Please try again.'],
+    [503, 'captcha_unavailable', 'The human check is not available right now'],
   ])('stays on the email step after %i %s', async (status, code, text) => {
     stubBackend({
       '/api/auth/register/request-code': refusal(status, code),
     });
     renderRegister();
-    sendEmail();
+    await sendEmail();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(text);
     expect(screen.getByLabelText('Email')).toHaveValue('a@b.co');
+  });
+
+  it('sends the token of the human check with the request', async () => {
+    const fetchMock = stubBackend({
+      '/api/auth/register/request-code': codeSent,
+    });
+    renderRegister();
+    await sendEmail();
+
+    await heading('Enter the code');
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/auth/register/request-code',
+      expect.objectContaining({
+        body: JSON.stringify({
+          email: 'a@b.co',
+          language: 'en',
+          turnstileToken: 'test-token',
+        }),
+      }),
+    );
+  });
+
+  it('keeps the button disabled until the human check gives a token', async () => {
+    const options = captureTurnstile();
+    stubBackend();
+    renderRegister();
+
+    await vi.waitFor(() => expect(options).toHaveLength(1));
+    expect(screen.getByRole('button', { name: 'Get the code' })).toBeDisabled();
+
+    act(() => options[0]?.callback('token-1'));
+    expect(screen.getByRole('button', { name: 'Get the code' })).toBeEnabled();
+
+    act(() => options[0]?.['expired-callback']());
+    expect(screen.getByRole('button', { name: 'Get the code' })).toBeDisabled();
+  });
+
+  it('needs a fresh token after every request', async () => {
+    const options = captureTurnstile();
+    const fetchMock = stubBackend({
+      '/api/auth/register/request-code': refusal(502, 'email_send_failed'),
+    });
+    renderRegister();
+    await vi.waitFor(() => expect(options).toHaveLength(1));
+    act(() => options[0]?.callback('token-1'));
+
+    type('Email', 'a@b.co');
+    press('Get the code');
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    await vi.waitFor(() => expect(options).toHaveLength(2));
+    expect(screen.getByRole('button', { name: 'Get the code' })).toBeDisabled();
+
+    act(() => options[1]?.callback('token-2'));
+    press('Get the code');
+    const requestBodies = () =>
+      fetchMock.mock.calls
+        .filter(([path]) => path === '/api/auth/register/request-code')
+        .map(([, init]) => JSON.parse(String(init?.body)) as unknown);
+    await vi.waitFor(() => expect(requestBodies()).toHaveLength(2));
+    expect(requestBodies()).toEqual([
+      { email: 'a@b.co', language: 'en', turnstileToken: 'token-1' },
+      { email: 'a@b.co', language: 'en', turnstileToken: 'token-2' },
+    ]);
   });
 
   it('sends a User who is already logged in away', async () => {
