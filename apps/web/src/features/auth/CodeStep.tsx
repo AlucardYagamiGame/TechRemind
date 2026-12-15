@@ -8,6 +8,7 @@ import { errorKey, type ClientErrorCode } from '../../i18n/errors.ts';
 import { linkClass } from './linkClass.ts';
 import { ResendButton } from './ResendButton.tsx';
 import { StepHeading } from './StepHeading.tsx';
+import { TurnstileWidget } from './TurnstileWidget.tsx';
 
 interface CodeStepProps {
   email: string;
@@ -33,6 +34,8 @@ export function CodeStep({
   const [result, setResult] = useState<'sent' | ClientErrorCode | null>(
     initialError ?? null,
   );
+  const [token, setToken] = useState<string>();
+  const [widgetKey, setWidgetKey] = useState(0);
   const [beforeEmail, afterEmail] = t('auth.code.text').split('{email}');
 
   async function submit() {
@@ -54,9 +57,19 @@ export function CodeStep({
   }
 
   async function resend() {
-    const next = await requestCode({ email, language, attemptId });
-    onAttemptChange(next.attemptId);
-    setCode('');
+    try {
+      const next = await requestCode({
+        email,
+        language,
+        attemptId,
+        turnstileToken: token,
+      });
+      onAttemptChange(next.attemptId);
+      setCode('');
+    } finally {
+      setToken(undefined);
+      setWidgetKey((key) => key + 1);
+    }
   }
 
   return (
@@ -108,8 +121,11 @@ export function CodeStep({
         </Button>
       </form>
 
+      <TurnstileWidget key={widgetKey} onToken={setToken} />
+
       <ResendButton
         startPaused={!initialError}
+        disabled={!token}
         send={resend}
         onSent={() => setResult('sent')}
         onFailed={setResult}

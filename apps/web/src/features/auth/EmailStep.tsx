@@ -11,6 +11,7 @@ import {
   type ClientErrorCode,
 } from '../../i18n/errors.ts';
 import { linkClass } from './linkClass.ts';
+import { TurnstileWidget } from './TurnstileWidget.tsx';
 
 interface EmailStepProps {
   initialEmail: string;
@@ -23,6 +24,8 @@ export function EmailStep({ initialEmail, onSent }: EmailStepProps) {
   const [pending, setPending] = useState(false);
   const [fieldError, setFieldError] = useState<string>();
   const [failure, setFailure] = useState<ClientErrorCode | null>(null);
+  const [token, setToken] = useState<string>();
+  const [widgetKey, setWidgetKey] = useState(0);
 
   async function submit() {
     const address = email.trim();
@@ -33,7 +36,11 @@ export function EmailStep({ initialEmail, onSent }: EmailStepProps) {
 
     setPending(true);
     try {
-      const { attemptId } = await requestCode({ email: address, language });
+      const { attemptId } = await requestCode({
+        email: address,
+        language,
+        turnstileToken: token,
+      });
       onSent(address, attemptId);
     } catch (error) {
       const apiError = error instanceof ApiError ? error : undefined;
@@ -41,6 +48,8 @@ export function EmailStep({ initialEmail, onSent }: EmailStepProps) {
       else setFailure(apiError?.code ?? 'unknown');
     } finally {
       setPending(false);
+      setToken(undefined);
+      setWidgetKey((key) => key + 1);
     }
   }
 
@@ -92,10 +101,11 @@ export function EmailStep({ initialEmail, onSent }: EmailStepProps) {
           onChange={(event) => setEmail(event.target.value)}
           error={fieldError && t(fieldErrorKey('email', fieldError))}
         />
+        <TurnstileWidget key={widgetKey} onToken={setToken} />
         <Button
           type="submit"
           className="mt-1"
-          disabled={pending}
+          disabled={pending || !token}
           aria-busy={pending}
         >
           {t('auth.register.sendCode')}
