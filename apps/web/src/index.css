@@ -55,8 +55,98 @@
     color: var(--color-ink);
   }
 
+  button,
+  [role='button'],
+  input[type='range'] {
+    user-select: none;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .range {
+    --thumb: 18px;
+    appearance: none;
+    height: var(--thumb);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .range:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  .range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(
+        to right,
+        var(--color-accent-strong),
+        var(--color-accent)
+      )
+      0 / calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--fill)) 100%
+      no-repeat var(--color-raised);
+  }
+
+  .range::-moz-range-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--color-raised);
+  }
+
+  .range::-moz-range-progress {
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--color-accent);
+  }
+
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((6px - var(--thumb)) / 2);
+    border: 0;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+    transition: transform 150ms;
+  }
+
+  .range::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 0;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+    transition: transform 150ms;
+  }
+
+  .range:not(:disabled):hover::-webkit-slider-thumb,
+  .range:not(:disabled):active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+
+  .range:not(:disabled):hover::-moz-range-thumb,
+  .range:not(:disabled):active::-moz-range-thumb {
+    transform: scale(1.12);
+  }
+
+  .range:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+    border-radius: 9999px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .range::-webkit-slider-thumb,
+    .range::-moz-range-thumb {
+      transition: none;
+    }
   }
 }
