@@ -142,7 +142,7 @@ Target users: anyone revising a subject, such as school pupils and students prep
 - Given a wrong email or a wrong password, when I log in, then I see the same generic error in both cases.
 - Given I am on the code step, when I click "Resend code" and the limits allow, then a new code is sent, the previous code of this `Registration attempt` stops working and I see a confirmation.
 - Given I requested a code for an address less than 60 seconds ago, when I request one again, then no email is sent and I see a "too many attempts" message in the interface language.
-- Given I made 5 counted requests for the same email address within the last hour, or 5 counted requests from the same IP address within the last hour, when I make a sixth request, then no email is sent and I see a "too many attempts" message in the interface language. Requests that ended with an email sending error, with the daily cap error, or that were refused by a limit are not counted.
+- Given I made 5 counted requests for the same email address within the last hour, when I make a sixth request, then no email is sent and I see a "too many attempts" message in the interface language. Requests that ended with an email sending error, with the daily cap error, or that were refused by a limit are not counted.
 - Given a request for a code ended with a sending error, when I request it again immediately, then the request is processed (not refused for the 60-second limit).
 - Given the limit window has ended, when I request an email again, then the request is checked normally.
 - Given the application has already sent the configured maximum number of verification emails in the last 24 hours (default 250), when I request a code, then no email is sent, nothing changes, and I see an error in the interface language that emails cannot be sent now and I should try again later. The error is the same for any email address. This request does not count towards the limits of 60 seconds and of 5 per hour.
@@ -182,7 +182,7 @@ Based on `data/seed.json` and the decisions in `docs/architecture/`. Texts that 
 | `role` | `user` or `admin` | Required. |
 | `emailVerifiedAt` | date | Set when the account is created by registration or by the seed. Empty only for an `Unverified account` left from the earlier registration by link. |
 
-Email verification. All values are fixed in the code and are not configurable, except the daily cap. The limits per address and per IP address count requests for a code (the first one and "Resend code"), not only the emails actually sent. A request that ends with an email sending error or with the daily cap error is not counted, and neither is a request refused by a limit itself; so after a failed send the code can be requested again at once.
+Email verification. All values are fixed in the code and are not configurable, except the daily cap. The limits per email address count requests for a code (the first one and "Resend code"), not only the emails actually sent. A request that ends with an email sending error or with the daily cap error is not counted, and neither is a request refused by a limit itself; so after a failed send the code can be requested again at once.
 
 | Rule | Value |
 | --- | --- |
@@ -190,7 +190,7 @@ Email verification. All values are fixed in the code and are not configurable, e
 | `Verification code` lifetime | 15 minutes from the moment the email was sent (fixed) |
 | `Verification code` use | Once; 5 wrong entries; only the latest code of its `Registration attempt` works (fixed) |
 | Minimum time between two counted requests to send an email to the same address | 60 seconds (fixed); a request that ended with an email sending error or the daily cap error, or was refused by a limit, is not counted |
-| Maximum counted requests to send an email per hour | 5 per email address and 5 per IP address (fixed); a request that ended with an email sending error or the daily cap error, or was refused by a limit, is not counted |
+| Maximum counted requests to send an email per hour | 5 per email address (fixed); a request that ended with an email sending error or the daily cap error, or was refused by a limit, is not counted |
 | Failed login attempts | 5 per 15 minutes per email and IP address (fixed) |
 | Counter after registration is completed | The failed-login counter for that email and the IP address of that request is cleared (fixed) |
 | Global daily cap on verification emails sent by the whole application | 250 in any 24 hours by default (rolling 24-hour interval counted back from the moment of the request; configurable; the only configurable value here; the default is below the daily limit of the email provider) |

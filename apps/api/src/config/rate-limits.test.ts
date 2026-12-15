@@ -19,7 +19,6 @@ describe('rate-limits', () => {
       windowMs: 60 * 1000,
     });
     expect(rateLimits.emailPerEmailHour).toEqual({ limit: 5, windowMs: HOUR });
-    expect(rateLimits.emailPerIpHour).toEqual({ limit: 5, windowMs: HOUR });
   });
 
   it('has the general limit of 120 requests per minute per IP', () => {

@@ -80,7 +80,6 @@ export interface Limiters {
   loginFailed: RateLimitRequestHandler;
   emailPerEmailCooldown: RateLimitRequestHandler;
   emailPerEmailHour: RateLimitRequestHandler;
-  emailPerIpHour: RateLimitRequestHandler;
   emailLimiters: RateLimitRequestHandler[];
   resetLoginCounters: (ip: string | undefined, email: string) => Promise<void>;
 }
@@ -107,18 +106,12 @@ export function createLimiters(values: RateLimitValues = rateLimits): Limiters {
     key: emailKey,
     notCounted: emailNotCounted,
   });
-  const emailPerIpHour = createLimiter({
-    ...values.emailPerIpHour,
-    key: (request) => ipKeyGenerator(clientAddress(request)),
-    notCounted: emailNotCounted,
-  });
 
   return {
     loginFailed,
     emailPerEmailCooldown,
     emailPerEmailHour,
-    emailPerIpHour,
-    emailLimiters: [emailPerEmailCooldown, emailPerEmailHour, emailPerIpHour],
+    emailLimiters: [emailPerEmailCooldown, emailPerEmailHour],
     async resetLoginCounters(ip, email) {
       await loginFailed.resetKey(loginKey(ip, email));
     },

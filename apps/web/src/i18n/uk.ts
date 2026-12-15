@@ -64,6 +64,11 @@ export const uk: Record<MessageKey, string> = {
   'auth.register.subtitle':
     'Зберігайте прогрес і бачте готовність з кожної теми.',
   'auth.register.sendCode': 'Отримати код',
+  'auth.human.label': 'Перевірка, що ви людина',
+  'auth.human.loadFailed':
+    'Не вдалося завантажити перевірку. Перевірте з’єднання або вимкніть блокувальник реклами й спробуйте ще раз.',
+  'auth.human.notConfigured': 'Перевірку не налаштовано на цьому сайті.',
+  'auth.human.retry': 'Спробувати ще раз',
   'auth.register.haveAccount': 'Вже маєте акаунт?',
   'auth.register.emailTaken': 'Цей email уже зареєстрований. {link}.',
   'auth.register.emailTakenLink': 'Увійдіть',
@@ -183,6 +188,9 @@ export const uk: Record<MessageKey, string> = {
   'errors.email_send_failed': 'Не вдалося надіслати лист, спробуйте ще раз.',
   'errors.email_daily_limit_reached':
     'Зараз ми не можемо надсилати листи, спробуйте пізніше.',
+  'errors.captcha_failed': 'Перевірка не пройшла. Спробуйте ще раз.',
+  'errors.captcha_unavailable':
+    'Перевірка зараз недоступна, спробуйте пізніше.',
   'errors.quiz_not_enabled': 'Для однієї з вибраних тем квіз ще в розробці.',
   'errors.network_error':
     'Немає зв’язку із сервером. Перевірте з’єднання та спробуйте ще раз.',

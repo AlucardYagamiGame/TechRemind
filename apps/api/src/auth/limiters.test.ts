@@ -311,7 +311,7 @@ async function send(
   return response;
 }
 
-describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per hour per IP)', () => {
+describe('email limiters (real values: 1 per 60 s and 5 per hour per email)', () => {
   it('lets the first request pass and refuses the 2nd within 60 seconds', async () => {
     const { app, reached } = createEmailApp(createLimiters());
     expect((await send(app, '/register', 'a@example.com')).status).toBe(201);
@@ -360,25 +360,14 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
     ).toBe(201);
   });
 
-  it('allows 5 per hour per IP (different emails) and refuses the 6th; another IP is not affected', async () => {
+  it('does not limit different emails from one IP address', async () => {
     const { app, reached } = createEmailApp(createLimiters());
-    for (let index = 1; index <= 5; index++) {
+    for (let index = 1; index <= 8; index++) {
       expect(
         (await send(app, '/register', `user${index}@example.com`)).status,
       ).toBe(201);
     }
-    const sixth = await send(app, '/register', 'user6@example.com');
-    expect(sixth.status).toBe(429);
-    expect(sixth.body.error.code).toBe('too_many_attempts');
-    expect(reached).toHaveLength(5);
-    expect(
-      (await send(app, '/register', 'user6@example.com', ipB)).status,
-    ).toBe(201);
-
-    advance(HOUR);
-    expect((await send(app, '/register', 'user7@example.com')).status).toBe(
-      201,
-    );
+    expect(reached).toHaveLength(8);
   });
 
   it('shares the counters between register and resend', async () => {
@@ -390,16 +379,6 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
     advance(61 * SECOND);
     expect((await send(app, '/register', 'a@example.com')).status).toBe(201);
     expect(reached).toEqual(['/register', '/resend', '/register']);
-  });
-
-  it('shares the per-IP hour counter between register and resend', async () => {
-    const { app } = createEmailApp(createLimiters());
-    for (let index = 1; index <= 3; index++)
-      await send(app, '/register', `r${index}@example.com`);
-    for (let index = 1; index <= 2; index++)
-      await send(app, '/resend', `s${index}@example.com`);
-    expect((await send(app, '/resend', 'x@example.com')).status).toBe(429);
-    expect((await send(app, '/register', 'y@example.com')).status).toBe(429);
   });
 
   it('counts a request that ends in 409, so the limit does not show which emails exist', async () => {
@@ -417,7 +396,6 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
     expect(
       (await limiters.emailPerEmailHour.getKey('a@example.com'))?.totalHits,
     ).toBe(1);
-    expect((await limiters.emailPerIpHour.getKey(ipA))?.totalHits).toBe(1);
   });
 
   it('does not count a request that ends in 502 or 503: Resend email works at once afterwards', async () => {
@@ -438,7 +416,6 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
     expect(
       (await limiters.emailPerEmailHour.getKey('a@example.com'))?.totalHits,
     ).toBe(0);
-    expect((await limiters.emailPerIpHour.getKey(ipA))?.totalHits).toBe(0);
 
     expect((await send(app, '/resend', 'a@example.com', ipA, 204)).status).toBe(
       204,
@@ -452,10 +429,9 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
     expect(
       (await limiters.emailPerEmailHour.getKey('a@example.com'))?.totalHits,
     ).toBe(1);
-    expect((await limiters.emailPerIpHour.getKey(ipA))?.totalHits).toBe(1);
   });
 
-  it('6 failed sends (502 and 503) do not use up the hourly limits of the email or the IP address', async () => {
+  it('6 failed sends (502 and 503) do not use up the hourly limit of the email', async () => {
     const { app, reached } = createEmailApp(createLimiters());
     for (let index = 0; index < 6; index++) {
       const status = index % 2 === 0 ? 502 : 503;
@@ -474,7 +450,7 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
       429,
     );
     expect((await send(app, '/resend', 'b@example.com', ipA, 204)).status).toBe(
-      429,
+      204,
     );
   });
 
@@ -496,30 +472,17 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
   });
 
   it('does not count a request that a limiter refused, in any of the limiters', async () => {
-    const limiters = createLimiters({
-      ...rateLimits,
-      emailPerIpHour: { limit: 2, windowMs: HOUR },
-    });
+    const limiters = createLimiters();
     const { app } = createEmailApp(limiters);
     await send(app, '/register', 'one@example.com');
-    await send(app, '/register', 'two@example.com');
-    expect((await send(app, '/register', 'three@example.com')).status).toBe(
-      429,
-    );
-    expect((await send(app, '/register', 'three@example.com')).status).toBe(
-      429,
-    );
+    expect((await send(app, '/register', 'one@example.com')).status).toBe(429);
+    expect((await send(app, '/register', 'one@example.com')).status).toBe(429);
     await settle();
 
-    const ip = '203.0.113.7';
-    expect((await limiters.emailPerIpHour.getKey(ip))?.totalHits).toBe(2);
     expect(
-      (await limiters.emailPerEmailCooldown.getKey('three@example.com'))
+      (await limiters.emailPerEmailCooldown.getKey('one@example.com'))
         ?.totalHits,
-    ).toBe(0);
-    expect(
-      (await limiters.emailPerEmailHour.getKey('three@example.com'))?.totalHits,
-    ).toBe(0);
+    ).toBe(1);
     expect(
       (await limiters.emailPerEmailHour.getKey('one@example.com'))?.totalHits,
     ).toBe(1);
@@ -530,7 +493,6 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
       ...rateLimits,
       emailPerEmailCooldown: { limit: 1, windowMs: 5 * SECOND },
       emailPerEmailHour: { limit: 2, windowMs: 30 * SECOND },
-      emailPerIpHour: { limit: 3, windowMs: 30 * SECOND },
     };
 
     it('follows the configured numbers', async () => {
@@ -542,7 +504,7 @@ describe('email limiters (real values: 1 per 60 s, 5 per hour per email, 5 per h
       advance(5 * SECOND);
       expect((await send(app, '/register', 'a@example.com')).status).toBe(429);
       expect((await send(app, '/register', 'b@example.com')).status).toBe(201);
-      expect((await send(app, '/register', 'c@example.com')).status).toBe(429);
+      expect((await send(app, '/register', 'c@example.com')).status).toBe(201);
       advance(30 * SECOND);
       expect((await send(app, '/register', 'a@example.com')).status).toBe(201);
     });
