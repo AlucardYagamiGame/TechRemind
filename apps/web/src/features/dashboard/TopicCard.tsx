@@ -68,13 +68,16 @@ export function TopicCard({
           relative flex min-w-0 flex-col gap-3 rounded-[14px] border p-4
           select-none
         `,
-        'transition-[border-color,background-color,transform] duration-150',
-        'motion-reduce:transition-none',
+        `
+          transition-[border-color,background-color,translate] duration-150
+          ease-out
+        `,
         checked ? 'border-accent bg-selected' : 'border-line bg-surface',
         disabled
           ? 'opacity-50'
           : `
-            hover:-translate-y-0.5 hover:border-accent
+            hover:border-accent
+            lg:hover:-translate-y-0.5
             motion-reduce:hover:translate-y-0
           `,
         !disabled && !checked ? 'hover:bg-accent-tint' : '',
