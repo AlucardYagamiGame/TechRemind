@@ -45,7 +45,6 @@ export const relaxedLimits: RateLimitValues = {
   loginFailed: unlimited,
   emailPerEmailCooldown: unlimited,
   emailPerEmailHour: unlimited,
-  emailPerIpHour: unlimited,
 };
 
 export interface TestEnvOptions {
