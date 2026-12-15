@@ -17,6 +17,20 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-15 — Human check (Cloudflare Turnstile) on every request for a `Verification code`
+
+- **Context:** The security report (finding F2) shows that a few IP addresses can use up the daily email cap and block new registrations for everyone. Limits per IP address do not stop that (they are bypassed by changing the address) and punish real Users behind one address.
+- **Decision (owner):** `POST /api/auth/register/request-code` needs a `turnstileToken` from a Cloudflare Turnstile widget (free). The server checks it with `siteverify` before the limiters, the daily cap and the account lookup. No new npm dependency: the script is loaded directly and the check is a `fetch`. The widget is on the email step and on the code step, so "Resend code" needs a new token too. If Cloudflare cannot be reached, the request is refused with 503 `captcha_unavailable` (fails closed). `TURNSTILE_SECRET_KEY` is required in production; outside production the public Cloudflare test secret and test site key are used. The public site key comes from `VITE_TURNSTILE_SITE_KEY` at build time. The limit per IP for emails was removed in the entry below.
+- **Alternatives:** Tighter limits per IP: still bypassable and worse for shared addresses. Skipping the check for "Resend code" with a known `attemptId`: every resend moves the code's expiry, so one passed check could feed 5 emails an hour to one address without end. Failing open when Cloudflare is down: bots get in exactly then, with only the 250 cap left. `envDir: '../..'` for Vite: the root `.env` has `NODE_ENV=development`, which made `vite build` produce a development bundle (611 kB instead of 362 kB).
+- **Consequences:** Registration depends on Cloudflare: if it is down or blocked (for example by an ad blocker) a visitor cannot register, and the page says so. The visitor's IP address and browser data go to Cloudflare. A paid captcha-solving service can still pass the check, but each pass costs money. The hostname in the Cloudflare answer is not checked. There is no Content-Security-Policy header today; if one is added it must allow `challenges.cloudflare.com` for scripts, frames and connections. The tokens work 5 minutes and once.
+
+### 2026-12-15 — The limit of 5 emails an hour per IP address is removed
+
+- **Context:** The limit `emailPerIpHour` could be bypassed by changing the IP address, and it punished real Users behind one address (a school, a dormitory, a mobile operator): a few mistakes and everyone there was refused.
+- **Decision (owner):** The limiter is removed. The per-email limits (1 per 60 seconds, 5 per hour), the daily cap `EMAIL_DAILY_LIMIT` and the general limit of 120 requests per minute per IP stay.
+- **Alternatives:** A lower or a higher per-IP value: it stays bypassable and still hits shared addresses. A bot check on the first registration step (Cloudflare Turnstile) is the planned protection of the Brevo quota (finding F2 of the security report).
+- **Consequences:** Until the bot check exists, a script with many emails can use up the daily cap and block new registrations for up to 24 hours (this was already possible with a few IP addresses). Do not release this change before the bot check.
+
 ### 2026-12-15 — New questions are mixed with For Review and Unknown in the queue
 
 - **Context:** `For Review` and `Unknown` came before `New`, so with a small question count a User kept getting the same weak questions and rarely saw new ones.

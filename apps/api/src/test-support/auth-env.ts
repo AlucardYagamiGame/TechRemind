@@ -12,6 +12,7 @@ import type {
 import { createRegistrationService } from '../auth/registration-service.ts';
 import { createAuthRouter } from '../auth/router.ts';
 import { createAuthService } from '../auth/service.ts';
+import type { HumanVerifier } from '../auth/turnstile.ts';
 import type {
   AuthRepository,
   AuthSessionRecord,
@@ -182,6 +183,24 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     return Promise.resolve();
   };
 
+  const humanCheck: { result: 'accept' | 'reject' | 'unavailable' } = {
+    result: 'accept',
+  };
+  const humanChecks: { token: string | undefined; ip: string | undefined }[] =
+    [];
+  const verifyHuman: HumanVerifier = (token, ip) => {
+    humanChecks.push({ token, ip });
+    if (humanCheck.result === 'reject')
+      return Promise.reject(
+        new AppError('captcha_failed', 'The human check failed'),
+      );
+    if (humanCheck.result === 'unavailable')
+      return Promise.reject(
+        new AppError('captcha_unavailable', 'The human check is not available'),
+      );
+    return Promise.resolve();
+  };
+
   const fake = createFakePasswords();
   const limiters = createLimiters(options.limits ?? relaxedLimits);
   const service = createAuthService({
@@ -202,6 +221,7 @@ export function createTestEnv(options: TestEnvOptions = {}) {
       service,
       registration,
       limiters,
+      verifyHuman,
       isProduction,
     }),
   });
@@ -274,6 +294,8 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     sessions,
     sentEmails,
     emailSending,
+    humanCheck,
+    humanChecks,
     limiters,
     verifyCalls: fake.verifyCalls,
     addUser,

@@ -11,6 +11,7 @@ import { createAuthRepository } from './auth/repository.ts';
 import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
 import { createLimiters } from './auth/limiters.ts';
+import { createTurnstileVerifier } from './auth/turnstile.ts';
 import { loadConfig } from './config/env.ts';
 import { createContactRouter } from './contact/router.ts';
 import { createContactService } from './contact/service.ts';
@@ -169,6 +170,9 @@ if (import.meta.main) {
       service: authService,
       registration,
       limiters: createLimiters(),
+      verifyHuman: createTurnstileVerifier({
+        secret: config.turnstileSecretKey,
+      }),
       isProduction: config.isProduction,
     });
     const ttls = {

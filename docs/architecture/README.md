@@ -41,7 +41,7 @@ Browser ──► Vite dev server (localhost:5173) ──/api/*──► Express
 | --- | --- |
 | Database | Neon PostgreSQL, Drizzle ORM + `pg`, drizzle-kit migrations applied on server start, then the seed |
 | Validation | Zod (requests, env, seed) |
-| Authentication | Own email + password, Argon2id, sessions in Neon, HTTP-only cookie. Registration is email, then a 6-digit `Verification code`, then the password; the account is created at the last step (see [decisions.md](decisions.md)) |
+| Authentication | Own email + password, Argon2id, sessions in Neon, HTTP-only cookie. Registration is email, then a 6-digit `Verification code`, then the password; the account is created at the last step. A request for a code needs a Cloudflare Turnstile `Human check`, with no new npm dependency (see [decisions.md](decisions.md)) |
 | Email | Brevo transactional email over its HTTP API (plain `fetch`, no dependency), sender `tech-remind@ukr.net`; in development without a key the message is only logged. Variables `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `EMAIL_DAILY_LIMIT` ([backend.md](backend.md)) |
 | API | JSON under `/api`; errors `{ error: { code, message, fields? } }`; endpoints in [backend.md](backend.md) |
 | Backend | By feature: router -> service -> repository; pure rules in `domain/` |

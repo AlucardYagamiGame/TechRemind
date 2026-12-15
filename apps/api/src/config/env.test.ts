@@ -6,6 +6,7 @@ const productionEmailEnv = {
   EMAIL_FROM: 'sender@example.com',
   APP_BASE_URL: 'https://techremind.example.com',
   AUTH_SECRET: 'fake-auth-secret-for-tests-32-chars',
+  TURNSTILE_SECRET_KEY: 'fake-turnstile-secret-for-tests',
 };
 
 describe('loadConfig', () => {
@@ -165,6 +166,31 @@ describe('loadConfig', () => {
       expect(() =>
         loadConfig({ ...production, AUTH_SECRET: 'too-short' }),
       ).toThrow(/AUTH_SECRET/);
+    });
+
+    it('requires TURNSTILE_SECRET_KEY in production and reads it', () => {
+      expect(() =>
+        loadConfig({ ...production, TURNSTILE_SECRET_KEY: undefined }),
+      ).toThrow(/TURNSTILE_SECRET_KEY/);
+      expect(() =>
+        loadConfig({ ...production, TURNSTILE_SECRET_KEY: '' }),
+      ).toThrow(/TURNSTILE_SECRET_KEY/);
+      expect(loadConfig(production).turnstileSecretKey).toBe(
+        'fake-turnstile-secret-for-tests',
+      );
+    });
+
+    it('uses the public Cloudflare test secret outside production when none is set', () => {
+      expect(loadConfig({}).turnstileSecretKey).toBe(
+        '1x0000000000000000000000000000000AA',
+      );
+      expect(loadConfig({ TURNSTILE_SECRET_KEY: '' }).turnstileSecretKey).toBe(
+        '1x0000000000000000000000000000000AA',
+      );
+      expect(
+        loadConfig({ TURNSTILE_SECRET_KEY: 'my-own-secret' })
+          .turnstileSecretKey,
+      ).toBe('my-own-secret');
     });
 
     it('makes a random secret in development when none is set', () => {
