@@ -20,7 +20,10 @@ export function AppHeader({
       "
     >
       <div className="flex min-w-0 flex-1">
-        <Link to="/" className="flex items-center gap-1.5 rounded-md">
+        <Link
+          to="/"
+          className="flex items-center gap-1.5 rounded-md select-none"
+        >
           <LogoIcon className="size-8 flex-none" />
           <span className="text-[21px] font-bold tracking-[-0.01em]">
             Tech

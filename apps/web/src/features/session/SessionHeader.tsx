@@ -31,7 +31,7 @@ export function SessionHeader({ mode, corner }: SessionHeaderProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             className="
-              flex items-center gap-2.5
+              flex items-center gap-2.5 select-none
               min-[1024px]:gap-3
             "
           >

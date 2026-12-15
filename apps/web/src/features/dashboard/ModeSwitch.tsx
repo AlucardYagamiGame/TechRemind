@@ -20,7 +20,9 @@ export function ModeSwitch({
     <div
       role="group"
       aria-label={t('dashboard.mode.label')}
-      className="flex gap-1 rounded-xl border border-line bg-surface p-1"
+      className="
+        flex gap-1 rounded-xl border border-line bg-surface p-1 select-none
+      "
     >
       {modes.map((item) => (
         <button

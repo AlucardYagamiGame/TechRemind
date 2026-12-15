@@ -64,7 +64,10 @@ export function TopicCard({
   return (
     <li
       className={classes(
-        'relative flex min-w-0 flex-col gap-3 rounded-[14px] border p-4',
+        `
+          relative flex min-w-0 flex-col gap-3 rounded-[14px] border p-4
+          select-none
+        `,
         'transition-[border-color,background-color,transform] duration-150',
         'motion-reduce:transition-none',
         checked ? 'border-accent bg-selected' : 'border-line bg-surface',
