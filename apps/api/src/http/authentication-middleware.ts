@@ -5,7 +5,6 @@ import {
   sessionCookieName,
   sessionCookieOptions,
 } from '../auth/session-cookie.ts';
-import { AppError } from './errors.ts';
 
 export interface OptionalUserOptions {
   service: Pick<AuthService, 'findSessionUser'>;
@@ -15,6 +14,7 @@ export interface OptionalUserOptions {
 export interface UserLocals {
   userId?: string;
   userRole?: string;
+  userEmail?: string;
 }
 
 export function createOptionalUser({
@@ -32,19 +32,8 @@ export function createOptionalUser({
       Object.assign(response.locals as UserLocals, {
         userId: found.userId,
         userRole: found.user.role,
+        userEmail: found.user.email,
       });
     next();
   };
 }
-
-export const requireUser: RequestHandler = (_request, response, next) => {
-  if (!(response.locals as UserLocals).userId)
-    throw new AppError('unauthorized', 'Login required');
-  next();
-};
-
-export const requireAdmin: RequestHandler = (_request, response, next) => {
-  if ((response.locals as UserLocals).userRole !== 'admin')
-    throw new AppError('forbidden', 'Admin only');
-  next();
-};

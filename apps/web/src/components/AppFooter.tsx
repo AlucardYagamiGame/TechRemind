@@ -9,7 +9,7 @@ export function AppFooter() {
         flex justify-between gap-4 border-t border-line-subtle p-4 text-xs
         text-muted
         max-[1024px]:sticky max-[1024px]:bottom-0 max-[1024px]:z-20
-        max-[1024px]:bg-canvas
+        max-[1024px]:bg-canvas max-[1024px]:shadow-[0_8px_0_var(--color-canvas)]
       "
     >
       <span>{t('app.name')}</span>

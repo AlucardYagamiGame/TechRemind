@@ -72,7 +72,15 @@ export function PasswordStep({
       <StepHeading title={t('auth.password.title')}>
         <p className="text-[15px] leading-5.75 wrap-break-word text-muted">
           {beforeEmail}
-          <b className="font-semibold text-ink">{email}</b>
+          <b
+            className="
+              inline-block max-w-full truncate align-bottom font-semibold
+              text-ink
+            "
+            title={email}
+          >
+            {email}
+          </b>
           {afterEmail}
         </p>
       </StepHeading>

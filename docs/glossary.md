@@ -6,7 +6,7 @@ The exact domain words of **TechRemind** and what they mean in this application.
 
 | Term | Meaning in this app | Not to be confused with | In code |
 | --- | --- | --- | --- |
-| **Guest** | An unauthenticated visitor who practices public topics and sees only the current Session Result without saved progress, Readiness, or suggested topics. | User | `'guest'` |
+| **Guest** | An unauthenticated visitor who practices public topics and sees only the current Session Result without saved progress or Readiness. | User | `'guest'` |
 | **User** | An authenticated user (`email` + `password`, verified email) whose question statuses, Dashboard stats, and 14/30-day expirations are saved. | Guest, Admin, Unverified account | `User`, `'user'` |
 | **Unverified account** | An account left from the earlier registration by link whose email was never confirmed. It cannot log in; completing registration with the same email verifies it and replaces its password. Registration no longer creates such accounts. Seeded accounts are never unverified. | User, Guest | `emailVerifiedAt` is empty |
 | **Verification code** | The 6-digit code in the registration email. Valid 15 minutes, works once, allows 5 wrong entries, and belongs to one Registration attempt. | Session | `Verification code`, `code` |
@@ -28,7 +28,7 @@ The exact domain words of **TechRemind** and what they mean in this application.
 | **Readiness** | Topic percentage on a User's Dashboard: `Known / total questions in Topic` (never includes `New`, `Unknown`, `For Review`, or `Reviewed`). | Session Result | `readinessPercent` |
 | **Session Result** | Score percentage shown after finishing a Session: `Known / (total in Session - Skipped)`. | Readiness | `sessionScorePercent` |
 | **Seed** | Curated public bilingual starter topics, questions, and demo user progress in `data/seed.json` (using relative `statusUpdatedDaysAgo` offsets so demo states never go stale). | Personal Collection | `seed` |
-| **Dashboard** | The main page: `Topic` cards with question counts and Quiz state; for a User also `Reviewed`, `Readiness` and suggested Topics. | Session Result | `Dashboard` |
+| **Dashboard** | The main page: `Topic` cards with question counts and Quiz state; for a User also `Reviewed` and `Readiness`. | Session Result | `Dashboard` |
 | **Analytics** | The Admin-only page with `Total users` and `Topic popularity`. | Dashboard | `Analytics`, `/api/admin/stats` |
 | **Total users** | Number of verified accounts with role `user`, without the seeded test user. | Admin, Unverified account | `totalUsers` |
 | **Topic popularity** | For each Topic, the number of the accounts counted in `Total users` with at least one `Reviewed` Question in it. | Readiness | `userCount` |

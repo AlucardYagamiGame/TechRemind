@@ -26,7 +26,8 @@ apps/api/
       validate.ts          Zod -> error format helper
       rate-limit.ts        the general limiter of /api (120 per minute per IP)
       origin-check.ts      Origin check on state-changing requests
-      auth-middleware.ts   reads the login cookie for the other routers (`createOptionalUser`; `requireUser` after it answers a Guest with 401); the auth router reads it itself
+      authentication-middleware.ts   who is calling: reads the login cookie for the other routers (`createOptionalUser`); the auth router reads it itself
+      authorization-middleware.ts    what the caller may do: `requireUser` (401 for a Guest), `requireAdmin` (403)
     auth/        router.ts, service.ts, repository.ts, password.ts (hashPassword, verify)
                  limiters.ts (login and email limiters and their key builders; one place, so the reset after registration uses the same key)
                  registration-service.ts, registration-code-repository.ts (codes, daily cap, cleanup; see "Registration and email"), token.ts
@@ -85,6 +86,7 @@ Keep this section up to date. Status: `GET /api/version`, the `/api/auth/*` endp
 
 | Method | Path | Auth | Description | Success | Errors |
 | --- | --- | --- | --- | --- | --- |
+| POST | `/api/contact` | User | Emails `{ topic: "support" \| "feedback", message }` (1–450 characters) to the work address, 3 an hour per IP | `204` | `400 validation_error`, `401 unauthorized`, `429 too_many_requests`, `email_send_failed` |
 | GET | `/api/version` | no | API name and version (health check) | `200 { "name": "api", "version": "0.1.0" }` | |
 | POST | `/api/auth/register/request-code` | no | Body `{ email, language, attemptId? }` (`language` is `'uk'` or `'en'`, used for the email text). Sends a 6-digit `Verification code`; creates no account and sets no cookie. A known `attemptId` of the same email is "Resend code"; any other starts a new attempt | `200 { attemptId }` | 400 `validation_error`, 409 `email_taken` (verified account), 429 `too_many_attempts`, 502 `email_send_failed`, 503 `email_daily_limit_reached` |
 | POST | `/api/auth/register/check-code` | no | Body `{ attemptId, code }`. The code is not used up | `204` | 400 `validation_error`, 400 `invalid_or_expired_code` |

@@ -213,6 +213,8 @@ describe('Session page', () => {
     stubBackend();
     await openSession();
 
+    expect(screen.getByRole('banner')).not.toHaveTextContent('Question 1 of 2');
+    expect(screen.getByRole('main')).toHaveTextContent('Question 1 of 2');
     const finish = screen.getByRole('button', { name: 'Finish' });
     expect(screen.getByRole('main')).toContainElement(finish);
     expect(screen.getByRole('banner')).not.toContainElement(finish);
@@ -221,6 +223,20 @@ describe('Session page', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Session Result' }),
     ).toBeInTheDocument();
+  });
+
+  it('keeps only the mode in the header on a tablet', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(max-width: 1023.98px)',
+    }));
+    stubBackend();
+    await openSession();
+
+    expect(screen.getByRole('banner')).not.toHaveTextContent('Question 1 of 2');
+    expect(screen.getByRole('main')).toHaveTextContent('Question 1 of 2');
+    expect(screen.getByRole('main')).toContainElement(
+      screen.getByRole('button', { name: 'Finish' }),
+    );
   });
 
   it('keeps Finish in the header and the question number below it on a desktop', async () => {
@@ -412,5 +428,84 @@ describe('Self-Check', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Session Result' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('looking at a previous question', () => {
+  it('has a disabled Previous button on the first question', async () => {
+    stubBackend();
+    await openSession();
+
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+  });
+
+  it('shows the answer and result without changing or saving them', async () => {
+    const fetchMock = stubBackend(queue, { user: member });
+    await openSession(true);
+    click('Known');
+    await questionHeading('two');
+
+    click('Previous');
+
+    await questionHeading('one');
+    expect(screen.getByText('Answer one')).toBeInTheDocument();
+    expect(screen.getByText('Your result: Known')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Unknown' }),
+    ).not.toBeInTheDocument();
+    expect(savedRequests(fetchMock)).toHaveLength(1);
+  });
+
+  it('keeps the current question as it was left', async () => {
+    stubBackend();
+    await openSession();
+    click('Skip question');
+    await questionHeading('two');
+    click('Show answer');
+
+    click('Previous');
+    expect(screen.getByText('Your result: Skipped')).toBeInTheDocument();
+    click('Back to current question');
+
+    await questionHeading('two');
+    expect(screen.getByText('Answer two')).toBeInTheDocument();
+  });
+});
+
+describe('place of the Previous button', () => {
+  const row = () =>
+    screen.getByRole('button', { name: 'Skip question' }).parentElement;
+
+  it('stands next to Skip question on a tablet or a desktop', async () => {
+    stubBackend();
+    await openSession();
+
+    expect(row()).toContainElement(
+      screen.getByRole('button', { name: 'Previous' }),
+    );
+  });
+
+  it('stays above the question on a phone', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    stubBackend();
+    await openSession();
+
+    expect(row()).not.toContainElement(
+      screen.getByRole('button', { name: 'Previous' }),
+    );
+  });
+});
+
+describe('Previous on a tablet', () => {
+  it('stands next to Skip question', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(max-width: 1023.98px)',
+    }));
+    stubBackend();
+    await openSession();
+
+    expect(
+      screen.getByRole('button', { name: 'Skip question' }).parentElement,
+    ).toContainElement(screen.getByRole('button', { name: 'Previous' }));
   });
 });

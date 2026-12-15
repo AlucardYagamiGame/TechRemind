@@ -1,37 +1,68 @@
+import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router';
+import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { useMediaQuery } from '../../hooks/useMediaQuery.ts';
 import { FinishButton } from './FinishButton.tsx';
 import { QuestionHeading } from './QuestionHeading.tsx';
 import { Quiz } from './Quiz.tsx';
+import { ReviewedQuestion } from './ReviewedQuestion.tsx';
 import { SelfCheck } from './SelfCheck.tsx';
 import { useSession } from './SessionContext.ts';
 import { SessionHeader } from './SessionHeader.tsx';
 import { SessionProgress } from './SessionProgress.tsx';
 
 const belowDesktop = '(max-width: 1023.98px)';
+const phoneScreen = '(max-width: 599.98px)';
 
 export function SessionPage() {
   const { t, language } = useI18n();
   const { session, finish } = useSession();
   const compact = useMediaQuery(belowDesktop);
+  const phone = useMediaQuery(phoneScreen);
+  const [viewed, setViewed] = useState<number | null>(null);
+  const current = useRef<HTMLElement>(null);
+  const wasViewing = useRef(false);
+
+  useEffect(() => {
+    if (viewed === null && wasViewing.current) {
+      current.current?.querySelector('h1')?.focus();
+    }
+    wasViewing.current = viewed !== null;
+  }, [viewed]);
+
   if (!session) return <Navigate to="/" replace />;
   if (session.finished) return <Navigate to="/session/result" replace />;
 
-  const number = session.outcomes.length + 1;
+  const answeredCount = session.outcomes.length;
+  const shown = viewed ?? answeredCount;
+  const number = shown + 1;
   const total = session.questions.length;
-  const question = session.questions[session.outcomes.length];
+  const question = session.questions[answeredCount];
   const Card = session.mode === 'quiz' ? Quiz : SelfCheck;
-  const topic = session.topics.find((item) => item.slug === question.topicSlug);
+  const topicName = (slug: string) =>
+    session.topics.find((item) => item.slug === slug)?.name[language] ?? '';
+  const previousButton = (
+    <Button
+      variant="secondary"
+      disabled={shown === 0}
+      onClick={() => setViewed(shown - 1)}
+      className={
+        phone
+          ? '-my-3 self-start border-transparent! bg-transparent! px-0!'
+          : 'flex-none'
+      }
+    >
+      <span aria-hidden="true">← </span>
+      {t('session.previous')}
+    </Button>
+  );
 
   return (
     <>
       <SessionHeader
         mode={session.mode}
-        number={number}
-        total={total}
-        showProgress={compact}
-        corner={!compact && <FinishButton compact={false} onClick={finish} />}
+        corner={!compact && <FinishButton onClick={finish} />}
       />
       <main
         className="
@@ -41,35 +72,52 @@ export function SessionPage() {
         "
       >
         <div className="flex flex-col gap-6">
-          {!compact && (
-            <div className="flex flex-col gap-3">
-              <span className="text-base font-medium text-muted">
-                {t('session.questionNumber', { number, total })}
-              </span>
-              <SessionProgress number={number} total={total} />
-            </div>
+          <div className="flex flex-col gap-3">
+            <span className="text-base font-medium text-muted">
+              {t('session.questionNumber', { number, total })}
+            </span>
+            <SessionProgress number={number} total={total} />
+          </div>
+          {phone && previousButton}
+          {viewed !== null && (
+            <ReviewedQuestion
+              key={session.questions[viewed].id}
+              question={session.questions[viewed]}
+              outcome={session.outcomes[viewed]}
+              topicName={topicName(session.questions[viewed].topicSlug)}
+              previous={!phone && previousButton}
+              onReturn={() => setViewed(null)}
+            />
           )}
           <article
             key={question.id}
-            className="
-              flex flex-col gap-5
-              min-[1024px]:gap-12
-            "
+            ref={current}
+            hidden={viewed !== null}
+            className={
+              viewed === null
+                ? `
+                  flex flex-col gap-5
+                  max-[1024px]:gap-8
+                  min-[1024px]:gap-12
+                `
+                : 'hidden'
+            }
           >
             <QuestionHeading
-              topicName={topic?.name[language] ?? ''}
+              topicName={topicName(question.topicSlug)}
               prompt={question.prompt[language]}
             />
             <Card
               question={question}
               chosen={session.pendingAnswer}
               isUser={session.viewer !== null}
+              previous={!phone && previousButton}
             />
           </article>
         </div>
         {compact && (
-          <div className="mt-12 flex justify-center">
-            <FinishButton compact onClick={finish} />
+          <div className="mt-28 flex justify-center">
+            <FinishButton onClick={finish} />
           </div>
         )}
       </main>

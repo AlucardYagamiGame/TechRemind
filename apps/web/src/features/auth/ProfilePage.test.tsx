@@ -95,6 +95,12 @@ describe('Profile page', () => {
     fireEvent.click(
       within(screen.getByRole('main')).getByRole('button', { name: 'Log out' }),
     );
+    fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Log out?' })).getByRole(
+        'button',
+        { name: 'Log out' },
+      ),
+    );
 
     expect(await dashboard()).toBeInTheDocument();
   });

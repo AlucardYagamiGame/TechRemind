@@ -3,6 +3,7 @@ import rateLimit, {
   type RateLimitRequestHandler,
 } from 'express-rate-limit';
 import {
+  contactRateLimit,
   generalRateLimit,
   sessionsRateLimit,
   type LimitValue,
@@ -26,6 +27,12 @@ function createIpLimiter(value: LimitValue): RateLimitRequestHandler {
 
 export function createGeneralLimiter(
   value: LimitValue = generalRateLimit,
+): RateLimitRequestHandler {
+  return createIpLimiter(value);
+}
+
+export function createContactLimiter(
+  value: LimitValue = contactRateLimit,
 ): RateLimitRequestHandler {
   return createIpLimiter(value);
 }

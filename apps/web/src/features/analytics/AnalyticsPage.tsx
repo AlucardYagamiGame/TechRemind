@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { AdminStats } from '../../../../api/src/admin/service.ts';
 import { fetchAdminStats } from '../../api.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { AppFooter } from '../../components/AppFooter.tsx';
 import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import { pageColumnClass } from '../../lib/pageColumnClass.ts';
+import { classes } from '../../lib/classes.ts';
 
 type State =
   | { status: 'loading' }
@@ -19,6 +21,7 @@ export function AnalyticsPage() {
   const { t, language } = useI18n();
   const [state, setState] = useState<State>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const titleId = useId();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,13 +46,17 @@ export function AnalyticsPage() {
   return (
     <>
       <main
-        className="
-          flex w-full flex-1 flex-col gap-5 px-4 pt-5 pb-8
-          min-[600px]:px-6 min-[600px]:pt-7
-          min-[1024px]:px-8
-        "
+        className={classes(
+          `
+            flex w-full flex-1 flex-col gap-5 px-4 pt-5 pb-8
+            min-[600px]:px-6 min-[600px]:pt-7
+            min-[1024px]:px-8
+            fit-screen:min-h-0
+          `,
+          pageColumnClass,
+        )}
       >
-        <h1 className="text-3xl font-bold tracking-[-0.015em]">
+        <h1 id={titleId} className="text-3xl font-bold tracking-[-0.015em]">
           {t('analytics.title')}
         </h1>
 
@@ -69,16 +76,30 @@ export function AnalyticsPage() {
         )}
 
         {state.status === 'ready' && (
-          <>
+          <section
+            aria-labelledby={titleId}
+            tabIndex={0}
+            className="
+              flex flex-col gap-5
+              fit-screen:-mr-8 fit-screen:min-h-0 fit-screen:overflow-y-auto
+              fit-screen:py-0.5 fit-screen:pr-8 fit-screen:pl-0.5
+              fit-screen:[scrollbar-color:var(--color-line)_transparent]
+              fit-screen:[scrollbar-width:thin]
+            "
+          >
             <section
               className={`
                 ${cardClass}
-                flex max-w-80 flex-col gap-1.5
+                flex max-w-md items-center justify-between gap-6
               `}
             >
-              <h2 className="text-sm text-muted">{t('analytics.total')}</h2>
-              <p className="text-4xl font-bold">{state.stats.totalUsers}</p>
-              <p className="text-xs text-muted">{t('analytics.totalHint')}</p>
+              <div className="flex min-w-0 flex-col gap-1">
+                <h2 className="text-lg font-bold">{t('analytics.total')}</h2>
+                <p className="text-xs text-muted">{t('analytics.totalHint')}</p>
+              </div>
+              <p className="flex-none text-5xl font-bold text-accent">
+                {state.stats.totalUsers}
+              </p>
             </section>
 
             <section
@@ -153,7 +174,7 @@ export function AnalyticsPage() {
                 </table>
               )}
             </section>
-          </>
+          </section>
         )}
       </main>
       <AppFooter />

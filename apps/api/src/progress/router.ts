@@ -1,5 +1,6 @@
 import { Router, type RequestHandler } from 'express';
-import { requireUser, type UserLocals } from '../http/auth-middleware.ts';
+import type { UserLocals } from '../http/authentication-middleware.ts';
+import { requireUser } from '../http/authorization-middleware.ts';
 import { parseInput } from '../http/validate.ts';
 import { progressParamsSchema, saveProgressSchema } from './schemas.ts';
 import type { ProgressService, SavedProgress } from './service.ts';

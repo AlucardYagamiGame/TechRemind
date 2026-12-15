@@ -7,6 +7,7 @@ import { AuthProvider } from './features/auth/AuthProvider.tsx';
 import { LoginPage } from './features/auth/LoginPage.tsx';
 import { ProfilePage } from './features/auth/ProfilePage.tsx';
 import { RegisterPage } from './features/auth/RegisterPage.tsx';
+import { ContactPage } from './features/contact/ContactPage.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
 import { HistoryPage } from './features/history/HistoryPage.tsx';
 import { HistorySaver } from './features/session/HistorySaver.tsx';
@@ -50,6 +51,18 @@ function HistoryRoute() {
   );
 }
 
+function ContactRoute() {
+  const { user, checking } = useAuth();
+
+  if (!user) return checking ? null : <Navigate to="/" replace />;
+
+  return (
+    <AccountShell>
+      <ContactPage />
+    </AccountShell>
+  );
+}
+
 function AnalyticsRoute() {
   const { user, checking } = useAuth();
 
@@ -57,7 +70,7 @@ function AnalyticsRoute() {
   if (user?.role !== 'admin') return <Navigate to="/" replace />;
 
   return (
-    <AccountShell>
+    <AccountShell fitScreen>
       <AnalyticsPage />
     </AccountShell>
   );
@@ -74,6 +87,7 @@ export default function App() {
             <Route path="/session/result" element={<SessionResultPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/history" element={<HistoryRoute />} />
+            <Route path="/contact" element={<ContactRoute />} />
             <Route path="/analytics" element={<AnalyticsRoute />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />

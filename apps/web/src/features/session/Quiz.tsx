@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SessionQuestion } from '../../../../api/src/sessions/service.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
@@ -16,9 +16,10 @@ interface QuizProps {
   question: SessionQuestion;
   chosen: AnswerStatus | null;
   isUser: boolean;
+  previous: ReactNode;
 }
 
-export function Quiz({ question, chosen, isUser }: QuizProps) {
+export function Quiz({ question, chosen, isUser, previous }: QuizProps) {
   const { t, language } = useI18n();
   const { answer, next } = useSession();
   const { saving, saved, failed, save } = useSaveAnswer(question.id);
@@ -42,7 +43,10 @@ export function Quiz({ question, chosen, isUser }: QuizProps) {
       <div
         role="group"
         aria-label={t('session.options')}
-        className="flex flex-col gap-2"
+        className="
+          flex flex-col gap-2
+          max-[1024px]:gap-3
+        "
       >
         {question.options?.map((option, index) => {
           const right = answered && option.isCorrect;
@@ -135,33 +139,34 @@ export function Quiz({ question, chosen, isUser }: QuizProps) {
 
       <div
         className="
-          flex flex-col
-          min-[600px]:flex-row min-[600px]:justify-between
+          flex justify-between gap-3
+          max-[1024px]:mt-3
         "
       >
+        {previous}
         {answered ? (
           <Button
             ref={nextButton}
             disabled={saving}
             onClick={next}
             className="
-              px-6
-              min-[600px]:ml-auto
+              flex-1 px-6
+              min-[600px]:ml-auto min-[600px]:flex-none
             "
           >
             {t(saving ? 'session.saving' : 'session.next')}
           </Button>
         ) : (
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={next}
             className="
-              min-h-11 cursor-pointer rounded-xl px-4 text-[15px] font-medium
-              text-muted
+              flex-1 px-6
+              min-[600px]:mr-auto min-[600px]:flex-none
             "
           >
             {t('session.skip')}
-          </button>
+          </Button>
         )}
       </div>
     </>

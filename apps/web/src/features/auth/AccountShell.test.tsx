@@ -164,6 +164,12 @@ describe('Account menu', () => {
     const { menu } = await openMenu();
 
     fireEvent.click(menu.getByRole('button', { name: 'Log out' }));
+    fireEvent.click(
+      within(menu.getByRole('dialog', { name: 'Log out?' })).getByRole(
+        'button',
+        { name: 'Log out' },
+      ),
+    );
 
     expect(
       await within(screen.getByRole('banner')).findByRole('link', {
@@ -182,6 +188,19 @@ describe('Account menu', () => {
     );
   });
 
+  it('keeps the User logged in when the logout is cancelled', async () => {
+    renderApp();
+    const { menu } = await openMenu();
+
+    fireEvent.click(menu.getByRole('button', { name: 'Log out' }));
+    fireEvent.click(menu.getByRole('button', { name: 'Cancel' }));
+
+    expect(menu.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Account menu' }),
+    ).toBeInTheDocument();
+  });
+
   it('says why the logout failed and keeps the User logged in', async () => {
     renderApp({
       logout: () => Promise.reject(new TypeError('Failed to fetch')),
@@ -189,11 +208,13 @@ describe('Account menu', () => {
     const { menu } = await openMenu();
 
     fireEvent.click(menu.getByRole('button', { name: 'Log out' }));
+    const dialog = within(menu.getByRole('dialog', { name: 'Log out?' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Log out' }));
 
-    expect(await menu.findByRole('alert')).toHaveTextContent(
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
       'Cannot reach the server.',
     );
-    expect(menu.getByRole('button', { name: 'Log out' })).toBeEnabled();
+    expect(dialog.getByRole('button', { name: 'Log out' })).toBeEnabled();
     expect(
       screen.getByRole('button', { name: 'Account menu' }),
     ).toBeInTheDocument();
