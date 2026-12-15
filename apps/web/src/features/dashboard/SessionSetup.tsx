@@ -92,8 +92,7 @@ export function SessionSetup({
       <div
         className="
           flex flex-col gap-4.5
-          fit-screen:min-h-0 fit-screen:overflow-y-auto
-          fit-screen:[scrollbar-gutter:stable]
+          fit-screen:min-h-0
         "
       >
         <div className="flex shrink-0 flex-col gap-2.5">
@@ -154,7 +153,8 @@ export function SessionSetup({
 
         <div
           className="
-            flex shrink-0 flex-col gap-1.5 border-t border-line-subtle pt-3.5
+            flex flex-col gap-1.5 border-t border-line-subtle pt-3.5
+            fit-screen:min-h-0
           "
         >
           <div className="flex items-center justify-between">
@@ -181,7 +181,15 @@ export function SessionSetup({
               {t('dashboard.setup.noTopics')}
             </p>
           ) : (
-            <ul className="flex flex-col gap-1.5">
+            <ul
+              className="
+                flex flex-col gap-1.5
+                fit-screen:min-h-0 fit-screen:overflow-y-auto
+                fit-screen:[scrollbar-color:var(--color-line)_transparent]
+                fit-screen:[scrollbar-gutter:stable]
+                fit-screen:[scrollbar-width:thin]
+              "
+            >
               {selectedTopics.map((topic) => (
                 <li
                   key={topic.slug}
