@@ -16,6 +16,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    env: { VITE_TURNSTILE_SITE_KEY: '' },
     setupFiles: ['./src/test/setup.ts'],
   },
 });

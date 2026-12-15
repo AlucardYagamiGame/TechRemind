@@ -62,6 +62,11 @@ export const en = {
   'auth.register.subtitle':
     'Save your progress and see readiness for each topic.',
   'auth.register.sendCode': 'Get the code',
+  'auth.human.label': 'Human check',
+  'auth.human.loadFailed':
+    'The human check could not be loaded. Check your connection or turn off the ad blocker, then try again.',
+  'auth.human.notConfigured': 'The human check is not set up on this site.',
+  'auth.human.retry': 'Try again',
   'auth.register.haveAccount': 'Already have an account?',
   'auth.register.emailTaken': 'This email is already registered. {link}.',
   'auth.register.emailTakenLink': 'Log in instead',
@@ -181,6 +186,9 @@ export const en = {
   'errors.email_send_failed': 'We could not send the email, please try again.',
   'errors.email_daily_limit_reached':
     'We cannot send emails right now, please try again later.',
+  'errors.captcha_failed': 'The human check failed. Please try again.',
+  'errors.captcha_unavailable':
+    'The human check is not available right now, please try again later.',
   'errors.quiz_not_enabled':
     'Quiz is still in development for one of the selected topics.',
   'errors.network_error':

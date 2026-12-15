@@ -1,8 +1,19 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
+
+beforeEach(() => {
+  window.turnstile = {
+    render: (_container, options) => {
+      options.callback('test-token');
+      return 'test-widget';
+    },
+    remove: () => undefined,
+  };
+});
 
 afterEach(() => {
+  delete window.turnstile;
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();

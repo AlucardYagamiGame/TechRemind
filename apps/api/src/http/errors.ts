@@ -2,6 +2,7 @@ export const errorStatusByCode = {
   validation_error: 400,
   quiz_not_enabled: 400,
   invalid_or_expired_code: 400,
+  captcha_failed: 400,
   invalid_credentials: 401,
   unauthorized: 401,
   forbidden_origin: 403,
@@ -14,6 +15,7 @@ export const errorStatusByCode = {
   internal_error: 500,
   email_send_failed: 502,
   email_daily_limit_reached: 503,
+  captcha_unavailable: 503,
 } as const;
 
 export type ErrorCode = keyof typeof errorStatusByCode;
