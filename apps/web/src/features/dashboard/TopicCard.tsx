@@ -65,8 +65,16 @@ export function TopicCard({
     <li
       className={classes(
         'relative flex min-w-0 flex-col gap-3 rounded-[14px] border p-4',
+        'transition-[border-color,background-color,transform] duration-150',
+        'motion-reduce:transition-none',
         checked ? 'border-accent bg-selected' : 'border-line bg-surface',
-        disabled ? 'opacity-50' : '',
+        disabled
+          ? 'opacity-50'
+          : `
+            hover:-translate-y-0.5 hover:border-accent
+            motion-reduce:hover:translate-y-0
+          `,
+        !disabled && !checked ? 'hover:bg-accent-tint' : '',
       )}
     >
       <div className="flex items-start gap-3">
