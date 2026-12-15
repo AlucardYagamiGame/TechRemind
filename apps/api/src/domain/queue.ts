@@ -11,8 +11,8 @@ export interface QueueCandidate {
 const priority: Record<QuestionStatus, number> = {
   for_review: 0,
   unknown: 0,
-  new: 1,
-  known: 2,
+  new: 0,
+  known: 1,
 };
 
 export function shuffle<T>(items: readonly T[], random: () => number): T[] {
@@ -28,6 +28,14 @@ function statusTime(candidate: QueueCandidate): number {
   return candidate.statusUpdatedAt?.getTime() ?? 0;
 }
 
+function compare(a: QueueCandidate, b: QueueCandidate): number {
+  const byPriority = priority[a.status] - priority[b.status];
+  if (byPriority !== 0 || a.status !== 'known') {
+    return byPriority;
+  }
+  return statusTime(a) - statusTime(b);
+}
+
 export function buildQueue<T extends QueueCandidate>(
   candidates: readonly T[],
   count: number,
@@ -39,11 +47,5 @@ export function buildQueue<T extends QueueCandidate>(
     ).values(),
   ];
 
-  return shuffle(unique, random)
-    .sort(
-      (a, b) =>
-        priority[a.status] - priority[b.status] ||
-        statusTime(a) - statusTime(b),
-    )
-    .slice(0, count);
+  return shuffle(unique, random).sort(compare).slice(0, count);
 }
