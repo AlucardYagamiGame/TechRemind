@@ -30,6 +30,7 @@ function SessionResult({ session }: { session: Session }) {
     skipped: count('skipped'),
   };
   const total = session.outcomes.length;
+  const questionCount = session.questions.length;
   const percent = sessionScorePercent({
     known: counts.known,
     total,
@@ -74,11 +75,16 @@ function SessionResult({ session }: { session: Session }) {
             </h1>
             <p className="text-[15px] leading-5.5 text-muted">
               {t(
-                total === 1
+                questionCount === 1
                   ? 'session.result.summaryOne'
                   : 'session.result.summary',
-                { mode, total },
+                { mode, total: questionCount },
               )}
+              {total > counts.skipped &&
+                ` · ${t('session.result.known', {
+                  known: counts.known,
+                  answered: total - counts.skipped,
+                })}`}
             </p>
           </div>
 
@@ -88,16 +94,8 @@ function SessionResult({ session }: { session: Session }) {
               min-[600px]:flex-row min-[600px]:gap-8
             "
           >
-            <div className="flex flex-none flex-col items-center gap-3">
+            <div className="flex-none">
               <ScoreRing percent={percent} />
-              <span className="text-center text-sm text-muted">
-                {percent === null
-                  ? t('session.result.noAnswers')
-                  : t('session.result.caption', {
-                      known: counts.known,
-                      answered: total - counts.skipped,
-                    })}
-              </span>
             </div>
             <ResultCounts {...counts} />
           </div>
