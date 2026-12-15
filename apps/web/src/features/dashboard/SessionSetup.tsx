@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 import type { TopicSummary } from '../../../../api/src/topics/service.ts';
 import { Button } from '../../components/Button.tsx';
 import { CloseIcon } from '../../components/icons.tsx';
@@ -51,8 +51,8 @@ export function SessionSetup({
       className={classes(
         `
           flex-col gap-4.5 rounded-2xl border border-line bg-surface p-5
-          max-[1024px]:mx-auto max-[1024px]:w-full max-[1024px]:max-w-120
-          min-[1024px]:sticky min-[1024px]:top-22 min-[1024px]:flex
+          max-lg:mx-auto max-lg:w-full max-lg:max-w-120
+          lg:sticky lg:top-22 lg:flex
           fit-screen:max-h-full
         `,
         sheetOpen ? 'flex' : 'hidden',
@@ -81,7 +81,7 @@ export function SessionSetup({
             className="
               -mt-1.5 -mr-2 flex size-10 flex-none cursor-pointer items-center
               justify-center rounded-[10px] bg-field
-              min-[1024px]:hidden
+              lg:hidden
             "
           >
             <CloseIcon className="size-3.5" />
@@ -95,7 +95,7 @@ export function SessionSetup({
           fit-screen:min-h-0
         "
       >
-        <div className="flex shrink-0 flex-col gap-2.5">
+        <div className="flex shrink-0 flex-col gap-2.5 select-none">
           <div className="flex items-baseline justify-between">
             <label htmlFor={sliderId} className="text-sm">
               {t('dashboard.setup.questions')}
@@ -110,7 +110,12 @@ export function SessionSetup({
             value={count}
             disabled={empty}
             onChange={(event) => onCountChange(Number(event.target.value))}
-            className="w-full accent-accent"
+            style={
+              {
+                '--fill': available > 1 ? (count - 1) / (available - 1) : 0,
+              } as CSSProperties
+            }
+            className="range w-full"
           />
           <div
             aria-hidden="true"
@@ -186,8 +191,7 @@ export function SessionSetup({
                 flex flex-col gap-1.5
                 fit-screen:min-h-0 fit-screen:overflow-y-auto
                 fit-screen:[scrollbar-color:var(--color-line)_transparent]
-                fit-screen:[scrollbar-gutter:stable]
-                fit-screen:[scrollbar-width:thin]
+                fit-screen:scrollbar-gutter-stable fit-screen:scrollbar-thin
               "
             >
               {selectedTopics.map((topic) => (
