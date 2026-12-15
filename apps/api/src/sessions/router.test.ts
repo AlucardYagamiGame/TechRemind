@@ -179,7 +179,7 @@ describe('POST /api/sessions for a Guest', () => {
 });
 
 describe('POST /api/sessions for a User', () => {
-  it('orders For Review and Unknown by the status date, then New, then Known', async () => {
+  it('puts For Review, Unknown and New on one level, then Known', async () => {
     const { app, repository } = appWith();
 
     const response = await request(app)
@@ -188,10 +188,10 @@ describe('POST /api/sessions for a User', () => {
       .send(start);
 
     expect(response.status).toBe(200);
-    expect(ids(response.body)).toEqual(['expired', 'unknown', 'new', 'known']);
+    expect(ids(response.body)).toEqual(['new', 'unknown', 'expired', 'known']);
     expect(
       response.body.questions.map((item: SessionQuestion) => item.status),
-    ).toEqual(['for_review', 'unknown', 'new', 'known']);
+    ).toEqual(['new', 'unknown', 'for_review', 'known']);
     expect(response.body.questions[1].explanation).toEqual({
       uk: 'тому що',
       en: 'because',

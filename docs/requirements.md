@@ -43,7 +43,7 @@ Target users: anyone revising a subject, such as school pupils and students prep
   - For **Guest**: public Topic cards with total question counts, quiz availability state, and topic selection checkboxes.
   - For **User**: all Guest elements plus per-topic `Reviewed` count (questions with status other than `New`), `Readiness` percentage (`Known / total in Topic`).
 - Training setup: select one or more Topics, choose `Self-Check` or `Quiz` mode, and adjust question count via slider (`1..available`) with automatic `Easy` (25% of `available`), `Medium` (50%), `Hard` (75%) and `All` (100%) preset state and disabling of presets that add nothing to the choice.
-- Session queue priority for signed-in Users: `For Review` and `Unknown` first, then `New` (never answered), then `Known` last, with no duplicates in a Session.
+- Session queue priority for signed-in Users: `For Review`, `Unknown` and `New` (never answered) on one level in random order, then `Known` last, with no duplicates in a Session.
 - `Self-Check` mode (skip leaves saved status unchanged, reveal answer, grade `Known` / `Unknown` / `For Review`) and `Quiz` mode (shuffled options per quiz, skip leaves saved status unchanged, immediate check + explanation on wrong answer).
 - `Session Result` summary (`Known`, `Unknown`, `For Review`, `Skipped`; percentage = `Known / (total in Session - Skipped)`).
 - Two-stage automatic status decay for registered Users (configurable `KNOWLEDGE_TTL_DAYS=14`, `REVIEW_TTL_DAYS=30`):
@@ -156,7 +156,7 @@ Target users: anyone revising a subject, such as school pupils and students prep
 - Given I am a Guest, when I open the Dashboard, then I see no `Reviewed` counts, and no `Readiness` percentages.
 - Given I am a User, when I open the Dashboard, then I see `Reviewed` and `Readiness` for every Topic.
 - Given a Topic has 40 questions and 12 are `Known`, when one `Known` answer becomes `For Review` by decay, then the Topic `Readiness` drops from 30% to 28% (11 / 40, rounded half up).
-- Given I am a User, when a Session queue is built, then `For Review` and `Unknown` questions come first (oldest status date first), then `New` questions in random order, then `Known` questions (oldest status date first), and no question appears twice. Questions with the same status date are ordered randomly.
+- Given I am a User, when a Session queue is built, then `For Review`, `Unknown` and `New` questions come first, mixed in random order, then `Known` questions (oldest status date first), and no question appears twice. `Known` questions with the same status date are ordered randomly.
 - Given I am a Guest, when a Session queue is built, then the questions are taken from the selected Topics in random order and no question appears twice.
 - A day in the decay rule is a 24-hour interval counted from the moment the status was set; calendar days and time zones are not used.
 - Given a `Known` answer is 13 days old, then its status is `Known`; at 14 days it is `For Review`; at 30 days it is `Unknown`.

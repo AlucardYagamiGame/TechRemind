@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-15 — New questions are mixed with For Review and Unknown in the queue
+
+- **Context:** `For Review` and `Unknown` came before `New`, so with a small question count a User kept getting the same weak questions and rarely saw new ones.
+- **Decision:** `For Review`, `Unknown` and `New` are on one level and mixed randomly; `Known` stays last, oldest status date first. `buildQueue` has one priority table with two levels.
+- **Alternatives:** `Known` on the same level too: the repeat of learned questions would be as frequent as new ones, and decay would lose its meaning. A fixed share of weak and new questions: a more complex rule and more tests.
+- **Consequences:** The sessions are more varied. A weak question is no longer guaranteed to appear first, so with a small count it may stay out of the Session.
+
 ### 2026-12-15 — On desktop the footer is as high as the "Log out" block
 
 - **Context:** The footer was lower than the "Log out" block of the side menu, so their top borders did not form one line.

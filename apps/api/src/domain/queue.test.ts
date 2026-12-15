@@ -33,22 +33,22 @@ const mixed = [
 ];
 
 describe('buildQueue', () => {
-  it('puts For Review and Unknown first, then New, then Known', () => {
+  it('mixes For Review, Unknown and New on one level, then Known', () => {
     expect(ids(buildQueue(mixed, 5, keepOrder))).toEqual([
+      'B',
       'C',
       'D',
-      'B',
       'E',
       'A',
     ]);
   });
 
   it('takes only the requested number from the front of that order', () => {
-    expect(ids(buildQueue(mixed, 3, keepOrder))).toEqual(['C', 'D', 'B']);
-    expect(ids(buildQueue(mixed, 3, reorder)).slice(0, 2)).toEqual(['C', 'D']);
+    expect(ids(buildQueue(mixed, 3, keepOrder))).toEqual(['B', 'C', 'D']);
+    expect(ids(buildQueue(mixed, 4, reorder))).not.toContain('A');
   });
 
-  it('orders For Review and Unknown together, and Known, by the oldest status date', () => {
+  it('keeps Known last and orders it by the oldest status date, the rest by chance', () => {
     const questions = [
       question('known-new', 'known', 2),
       question('review-old', 'for_review', 20),
@@ -57,9 +57,9 @@ describe('buildQueue', () => {
       question('review-new', 'for_review', 1),
     ];
 
-    expect(ids(buildQueue(questions, 5, reorder))).toEqual([
-      'unknown-oldest',
+    expect(ids(buildQueue(questions, 5, keepOrder))).toEqual([
       'review-old',
+      'unknown-oldest',
       'review-new',
       'known-old',
       'known-new',
