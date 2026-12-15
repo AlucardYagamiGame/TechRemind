@@ -11,6 +11,7 @@ The exact domain words of **TechRemind** and what they mean in this application.
 | **Unverified account** | An account left from the earlier registration by link whose email was never confirmed. It cannot log in; completing registration with the same email verifies it and replaces its password. Registration no longer creates such accounts. Seeded accounts are never unverified. | User, Guest | `emailVerifiedAt` is empty |
 | **Verification code** | The 6-digit code in the registration email. Valid 15 minutes, works once, allows 5 wrong entries, and belongs to one Registration attempt. | Session | `Verification code`, `code` |
 | **Registration attempt** | One run of registration (email, code, password) started in one browser tab. It is not an account. | Session, User | `attemptId` |
+| **Human check** | The Cloudflare Turnstile widget on the email and code steps of registration. A request for a Verification code is accepted only with a token that passed it; the token works once and for 5 minutes. | Verification code | `turnstileToken` |
 | **Admin** | A seeded account with role `admin`; has the same capabilities as a User and also sees Analytics (moderation is out of scope). | User | `'admin'` |
 | **Topic** | A public, bilingual (`uk`, `en`) category of questions seeded for all users, with a `quizEnabled` flag indicating whether Quiz mode is ready for it. | Collection | `Topic`, `quizEnabled` |
 | **Collection** | A private deck of questions created and owned by a single User (planned feature, not in MVP). | Topic | `Collection` |

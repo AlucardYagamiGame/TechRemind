@@ -30,7 +30,7 @@ apps/api/
       authorization-middleware.ts    what the caller may do: `requireUser` (401 for a Guest), `requireAdmin` (403)
     auth/        router.ts, service.ts, repository.ts, password.ts (hashPassword, verify)
                  limiters.ts (login and email limiters and their key builders; one place, so the reset after registration uses the same key)
-                 registration-service.ts, registration-code-repository.ts (codes, daily cap, cleanup; see "Registration and email"), token.ts
+                 registration-service.ts, registration-code-repository.ts (codes, daily cap, cleanup; see "Registration and email"), token.ts, turnstile.ts (the Human check)
                  schemas.ts (Zod bodies), session-cookie.ts (cookie name, options, reading the Cookie header by hand)
     email/       send-email.ts (EmailSender type, Brevo sender, log-only sender), templates.ts (uk and en texts, pure)
     test-support/ in-memory repositories, fake sender and a ready test app for the auth tests; recording-db.ts (Drizzle on a fake pg client that records the SQL, for repository tests) (not in the build)
@@ -66,10 +66,11 @@ Tests sit next to the code (`*.test.ts`).
 | `KNOWLEDGE_TTL_DAYS` | `Known` -> `For Review` | `14` |
 | `REVIEW_TTL_DAYS` | `Known` / `For Review` -> `Unknown` | `30` |
 | `AUTH_SECRET` | Server secret for the HMAC of `Verification code`s, at least 32 characters (Render generates it). Changing it stops the codes already sent. Sessions do not use it | in development a random one per start (codes stop working after a restart); required when `NODE_ENV=production` |
+| `TURNSTILE_SECRET_KEY` | Secret key of the Cloudflare Turnstile widget (the Human check), never sent to the browser. The public site key is `VITE_TURNSTILE_SITE_KEY`, read by the frontend at build time (set it in the Render dashboard; the root `.env` does not reach Vite) | outside production the public Cloudflare test secret, which always passes; required when `NODE_ENV=production` |
 | `PORT`, `API_PORT` | port | `3001` |
 | `SEED_USER_EMAIL`, `SEED_USER_PASSWORD` | seeded test user (role `user`) | none; if not set the account is skipped and a warning is logged |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | seeded admin (role `admin`) | none; if not set the account is skipped and a warning is logged |
-| `NODE_ENV` | Strict enum `development`, `test` or `production`: any other value (for example `prod`, `Production`) is a validation error and the server does not start, so a typo cannot silently switch the production rules off. An empty value counts as not set. `production` turns on the `__Host-auth` cookie, the strict Origin check and makes `DATABASE_URL`, `BREVO_API_KEY`, `EMAIL_FROM` and `APP_BASE_URL` required (the server exits without them). Set explicitly in `render.yaml` | `development` |
+| `NODE_ENV` | Strict enum `development`, `test` or `production`: any other value (for example `prod`, `Production`) is a validation error and the server does not start, so a typo cannot silently switch the production rules off. An empty value counts as not set. `production` turns on the `__Host-auth` cookie, the strict Origin check and makes `DATABASE_URL`, `BREVO_API_KEY`, `EMAIL_FROM`, `APP_BASE_URL` and `TURNSTILE_SECRET_KEY` required (the server exits without them). Set explicitly in `render.yaml` | `development` |
 | `BREVO_API_KEY` | Brevo API key (secret). In development, when not set, emails are not sent: the message with the code is written to the log | none; required when `NODE_ENV=production` |
 | `EMAIL_FROM` | Sender address of the emails (the mailbox verified in Brevo) | none; required when `NODE_ENV=production`; in development the log-only sender ignores it |
 | `EMAIL_FROM_NAME` | Sender display name | `TechRemind` |
@@ -131,6 +132,8 @@ Rate limits (`express-rate-limit`, in memory; all values in one file `config/rat
 
 `check-code` and `complete` have no limiter of their own: a code allows 5 wrong entries, and the general limit per IP applies.
 
+**Human check (decided 2026-12-15).** `POST /api/auth/register/request-code` first runs `requireHuman` (`auth/router.ts`), after body validation and before the email limiters, the daily cap and the account lookup. It sends `secret`, the `turnstileToken` and the client IP (`remoteip`) to Cloudflare `siteverify` (`auth/turnstile.ts`, `fetch`, timeout 5 seconds, no dependency). A missing, invalid, expired or used token gives 400 `captcha_failed`. A timeout, a network error, a non-2xx or unreadable answer, or a rejected secret gives 503 `captcha_unavailable`: the check fails closed and no email is sent. A refused check is not counted by the email limiters. "Resend code" needs the check too: otherwise one passed check would feed up to 5 emails an hour to one address for as long as the attempt lives. `check-code` and `complete` have no Human check. The token is never stored or logged; the log has only a short reason (timeout, network error, HTTP status, known Cloudflare error codes). The hostname in the answer is not checked, because the secret is bound to the widget.
+
 How the limiters work:
 
 - All of them are `express-rate-limit` v8 (`limit`, `windowMs`), in memory, like the others. Values are constants in `config/rate-limits.ts` (names above), built by factory functions that take the values as arguments, so tests can use small numbers. Only `EMAIL_DAILY_LIMIT` comes from the environment (decided by the owner). The limit values are fixed constants, not environment variables (unlike the decay periods); only the daily cap is configurable.
@@ -174,7 +177,7 @@ Origin check (`http/origin-check.ts`): applies to POST, PUT and DELETE. `Origin`
 | B. Counter in memory (not chosen) | `EMAIL_DAILY_LIMIT` counted in the process | Simple | Resets on every deploy, restart or sleep, so the real number can exceed the cap; per-process only |
 | C. Count in the database (chosen) | As above | Survives restarts; rolling 24 hours stays under any calendar-day limit of Brevo whatever its reset time; clear message | One extra query per send; the cap can still be passed by a small margin when two requests race (the 50 spare emails cover it) |
 
-When the cap is reached the answer is 503 `email_daily_limit_reached`: the User sees "We cannot send emails right now, please try again later" (translated), no code is stored and no email is sent. Anyone can use up the cap on purpose (a denial of service for new registrations until the window moves); the per-IP limit makes this expensive. The default 250 is a starting value: the real Brevo free limit (about 300) is still to be confirmed by the owner on the Brevo site; if it is lower than 250 the owner changes `EMAIL_DAILY_LIMIT` in the Render dashboard.
+When the cap is reached the answer is 503 `email_daily_limit_reached`: the User sees "We cannot send emails right now, please try again later" (translated), no code is stored and no email is sent. Anyone can use up the cap on purpose (a denial of service for new registrations until the window moves); the Human check and the general limit per IP slow it down. The default 250 is a starting value: the real Brevo free limit (about 300) is still to be confirmed by the owner on the Brevo site; if it is lower than 250 the owner changes `EMAIL_DAILY_LIMIT` in the Render dashboard.
 
 ### Risks to test after setup
 

@@ -27,6 +27,8 @@ const minAuthSecretLength = 32;
 
 const developmentAppBaseUrl = 'http://localhost:5173';
 
+const turnstileTestSecretKey = '1x0000000000000000000000000000000AA';
+
 function appBaseUrlProblem(
   value: string,
   requireHttps: boolean,
@@ -77,6 +79,7 @@ const envSchema = z
         )
         .optional(),
     ),
+    TURNSTILE_SECRET_KEY: optionalText,
     EMAIL_DAILY_LIMIT: z.preprocess(
       emptyToUndefined,
       z.coerce.number().int().positive().default(250),
@@ -85,7 +88,12 @@ const envSchema = z
   .superRefine((env, context) => {
     const production = env.NODE_ENV === 'production';
     const required = (
-      name: 'BREVO_API_KEY' | 'EMAIL_FROM' | 'APP_BASE_URL' | 'AUTH_SECRET',
+      name:
+        | 'BREVO_API_KEY'
+        | 'EMAIL_FROM'
+        | 'APP_BASE_URL'
+        | 'AUTH_SECRET'
+        | 'TURNSTILE_SECRET_KEY',
     ) => {
       if (production && !env[name]) {
         context.addIssue({
@@ -99,6 +107,7 @@ const envSchema = z
     required('EMAIL_FROM');
     required('APP_BASE_URL');
     required('AUTH_SECRET');
+    required('TURNSTILE_SECRET_KEY');
     if (env.BREVO_API_KEY && !env.EMAIL_FROM && !production) {
       context.addIssue({
         code: 'custom',
@@ -147,6 +156,7 @@ export interface AppConfig {
   appBaseUrl: string;
   emailDailyLimit: number;
   authSecret: string;
+  turnstileSecretKey: string;
 }
 
 export function loadConfig(
@@ -171,5 +181,6 @@ export function loadConfig(
     appBaseUrl: env.APP_BASE_URL ?? developmentAppBaseUrl,
     emailDailyLimit: env.EMAIL_DAILY_LIMIT,
     authSecret: env.AUTH_SECRET ?? randomBytes(32).toString('base64url'),
+    turnstileSecretKey: env.TURNSTILE_SECRET_KEY ?? turnstileTestSecretKey,
   };
 }

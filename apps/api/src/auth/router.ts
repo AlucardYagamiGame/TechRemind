@@ -1,4 +1,9 @@
-import { Router, type Request, type Response } from 'express';
+import {
+  Router,
+  type Request,
+  type RequestHandler,
+  type Response,
+} from 'express';
 import { AppError } from '../http/errors.ts';
 import { validateBody } from '../http/validate.ts';
 import { markLoginFailure, type Limiters } from './limiters.ts';
@@ -14,6 +19,7 @@ import {
   type RequestCodeInput,
 } from './schemas.ts';
 import type { AuthService, PublicUser } from './service.ts';
+import type { HumanVerifier } from './turnstile.ts';
 import {
   clearCookieOptions,
   readCookie,
@@ -25,6 +31,7 @@ export interface AuthRouterOptions {
   service: AuthService;
   registration: RegistrationService;
   limiters: Limiters;
+  verifyHuman: HumanVerifier;
   isProduction: boolean;
 }
 
@@ -41,7 +48,8 @@ export interface MeResponse {
 }
 
 export function createAuthRouter(options: AuthRouterOptions): Router {
-  const { service, registration, limiters, isProduction } = options;
+  const { service, registration, limiters, verifyHuman, isProduction } =
+    options;
   const router = Router();
   const cookieName = sessionCookieName(isProduction);
 
@@ -51,14 +59,24 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
   const sessionTokenOf = (request: Request) =>
     readCookie(request.headers.cookie, cookieName);
 
+  const requireHuman: RequestHandler = async (request, _response, next) => {
+    const { turnstileToken } = request.body as RequestCodeInput;
+    await verifyHuman(turnstileToken, request.ip);
+    next();
+  };
+
   router.post(
     '/register/request-code',
     validateBody(requestCodeSchema),
+    requireHuman,
     ...limiters.emailLimiters,
     async (request, response) => {
-      const body: RequestCodeResponse = await registration.requestCode(
-        request.body as RequestCodeInput,
-      );
+      const { email, language, attemptId } = request.body as RequestCodeInput;
+      const body: RequestCodeResponse = await registration.requestCode({
+        email,
+        language,
+        attemptId,
+      });
       response.json(body);
     },
   );

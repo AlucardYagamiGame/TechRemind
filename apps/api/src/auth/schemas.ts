@@ -8,6 +8,7 @@ export const requestCodeSchema = z.object({
   email,
   language,
   attemptId: z.uuid().optional(),
+  turnstileToken: z.string().max(2048).optional(),
 });
 
 export const checkCodeSchema = z.object({
