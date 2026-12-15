@@ -55,7 +55,14 @@ export function Quiz({ question, chosen, isUser, previous }: QuizProps) {
             ? 'border-success bg-success-surface'
             : wrong
               ? 'border-danger bg-danger-surface'
-              : `border-line bg-surface ${answered ? 'opacity-60' : ''}`;
+              : answered
+                ? 'border-line bg-surface opacity-60'
+                : `
+                  border-line bg-surface
+                  hover:-translate-y-0.5 hover:border-accent
+                  hover:bg-accent-tint
+                  motion-reduce:hover:translate-y-0
+                `;
 
           return (
             <button
@@ -67,7 +74,10 @@ export function Quiz({ question, chosen, isUser, previous }: QuizProps) {
                 `
                   flex min-h-13 cursor-pointer items-center gap-3 rounded-xl
                   border px-3.5 py-3 text-left text-[15px] leading-5.5
+                  transition-[border-color,background-color,transform]
+                  duration-150
                   disabled:cursor-default
+                  motion-reduce:transition-none
                 `,
                 tone,
               )}
