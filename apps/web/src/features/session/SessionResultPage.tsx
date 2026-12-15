@@ -4,6 +4,7 @@ import { AppFooter } from '../../components/AppFooter.tsx';
 import { AppHeader } from '../../components/AppHeader.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { sessionScorePercent } from '../../lib/percent.ts';
+import { primaryHoverClass } from '../../lib/primaryHoverClass.ts';
 import { useSession } from './SessionContext.ts';
 import type { Session } from './sessionReducer.ts';
 import { ResultCounts } from './ResultCounts.tsx';
@@ -106,11 +107,12 @@ function SessionResult({ session }: { session: Session }) {
           </p>
           <Link
             to="/"
-            className="
+            className={`
               flex min-h-12 w-full max-w-90 items-center justify-center
               rounded-xl bg-accent-strong px-4 text-base font-semibold
               text-white
-            "
+              ${primaryHoverClass}
+            `}
           >
             {t('session.result.back')}
           </Link>

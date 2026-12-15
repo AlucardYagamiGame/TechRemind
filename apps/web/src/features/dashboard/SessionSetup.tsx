@@ -6,6 +6,7 @@ import { useI18n } from '../../hooks/useI18n.ts';
 import { matchingPreset, presetOptions } from './presets.ts';
 import type { Mode } from './useTopicSelection.ts';
 import { classes } from '../../lib/classes.ts';
+import { primaryHoverClass } from '../../lib/primaryHoverClass.ts';
 
 interface SessionSetupProps {
   id: string;
@@ -227,7 +228,7 @@ export function SessionSetup({
       </div>
 
       <Button
-        className="shrink-0"
+        className={classes('shrink-0', primaryHoverClass)}
         disabled={empty || starting}
         onClick={onStart}
       >
