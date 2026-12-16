@@ -21,9 +21,21 @@ export function ModeSwitch({
       role="group"
       aria-label={t('dashboard.mode.label')}
       className="
-        flex gap-1 rounded-xl border border-line bg-surface p-1 select-none
+        relative grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface
+        p-1 select-none
       "
     >
+      <span
+        aria-hidden="true"
+        className={classes(
+          `
+            absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-lg
+            bg-raised transition-transform duration-200 ease-out
+            motion-reduce:transition-none
+          `,
+          mode === 'quiz' && 'translate-x-[calc(100%+0.25rem)]',
+        )}
+      />
       {modes.map((item) => (
         <button
           key={item.mode}
@@ -32,11 +44,10 @@ export function ModeSwitch({
           onClick={() => onChange(item.mode)}
           className={classes(
             `
-              min-h-9 flex-1 cursor-pointer rounded-lg px-4.5 text-sm
-              font-semibold
-              @min-[520px]:flex-none
+              relative min-h-9 cursor-pointer rounded-lg px-4.5 text-sm
+              font-semibold transition-colors duration-200
             `,
-            mode === item.mode ? 'bg-raised text-ink' : 'text-muted',
+            mode === item.mode ? 'text-ink' : 'text-muted',
           )}
         >
           {t(item.label)}
