@@ -7,6 +7,9 @@ import { createAdminRouter } from './admin/router.ts';
 import { createAdminService } from './admin/service.ts';
 import { createRegistrationCodeRepository } from './auth/registration-code-repository.ts';
 import { createRegistrationService } from './auth/registration-service.ts';
+import { createAvatarRouter } from './auth/avatar-router.ts';
+import { createAvatarService } from './auth/avatar-service.ts';
+import { createCloudinary } from './auth/cloudinary.ts';
 import { createAuthRepository } from './auth/repository.ts';
 import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
@@ -50,6 +53,7 @@ const packageInfo = JSON.parse(
 export interface AppOptions {
   isProduction?: boolean;
   authRouter?: Router;
+  avatarRouter?: Router;
   topicsRouter?: Router;
   sessionsRouter?: Router;
   progressRouter?: Router;
@@ -82,6 +86,8 @@ export function createApp(options: AppOptions = {}): Express {
     response.json({ name: packageInfo.name, version: packageInfo.version });
   });
   if (options.authRouter) instance.use('/api/auth', options.authRouter);
+  if (options.avatarRouter)
+    instance.use('/api/profile/avatar', options.avatarRouter);
   if (options.topicsRouter) instance.use('/api/topics', options.topicsRouter);
   if (options.sessionsRouter)
     instance.use('/api/sessions', options.sessionsRouter);
@@ -138,6 +144,7 @@ if (import.meta.main) {
   if (serveBuiltFrontend) console.log(`Serving the frontend from ${webDist}`);
 
   let authRouter: Router | undefined;
+  let avatarRouter: Router | undefined;
   let topicsRouter: Router | undefined;
   let sessionsRouter: Router | undefined;
   let progressRouter: Router | undefined;
@@ -182,6 +189,15 @@ if (import.meta.main) {
     const optionalUser = createOptionalUser({
       service: authService,
       isProduction: config.isProduction,
+    });
+    avatarRouter = createAvatarRouter({
+      service: createAvatarService({
+        repository: authRepository,
+        cloudinary: config.cloudinary
+          ? createCloudinary({ config: config.cloudinary })
+          : undefined,
+      }),
+      optionalUser,
     });
     topicsRouter = createTopicsRouter({
       service: createTopicsService({
@@ -239,6 +255,7 @@ if (import.meta.main) {
   const server = createApp({
     isProduction: config.isProduction,
     ...(authRouter ? { authRouter } : {}),
+    ...(avatarRouter ? { avatarRouter } : {}),
     ...(topicsRouter ? { topicsRouter } : {}),
     ...(sessionsRouter ? { sessionsRouter } : {}),
     ...(progressRouter ? { progressRouter } : {}),

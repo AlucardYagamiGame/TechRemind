@@ -10,6 +10,9 @@ import type {
   UpdateExecutor,
 } from '../auth/registration-code-repository.ts';
 import { createRegistrationService } from '../auth/registration-service.ts';
+import { createAvatarRouter } from '../auth/avatar-router.ts';
+import { createAvatarService } from '../auth/avatar-service.ts';
+import { createCloudinary, signCloudinaryParams } from '../auth/cloudinary.ts';
 import { createAuthRouter } from '../auth/router.ts';
 import { createAuthService } from '../auth/service.ts';
 import type { HumanVerifier } from '../auth/turnstile.ts';
@@ -22,6 +25,7 @@ import type {
 import type { RateLimitValues } from '../config/rate-limits.ts';
 import type { EmailMessage, EmailSender } from '../email/send-email.ts';
 import { AppError } from '../http/errors.ts';
+import { createOptionalUser } from '../http/authentication-middleware.ts';
 import { createApp } from '../server.ts';
 
 export const sha256 = (value: string) =>
@@ -53,9 +57,23 @@ export interface TestEnvOptions {
   limits?: RateLimitValues;
   dailyLimit?: number;
   realPasswords?: boolean;
+  cloudinary?: boolean;
 }
 
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+export const cloudinaryTestConfig = {
+  cloudName: 'demo-cloud',
+  apiKey: '123456',
+  apiSecret: 'test-api-secret',
+  uploadPreset: 'avatars',
+};
+
+export const signCloudinaryParamsForTest = (
+  params: Record<string, string | number>,
+) => signCloudinaryParams(params, cloudinaryTestConfig.apiSecret);
+
+export const testNow = new Date('2026-12-16T10:00:00Z');
 
 export const ipA = '203.0.113.7';
 export const ipB = '203.0.113.8';
@@ -175,6 +193,11 @@ export function createTestEnv(options: TestEnvOptions = {}) {
       sessions.delete(id);
       return Promise.resolve();
     },
+    setAvatarUrl(userId, avatarUrl) {
+      const user = users.find((row) => row.id === userId);
+      if (user) user.avatarUrl = avatarUrl;
+      return Promise.resolve();
+    },
     deleteExpiredSessions(now) {
       for (const [id, session] of sessions) {
         if (session.expiresAt.getTime() < now.getTime()) sessions.delete(id);
@@ -224,8 +247,40 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     dailyLimit: options.dailyLimit ?? 250,
     codeSecret: 'test-code-secret',
   });
+  const cloudinaryRequests: { url: string; body: URLSearchParams }[] = [];
+  const cloudinaryAnswer: { status: number; body: unknown } = {
+    status: 200,
+    body: { result: 'ok' },
+  };
+  const cloudinaryFetch: typeof fetch = (input, init) => {
+    cloudinaryRequests.push({
+      url: String(input),
+      body: init?.body as URLSearchParams,
+    });
+    return Promise.resolve(
+      new Response(JSON.stringify(cloudinaryAnswer.body), {
+        status: cloudinaryAnswer.status,
+      }),
+    );
+  };
+  const avatarRouter = createAvatarRouter({
+    service: createAvatarService({
+      repository: authRepository,
+      cloudinary:
+        options.cloudinary === false
+          ? undefined
+          : createCloudinary({
+              config: cloudinaryTestConfig,
+              now: () => testNow,
+              fetchFn: cloudinaryFetch,
+            }),
+    }),
+    optionalUser: createOptionalUser({ service, isProduction }),
+    limiter: (_request, _response, next) => next(),
+  });
   const app: Express = createApp({
     isProduction,
+    avatarRouter,
     authRouter: createAuthRouter({
       service,
       registration,
@@ -277,6 +332,22 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     return response;
   }
 
+  async function send(
+    method: 'put' | 'delete',
+    path: string,
+    body?: unknown,
+    extra: { ip?: string; cookie?: string } = {},
+  ) {
+    const target = request(app)[method](path);
+    let call = target.set('X-Forwarded-For', extra.ip ?? ipA);
+    if (extra.cookie) call = call.set('Cookie', extra.cookie);
+    const response = await (body === undefined
+      ? call
+      : call.send(body as object));
+    await settle();
+    return response;
+  }
+
   async function get(
     path: string,
     extra: { ip?: string; cookie?: string } = {},
@@ -311,6 +382,15 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     addUser,
     post,
     get,
+    put: (
+      path: string,
+      body?: unknown,
+      extra?: { ip?: string; cookie?: string },
+    ) => send('put', path, body, extra),
+    del: (path: string, extra?: { ip?: string; cookie?: string }) =>
+      send('delete', path, undefined, extra),
+    cloudinaryRequests,
+    cloudinaryAnswer,
     userByEmail: (email: string) => users.find((user) => user.email === email),
   };
 }

@@ -3,6 +3,7 @@ import rateLimit, {
   type RateLimitRequestHandler,
 } from 'express-rate-limit';
 import {
+  avatarRateLimit,
   contactRateLimit,
   generalRateLimit,
   sessionsRateLimit,
@@ -32,9 +33,7 @@ export function createGeneralLimiter(
   return createIpLimiter(value);
 }
 
-export function createContactLimiter(
-  value: LimitValue = contactRateLimit,
-): RateLimitRequestHandler {
+function createUserLimiter(value: LimitValue): RateLimitRequestHandler {
   return rateLimit({
     windowMs: value.windowMs,
     limit: value.limit,
@@ -48,6 +47,18 @@ export function createContactLimiter(
       );
     },
   });
+}
+
+export function createContactLimiter(
+  value: LimitValue = contactRateLimit,
+): RateLimitRequestHandler {
+  return createUserLimiter(value);
+}
+
+export function createAvatarLimiter(
+  value: LimitValue = avatarRateLimit,
+): RateLimitRequestHandler {
+  return createUserLimiter(value);
 }
 
 export function createSessionsLimiter(
