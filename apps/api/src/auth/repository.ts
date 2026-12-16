@@ -44,6 +44,7 @@ export interface AuthRepository {
   extendSession(id: string, expiresAt: Date): Promise<void>;
   deleteSession(id: string): Promise<void>;
   deleteExpiredSessions(now: Date): Promise<void>;
+  setAvatarUrl(userId: string, avatarUrl: string | null): Promise<void>;
 }
 
 export function createAuthRepository(db: Db): AuthRepository {
@@ -140,6 +141,10 @@ export function createAuthRepository(db: Db): AuthRepository {
 
     async deleteExpiredSessions(now) {
       await db.delete(authSessions).where(lt(authSessions.expiresAt, now));
+    },
+
+    async setAvatarUrl(userId, avatarUrl) {
+      await db.update(users).set({ avatarUrl }).where(eq(users.id, userId));
     },
   };
 }
