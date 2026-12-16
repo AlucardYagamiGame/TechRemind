@@ -24,12 +24,12 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 - **Alternatives:** A second limit of one message a minute: not added, the card already prevents accidental repeats.
 - **Consequences:** The counter is in memory and resets on restart or deploy, as the other limits do.
 
-### 2026-12-16 — The running Session will survive a reload in `sessionStorage` (planned)
+### 2026-12-16 — The running Session survives a reload in `sessionStorage`
 
 - **Context:** Pressing F5 in the middle of a Session loses it for every viewer (Guest, User and Admin), which breaks training.
-- **Decision (owner):** One rule for all roles: the running Session is kept in `sessionStorage` (one tab; closing the tab ends it). No `localStorage` for progress and no merge of Guest answers on registration, so `POST /api/progress/merge` is not built. Not implemented yet: see [session-restore.md](../features/session-restore.md). This replaces "the Session lives only in memory and is lost on reload" in the entries of 2026-12-02 ("The running Session lives in the session feature" and the routing entry) and the plan to save Guest progress in `localStorage`.
+- **Decision (owner):** One rule for all roles: the running Session is kept in `sessionStorage` (one tab; closing the tab ends it). No `localStorage` for progress and no merge of Guest answers on registration, so `POST /api/progress/merge` is not built. Built: see [session-restore.md](../features/session-restore.md). This replaces "the Session lives only in memory and is lost on reload" in the entries of 2026-12-02 ("The running Session lives in the session feature" and the routing entry) and the plan to save Guest progress in `localStorage`.
 - **Alternatives:** `localStorage` — survives closing the tab and a logout, so a Session could be shown to the next viewer. Only for Guests — two rules for one behaviour. Server-side Sessions — the server stores none and would need a new table.
-- **Consequences:** Only `features/session/` changes. The stored Session carries its owner (`Guest` or account id) and is removed on logout or when the viewer changes; a Guest's Session is dropped after login. Until it is built the code still loses the Session on reload.
+- **Consequences:** Only `features/session/` changes. The stored Session carries its owner (`Guest` or account id) and is removed on logout or when the viewer changes; a Guest's Session is dropped after login. `features/session/storedSession.ts` reads (with a shape check), writes and clears the key `techremind.session`; every `sessionStorage` error is ignored. Only a running Session is stored, a finished one is removed. `SessionProvider` takes `checking` from the Auth context: until the account is known nothing is removed and `/session` renders nothing instead of redirecting.
 
 ### 2026-12-15 — Human check (Cloudflare Turnstile) on every request for a `Verification code`
 
