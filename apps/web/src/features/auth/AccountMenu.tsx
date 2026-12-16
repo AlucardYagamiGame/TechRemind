@@ -9,6 +9,7 @@ import {
 } from '../../components/icons.tsx';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import { Avatar } from './Avatar.tsx';
 import { LogoutButton } from './LogoutButton.tsx';
 import { classes } from '../../lib/classes.ts';
 
@@ -34,8 +35,14 @@ const panelClass = `
 `;
 
 const navLinkClass = `
-  flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] font-medium
+  group/nav relative flex min-h-11 items-center gap-3 rounded-[10px] px-3
+  text-[15px] font-medium transition-colors duration-200 ease-out
   aria-[current=page]:bg-accent-tint aria-[current=page]:text-accent
+  aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-2.5
+  aria-[current=page]:before:left-0 aria-[current=page]:before:w-0.75
+  aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-accent
+  not-aria-[current=page]:text-muted
+  not-aria-[current=page]:hover:text-ink
   max-[600px]:min-h-14 max-[600px]:gap-4 max-[600px]:text-lg
   max-[600px]:[&_svg]:size-6
 `;
@@ -67,7 +74,11 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
       >
         <div className="flex items-center gap-3 px-4 pt-5 pb-4">
           <div aria-hidden="true" className={avatarClass}>
-            {name.charAt(0).toUpperCase()}
+            {user ? (
+              <Avatar email={user.email} avatarUrl={user.avatarUrl} />
+            ) : (
+              name.charAt(0).toUpperCase()
+            )}
           </div>
           <div className="flex min-w-0 flex-col items-start gap-1">
             <span
@@ -98,7 +109,12 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
           className="flex flex-col gap-1 px-2.5 py-1"
         >
           <NavLink to="/" end onClick={onNavigate} className={navLinkClass}>
-            <DashboardIcon className="size-5 flex-none" />
+            <DashboardIcon
+              className="
+                size-5 flex-none transition-transform duration-200 ease-out
+                group-not-aria-[current=page]/nav:group-hover/nav:translate-x-0.5
+              "
+            />
             {t('account.dashboard')}
           </NavLink>
           {user && (
@@ -107,7 +123,12 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
               onClick={onNavigate}
               className={navLinkClass}
             >
-              <UserIcon className="size-5 flex-none" />
+              <UserIcon
+                className="
+                  size-5 flex-none transition-transform duration-200 ease-out
+                  group-not-aria-[current=page]/nav:group-hover/nav:translate-x-0.5
+                "
+              />
               {t('account.profile')}
             </NavLink>
           )}
@@ -117,7 +138,12 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
               onClick={onNavigate}
               className={navLinkClass}
             >
-              <HistoryIcon className="size-5 flex-none" />
+              <HistoryIcon
+                className="
+                  size-5 flex-none transition-transform duration-200 ease-out
+                  group-not-aria-[current=page]/nav:group-hover/nav:translate-x-0.5
+                "
+              />
               {t('account.history')}
             </NavLink>
           )}
@@ -127,7 +153,12 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
               onClick={onNavigate}
               className={navLinkClass}
             >
-              <ChartIcon className="size-5 flex-none" />
+              <ChartIcon
+                className="
+                  size-5 flex-none transition-transform duration-200 ease-out
+                  group-not-aria-[current=page]/nav:group-hover/nav:translate-x-0.5
+                "
+              />
               {t('account.analytics')}
             </NavLink>
           )}
@@ -137,7 +168,12 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
               onClick={onNavigate}
               className={navLinkClass}
             >
-              <MailIcon className="size-5 flex-none" />
+              <MailIcon
+                className="
+                  size-5 flex-none transition-transform duration-200 ease-out
+                  group-not-aria-[current=page]/nav:group-hover/nav:translate-x-0.5
+                "
+              />
               {t('account.contact')}
             </NavLink>
           )}

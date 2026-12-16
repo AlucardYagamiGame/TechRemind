@@ -8,6 +8,7 @@ export const requestCodeSchema = z.object({
   email,
   language,
   attemptId: z.uuid().optional(),
+  turnstileToken: z.string().max(2048).optional(),
 });
 
 export const checkCodeSchema = z.object({
@@ -22,6 +23,10 @@ export const completeRegistrationSchema = checkCodeSchema.extend({
 export const loginSchema = z.object({
   email,
   password: z.string().min(1).max(128),
+});
+
+export const avatarSchema = z.object({
+  version: z.number().int().positive().max(99_999_999_999),
 });
 
 export type RequestCodeInput = z.output<typeof requestCodeSchema>;

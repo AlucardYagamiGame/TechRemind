@@ -3,6 +3,7 @@ import type { AnswerStatus, Session, SessionStart } from './sessionReducer.ts';
 
 export interface SessionStore {
   session: Session | null;
+  checking: boolean;
   start: (start: SessionStart) => void;
   answer: (status: AnswerStatus) => void;
   next: () => void;

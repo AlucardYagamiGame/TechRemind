@@ -10,8 +10,12 @@ import type {
   UpdateExecutor,
 } from '../auth/registration-code-repository.ts';
 import { createRegistrationService } from '../auth/registration-service.ts';
+import { createAvatarRouter } from '../auth/avatar-router.ts';
+import { createAvatarService } from '../auth/avatar-service.ts';
+import { createCloudinary, signCloudinaryParams } from '../auth/cloudinary.ts';
 import { createAuthRouter } from '../auth/router.ts';
 import { createAuthService } from '../auth/service.ts';
+import type { HumanVerifier } from '../auth/turnstile.ts';
 import type {
   AuthRepository,
   AuthSessionRecord,
@@ -21,6 +25,7 @@ import type {
 import type { RateLimitValues } from '../config/rate-limits.ts';
 import type { EmailMessage, EmailSender } from '../email/send-email.ts';
 import { AppError } from '../http/errors.ts';
+import { createOptionalUser } from '../http/authentication-middleware.ts';
 import { createApp } from '../server.ts';
 
 export const sha256 = (value: string) =>
@@ -45,7 +50,6 @@ export const relaxedLimits: RateLimitValues = {
   loginFailed: unlimited,
   emailPerEmailCooldown: unlimited,
   emailPerEmailHour: unlimited,
-  emailPerIpHour: unlimited,
 };
 
 export interface TestEnvOptions {
@@ -53,9 +57,23 @@ export interface TestEnvOptions {
   limits?: RateLimitValues;
   dailyLimit?: number;
   realPasswords?: boolean;
+  cloudinary?: boolean;
 }
 
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+export const cloudinaryTestConfig = {
+  cloudName: 'demo-cloud',
+  apiKey: '123456',
+  apiSecret: 'test-api-secret',
+  uploadPreset: 'avatars',
+};
+
+export const signCloudinaryParamsForTest = (
+  params: Record<string, string | number>,
+) => signCloudinaryParams(params, cloudinaryTestConfig.apiSecret);
+
+export const testNow = new Date('2026-12-16T10:00:00Z');
 
 export const ipA = '203.0.113.7';
 export const ipB = '203.0.113.8';
@@ -131,6 +149,7 @@ export function createTestEnv(options: TestEnvOptions = {}) {
           email: input.email,
           passwordHash: input.passwordHash,
           role: 'user',
+          avatarUrl: null,
           emailVerifiedAt: input.now,
         };
         users.push(user);
@@ -138,7 +157,11 @@ export function createTestEnv(options: TestEnvOptions = {}) {
       user.passwordHash = input.passwordHash;
       user.emailVerifiedAt = input.now;
       sessions.set(input.session.id, { ...input.session, userId: user.id });
-      return { email: user.email, role: user.role };
+      return {
+        email: user.email,
+        role: user.role,
+        avatarUrl: user.avatarUrl,
+      };
     },
     findUserByEmail(email) {
       return Promise.resolve(users.find((user) => user.email === email));
@@ -153,7 +176,11 @@ export function createTestEnv(options: TestEnvOptions = {}) {
       if (!session || !user) return Promise.resolve(undefined);
       const record: AuthSessionRecord = {
         ...session,
-        user: { email: user.email, role: user.role },
+        user: {
+          email: user.email,
+          role: user.role,
+          avatarUrl: user.avatarUrl,
+        },
       };
       return Promise.resolve(record);
     },
@@ -164,6 +191,11 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     },
     deleteSession(id) {
       sessions.delete(id);
+      return Promise.resolve();
+    },
+    setAvatarUrl(userId, avatarUrl) {
+      const user = users.find((row) => row.id === userId);
+      if (user) user.avatarUrl = avatarUrl;
       return Promise.resolve();
     },
     deleteExpiredSessions(now) {
@@ -183,6 +215,24 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     return Promise.resolve();
   };
 
+  const humanCheck: { result: 'accept' | 'reject' | 'unavailable' } = {
+    result: 'accept',
+  };
+  const humanChecks: { token: string | undefined; ip: string | undefined }[] =
+    [];
+  const verifyHuman: HumanVerifier = (token, ip) => {
+    humanChecks.push({ token, ip });
+    if (humanCheck.result === 'reject')
+      return Promise.reject(
+        new AppError('captcha_failed', 'The human check failed'),
+      );
+    if (humanCheck.result === 'unavailable')
+      return Promise.reject(
+        new AppError('captcha_unavailable', 'The human check is not available'),
+      );
+    return Promise.resolve();
+  };
+
   const fake = createFakePasswords();
   const limiters = createLimiters(options.limits ?? relaxedLimits);
   const service = createAuthService({
@@ -197,12 +247,45 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     dailyLimit: options.dailyLimit ?? 250,
     codeSecret: 'test-code-secret',
   });
+  const cloudinaryRequests: { url: string; body: URLSearchParams }[] = [];
+  const cloudinaryAnswer: { status: number; body: unknown } = {
+    status: 200,
+    body: { result: 'ok' },
+  };
+  const cloudinaryFetch: typeof fetch = (input, init) => {
+    cloudinaryRequests.push({
+      url: String(input),
+      body: init?.body as URLSearchParams,
+    });
+    return Promise.resolve(
+      new Response(JSON.stringify(cloudinaryAnswer.body), {
+        status: cloudinaryAnswer.status,
+      }),
+    );
+  };
+  const avatarRouter = createAvatarRouter({
+    service: createAvatarService({
+      repository: authRepository,
+      cloudinary:
+        options.cloudinary === false
+          ? undefined
+          : createCloudinary({
+              config: cloudinaryTestConfig,
+              now: () => testNow,
+              fetchFn: cloudinaryFetch,
+            }),
+    }),
+    optionalUser: createOptionalUser({ service, isProduction }),
+    limiter: (_request, _response, next) => next(),
+  });
   const app: Express = createApp({
     isProduction,
+    avatarRouter,
     authRouter: createAuthRouter({
       service,
       registration,
       limiters,
+      verifyHuman,
       isProduction,
     }),
   });
@@ -220,6 +303,7 @@ export function createTestEnv(options: TestEnvOptions = {}) {
         ? await hashPassword(input.password)
         : hashOf(input.password),
       role: input.role ?? 'user',
+      avatarUrl: null,
       emailVerifiedAt: input.verified ? new Date() : null,
     };
     users.push(user);
@@ -241,6 +325,22 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     if (extra.cookie) call = call.set('Cookie', extra.cookie);
     for (const [name, value] of Object.entries(extra.headers ?? {}))
       call = call.set(name, value);
+    const response = await (body === undefined
+      ? call
+      : call.send(body as object));
+    await settle();
+    return response;
+  }
+
+  async function send(
+    method: 'put' | 'delete',
+    path: string,
+    body?: unknown,
+    extra: { ip?: string; cookie?: string } = {},
+  ) {
+    const target = request(app)[method](path);
+    let call = target.set('X-Forwarded-For', extra.ip ?? ipA);
+    if (extra.cookie) call = call.set('Cookie', extra.cookie);
     const response = await (body === undefined
       ? call
       : call.send(body as object));
@@ -275,11 +375,22 @@ export function createTestEnv(options: TestEnvOptions = {}) {
     sessions,
     sentEmails,
     emailSending,
+    humanCheck,
+    humanChecks,
     limiters,
     verifyCalls: fake.verifyCalls,
     addUser,
     post,
     get,
+    put: (
+      path: string,
+      body?: unknown,
+      extra?: { ip?: string; cookie?: string },
+    ) => send('put', path, body, extra),
+    del: (path: string, extra?: { ip?: string; cookie?: string }) =>
+      send('delete', path, undefined, extra),
+    cloudinaryRequests,
+    cloudinaryAnswer,
     userByEmail: (email: string) => users.find((user) => user.email === email),
   };
 }

@@ -17,6 +17,55 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-16 — Profile photo stored in Cloudinary with a signed upload
+
+- **Context:** A User should be able to add their own picture. The rules: no new npm dependencies, nothing that could infect the site, as simple as possible. Neon and Render free are already used.
+- **Decision (owner):** The photo is stored in Cloudinary. The browser sends the file straight to Cloudinary, so the Express server never receives or parses it. `POST /api/profile/avatar/sign` signs the upload parameters (SHA-1 of the sorted parameters plus the API secret, with `node:crypto`); the public id is fixed (`avatars/<userId>`) with `overwrite`, so a new photo replaces the old one and nothing piles up. The limits (only png, jpg, webp; no SVG; a maximum size; crop to a square) are set in a signed upload preset in Cloudinary, because this server cannot check the file. `PUT /api/profile/avatar` takes only a `version` number and builds the address itself, so a client cannot store any URL. `DELETE` calls the signed `destroy` and then clears the column. Without the four `CLOUDINARY_*` variables the endpoints answer 503 `avatar_unavailable`. New column `users.avatar_url` (migration `0005`). Plain `fetch` with `AbortSignal.timeout`, like Turnstile and Brevo: **no new dependency**. The first letter of the email stays the default picture and is not part of this change.
+- **Alternatives:** The file in Neon (`bytea`): no new service, but the server must check magic bytes and re-encode (`file-type`, `sharp`: two dependencies). Cloudflare R2 or another bucket: new keys, a public address, deleting old files, an SDK or hand-made signing. Gravatar through the server: an extra endpoint with a cache and a limit; dropped by the owner. DiceBear or Multiavatar: not needed, the initial letter exists. Uploading through the server (`multer`): the file would pass through Render.
+- **Consequences:** The browser of a User loads the picture from `res.cloudinary.com`, so Cloudinary sees the IP address. The user id appears in the address. If a CSP is ever added, `img-src` needs `res.cloudinary.com`. The created account and the upload preset (signed, allowed formats, size limit, crop, overwrite) must be made by the owner in the Cloudinary console. Google or other sign-in could later put its own picture into the same `avatar_url`. The profile page and the menu follow in a later change.
+
+### 2026-12-16 — The limit of `/api/contact` is per account, and a sent message shows a confirmation card
+
+- **Context:** The limit of 3 messages an hour was counted per IP address, so Users behind one address (a school, a dormitory) shared it, and one User could still send more from several addresses. The confirmation was a small note under the form that was easy to miss, so a message could be sent twice by mistake.
+- **Decision (owner):** The limiter key is the logged-in User (`userId`); only logged-in Users can send. The value stays 3 an hour. After a message is sent, the form is replaced with a card with an envelope, "Message sent" and the button "Send another message?".
+- **Alternatives:** A second limit of one message a minute: not added, the card already prevents accidental repeats.
+- **Consequences:** The counter is in memory and resets on restart or deploy, as the other limits do.
+
+### 2026-12-16 — The running Session survives a reload in `sessionStorage`
+
+- **Context:** Pressing F5 in the middle of a Session loses it for every viewer (Guest, User and Admin), which breaks training.
+- **Decision (owner):** One rule for all roles: the running Session is kept in `sessionStorage` (one tab; closing the tab ends it). No `localStorage` for progress and no merge of Guest answers on registration, so `POST /api/progress/merge` is not built. Built: see [session-restore.md](../features/session-restore.md). This replaces "the Session lives only in memory and is lost on reload" in the entries of 2026-12-02 ("The running Session lives in the session feature" and the routing entry) and the plan to save Guest progress in `localStorage`.
+- **Alternatives:** `localStorage` — survives closing the tab and a logout, so a Session could be shown to the next viewer. Only for Guests — two rules for one behaviour. Server-side Sessions — the server stores none and would need a new table.
+- **Consequences:** Only `features/session/` changes. The stored Session carries its owner (`Guest` or account id) and is removed on logout or when the viewer changes; a Guest's Session is dropped after login. `features/session/storedSession.ts` reads (with a shape check), writes and clears the key `techremind.session`; every `sessionStorage` error is ignored. Only a running Session is stored, a finished one is removed. `SessionProvider` takes `checking` from the Auth context: until the account is known nothing is removed and `/session` renders nothing instead of redirecting.
+
+### 2026-12-15 — Human check (Cloudflare Turnstile) on every request for a `Verification code`
+
+- **Context:** The security report (finding F2) shows that a few IP addresses can use up the daily email cap and block new registrations for everyone. Limits per IP address do not stop that (they are bypassed by changing the address) and punish real Users behind one address.
+- **Decision (owner):** `POST /api/auth/register/request-code` needs a `turnstileToken` from a Cloudflare Turnstile widget (free). The server checks it with `siteverify` before the limiters, the daily cap and the account lookup. No new npm dependency: the script is loaded directly and the check is a `fetch`. The widget is on the email step and on the code step, so "Resend code" needs a new token too. If Cloudflare cannot be reached, the request is refused with 503 `captcha_unavailable` (fails closed). `TURNSTILE_SECRET_KEY` is required in production; outside production the public Cloudflare test secret and test site key are used. The public site key comes from `VITE_TURNSTILE_SITE_KEY` at build time. The limit per IP for emails was removed in the entry below.
+- **Alternatives:** Tighter limits per IP: still bypassable and worse for shared addresses. Skipping the check for "Resend code" with a known `attemptId`: every resend moves the code's expiry, so one passed check could feed 5 emails an hour to one address without end. Failing open when Cloudflare is down: bots get in exactly then, with only the 250 cap left. `envDir: '../..'` for Vite: the root `.env` has `NODE_ENV=development`, which made `vite build` produce a development bundle (611 kB instead of 362 kB).
+- **Consequences:** Registration depends on Cloudflare: if it is down or blocked (for example by an ad blocker) a visitor cannot register, and the page says so. The visitor's IP address and browser data go to Cloudflare. A paid captcha-solving service can still pass the check, but each pass costs money. The hostname in the Cloudflare answer is not checked. There is no Content-Security-Policy header today; if one is added it must allow `challenges.cloudflare.com` for scripts, frames and connections. The tokens work 5 minutes and once.
+
+### 2026-12-15 — The limit of 5 emails an hour per IP address is removed
+
+- **Context:** The limit `emailPerIpHour` could be bypassed by changing the IP address, and it punished real Users behind one address (a school, a dormitory, a mobile operator): a few mistakes and everyone there was refused.
+- **Decision (owner):** The limiter is removed. The per-email limits (1 per 60 seconds, 5 per hour), the daily cap `EMAIL_DAILY_LIMIT` and the general limit of 120 requests per minute per IP stay.
+- **Alternatives:** A lower or a higher per-IP value: it stays bypassable and still hits shared addresses. A bot check on the first registration step (Cloudflare Turnstile) is the planned protection of the Brevo quota (finding F2 of the security report).
+- **Consequences:** Until the bot check exists, a script with many emails can use up the daily cap and block new registrations for up to 24 hours (this was already possible with a few IP addresses). Do not release this change before the bot check.
+
+### 2026-12-15 — New questions are mixed with For Review and Unknown in the queue
+
+- **Context:** `For Review` and `Unknown` came before `New`, so with a small question count a User kept getting the same weak questions and rarely saw new ones.
+- **Decision:** `For Review`, `Unknown` and `New` are on one level and mixed randomly; `Known` stays last, oldest status date first. `buildQueue` has one priority table with two levels.
+- **Alternatives:** `Known` on the same level too: the repeat of learned questions would be as frequent as new ones, and decay would lose its meaning. A fixed share of weak and new questions: a more complex rule and more tests.
+- **Consequences:** The sessions are more varied. A weak question is no longer guaranteed to appear first, so with a small count it may stay out of the Session.
+
+### 2026-12-15 — On desktop the footer is as high as the "Log out" block
+
+- **Context:** The footer was lower than the "Log out" block of the side menu, so their top borders did not form one line.
+- **Decision (owner):** From 1024px the footer has the height of that block and its texts are centered vertically. Below 1024px the footer does not change.
+- **Alternatives:** Making the "Log out" block lower: the button would become too small.
+- **Consequences:** The height is set in `AppFooter`; a change of the "Log out" block has to change it too. A Guest's block with two buttons stays higher.
+
 ### 2026-12-14 — Contact us is a section that emails the message
 
 - **Context:** The work email stood in the footer and the side menu, and there was no way to write from the application.

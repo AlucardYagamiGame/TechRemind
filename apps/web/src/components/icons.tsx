@@ -65,6 +65,14 @@ export function CheckIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function ArrowRightIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeLinejoin="round" {...props}>
+      <path d="M4.5 12h15m0 0-6.75-6.75M19.5 12l-6.75 6.75" />
+    </Icon>
+  );
+}
+
 export function CloseIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>
@@ -122,6 +130,16 @@ export function LogoutIcon(props: SVGProps<SVGSVGElement>) {
         d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"
         strokeLinejoin="round"
       />
+    </Icon>
+  );
+}
+
+export function ImageIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeLinejoin="round" {...props}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="m4 17 4.5-4.5 3.5 3.5 3-3 5 5" />
     </Icon>
   );
 }

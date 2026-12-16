@@ -24,11 +24,19 @@ export const en = {
   'contact.topic.support': 'Support',
   'contact.topic.feedback': 'Feedback',
   'contact.message': 'Message',
+  'contact.minHint': 'At least {min} characters.',
   'contact.send': 'Send',
   'contact.sending': 'Sending…',
   'contact.sent': 'The message is sent.',
+  'contact.retryIn': 'Too many messages. Try again in {time}.',
+  'contact.sentTitle': 'Message sent',
+  'contact.sendAnother': 'Send another message?',
   'profile.avatarHint':
-    'Your profile icon shows the first letter of your email.',
+    'Defaults to your email initial — or upload your own photo.',
+  'profile.changePhoto': 'Change profile photo',
+  'profile.removePhoto': 'Remove photo',
+  'profile.avatarBadType': 'Choose a PNG, JPEG or WebP image.',
+  'profile.avatarTooLarge': 'The image must be 2 MB or smaller.',
   'profile.languageTitle': 'Interface language',
   'profile.languageText':
     'The interface and public questions switch to this language.',
@@ -40,6 +48,8 @@ export const en = {
   'account.guestMenu': 'Menu',
 
   'time.seconds': '{seconds} s',
+  'time.minutes': '{minutes} min',
+  'time.hours': '{hours} h',
 
   'auth.field.email': 'Email',
   'auth.field.emailPlaceholder': 'name@example.com',
@@ -62,6 +72,11 @@ export const en = {
   'auth.register.subtitle':
     'Save your progress and see readiness for each topic.',
   'auth.register.sendCode': 'Get the code',
+  'auth.human.label': 'Human check',
+  'auth.human.loadFailed':
+    'The human check could not be loaded. Check your connection or turn off the ad blocker, then try again.',
+  'auth.human.notConfigured': 'The human check is not set up on this site.',
+  'auth.human.retry': 'Try again',
   'auth.register.haveAccount': 'Already have an account?',
   'auth.register.emailTaken': 'This email is already registered. {link}.',
   'auth.register.emailTakenLink': 'Log in instead',
@@ -147,8 +162,8 @@ export const en = {
   'session.result.title': 'Session Result',
   'session.result.summaryOne': '{mode} · 1 question',
   'session.result.summary': '{mode} · {total} questions',
+  'session.result.known': '{known} of {answered} known',
   'session.result.ring': 'Known {percent}%',
-  'session.result.caption': '{known} of {answered} answered questions known',
   'session.result.noAnswers': 'No answers',
   'session.result.skipped': 'Skipped',
   'session.result.note': 'Skipped questions are not counted in the percentage.',
@@ -181,6 +196,11 @@ export const en = {
   'errors.email_send_failed': 'We could not send the email, please try again.',
   'errors.email_daily_limit_reached':
     'We cannot send emails right now, please try again later.',
+  'errors.captcha_failed': 'The human check failed. Please try again.',
+  'errors.captcha_unavailable':
+    'The human check is not available right now, please try again later.',
+  'errors.avatar_unavailable':
+    'Photo upload is not available right now, please try again later.',
   'errors.quiz_not_enabled':
     'Quiz is still in development for one of the selected topics.',
   'errors.network_error':

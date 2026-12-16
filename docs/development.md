@@ -80,6 +80,8 @@ Both reload automatically when you save a file. Stop them with `Ctrl+C`.
 
 Run only one app: `npm run dev -w apps/api` or `npm run dev -w apps/web`.
 
+The registration form shows the Cloudflare Turnstile Human check. In development no key is needed: the web app uses the public Cloudflare test site key and the API its public test secret, which always pass (they still need internet access to reach `challenges.cloudflare.com`). To try real keys, put `TURNSTILE_SECRET_KEY` in the root `.env` and `VITE_TURNSTILE_SITE_KEY` in `apps/web/.env.local` (Vite reads it from there, not from the root `.env`).
+
 ## Run the production build
 
 ```bash

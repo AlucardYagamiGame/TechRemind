@@ -26,10 +26,19 @@ export const uk: Record<MessageKey, string> = {
   'contact.topic.support': 'Підтримка',
   'contact.topic.feedback': 'Відгук',
   'contact.message': 'Повідомлення',
+  'contact.minHint': 'Щонайменше {min} символів.',
   'contact.send': 'Надіслати',
   'contact.sending': 'Надсилаємо…',
   'contact.sent': 'Повідомлення надіслано.',
-  'profile.avatarHint': 'Значок профілю показує першу літеру вашого email.',
+  'contact.retryIn': 'Забагато листів. Спробуйте ще раз через {time}.',
+  'contact.sentTitle': 'Лист надіслано',
+  'contact.sendAnother': 'Надіслати інший лист?',
+  'profile.avatarHint':
+    'За замовчуванням це перша літера вашого email, або завантажте своє фото.',
+  'profile.changePhoto': 'Змінити фото профілю',
+  'profile.removePhoto': 'Прибрати фото',
+  'profile.avatarBadType': 'Оберіть зображення PNG, JPEG або WebP.',
+  'profile.avatarTooLarge': 'Зображення має бути не більше 2 МБ.',
   'profile.languageTitle': 'Мова інтерфейсу',
   'profile.languageText':
     'Інтерфейс і публічні питання перемикаються на цю мову.',
@@ -42,6 +51,8 @@ export const uk: Record<MessageKey, string> = {
   'account.guestMenu': 'Меню',
 
   'time.seconds': '{seconds} с',
+  'time.minutes': '{minutes} хв',
+  'time.hours': '{hours} год',
 
   'auth.field.email': 'Email',
   'auth.field.emailPlaceholder': 'name@example.com',
@@ -64,6 +75,11 @@ export const uk: Record<MessageKey, string> = {
   'auth.register.subtitle':
     'Зберігайте прогрес і бачте готовність з кожної теми.',
   'auth.register.sendCode': 'Отримати код',
+  'auth.human.label': 'Перевірка, що ви людина',
+  'auth.human.loadFailed':
+    'Не вдалося завантажити перевірку. Перевірте з’єднання або вимкніть блокувальник реклами й спробуйте ще раз.',
+  'auth.human.notConfigured': 'Перевірку не налаштовано на цьому сайті.',
+  'auth.human.retry': 'Спробувати ще раз',
   'auth.register.haveAccount': 'Вже маєте акаунт?',
   'auth.register.emailTaken': 'Цей email уже зареєстрований. {link}.',
   'auth.register.emailTakenLink': 'Увійдіть',
@@ -149,8 +165,8 @@ export const uk: Record<MessageKey, string> = {
   'session.result.title': 'Результат сесії',
   'session.result.summaryOne': '{mode} · Питань: 1',
   'session.result.summary': '{mode} · Питань: {total}',
+  'session.result.known': 'Знаю: {known} з {answered}',
   'session.result.ring': 'Знаю {percent}%',
-  'session.result.caption': 'Знаю: {known} з {answered} питань з відповіддю',
   'session.result.noAnswers': 'Немає відповідей',
   'session.result.skipped': 'Пропущено',
   'session.result.note': 'Пропущені питання не враховуються у відсотку.',
@@ -183,6 +199,11 @@ export const uk: Record<MessageKey, string> = {
   'errors.email_send_failed': 'Не вдалося надіслати лист, спробуйте ще раз.',
   'errors.email_daily_limit_reached':
     'Зараз ми не можемо надсилати листи, спробуйте пізніше.',
+  'errors.captcha_failed': 'Перевірка не пройшла. Спробуйте ще раз.',
+  'errors.captcha_unavailable':
+    'Перевірка зараз недоступна, спробуйте пізніше.',
+  'errors.avatar_unavailable':
+    'Завантаження фото зараз недоступне, спробуйте пізніше.',
   'errors.quiz_not_enabled': 'Для однієї з вибраних тем квіз ще в розробці.',
   'errors.network_error':
     'Немає зв’язку із сервером. Перевірте з’єднання та спробуйте ще раз.',

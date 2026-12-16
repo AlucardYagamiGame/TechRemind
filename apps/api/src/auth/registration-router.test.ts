@@ -3,6 +3,7 @@ import {
   cookieFrom,
   createTestEnv,
   hashOf,
+  ipA,
   ipB,
   relaxedLimits,
   setCookieLine,
@@ -302,7 +303,9 @@ describe('POST /api/auth/register/complete', () => {
     const response = await complete(env, attemptId, code);
 
     expect(response.status).toBe(201);
-    expect(response.body).toEqual({ user: { email, role: 'user' } });
+    expect(response.body).toEqual({
+      user: { email, role: 'user', avatarUrl: null },
+    });
     expect(env.users[0]).toMatchObject({ passwordHash: hashOf(password) });
     expect(env.users[0]?.emailVerifiedAt).not.toBeNull();
     const me = await env.get('/api/auth/me', {
@@ -387,5 +390,113 @@ describe('POST /api/auth/register/complete', () => {
     await complete(env, attemptId, code);
 
     expect((await login()).status).toBe(200);
+  });
+});
+
+describe('POST /api/auth/register/request-code: human check', () => {
+  it('passes the token and the client IP to the check and never stores the token', async () => {
+    const env = createTestEnv();
+    const { response } = await requestCode(env, { turnstileToken: 'tok-1' });
+
+    expect(response.status).toBe(200);
+    expect(env.humanChecks).toEqual([{ token: 'tok-1', ip: ipA }]);
+    expect(JSON.stringify(env.codes)).not.toContain('tok-1');
+    expect(JSON.stringify(env.sentEmails)).not.toContain('tok-1');
+  });
+
+  it('answers 400 captcha_failed and sends nothing when the check refuses', async () => {
+    const env = createTestEnv();
+    env.humanCheck.result = 'reject';
+    const { response } = await requestCode(env, { turnstileToken: 'bad' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('captcha_failed');
+    expect(env.sentEmails).toHaveLength(0);
+    expect(env.codes).toHaveLength(0);
+    expect(env.users).toHaveLength(0);
+  });
+
+  it('answers 503 captcha_unavailable and sends nothing when the check is unavailable', async () => {
+    const env = createTestEnv();
+    env.humanCheck.result = 'unavailable';
+    const { response } = await requestCode(env, { turnstileToken: 'tok' });
+
+    expect(response.status).toBe(503);
+    expect(response.body.error.code).toBe('captcha_unavailable');
+    expect(env.sentEmails).toHaveLength(0);
+    expect(env.codes).toHaveLength(0);
+  });
+
+  it('asks for the check on a resend too, even with the attemptId of the same email', async () => {
+    const env = createTestEnv();
+    const { attemptId } = await requestCode(env, { turnstileToken: 'tok-1' });
+    env.humanCheck.result = 'reject';
+    const again = await requestCode(env, { attemptId });
+
+    expect(again.response.status).toBe(400);
+    expect(again.response.body.error.code).toBe('captcha_failed');
+    expect(env.sentEmails).toHaveLength(1);
+  });
+
+  it('refuses before the account lookup, so it does not reveal a registered email', async () => {
+    const env = createTestEnv();
+    await env.addUser({ email, password: 'password-1', verified: true });
+    env.humanCheck.result = 'reject';
+    const { response } = await requestCode(env);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('captcha_failed');
+  });
+
+  it('does not count a refused check towards the email limiters', async () => {
+    const env = createTestEnv({
+      limits: {
+        ...relaxedLimits,
+        emailPerEmailCooldown: { limit: 1, windowMs: 60_000 },
+      },
+    });
+    env.humanCheck.result = 'reject';
+    expect((await requestCode(env)).response.status).toBe(400);
+    expect((await requestCode(env)).response.status).toBe(400);
+
+    env.humanCheck.result = 'accept';
+    expect((await requestCode(env)).response.status).toBe(200);
+  });
+
+  it('keeps the daily cap behind a valid check', async () => {
+    const env = createTestEnv({ dailyLimit: 0 });
+    const { response } = await requestCode(env, { turnstileToken: 'tok' });
+
+    expect(response.status).toBe(503);
+    expect(response.body.error.code).toBe('email_daily_limit_reached');
+    expect(env.sentEmails).toHaveLength(0);
+  });
+
+  it('rejects a token longer than 2048 characters as invalid input', async () => {
+    const env = createTestEnv();
+    const { response } = await requestCode(env, {
+      turnstileToken: 'x'.repeat(2049),
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('validation_error');
+    expect(env.humanChecks).toHaveLength(0);
+  });
+
+  it('does not ask for the check on check-code and complete', async () => {
+    const env = createTestEnv();
+    const { attemptId } = await requestCode(env);
+    const code = env.codeOfEmail();
+    env.humanCheck.result = 'reject';
+    const before = env.humanChecks.length;
+
+    expect((await check(env, attemptId, code)).status).toBe(204);
+    const complete = await env.post('/api/auth/register/complete', {
+      attemptId,
+      code,
+      password: 'password-1',
+    });
+    expect(complete.status).toBe(201);
+    expect(env.humanChecks).toHaveLength(before);
   });
 });

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../../i18n/I18nProvider.tsx';
 import { CodeStep } from './CodeStep.tsx';
 import { PasswordStep } from './PasswordStep.tsx';
+import type { TurnstileRenderOptions } from './turnstile.ts';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -121,11 +122,65 @@ describe('CodeStep', () => {
           email: 'a@b.co',
           language: 'en',
           attemptId: 'attempt-1',
+          turnstileToken: 'test-token',
         }),
       }),
     );
     expect(props.onAttemptChange).toHaveBeenCalledWith('attempt-1');
     expect(screen.getByRole('status')).toHaveTextContent('A new code');
+  });
+
+  it('keeps Resend code disabled until the human check gives a token, and asks for a new one after each resend', async () => {
+    const options: TurnstileRenderOptions[] = [];
+    window.turnstile = {
+      render: (_container, given) => {
+        options.push(given);
+        return `widget-${options.length}`;
+      },
+      remove: () => undefined,
+    };
+    const fetchMock = stubFetch(json(200, { attemptId: 'attempt-1' }));
+    renderStep(
+      <CodeStep {...codeProps()} initialError="invalid_or_expired_code" />,
+    );
+
+    await vi.waitFor(() => expect(options).toHaveLength(1));
+    expect(screen.getByRole('button', { name: 'Resend code' })).toBeDisabled();
+
+    act(() => options[0]?.callback('token-1'));
+    const resend = screen.getByRole('button', { name: 'Resend code' });
+    expect(resend).toBeEnabled();
+    fireEvent.click(resend);
+
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/auth/register/request-code',
+      expect.objectContaining({
+        body: JSON.stringify({
+          email: 'a@b.co',
+          language: 'en',
+          attemptId: 'attempt-1',
+          turnstileToken: 'token-1',
+        }),
+      }),
+    );
+    await vi.waitFor(() => expect(options).toHaveLength(2));
+  });
+
+  it('shows the error when the human check is refused on a resend', async () => {
+    stubFetch(refusal(400, 'captcha_failed'));
+    renderStep(
+      <CodeStep {...codeProps()} initialError="invalid_or_expired_code" />,
+    );
+    const resend = screen.getByRole('button', { name: 'Resend code' });
+    await vi.waitFor(() => expect(resend).toBeEnabled());
+    fireEvent.click(resend);
+
+    await vi.waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'The human check failed. Please try again.',
+      ),
+    );
   });
 
   it('waits as long as the server asks when a resend is refused', async () => {

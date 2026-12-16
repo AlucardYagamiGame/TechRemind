@@ -55,7 +55,13 @@ export function Quiz({ question, chosen, isUser, previous }: QuizProps) {
             ? 'border-success bg-success-surface'
             : wrong
               ? 'border-danger bg-danger-surface'
-              : `border-line bg-surface ${answered ? 'opacity-60' : ''}`;
+              : answered
+                ? 'border-line bg-surface opacity-60'
+                : `
+                  border-line bg-surface
+                  hover:border-accent hover:bg-accent-tint
+                  lg:hover:-translate-y-0.5 motion-reduce:hover:translate-y-0
+                `;
 
           return (
             <button
@@ -65,8 +71,11 @@ export function Quiz({ question, chosen, isUser, previous }: QuizProps) {
               onClick={() => pick(index, option.isCorrect)}
               className={classes(
                 `
-                  flex min-h-13 cursor-pointer items-center gap-3 rounded-xl
-                  border px-3.5 py-3 text-left text-[15px] leading-5.5
+                  group flex min-h-13 cursor-pointer items-center gap-3
+                  rounded-xl border px-3.5 py-3 text-left text-[15px]
+                  leading-5.5
+                  transition-[border-color,background-color,translate]
+                  duration-150 ease-out
                   disabled:cursor-default
                 `,
                 tone,
@@ -75,7 +84,9 @@ export function Quiz({ question, chosen, isUser, previous }: QuizProps) {
               <span
                 className="
                   flex size-7 flex-none items-center justify-center rounded-lg
-                  bg-raised text-[13px] font-semibold
+                  bg-raised text-[13px] font-semibold transition-colors
+                  duration-150 ease-out
+                  group-enabled:group-hover:bg-brand/50
                 "
               >
                 {letters[index]}

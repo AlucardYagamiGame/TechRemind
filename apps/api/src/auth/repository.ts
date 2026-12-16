@@ -9,6 +9,7 @@ export interface UserRecord {
   email: string;
   passwordHash: string;
   role: string;
+  avatarUrl: string | null;
   emailVerifiedAt: Date | null;
 }
 
@@ -22,7 +23,7 @@ export interface AuthSessionRecord {
   id: string;
   userId: string;
   expiresAt: Date;
-  user: { email: string; role: string };
+  user: { email: string; role: string; avatarUrl: string | null };
 }
 
 export interface CompleteRegistrationInput {
@@ -36,13 +37,14 @@ export interface CompleteRegistrationInput {
 export interface AuthRepository {
   completeRegistration(
     input: CompleteRegistrationInput,
-  ): Promise<{ email: string; role: string }>;
+  ): Promise<{ email: string; role: string; avatarUrl: string | null }>;
   findUserByEmail(email: string): Promise<UserRecord | undefined>;
   insertSession(session: NewAuthSession): Promise<void>;
   findSession(id: string): Promise<AuthSessionRecord | undefined>;
   extendSession(id: string, expiresAt: Date): Promise<void>;
   deleteSession(id: string): Promise<void>;
   deleteExpiredSessions(now: Date): Promise<void>;
+  setAvatarUrl(userId: string, avatarUrl: string | null): Promise<void>;
 }
 
 export function createAuthRepository(db: Db): AuthRepository {
@@ -54,6 +56,7 @@ export function createAuthRepository(db: Db): AuthRepository {
           email: users.email,
           passwordHash: users.passwordHash,
           role: users.role,
+          avatarUrl: users.avatarUrl,
           emailVerifiedAt: users.emailVerifiedAt,
         })
         .from(users)
@@ -76,13 +79,22 @@ export function createAuthRepository(db: Db): AuthRepository {
             set: verified,
             setWhere: isNull(users.emailVerifiedAt),
           })
-          .returning({ id: users.id, email: users.email, role: users.role });
+          .returning({
+            id: users.id,
+            email: users.email,
+            role: users.role,
+            avatarUrl: users.avatarUrl,
+          });
         if (!user)
           throw new AppError('email_taken', 'This email is already registered');
         await tx
           .insert(authSessions)
           .values({ ...input.session, userId: user.id });
-        return { email: user.email, role: user.role };
+        return {
+          email: user.email,
+          role: user.role,
+          avatarUrl: user.avatarUrl,
+        };
       });
     },
 
@@ -98,6 +110,7 @@ export function createAuthRepository(db: Db): AuthRepository {
           expiresAt: authSessions.expiresAt,
           email: users.email,
           role: users.role,
+          avatarUrl: users.avatarUrl,
         })
         .from(authSessions)
         .innerJoin(users, eq(users.id, authSessions.userId))
@@ -107,7 +120,11 @@ export function createAuthRepository(db: Db): AuthRepository {
         id: row.id,
         userId: row.userId,
         expiresAt: row.expiresAt,
-        user: { email: row.email, role: row.role },
+        user: {
+          email: row.email,
+          role: row.role,
+          avatarUrl: row.avatarUrl,
+        },
       };
     },
 
@@ -124,6 +141,10 @@ export function createAuthRepository(db: Db): AuthRepository {
 
     async deleteExpiredSessions(now) {
       await db.delete(authSessions).where(lt(authSessions.expiresAt, now));
+    },
+
+    async setAvatarUrl(userId, avatarUrl) {
+      await db.update(users).set({ avatarUrl }).where(eq(users.id, userId));
     },
   };
 }

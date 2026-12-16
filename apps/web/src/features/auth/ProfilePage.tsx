@@ -1,10 +1,15 @@
+import { useRef } from 'react';
 import { Navigate } from 'react-router';
 import { AppFooter } from '../../components/AppFooter.tsx';
+import { ImageIcon, SpinnerIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import { errorKey } from '../../i18n/errors.ts';
 import type { Language } from '../../lib/language.ts';
 import { AccountShell } from './AccountShell.tsx';
+import { Avatar } from './Avatar.tsx';
 import { useAuth } from './AuthContext.ts';
 import { LogoutButton } from './LogoutButton.tsx';
+import { useAvatar } from './useAvatar.ts';
 import { pageColumnClass } from '../../lib/pageColumnClass.ts';
 import { classes } from '../../lib/classes.ts';
 
@@ -14,6 +19,8 @@ const card = 'rounded-2xl border border-line bg-surface p-6';
 export function ProfilePage() {
   const { t, language, setLanguage } = useI18n();
   const { user, checking } = useAuth();
+  const { busy, problem, upload, remove } = useAvatar();
+  const fileInput = useRef<HTMLInputElement>(null);
 
   if (!user) return checking ? null : <Navigate to="/" replace />;
 
@@ -45,15 +52,48 @@ export function ProfilePage() {
               ${card}
             `}
           >
-            <div
-              aria-hidden="true"
+            <button
+              type="button"
+              disabled={busy}
+              aria-label={t('profile.changePhoto')}
+              onClick={() => fileInput.current?.click()}
               className="
-                flex size-18 flex-none items-center justify-center rounded-full
+                group/avatar relative flex size-18 flex-none cursor-pointer
+                items-center justify-center overflow-hidden rounded-full
                 bg-accent-tint text-2xl font-bold text-accent
+                disabled:cursor-wait
               "
             >
-              {user.email.charAt(0).toUpperCase()}
-            </div>
+              <Avatar email={user.email} avatarUrl={user.avatarUrl} />
+              <span
+                aria-hidden="true"
+                className="
+                  absolute inset-0 flex items-center justify-center
+                  bg-accent-strong text-white opacity-0 transition-opacity
+                  duration-200
+                  group-enabled/avatar:group-hover/avatar:opacity-100
+                  group-disabled/avatar:opacity-100
+                "
+              >
+                {busy ? (
+                  <SpinnerIcon className="size-6 animate-spin" />
+                ) : (
+                  <ImageIcon className="size-6" />
+                )}
+              </span>
+            </button>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              tabIndex={-1}
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file) void upload(file);
+              }}
+            />
             <div className="flex min-w-0 flex-col gap-1">
               <span
                 className="truncate text-xl font-semibold"
@@ -64,6 +104,28 @@ export function ProfilePage() {
               <span className="text-sm text-muted">
                 {t('profile.avatarHint')}
               </span>
+              {user.avatarUrl && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void remove()}
+                  className="
+                    cursor-pointer self-start text-sm text-muted underline
+                    disabled:cursor-wait
+                  "
+                >
+                  {t('profile.removePhoto')}
+                </button>
+              )}
+              {problem && (
+                <p role="alert" className="text-sm text-danger">
+                  {problem === 'bad_type'
+                    ? t('profile.avatarBadType')
+                    : problem === 'too_large'
+                      ? t('profile.avatarTooLarge')
+                      : t(errorKey(problem))}
+                </p>
+              )}
             </div>
           </section>
 

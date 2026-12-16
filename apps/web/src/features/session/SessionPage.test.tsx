@@ -360,11 +360,16 @@ describe('Self-Check', () => {
 
     click('For Review');
 
-    expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Known' })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Skip question' }),
+    ).toBeDisabled();
+    expect(
+      screen.queryByRole('button', { name: 'Saving…' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'For Review' })).toHaveAttribute(
       'aria-pressed',
-      'true',
+      'false',
     );
     const [path, init] = savedRequests(fetchMock)[0] ?? [];
     expect(path).toBe('/api/progress/one');

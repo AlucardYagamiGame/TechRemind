@@ -10,6 +10,7 @@ export function AppFooter() {
         text-muted
         max-[1024px]:sticky max-[1024px]:bottom-0 max-[1024px]:z-20
         max-[1024px]:bg-canvas max-[1024px]:shadow-[0_8px_0_var(--color-canvas)]
+        min-[1024px]:min-h-16.25 min-[1024px]:items-center
       "
     >
       <span>{t('app.name')}</span>

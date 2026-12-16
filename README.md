@@ -26,7 +26,7 @@ It fits any subject and any goal: a pupil revising history, a student preparing 
 For a registered `User` (email confirmed by a link):
 
 - **Readiness per topic** on the Dashboard and three suggested topics that need attention.
-- **Spaced review.** Statuses decay over time (see below) and the queue starts with what needs repeating.
+- **Spaced review.** Statuses decay over time (see below) and the queue puts what you do not know yet or need to repeat ahead of what you already know.
 - **Training history** of finished sessions, kept for 30 days and deletable.
 - **Profile** with the email, the language and log out.
 
@@ -40,7 +40,7 @@ An `Admin` also sees **Analytics**: total users and topic popularity.
 | `Known` after 30 days | becomes `Unknown` (counted from the same answer) |
 | Manual `For Review` after 30 days | becomes `Unknown` |
 | Answering again | resets the date and the countdown |
-| Queue order | `For Review` and `Unknown` first, then `New`, then `Known`; no duplicates |
+| Queue order | `For Review`, `Unknown` and `New` mixed randomly, then `Known`; no duplicates |
 | `Readiness` | `Known / all questions in the topic` |
 | `Session Result` | `Known / (questions in the session - Skipped)` |
 
@@ -140,7 +140,7 @@ Not built yet:
 
 - [Personal collections and file import](docs/features/personal-collections-import.md): private topics, `.md` and `.txt` import with duplicate detection.
 - [Mixed mode](docs/features/mixed-mode.md): `Self-Check` and `Quiz` in one session.
-- [Guest progress sync](docs/features/guest-progress-sync.md): keep a guest's progress in the browser and merge it on sign-up.
+- [Session restore](docs/features/session-restore.md): the running Session survives a page reload (`sessionStorage`) for Guest, User and Admin.
 - [Public question requests](docs/features/public-question-requests.md): users suggest questions, admins review them.
 - [Question freshness](docs/features/question-freshness.md): technology version, sources and verified date.
 - [PDF and DOCX import](docs/features/import-pdf-docx.md).

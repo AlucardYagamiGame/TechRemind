@@ -49,7 +49,8 @@ export function ResultCounts(
         <div
           key={key}
           className="
-            flex flex-col gap-1.5 rounded-xl border border-line bg-field p-3.5
+            flex items-center justify-between gap-2 rounded-xl border
+            border-line bg-field px-3.5 py-4
           "
         >
           <dt className="flex items-center gap-2 text-sm text-muted">

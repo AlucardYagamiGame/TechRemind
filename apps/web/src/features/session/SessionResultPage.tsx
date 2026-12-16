@@ -4,6 +4,7 @@ import { AppFooter } from '../../components/AppFooter.tsx';
 import { AppHeader } from '../../components/AppHeader.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { sessionScorePercent } from '../../lib/percent.ts';
+import { primaryHoverClass } from '../../lib/primaryHoverClass.ts';
 import { useSession } from './SessionContext.ts';
 import type { Session } from './sessionReducer.ts';
 import { ResultCounts } from './ResultCounts.tsx';
@@ -29,6 +30,7 @@ function SessionResult({ session }: { session: Session }) {
     skipped: count('skipped'),
   };
   const total = session.outcomes.length;
+  const questionCount = session.questions.length;
   const percent = sessionScorePercent({
     known: counts.known,
     total,
@@ -73,11 +75,16 @@ function SessionResult({ session }: { session: Session }) {
             </h1>
             <p className="text-[15px] leading-5.5 text-muted">
               {t(
-                total === 1
+                questionCount === 1
                   ? 'session.result.summaryOne'
                   : 'session.result.summary',
-                { mode, total },
+                { mode, total: questionCount },
               )}
+              {total > counts.skipped &&
+                ` · ${t('session.result.known', {
+                  known: counts.known,
+                  answered: total - counts.skipped,
+                })}`}
             </p>
           </div>
 
@@ -87,16 +94,8 @@ function SessionResult({ session }: { session: Session }) {
               min-[600px]:flex-row min-[600px]:gap-8
             "
           >
-            <div className="flex flex-none flex-col items-center gap-3">
+            <div className="flex-none">
               <ScoreRing percent={percent} />
-              <span className="text-center text-sm text-muted">
-                {percent === null
-                  ? t('session.result.noAnswers')
-                  : t('session.result.caption', {
-                      known: counts.known,
-                      answered: total - counts.skipped,
-                    })}
-              </span>
             </div>
             <ResultCounts {...counts} />
           </div>
@@ -106,11 +105,12 @@ function SessionResult({ session }: { session: Session }) {
           </p>
           <Link
             to="/"
-            className="
+            className={`
               flex min-h-12 w-full max-w-90 items-center justify-center
               rounded-xl bg-accent-strong px-4 text-base font-semibold
               text-white
-            "
+              ${primaryHoverClass}
+            `}
           >
             {t('session.result.back')}
           </Link>

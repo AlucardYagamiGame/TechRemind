@@ -29,7 +29,8 @@ export type SessionAction =
   | { type: 'start'; viewer: string | null; start: SessionStart }
   | { type: 'answer'; status: AnswerStatus }
   | { type: 'next' }
-  | { type: 'finish' };
+  | { type: 'finish' }
+  | { type: 'clear' };
 
 export function sessionReducer(
   session: Session | null,
@@ -44,6 +45,7 @@ export function sessionReducer(
       finished: false,
     };
   }
+  if (action.type === 'clear') return null;
   if (!session || session.finished) return session;
   if (action.type === 'answer')
     return { ...session, pendingAnswer: action.status };

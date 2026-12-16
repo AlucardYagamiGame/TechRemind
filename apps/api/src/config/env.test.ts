@@ -6,6 +6,7 @@ const productionEmailEnv = {
   EMAIL_FROM: 'sender@example.com',
   APP_BASE_URL: 'https://techremind.example.com',
   AUTH_SECRET: 'fake-auth-secret-for-tests-32-chars',
+  TURNSTILE_SECRET_KEY: 'fake-turnstile-secret-for-tests',
 };
 
 describe('loadConfig', () => {
@@ -167,6 +168,31 @@ describe('loadConfig', () => {
       ).toThrow(/AUTH_SECRET/);
     });
 
+    it('requires TURNSTILE_SECRET_KEY in production and reads it', () => {
+      expect(() =>
+        loadConfig({ ...production, TURNSTILE_SECRET_KEY: undefined }),
+      ).toThrow(/TURNSTILE_SECRET_KEY/);
+      expect(() =>
+        loadConfig({ ...production, TURNSTILE_SECRET_KEY: '' }),
+      ).toThrow(/TURNSTILE_SECRET_KEY/);
+      expect(loadConfig(production).turnstileSecretKey).toBe(
+        'fake-turnstile-secret-for-tests',
+      );
+    });
+
+    it('uses the public Cloudflare test secret outside production when none is set', () => {
+      expect(loadConfig({}).turnstileSecretKey).toBe(
+        '1x0000000000000000000000000000000AA',
+      );
+      expect(loadConfig({ TURNSTILE_SECRET_KEY: '' }).turnstileSecretKey).toBe(
+        '1x0000000000000000000000000000000AA',
+      );
+      expect(
+        loadConfig({ TURNSTILE_SECRET_KEY: 'my-own-secret' })
+          .turnstileSecretKey,
+      ).toBe('my-own-secret');
+    });
+
     it('makes a random secret in development when none is set', () => {
       const first = loadConfig({}).authSecret;
       expect(first.length).toBeGreaterThanOrEqual(32);
@@ -210,5 +236,47 @@ describe('loadConfig', () => {
         loadConfig({ APP_BASE_URL: 'http://localhost:5173' }).appBaseUrl,
       ).toBe('http://localhost:5173');
     });
+  });
+
+  describe('Cloudinary', () => {
+    const all = {
+      CLOUDINARY_CLOUD_NAME: 'demo-cloud',
+      CLOUDINARY_API_KEY: '123456',
+      CLOUDINARY_API_SECRET: 'fake-secret',
+      CLOUDINARY_UPLOAD_PRESET: 'avatars',
+    };
+
+    it('is off when no variable is set, also in production', () => {
+      expect(loadConfig({}).cloudinary).toBeUndefined();
+      expect(
+        loadConfig({
+          ...productionEmailEnv,
+          NODE_ENV: 'production',
+          DATABASE_URL: 'postgresql://x',
+        }).cloudinary,
+      ).toBeUndefined();
+    });
+
+    it('reads all four variables', () => {
+      expect(loadConfig(all).cloudinary).toEqual({
+        cloudName: 'demo-cloud',
+        apiKey: '123456',
+        apiSecret: 'fake-secret',
+        uploadPreset: 'avatars',
+      });
+    });
+
+    it.each(Object.keys(all))('requires %s when another one is set', (name) => {
+      expect(() => loadConfig({ ...all, [name]: '' })).toThrow(
+        new RegExp(name),
+      );
+    });
+
+    it.each(['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_UPLOAD_PRESET'])(
+      'rejects characters that could change the URL in %s',
+      (name) => {
+        expect(() => loadConfig({ ...all, [name]: 'a/b?c' })).toThrow();
+      },
+    );
   });
 });

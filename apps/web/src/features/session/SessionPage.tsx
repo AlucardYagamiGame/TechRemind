@@ -17,7 +17,7 @@ const phoneScreen = '(max-width: 599.98px)';
 
 export function SessionPage() {
   const { t, language } = useI18n();
-  const { session, finish } = useSession();
+  const { session, checking, finish } = useSession();
   const compact = useMediaQuery(belowDesktop);
   const phone = useMediaQuery(phoneScreen);
   const [viewed, setViewed] = useState<number | null>(null);
@@ -31,7 +31,7 @@ export function SessionPage() {
     wasViewing.current = viewed !== null;
   }, [viewed]);
 
-  if (!session) return <Navigate to="/" replace />;
+  if (!session) return checking ? null : <Navigate to="/" replace />;
   if (session.finished) return <Navigate to="/session/result" replace />;
 
   const answeredCount = session.outcomes.length;

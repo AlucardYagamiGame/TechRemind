@@ -4,6 +4,7 @@ import { AppHeader } from '../../components/AppHeader.tsx';
 import { UserIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { AccountMenu } from './AccountMenu.tsx';
+import { Avatar } from './Avatar.tsx';
 import { useAuth } from './AuthContext.ts';
 import { classes } from '../../lib/classes.ts';
 
@@ -110,7 +111,7 @@ export function AccountShell({
           )}
         >
           {user ? (
-            user.email.charAt(0).toUpperCase()
+            <Avatar email={user.email} avatarUrl={user.avatarUrl} />
           ) : (
             <UserIcon className="size-5.5" />
           )}

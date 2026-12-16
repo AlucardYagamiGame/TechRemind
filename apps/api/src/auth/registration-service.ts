@@ -184,6 +184,7 @@ export function createRegistrationService(options: RegistrationServiceOptions) {
       user: {
         email: user.email,
         role: user.role === 'admin' ? 'admin' : 'user',
+        avatarUrl: user.avatarUrl,
       },
       sessionToken,
     };

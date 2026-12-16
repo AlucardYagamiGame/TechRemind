@@ -36,14 +36,14 @@ Target users: anyone revising a subject, such as school pupils and students prep
 - Public bilingual (`uk`, `en`) question bank grouped by `Topic`, seeded from `data/seed.json` (no public editing UI in MVP).
 - Per-topic gradual quiz rollout (`quizEnabled`): topics without quiz options remain available for `Self-Check` and display `"Quiz is still in development"` (`"Квіз ще в розробці"` in `uk`) so Quiz cannot be started on unready topics. In `Quiz` mode, Topics with `quizEnabled: false` cannot be selected (their checkbox is disabled and labeled `"Quiz is still in development"`), so a Quiz `Session` never mixes quiz-enabled and quiz-disabled Topics.
 - Simple authentication (`email` + `password` register, login, logout; email verification by code; no password reset or OAuth).
-- Registration flow: the visitor enters an email, receives a 6-digit `Verification code`, enters it, and only then chooses a password; the account is created at that last step and the User is logged in. No account exists and no password is stored before the code is confirmed. A code belongs to one `Registration attempt` (the browser tab that asked for it): a request made by someone else for the same email does not stop it from working. A code is valid for 15 minutes, works once, allows 5 wrong entries, and "Resend code" replaces it within the same attempt. Seeded accounts (test user, admin) are verified. Limits (fixed values in the code, not configurable; see section 6): one request to send an email per 60 seconds, at most 5 requests per hour per email address and per IP address. The limits count the requests for a code (the first one and "Resend code"), not only the emails actually sent. A request is not counted towards these limits when it ends with an email sending error (network or provider error), with the daily cap error, or when it is itself refused by a limit ("too many attempts"); so after a failed send the code can be requested again at once. Requests refused by input validation are not counted.
+- Registration flow: the visitor enters an email, receives a 6-digit `Verification code`, enters it, and only then chooses a password; the account is created at that last step and the User is logged in. No account exists and no password is stored before the code is confirmed. A code belongs to one `Registration attempt` (the browser tab that asked for it): a request made by someone else for the same email does not stop it from working. A code is valid for 15 minutes, works once, allows 5 wrong entries, and "Resend code" replaces it within the same attempt. Seeded accounts (test user, admin) are verified. Every request for a code, including "Resend code", needs a passed `Human check` (Cloudflare Turnstile): without a valid token the request is refused before anything else, nothing is sent and nothing counts towards the limits. Limits (fixed values in the code, not configurable; see section 6): one request to send an email per 60 seconds, at most 5 requests per hour per email address. The limits count the requests for a code (the first one and "Resend code"), not only the emails actually sent. A request is not counted towards these limits when it ends with an email sending error (network or provider error), with the daily cap error, or when it is itself refused by a limit ("too many attempts"); so after a failed send the code can be requested again at once. Requests refused by input validation are not counted.
 - Global daily cap on verification emails: the whole application sends at most a configurable number of verification emails in any 24 hours (default 250, below the daily limit of the email provider). The 24 hours are a rolling interval counted back from the moment of the request, like in the decay rule; time zones are not used. When the cap is reached, a request for a code sends nothing and changes nothing, and the User sees a clear error in the interface language ("emails cannot be sent now, try again later"). The daily cap is the only configurable value of the registration flow.
 - Login limits (fixed values in the code): at most 5 failed login attempts per 15 minutes for the same email and IP address. When registration is completed, the counter for that email and the IP address of that request is cleared; counters of other IP addresses expire by themselves within 15 minutes.
 - Dashboard (dark theme with blue accents and stat cards):
   - For **Guest**: public Topic cards with total question counts, quiz availability state, and topic selection checkboxes.
   - For **User**: all Guest elements plus per-topic `Reviewed` count (questions with status other than `New`), `Readiness` percentage (`Known / total in Topic`).
 - Training setup: select one or more Topics, choose `Self-Check` or `Quiz` mode, and adjust question count via slider (`1..available`) with automatic `Easy` (25% of `available`), `Medium` (50%), `Hard` (75%) and `All` (100%) preset state and disabling of presets that add nothing to the choice.
-- Session queue priority for signed-in Users: `For Review` and `Unknown` first, then `New` (never answered), then `Known` last, with no duplicates in a Session.
+- Session queue priority for signed-in Users: `For Review`, `Unknown` and `New` (never answered) on one level in random order, then `Known` last, with no duplicates in a Session.
 - `Self-Check` mode (skip leaves saved status unchanged, reveal answer, grade `Known` / `Unknown` / `For Review`) and `Quiz` mode (shuffled options per quiz, skip leaves saved status unchanged, immediate check + explanation on wrong answer).
 - `Session Result` summary (`Known`, `Unknown`, `For Review`, `Skipped`; percentage = `Known / (total in Session - Skipped)`).
 - Two-stage automatic status decay for registered Users (configurable `KNOWLEDGE_TTL_DAYS=14`, `REVIEW_TTL_DAYS=30`):
@@ -52,6 +52,7 @@ Target users: anyone revising a subject, such as school pupils and students prep
   - `For Review` marked manually → `Unknown` after 30 days from the mark.
 - Full Ukrainian and English UI + public question switching.
 - Profile page for a User: the email, the interface language and log out, as in the design draft.
+- Profile photo (`avatar`) of a User: the User can upload their own picture, stored in Cloudinary (decision of 2026-12-16 in `docs/architecture/decisions.md`). Without a photo the first letter of the email is shown, as before. The upload is allowed only for a logged-in User, only PNG, JPEG or WebP (no SVG), and the file is checked and cropped by Cloudinary, not by this server. Without the `CLOUDINARY_*` variables the upload answers `503 avatar_unavailable`.
 
 ### Training history
 
@@ -73,7 +74,7 @@ Target users: anyone revising a subject, such as school pupils and students prep
 - Admin tools: reviewing User-submitted questions (approve / reject): see [docs/features/public-question-requests.md](features/public-question-requests.md).
 - `pdf` and `docx` file parsing: see [docs/features/import-pdf-docx.md](features/import-pdf-docx.md).
 - Mixed mode (`Self-Check` + `Quiz` combined in one session): see [docs/features/mixed-mode.md](features/mixed-mode.md).
-- Saving Guest progress in `localStorage` across sessions or merging it on registration: see [docs/features/guest-progress-sync.md](features/guest-progress-sync.md).
+- Keeping the running Session in `sessionStorage` so that a page reload (F5) does not lose it, for Guest, User and Admin: see [docs/features/session-restore.md](features/session-restore.md).
 - Password reset: see [docs/features/password-reset.md](features/password-reset.md).
 - OAuth (social login) and changing the email address of an account.
 - AI/LLM answer evaluation, embeddings, or AI-generated questions at runtime.
@@ -116,9 +117,9 @@ Target users: anyone revising a subject, such as school pupils and students prep
 
 - Given a Session is finished, then I see the `Known`, `Unknown`, `For Review` and `Skipped` counts and the percentage `Known / (total in Session - Skipped)`. Example: 20 questions, 4 `Skipped`, 10 `Known` gives 63%.
 - Given a percentage is shown (`Session Result` or `Readiness`), then it is rounded to a whole number, half up (62.5% is shown as 63%).
-- Given every question in the Session was skipped, then a dash and the text `"No answers"` are shown instead of a percentage.
-- Given I press the Finish button before answering anything, then the same dash and `"No answers"` are shown.
-- Given I press the Finish button before the last question, then I see the `Session Result` for the answers given so far; questions not yet shown are not counted in `total in Session`. Example: 20 questions, 5 shown and answered, 3 `Known` gives 60%.
+- Given every question in the Session was skipped, then a dash is shown instead of a percentage (the ring's accessible name is `"No answers"`, with no visible caption).
+- Given I press the Finish button before answering anything, then the same dash is shown.
+- Given I press the Finish button before the last question, then I see the `Session Result` for the answers given so far; questions not yet shown are not counted in `total in Session` for the percentage, while the heading line still shows how many questions the Session had. Example: 20 questions, 5 shown and answered, 3 `Known` gives 60%.
 - Given a question is shown and I took no action on it, when I press the Finish button, then it is counted as `Skipped` and its saved status does not change.
 - Given I close the tab in the middle of a Session, then the statuses already saved stay saved and no `Session Result` is shown.
 
@@ -127,6 +128,10 @@ Target users: anyone revising a subject, such as school pupils and students prep
 - Given a valid email that is not registered, when I submit it on the registration page, then a 6-digit `Verification code` is sent to it in the interface language, I see the code step on the same page, and no account is created.
 - Given the email belongs to a verified account, when I submit it, then I see an "already registered" error, no email is sent and nothing changes.
 - Given the email is not a valid email address, when I submit it, then I see a validation error.
+- Given I am on the email step, then I see the `Human check`, and "Get the code" works only after it has passed.
+- Given the `Human check` fails, its token is missing, expired or already used, then the request is refused with a message in the interface language, no email is sent, nothing counts towards the limits and I can try again with a new check.
+- Given the `Human check` cannot be loaded (for example an ad blocker blocks it) or its service is not available, then I see a message in the interface language and no email is sent.
+- Given I click "Resend code", then the `Human check` must pass again before a new code is requested.
 - Given sending the email fails (network or provider error), then I see an error message in the interface language, this request does not count towards the limits of 60 seconds and of 5 per hour, and I can request the code again immediately; an earlier code of the same `Registration attempt` still works.
 - Given I enter the right code, then I see the password step.
 - Given I enter a wrong, expired (15 minutes or more), used or replaced code, then I see the same error for every case and stay on the code step.
@@ -142,7 +147,7 @@ Target users: anyone revising a subject, such as school pupils and students prep
 - Given a wrong email or a wrong password, when I log in, then I see the same generic error in both cases.
 - Given I am on the code step, when I click "Resend code" and the limits allow, then a new code is sent, the previous code of this `Registration attempt` stops working and I see a confirmation.
 - Given I requested a code for an address less than 60 seconds ago, when I request one again, then no email is sent and I see a "too many attempts" message in the interface language.
-- Given I made 5 counted requests for the same email address within the last hour, or 5 counted requests from the same IP address within the last hour, when I make a sixth request, then no email is sent and I see a "too many attempts" message in the interface language. Requests that ended with an email sending error, with the daily cap error, or that were refused by a limit are not counted.
+- Given I made 5 counted requests for the same email address within the last hour, when I make a sixth request, then no email is sent and I see a "too many attempts" message in the interface language. Requests that ended with an email sending error, with the daily cap error, or that were refused by a limit are not counted.
 - Given a request for a code ended with a sending error, when I request it again immediately, then the request is processed (not refused for the 60-second limit).
 - Given the limit window has ended, when I request an email again, then the request is checked normally.
 - Given the application has already sent the configured maximum number of verification emails in the last 24 hours (default 250), when I request a code, then no email is sent, nothing changes, and I see an error in the interface language that emails cannot be sent now and I should try again later. The error is the same for any email address. This request does not count towards the limits of 60 seconds and of 5 per hour.
@@ -156,7 +161,7 @@ Target users: anyone revising a subject, such as school pupils and students prep
 - Given I am a Guest, when I open the Dashboard, then I see no `Reviewed` counts, and no `Readiness` percentages.
 - Given I am a User, when I open the Dashboard, then I see `Reviewed` and `Readiness` for every Topic.
 - Given a Topic has 40 questions and 12 are `Known`, when one `Known` answer becomes `For Review` by decay, then the Topic `Readiness` drops from 30% to 28% (11 / 40, rounded half up).
-- Given I am a User, when a Session queue is built, then `For Review` and `Unknown` questions come first (oldest status date first), then `New` questions in random order, then `Known` questions (oldest status date first), and no question appears twice. Questions with the same status date are ordered randomly.
+- Given I am a User, when a Session queue is built, then `For Review`, `Unknown` and `New` questions come first, mixed in random order, then `Known` questions (oldest status date first), and no question appears twice. `Known` questions with the same status date are ordered randomly.
 - Given I am a Guest, when a Session queue is built, then the questions are taken from the selected Topics in random order and no question appears twice.
 - A day in the decay rule is a 24-hour interval counted from the moment the status was set; calendar days and time zones are not used.
 - Given a `Known` answer is 13 days old, then its status is `Known`; at 14 days it is `For Review`; at 30 days it is `Unknown`.
@@ -180,17 +185,19 @@ Based on `data/seed.json` and the decisions in `docs/architecture/`. Texts that 
 | `email` | text | Required. Trimmed and lowercased. Unique. |
 | password | text | Required, 8 to 128 characters. Stored only as a hash and never returned. |
 | `role` | `user` or `admin` | Required. |
+| `avatarUrl` | text | Optional. The address of the photo in Cloudinary, built by the server; empty means the first letter of the email is shown. |
 | `emailVerifiedAt` | date | Set when the account is created by registration or by the seed. Empty only for an `Unverified account` left from the earlier registration by link. |
 
-Email verification. All values are fixed in the code and are not configurable, except the daily cap. The limits per address and per IP address count requests for a code (the first one and "Resend code"), not only the emails actually sent. A request that ends with an email sending error or with the daily cap error is not counted, and neither is a request refused by a limit itself; so after a failed send the code can be requested again at once.
+Email verification. All values are fixed in the code and are not configurable, except the daily cap. The limits per email address count requests for a code (the first one and "Resend code"), not only the emails actually sent. A request that ends with an email sending error or with the daily cap error is not counted, and neither is a request refused by a limit itself; so after a failed send the code can be requested again at once.
 
 | Rule | Value |
 | --- | --- |
 | `Verification code` | 6 digits |
 | `Verification code` lifetime | 15 minutes from the moment the email was sent (fixed) |
 | `Verification code` use | Once; 5 wrong entries; only the latest code of its `Registration attempt` works (fixed) |
+| `Human check` | Required for every request for a code, including "Resend code" (Cloudflare Turnstile; a token works once and for 5 minutes) |
 | Minimum time between two counted requests to send an email to the same address | 60 seconds (fixed); a request that ended with an email sending error or the daily cap error, or was refused by a limit, is not counted |
-| Maximum counted requests to send an email per hour | 5 per email address and 5 per IP address (fixed); a request that ended with an email sending error or the daily cap error, or was refused by a limit, is not counted |
+| Maximum counted requests to send an email per hour | 5 per email address (fixed); a request that ended with an email sending error or the daily cap error, or was refused by a limit, is not counted |
 | Failed login attempts | 5 per 15 minutes per email and IP address (fixed) |
 | Counter after registration is completed | The failed-login counter for that email and the IP address of that request is cleared (fixed) |
 | Global daily cap on verification emails sent by the whole application | 250 in any 24 hours by default (rolling 24-hour interval counted back from the moment of the request; configurable; the only configurable value here; the default is below the daily limit of the email provider) |
@@ -243,6 +250,8 @@ In the current seed every Question in a Topic with `quizEnabled: true` has 3 or 
 
 As a User, I want to write to support or leave feedback from the application.
 
-- Given I am a User, when I send a topic (`Support` or `Feedback`) and a message of 1 to 450 characters, then the message is emailed to `tech-remind@ukr.net` with my email as the reply address, and I see a confirmation.
-- Given I sent 3 messages within an hour, when I send one more, then it is refused and my text stays in the field.
+- Given I am a User, when I send a topic (`Support` or `Feedback`) and a message of 10 to 450 characters (spaces at the start and the end do not count), then the message is emailed to `tech-remind@ukr.net` with my email as the reply address, and I see a confirmation.
+- Given I sent 3 messages within an hour, when I send one more, then it is refused and my text stays in the field. The limit counts messages of my account, not of my IP address: other Users on the same network are not affected.
+- Given my message was sent, then the form is replaced with a confirmation (an envelope, "Message sent") and the button "Send another message?", which shows an empty form again. The confirmation stays when I open another page and come back, until I press the button or close the tab.
+- Given the limit of messages is reached, then the error says how long to wait ("Try again in 25 min"), taken from the `Retry-After` header; when the answer has no such header, the page says "Try again in 1 hour".
 - Given I am a Guest, when I open `/contact`, then I am sent to the Dashboard.

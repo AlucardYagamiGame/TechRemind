@@ -4,6 +4,11 @@ import type {
   UserResponse,
 } from '../../api/src/auth/router.ts';
 import type {
+  AvatarResponse,
+  AvatarSignResponse,
+} from '../../api/src/auth/avatar-router.ts';
+import type { AvatarUploadParams } from '../../api/src/auth/cloudinary.ts';
+import type {
   CheckCodeInput,
   CompleteRegistrationInput,
   RequestCodeInput,
@@ -41,6 +46,7 @@ export class ApiError extends Error {
 
 const unreachableStatuses = [502, 503, 504];
 const saveProgressTimeoutMs = 10_000;
+const avatarUploadTimeoutMs = 30_000;
 
 async function toApiError(response: Response): Promise<ApiError> {
   const body = (await response
@@ -167,4 +173,53 @@ export async function fetchAdminStats(
   signal?: AbortSignal,
 ): Promise<AdminStats> {
   return readJson(await request('/api/admin/stats', { signal }));
+}
+
+export async function signAvatarUpload(): Promise<AvatarSignResponse> {
+  return readJson(await post('/api/profile/avatar/sign', {}));
+}
+
+export async function uploadAvatarFile(
+  file: File,
+  upload: AvatarUploadParams,
+): Promise<number> {
+  const form = new FormData();
+  form.set('file', file);
+  form.set('api_key', upload.apiKey);
+  form.set('timestamp', String(upload.timestamp));
+  form.set('signature', upload.signature);
+  form.set('public_id', upload.publicId);
+  form.set('upload_preset', upload.uploadPreset);
+  form.set('overwrite', upload.overwrite);
+  form.set('invalidate', upload.invalidate);
+
+  let response: Response;
+  try {
+    response = await fetch(
+      `https://api.cloudinary.com/v1_1/${upload.cloudName}/image/upload`,
+      {
+        method: 'POST',
+        body: form,
+        signal: AbortSignal.timeout(avatarUploadTimeoutMs),
+      },
+    );
+  } catch {
+    throw new ApiError('network_error', 0);
+  }
+  if (!response.ok) throw new ApiError('avatar_unavailable', response.status);
+
+  const body = (await response.json().catch(() => null)) as {
+    version?: unknown;
+  } | null;
+  if (typeof body?.version !== 'number')
+    throw new ApiError('unknown', response.status);
+  return body.version;
+}
+
+export async function saveAvatar(version: number): Promise<AvatarResponse> {
+  return readJson(await sendJson('PUT', '/api/profile/avatar', { version }));
+}
+
+export async function removeAvatar(): Promise<void> {
+  await request('/api/profile/avatar', { method: 'DELETE' });
 }
