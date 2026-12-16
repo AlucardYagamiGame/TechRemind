@@ -20,7 +20,11 @@ import type { HistoryList } from '../../api/src/history/service.ts';
 import type { ErrorBody, ErrorFields } from '../../api/src/http/errors.ts';
 import type { SaveProgressInput } from '../../api/src/progress/schemas.ts';
 import type { SessionsResponse } from '../../api/src/sessions/router.ts';
-import type { CreateSessionInput } from '../../api/src/sessions/schemas.ts';
+import type {
+  CreateSessionInput,
+  ShortcutSessionInput,
+} from '../../api/src/sessions/schemas.ts';
+import type { Shortcuts } from '../../api/src/sessions/service.ts';
 import type { TopicsResponse } from '../../api/src/topics/router.ts';
 import type { ClientErrorCode } from './i18n/errors.ts';
 
@@ -146,6 +150,16 @@ export async function createSession(
   input: CreateSessionInput,
 ): Promise<SessionsResponse> {
   return readJson(await post('/api/sessions', input));
+}
+
+export async function createShortcutSession(
+  input: ShortcutSessionInput,
+): Promise<SessionsResponse> {
+  return readJson(await post('/api/sessions/shortcut', input));
+}
+
+export async function fetchShortcuts(signal?: AbortSignal): Promise<Shortcuts> {
+  return readJson(await request('/api/sessions/shortcuts', { signal }));
 }
 
 export async function saveProgress(
