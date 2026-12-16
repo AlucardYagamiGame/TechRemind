@@ -142,7 +142,8 @@ function ShortcutCard({
             `,
             `
               border-transparent bg-linear-to-r/oklch from-accent-strong
-              from-50% to-brand bg-size-[200%_100%] bg-left text-white
+              from-50% to-brand bg-size-[200%_100%] bg-origin-border bg-left
+              text-white
               not-disabled:hover:bg-right
             `,
           )}
