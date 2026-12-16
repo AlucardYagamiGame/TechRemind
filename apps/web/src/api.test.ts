@@ -6,8 +6,12 @@ import {
   completeRegistration,
   login,
   logout,
+  removeAvatar,
   requestCode,
+  saveAvatar,
   saveProgress,
+  signAvatarUpload,
+  uploadAvatarFile,
 } from './api.ts';
 
 const json = (
@@ -197,5 +201,106 @@ describe('registration requests', () => {
       '/api/auth/register/check-code',
       '/api/auth/register/complete',
     ]);
+  });
+});
+
+describe('profile photo requests', () => {
+  const params = {
+    cloudName: 'demo-cloud',
+    apiKey: '123456',
+    uploadPreset: 'avatars',
+    publicId: 'avatars/u1',
+    timestamp: 1765879200,
+    signature: 'abc',
+    overwrite: 'true' as const,
+    invalidate: 'true' as const,
+  };
+  const file = new File(['x'], 'me.png', { type: 'image/png' });
+
+  it('asks the server to sign an upload', async () => {
+    const fetchMock = stubFetch(json(200, { upload: params }));
+
+    await expect(signAvatarUpload()).resolves.toEqual({ upload: params });
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/profile/avatar/sign',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('sends the file straight to Cloudinary with the signed fields', async () => {
+    const fetchMock = stubFetch(json(200, { version: 42 }));
+
+    await expect(uploadAvatarFile(file, params)).resolves.toBe(42);
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://api.cloudinary.com/v1_1/demo-cloud/image/upload');
+    const form = init.body as FormData;
+    expect(form.get('file')).toBeInstanceOf(File);
+    expect(form.get('api_key')).toBe('123456');
+    expect(form.get('timestamp')).toBe('1765879200');
+    expect(form.get('signature')).toBe('abc');
+    expect(form.get('public_id')).toBe('avatars/u1');
+    expect(form.get('upload_preset')).toBe('avatars');
+    expect(form.get('overwrite')).toBe('true');
+    expect(form.get('invalidate')).toBe('true');
+  });
+
+  it.each([
+    [
+      'refuses the file',
+      () => json(400, { error: { message: 'x' } }),
+      'avatar_unavailable',
+    ],
+    ['answers without a version', () => json(200, {}), 'unknown'],
+    ['answers with text', () => new Response('no', { status: 200 }), 'unknown'],
+  ])('Cloudinary %s', async (_name, answer, code) => {
+    stubFetch(answer());
+
+    await expect(uploadAvatarFile(file, params)).rejects.toMatchObject({
+      code,
+    });
+  });
+
+  it('uses "network_error" when Cloudinary cannot be reached', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
+
+    await expect(uploadAvatarFile(file, params)).rejects.toMatchObject({
+      code: 'network_error',
+    });
+  });
+
+  it('saves the version with a PUT', async () => {
+    const fetchMock = stubFetch(json(200, { avatarUrl: 'https://x/y' }));
+
+    await expect(saveAvatar(7)).resolves.toEqual({ avatarUrl: 'https://x/y' });
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/profile/avatar',
+      expect.objectContaining({
+        method: 'PUT',
+        body: JSON.stringify({ version: 7 }),
+      }),
+    );
+  });
+
+  it('removes the photo with a DELETE', async () => {
+    const fetchMock = stubFetch(new Response(null, { status: 204 }));
+
+    await removeAvatar();
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/profile/avatar', {
+      method: 'DELETE',
+    });
+  });
+
+  it('keeps the code of the API when removing fails', async () => {
+    stubFetch(
+      json(503, { error: { code: 'avatar_unavailable', message: 'x' } }),
+    );
+
+    await expect(removeAvatar()).rejects.toMatchObject({
+      code: 'avatar_unavailable',
+      status: 503,
+    });
+    await expect(removeAvatar()).rejects.toBeInstanceOf(ApiError);
   });
 });
