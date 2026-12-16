@@ -85,7 +85,7 @@ The `dev` and `start` scripts of `apps/api` run Node with `--env-file-if-exists=
 
 ## API endpoints
 
-Keep this section up to date. Status: `GET /api/version`, the `/api/auth/*` endpoints (register/request-code, register/check-code, register/complete, login, logout, me), `GET /api/topics`, `POST /api/sessions`, `PUT /api/progress/:questionId` the `/api/training-sessions` endpoints and `GET /api/admin/stats` are implemented; `GET /api/topics` adds `reviewedCount` and `readinessPercent` for a logged-in User. Bodies are JSON. "Auth" = needs a logged-in User. Both languages are returned as `{ uk, en }`.
+Keep this section up to date. Status: `GET /api/version`, the `/api/auth/*` endpoints (register/request-code, register/check-code, register/complete, login, logout, me), `GET /api/topics`, `POST /api/sessions`, `GET /api/sessions/shortcuts`, `POST /api/sessions/shortcut`, `PUT /api/progress/:questionId` the `/api/training-sessions` endpoints and `GET /api/admin/stats` are implemented; `GET /api/topics` adds `reviewedCount` and `readinessPercent` for a logged-in User. Bodies are JSON. "Auth" = needs a logged-in User. Both languages are returned as `{ uk, en }`.
 
 | Method | Path | Auth | Description | Success | Errors |
 | --- | --- | --- | --- | --- | --- |
@@ -102,6 +102,8 @@ Keep this section up to date. Status: `GET /api/version`, the `/api/auth/*` endp
 | DELETE | `/api/profile/avatar` | yes | Deletes the file in Cloudinary (a signed `destroy`; an already missing file is fine), then clears `avatarUrl`. If Cloudinary fails, the address stays | `204` | 401, 429, 503 |
 | GET | `/api/topics` | optional | All Topics. Guest: `slug, name, description, quizEnabled, questionCount`. User: also `reviewedCount, readinessPercent` | `200 { topics: [...] }` | |
 | POST | `/api/sessions` | optional | Body `{ mode: 'self_check' \| 'quiz', topicSlugs: string[], count: number }`. Bounds (Zod): `topicSlugs` unique, 1 to 20 items, each at most 100 characters; `count` integer within `1..available`, at most 500. Builds the queue (User: priority order; Guest: random). Stores nothing. Retired Topics and Questions are ignored. Later it will also accept a collection reference | `200 { questions: [...] }` (each item has its own `mode`) | 400 `validation_error` (empty or duplicate Topics, `count` outside `1..available`), 400 `quiz_not_enabled`, 404 `not_found` (unknown Topic), 429 `too_many_requests` |
+| GET | `/api/sessions/shortcuts` | optional | Counts for the Dashboard cards. A Guest gets zeros | `200 { unknownCount, forReviewCount, hasProgress }` (`hasProgress`: the User has any Question that is not `New`; statuses include decay) | 429 `too_many_requests` |
+| POST | `/api/sessions/shortcut` | optional | Body `{ kind: 'warmup' \| 'review' }`, always `self_check`, stores nothing. `warmup`: up to 5 random `Unknown` Questions from all Topics; a Guest, or a User without `Unknown` ones, gets up to 5 random Questions. `review`: up to 20 random `For Review` Questions, User only | `200 { questions: [...] }` | 400 `validation_error`, 401 `unauthorized` (`review` as a Guest), 404 `not_found` (nothing to put in the Session), 429 `too_many_requests` |
 | PUT | `/api/progress/:questionId` | yes | `:questionId` is the question `id` (uuid) of a public, not retired Question. Body `{ status: 'known' \| 'unknown' \| 'for_review' }`; sets the status and its date to now (idempotent upsert) | `200 { questionId, status, statusUpdatedAt }` | 400 (also a non-uuid id), 401 `unauthorized`, 404 `not_found` |
 
 Any other `/api` path: JSON 404 `not_found`. A malformed JSON body: 400 `validation_error`. A JSON body over the `express.json()` limit (100 kB): 413 `payload_too_large`. `email` is at most 254 characters.
@@ -130,7 +132,7 @@ Rate limits (`express-rate-limit`, in memory; all values in one file `config/rat
 | Limit | Key | Value | Over the limit |
 | --- | --- | --- | --- |
 | General, all of `/api` | IP | 120 requests per minute | 429 `too_many_requests` |
-| `POST /api/sessions` | IP | 60 requests per minute | 429 `too_many_requests` |
+| `POST /api/sessions`, `GET /api/sessions/shortcuts`, `POST /api/sessions/shortcut` | IP | 60 requests per minute | 429 `too_many_requests` |
 | `POST /api/auth/login`, limiter `loginFailed` | IP + trimmed lowercase email | 5 failed attempts (`401 invalid_credentials`) per 15 minutes | 429 `too_many_attempts` |
 | `POST /api/auth/register/request-code`, limiter `emailPerEmailCooldown` | trimmed lowercase email | 1 request per 60 seconds | 429 `too_many_attempts` |
 | same endpoint, limiter `emailPerEmailHour` | trimmed lowercase email | 5 per hour | 429 `too_many_attempts` |

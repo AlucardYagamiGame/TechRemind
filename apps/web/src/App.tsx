@@ -15,6 +15,7 @@ import { SessionPage } from './features/session/SessionPage.tsx';
 import { SessionProvider } from './features/session/SessionProvider.tsx';
 import { SessionResultPage } from './features/session/SessionResultPage.tsx';
 import { useStartSession } from './features/session/useStartSession.ts';
+import { useStartShortcut } from './features/session/useStartShortcut.ts';
 import { I18nProvider } from './i18n/I18nProvider.tsx';
 
 function SessionRoot({ children }: { children: ReactNode }) {
@@ -31,10 +32,15 @@ function SessionRoot({ children }: { children: ReactNode }) {
 function HomeRoute() {
   const { user } = useAuth();
   const startSession = useStartSession();
+  const startShortcut = useStartShortcut();
 
   return (
     <AccountShell fitScreen>
-      <DashboardPage isGuest={!user} onStart={startSession} />
+      <DashboardPage
+        isGuest={!user}
+        onStart={startSession}
+        onStartShortcut={startShortcut}
+      />
     </AccountShell>
   );
 }

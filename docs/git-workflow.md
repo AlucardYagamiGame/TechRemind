@@ -108,6 +108,22 @@ chore(release): 2026-12-01
 
 ## Pull request descriptions
 
-The template in `.github/pull_request_template.md` is applied to every new PR. When a pull request is opened, the `PR` workflow fills two sections once: Summary from the entries the branch adds to `docs/architecture/decisions.md` (Context and Decision), Changes from the commit subjects and bodies, grouped by scope. It fills only a section that is still empty and never writes after the opening, so later commits are not added and edits made by hand stay. Write why and what in the commit body. Fill in Related, How to test and the Checks list by hand. When an AI agent opens the PR it writes the description from the commits and the diff, following the same template.
+The template in `.github/pull_request_template.md` is applied to every new PR. When a pull request is opened, the `PR` workflow fills two sections once: Summary from the entries the branch adds to `docs/architecture/decisions.md` (Context and Decision), Changes from the commit subjects and bodies, grouped by scope. It fills only a section that is still empty and never writes after the opening, so later commits are not added and edits made by hand stay. Write why and what in the commit body as `Why:` and `What:`. In the PR write the words out too: Summary has `**Why:**` and `**What:**`, and Changes has one `###` group per area, each with its own `**Why:**` and `**What:**`. A group without a why, or a plain list of files, is not accepted. For example:
+
+```markdown
+## Summary
+
+**Why:** the avatar did not look like a button that opens the side panel.
+**What:** a menu toggle for phones and tablets.
+
+## Changes
+
+### Menu button
+
+**Why:** it was hard to find and to hit with a thumb.
+**What:**
+- three bars that turn into a cross when the panel is open
+- a large invisible touch area on a phone
+``` Fill in Related, How to test and the Checks list by hand. When an AI agent opens the PR it writes the description from the commits and the diff, following the same template and the why / what style.
 
 Agents do not commit or push unless asked (see `AGENTS.md`).

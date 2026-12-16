@@ -1,10 +1,10 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AppHeader } from '../../components/AppHeader.tsx';
-import { UserIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { AccountMenu } from './AccountMenu.tsx';
 import { Avatar } from './Avatar.tsx';
+import { MenuToggle } from './MenuToggle.tsx';
 import { useAuth } from './AuthContext.ts';
 import { classes } from '../../lib/classes.ts';
 
@@ -21,6 +21,7 @@ const columns = {
 };
 
 const phoneScreen = '(max-width: 599.98px)';
+const toggleScreen = '(max-width: 1023.98px)';
 
 const menuButtonClass = `
   flex size-11 flex-none cursor-pointer items-center justify-center rounded-full
@@ -40,9 +41,11 @@ export function AccountShell({
   const { user, menuOpenFor, setMenuOpenFor } = useAuth();
   const menuId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const burgerRef = useRef<HTMLButtonElement>(null);
   const viewer = user?.email ?? 'guest';
   const isMenuOpen = menuOpenFor === viewer;
   const closeMenu = () => setMenuOpenFor(null);
+  const toggleMenu = () => setMenuOpenFor(isMenuOpen ? null : viewer);
   const closeMenuOnPhone = () => {
     if (window.matchMedia?.(phoneScreen).matches) closeMenu();
   };
@@ -61,7 +64,9 @@ export function AccountShell({
   function closeOnEscape(event: KeyboardEvent) {
     if (event.key !== 'Escape' || !isMenuOpen) return;
     closeMenu();
-    menuButtonRef.current?.focus();
+    const onToggle = user && window.matchMedia?.(toggleScreen).matches;
+    const onPhone = window.matchMedia?.(phoneScreen).matches;
+    (onToggle || onPhone ? burgerRef : menuButtonRef).current?.focus();
   }
 
   return (
@@ -72,7 +77,9 @@ export function AccountShell({
       )}
       onKeyDown={closeOnEscape}
     >
-      <AppHeader hideLanguageOnSmall>
+      <AppHeader
+        languageClass={user ? 'max-[1023px]:hidden' : 'max-[599px]:hidden'}
+      >
         {!user && (
           <>
             <Link
@@ -97,25 +104,31 @@ export function AccountShell({
             </Link>
           </>
         )}
-        <button
-          ref={menuButtonRef}
-          type="button"
-          aria-label={t(user ? 'account.menu' : 'account.guestMenu')}
-          aria-expanded={isMenuOpen}
-          aria-controls={menuId}
-          onClick={() => setMenuOpenFor(isMenuOpen ? null : viewer)}
-          className={classes(
-            menuButtonClass,
-            isMenuOpen ? 'border-accent' : 'border-transparent',
-            user ? '' : 'min-[600px]:hidden',
-          )}
-        >
-          {user ? (
+        <MenuToggle
+          buttonRef={burgerRef}
+          open={isMenuOpen}
+          label={t(user ? 'account.navMenu' : 'account.guestMenu')}
+          controls={menuId}
+          hideClass={user ? 'min-[1024px]:hidden' : 'min-[600px]:hidden'}
+          onClick={toggleMenu}
+        />
+        {user && (
+          <button
+            ref={menuButtonRef}
+            type="button"
+            aria-label={t('account.menu')}
+            aria-expanded={isMenuOpen}
+            aria-controls={menuId}
+            onClick={toggleMenu}
+            className={classes(
+              menuButtonClass,
+              isMenuOpen ? 'border-accent' : 'border-transparent',
+              'max-[1023px]:hidden',
+            )}
+          >
             <Avatar email={user.email} avatarUrl={user.avatarUrl} />
-          ) : (
-            <UserIcon className="size-5.5" />
-          )}
-        </button>
+          </button>
+        )}
       </AppHeader>
 
       <div className={layoutClass} data-menu={isMenuOpen ? 'open' : 'closed'}>

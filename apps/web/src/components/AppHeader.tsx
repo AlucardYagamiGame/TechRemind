@@ -5,13 +5,10 @@ import { LanguageToggle } from './LanguageToggle.tsx';
 
 interface AppHeaderProps {
   children?: ReactNode;
-  hideLanguageOnSmall?: boolean;
+  languageClass?: string;
 }
 
-export function AppHeader({
-  children,
-  hideLanguageOnSmall = false,
-}: AppHeaderProps) {
+export function AppHeader({ children, languageClass }: AppHeaderProps) {
   return (
     <header
       className="
@@ -31,16 +28,7 @@ export function AppHeader({
           </span>
         </Link>
       </div>
-      <div
-        className={
-          hideLanguageOnSmall
-            ? `
-              hidden
-              min-[600px]:block
-            `
-            : undefined
-        }
-      >
+      <div className={languageClass}>
         <LanguageToggle />
       </div>
       {children}

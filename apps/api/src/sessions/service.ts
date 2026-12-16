@@ -2,8 +2,13 @@ import { effectiveStatus, type DecayTtls } from '../domain/decay.ts';
 import { buildQueue, shuffle, type QuestionStatus } from '../domain/queue.ts';
 import { AppError } from '../http/errors.ts';
 import type { LocalizedText } from '../topics/service.ts';
-import type { QuizOptionRow, SessionsRepository } from './repository.ts';
-import type { CreateSessionInput } from './schemas.ts';
+import type {
+  QuestionProgressRow,
+  QuizOptionRow,
+  SessionQuestionRow,
+  SessionsRepository,
+} from './repository.ts';
+import type { CreateSessionInput, ShortcutSessionInput } from './schemas.ts';
 
 export interface SessionOption {
   text: LocalizedText;
@@ -22,9 +27,20 @@ export interface SessionQuestion {
   options?: SessionOption[];
 }
 
+export interface Shortcuts {
+  unknownCount: number;
+  forReviewCount: number;
+  hasProgress: boolean;
+}
+
 export interface SessionsService {
   createSession(
     input: CreateSessionInput,
+    userId?: string,
+  ): Promise<SessionQuestion[]>;
+  getShortcuts(userId?: string): Promise<Shortcuts>;
+  createShortcutSession(
+    input: ShortcutSessionInput,
     userId?: string,
   ): Promise<SessionQuestion[]>;
 }
@@ -34,6 +50,30 @@ export interface SessionsServiceOptions {
   ttls: DecayTtls;
   now?: () => Date;
   random?: () => number;
+}
+
+const warmupSize = 5;
+const reviewLimit = 20;
+
+function toSessionQuestion(
+  question: SessionQuestionRow,
+  status: QuestionStatus,
+  mode: SessionQuestion['mode'],
+): SessionQuestion {
+  const { explanationUk, explanationEn } = question;
+  return {
+    id: question.id,
+    slug: question.slug,
+    topicSlug: question.topicSlug,
+    mode,
+    prompt: { uk: question.promptUk, en: question.promptEn },
+    answer: { uk: question.answerUk, en: question.answerEn },
+    explanation:
+      explanationUk && explanationEn
+        ? { uk: explanationUk, en: explanationEn }
+        : null,
+    status,
+  };
 }
 
 const toOption = (row: QuizOptionRow): SessionOption => ({
@@ -47,6 +87,34 @@ export function createSessionsService(
   const { repository, ttls } = options;
   const now = options.now ?? (() => new Date());
   const random = options.random ?? Math.random;
+
+  function toCandidates(
+    rows: SessionQuestionRow[],
+    progress: QuestionProgressRow[],
+  ) {
+    const progressById = new Map(
+      progress.map((item) => [item.questionId, item]),
+    );
+    const current = now();
+    return rows.map((question) => {
+      const saved = progressById.get(question.id);
+      const status: QuestionStatus = saved
+        ? effectiveStatus(saved.status, saved.statusUpdatedAt, current, ttls)
+        : 'new';
+      return {
+        id: question.id,
+        status,
+        statusUpdatedAt: saved?.statusUpdatedAt ?? null,
+        question,
+      };
+    });
+  }
+
+  async function loadShortcutCandidates(userId?: string) {
+    const rows = await repository.listAllQuestions();
+    const progress = userId ? await repository.listAllProgress(userId) : [];
+    return toCandidates(rows, progress);
+  }
 
   return {
     async createSession({ mode, topicSlugs, count }, userId) {
@@ -74,22 +142,7 @@ export function createSessionsService(
             questions.map((question) => question.id),
           )
         : [];
-      const progressById = new Map(
-        progress.map((item) => [item.questionId, item]),
-      );
-      const current = now();
-      const candidates = questions.map((question) => {
-        const saved = progressById.get(question.id);
-        const status: QuestionStatus = saved
-          ? effectiveStatus(saved.status, saved.statusUpdatedAt, current, ttls)
-          : 'new';
-        return {
-          id: question.id,
-          status,
-          statusUpdatedAt: saved?.statusUpdatedAt ?? null,
-          question,
-        };
-      });
+      const candidates = toCandidates(questions, progress);
 
       const queue = buildQueue(candidates, count, random);
       const quizOptions =
@@ -98,20 +151,7 @@ export function createSessionsService(
           : [];
 
       return queue.map(({ question, status }) => {
-        const { explanationUk, explanationEn } = question;
-        const item: SessionQuestion = {
-          id: question.id,
-          slug: question.slug,
-          topicSlug: question.topicSlug,
-          mode,
-          prompt: { uk: question.promptUk, en: question.promptEn },
-          answer: { uk: question.answerUk, en: question.answerEn },
-          explanation:
-            explanationUk && explanationEn
-              ? { uk: explanationUk, en: explanationEn }
-              : null,
-          status,
-        };
+        const item = toSessionQuestion(question, status, mode);
         if (mode !== 'quiz') return item;
 
         const own = quizOptions.filter(
@@ -119,6 +159,45 @@ export function createSessionsService(
         );
         return { ...item, options: shuffle(own, random).map(toOption) };
       });
+    },
+
+    async getShortcuts(userId) {
+      if (!userId)
+        return { unknownCount: 0, forReviewCount: 0, hasProgress: false };
+      const candidates = await loadShortcutCandidates(userId);
+      const count = (status: QuestionStatus) =>
+        candidates.filter((item) => item.status === status).length;
+      return {
+        unknownCount: count('unknown'),
+        forReviewCount: count('for_review'),
+        hasProgress: candidates.some((item) => item.status !== 'new'),
+      };
+    },
+
+    async createShortcutSession({ kind }, userId) {
+      if (kind === 'review' && !userId)
+        throw new AppError('unauthorized', 'Sign in to review Questions');
+
+      const candidates = await loadShortcutCandidates(userId);
+      const withStatus = (status: QuestionStatus) =>
+        candidates.filter((item) => item.status === status);
+      const unknown = withStatus('unknown');
+      const pool =
+        kind === 'review'
+          ? withStatus('for_review')
+          : unknown.length > 0
+            ? unknown
+            : candidates;
+      const picked = shuffle(pool, random).slice(
+        0,
+        kind === 'review' ? reviewLimit : warmupSize,
+      );
+      if (picked.length === 0)
+        throw new AppError('not_found', 'No Questions for this Session');
+
+      return picked.map(({ question, status }) =>
+        toSessionQuestion(question, status, 'self_check'),
+      );
     },
   };
 }

@@ -449,7 +449,11 @@ describe('Dashboard', () => {
         <MemoryRouter
           initialEntries={[{ pathname: '/', state: verifiedState }]}
         >
-          <DashboardPage isGuest={isGuest} onStart={() => Promise.resolve()} />
+          <DashboardPage
+            isGuest={isGuest}
+            onStart={() => Promise.resolve()}
+            onStartShortcut={() => Promise.resolve()}
+          />
         </MemoryRouter>
       </I18nProvider>
     );
@@ -485,5 +489,75 @@ describe('Dashboard', () => {
       'Learned it? Keep it!',
     );
     expect(await screen.findByText('No topics yet')).toBeInTheDocument();
+  });
+});
+
+describe('Dashboard shortcuts', () => {
+  const stubShortcuts = (shortcuts: () => Response) => {
+    const fetchMock = vi.fn<(path: string) => Promise<Response>>((path) => {
+      if (path === '/api/topics')
+        return Promise.resolve(json(200, { topics: [javascript] }));
+      if (path === '/api/sessions/shortcuts')
+        return Promise.resolve(shortcuts());
+      return Promise.resolve(json(200, { user: null }));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  };
+
+  it('does not ask a Guest for shortcut counts and shows the warm-up', async () => {
+    const fetchMock = stubShortcuts(() => json(200, {}));
+
+    renderDashboard();
+
+    expect(await screen.findByText('5-minute warm-up')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      '/api/sessions/shortcuts',
+      expect.anything(),
+    );
+  });
+
+  it('hides the cards when the counts cannot be loaded', async () => {
+    stubShortcuts(() => json(500, { error: { code: 'internal_error' } }));
+    const page = (
+      <I18nProvider>
+        <MemoryRouter>
+          <DashboardPage
+            isGuest={false}
+            onStart={() => Promise.resolve()}
+            onStartShortcut={() => Promise.resolve()}
+          />
+        </MemoryRouter>
+      </I18nProvider>
+    );
+
+    render(page);
+
+    expect(
+      await screen.findByRole('heading', { name: 'JavaScript Core' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('5-minute warm-up')).not.toBeInTheDocument();
+  });
+
+  it('shows a User with progress both cards', async () => {
+    stubShortcuts(() =>
+      json(200, { unknownCount: 3, forReviewCount: 1, hasProgress: true }),
+    );
+    render(
+      <I18nProvider>
+        <MemoryRouter>
+          <DashboardPage
+            isGuest={false}
+            onStart={() => Promise.resolve()}
+            onStartShortcut={() => Promise.resolve()}
+          />
+        </MemoryRouter>
+      </I18nProvider>,
+    );
+
+    expect(
+      await screen.findByText('Questions picked for you: 3'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Questions due for review: 1')).toBeInTheDocument();
   });
 });

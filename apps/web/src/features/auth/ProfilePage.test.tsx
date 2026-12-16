@@ -9,6 +9,12 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App.tsx';
 
+vi.mock('./shrinkImage.ts', () => ({
+  shrinkImage: vi.fn(() =>
+    Promise.resolve(new File(['x'], 'avatar', { type: 'image/webp' })),
+  ),
+}));
+
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
@@ -220,13 +226,16 @@ describe('Profile photo', () => {
     });
     await heading();
 
-    pickFile(image());
+    pickFile(image('image/jpeg', 5 * 1024 * 1024));
 
     await waitFor(() => expect(photoOf(document.body)).not.toBeNull());
     expect(photoOf(document.body)).toHaveAttribute('src', photoUrl);
     const uploaded = calls.find((call) =>
       call.path.startsWith('https://api.cloudinary.com/'),
     );
+    const sent = (uploaded?.init?.body as FormData).get('file') as File;
+    expect(sent.type).toBe('image/webp');
+    expect(sent.size).toBe(1);
     expect(uploaded?.path).toBe(
       'https://api.cloudinary.com/v1_1/demo-cloud/image/upload',
     );
@@ -250,9 +259,9 @@ describe('Profile photo', () => {
       'Choose a PNG, JPEG or WebP image.',
     ],
     [
-      'a file over 2 MB',
-      image('image/png', 2 * 1024 * 1024 + 1),
-      'The image must be 2 MB or smaller.',
+      'a file over 15 MB',
+      image('image/png', 15 * 1024 * 1024 + 1),
+      'The image must be 15 MB or smaller.',
     ],
   ])('refuses %s without any request', async (_name, file, message) => {
     const calls = renderPhotoProfile(withoutPhoto, () => json(200, {}));

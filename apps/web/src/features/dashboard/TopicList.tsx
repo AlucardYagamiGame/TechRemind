@@ -12,7 +12,8 @@ const grid =
 
 const scrollArea = `
   fit-screen:min-h-0 fit-screen:content-start fit-screen:overflow-y-auto
-  fit-screen:p-0.5 fit-screen:[scrollbar-gutter:stable]
+  fit-screen:p-0.5 fit-screen:[scrollbar-color:var(--color-line)_transparent]
+  fit-screen:[scrollbar-gutter:stable] fit-screen:[scrollbar-width:thin]
 `;
 
 function TopicSkeletons({ label }: { label: string }) {
@@ -72,8 +73,10 @@ export function TopicList({ state, selection, onRetry }: TopicListProps) {
             disabled={!selection.canSelect}
             onClick={selection.toggleAll}
             className="
-              min-h-9 cursor-pointer rounded-[10px] border border-line
-              bg-surface px-3.5 text-[13px] font-medium
+              min-h-9 cursor-pointer rounded-[10px] border border-success-line
+              bg-success-surface px-3.5 text-[13px] font-medium text-success
+              transition-[scale] duration-200 ease-out
+              not-disabled:active:scale-[0.97]
               disabled:cursor-not-allowed disabled:opacity-50
             "
           >

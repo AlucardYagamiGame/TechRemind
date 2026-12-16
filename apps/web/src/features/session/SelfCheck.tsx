@@ -141,7 +141,7 @@ export function SelfCheck({
               onClick={() => setRevealed(true)}
               className="
                 bg-linear-to-r from-accent-strong from-50% to-brand/70
-                bg-size-[200%_100%] bg-left px-6
+                bg-size-[200%_100%] bg-origin-border bg-left px-6
                 not-disabled:hover:bg-right not-disabled:hover:brightness-100!
               "
             >
