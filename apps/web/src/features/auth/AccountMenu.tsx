@@ -50,6 +50,7 @@ const navLinkClass = `
 const avatarClass = `
   flex size-13 flex-none items-center justify-center rounded-full bg-accent-tint
   text-[17px] font-bold text-accent
+  max-[600px]:size-16 max-[600px]:text-2xl
 `;
 
 export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
@@ -72,7 +73,12 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex items-center gap-3 px-4 pt-5 pb-4">
+        <div
+          className="
+            flex items-center gap-3 px-4 pt-5 pb-4
+            max-[600px]:gap-4 max-[600px]:pt-6 max-[600px]:pb-5
+          "
+        >
           <div aria-hidden="true" className={avatarClass}>
             {user ? (
               <Avatar email={user.email} avatarUrl={user.avatarUrl} />
@@ -82,7 +88,10 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
           </div>
           <div className="flex min-w-0 flex-col items-start gap-1">
             <span
-              className="max-w-full truncate text-[15px] font-semibold"
+              className="
+                max-w-full truncate text-[15px] font-semibold
+                max-[600px]:text-lg
+              "
               title={name}
             >
               {name}
@@ -92,12 +101,18 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
                 className="
                   rounded-md bg-accent-tint px-2 py-0.5 text-xs font-semibold
                   text-accent
+                  max-[600px]:text-sm
                 "
               >
                 {t('account.admin')}
               </span>
             ) : (
-              <span className="text-[13px] text-muted">
+              <span
+                className="
+                  text-[13px] text-muted
+                  max-[600px]:text-base
+                "
+              >
                 {t(user ? 'account.subtitle' : 'account.guestSubtitle')}
               </span>
             )}
@@ -182,12 +197,9 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
         <div
           className="
             mt-3 flex flex-col gap-2 border-t border-line px-4 pt-4 pb-3
-            min-[600px]:hidden
+            min-[1024px]:hidden
           "
         >
-          <span className="text-xs font-semibold text-muted">
-            {t('account.language')}
-          </span>
           <LanguageToggle fullNames />
         </div>
 

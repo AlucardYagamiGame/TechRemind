@@ -57,7 +57,10 @@ Full rules: `docs/git-workflow.md`.
 - Commit messages and PR titles use Conventional Commits: `type(scope): subject` (types `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `ci`, `chore`, `style`, `revert`; scopes `web`, `api`, `e2e`, `docs`, `db`, `deps`). Imperative, lowercase, no trailing period, max 72 characters.
 - Update work branches with `git rebase origin/develop`, never by merging `develop` into them; never rebase `develop` or `master`.
 - When asked to open a PR, fill in `.github/pull_request_template.md` from the commits and the diff, with real results of the checks you ran.
-- Write PR descriptions and commit bodies in the why / what style: first why (the problem or the goal, in plain words), then what was done, grouped by area. Do not only list changed files.
+- PR descriptions and commit bodies always use the why / what style, and the words "Why" and "What" are written out, never only implied:
+  - A commit body has `Why:` (the problem or the goal, in plain words) and then `What:` (what was done). Both are always present.
+  - In a PR, Summary has `**Why:**` and `**What:**`. Changes has one `###` group per area (for example the menu button, the language toggle), and every group has its own `**Why:**` and `**What:**` with bullets. A group without a why is not allowed; a plain list of changed files is not allowed.
+  - Before giving a PR description to the owner, check that Summary and every Changes group contain both words. Do not claim the style was followed if it was not written out.
 
 ## Testing expectations
 

@@ -11,6 +11,7 @@ export const uk: Record<MessageKey, string> = {
   'language.name.en': 'English',
 
   'account.menu': 'Меню акаунта',
+  'account.navMenu': 'Меню навігації',
   'account.menuLabel': 'Акаунт і навігація',
   'account.subtitle': 'Акаунт TechRemind',
   'account.admin': 'Admin',
@@ -45,7 +46,6 @@ export const uk: Record<MessageKey, string> = {
   'profile.logoutTitle': 'Вихід',
   'profile.logoutText':
     'Ваш прогрес збережеться. Увійдіть знову, щоб продовжити.',
-  'account.language': 'Мова',
   'account.guest': 'Гість',
   'account.guestSubtitle': 'Прогрес не зберігається',
   'account.guestMenu': 'Меню',
