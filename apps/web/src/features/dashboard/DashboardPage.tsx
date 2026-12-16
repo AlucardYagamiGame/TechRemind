@@ -6,10 +6,12 @@ import { errorKey } from '../../i18n/errors.ts';
 import { ModeSwitch } from './ModeSwitch.tsx';
 import { SessionBar } from './SessionBar.tsx';
 import { SessionSetup } from './SessionSetup.tsx';
+import { ShortcutCards, ShortcutSkeletons } from './ShortcutCards.tsx';
 import { TopicList } from './TopicList.tsx';
 import { UnselectedNotice } from './UnselectedNotice.tsx';
 import { useQuestionCount } from './useQuestionCount.ts';
 import { useSettingsSheet } from './useSettingsSheet.ts';
+import { useShortcuts, type ShortcutKind } from './useShortcuts.ts';
 import { useStartRequest, type StartRequest } from './useStartRequest.ts';
 import { useTopicSelection } from './useTopicSelection.ts';
 import { useTopics } from './useTopics.ts';
@@ -17,12 +19,25 @@ import { useTopics } from './useTopics.ts';
 interface DashboardPageProps {
   isGuest: boolean;
   onStart: (request: StartRequest) => Promise<void>;
+  onStartShortcut: (
+    kind: ShortcutKind,
+    topics: StartRequest['topics'],
+  ) => Promise<void>;
 }
 
-export function DashboardPage({ isGuest, onStart }: DashboardPageProps) {
+export function DashboardPage({
+  isGuest,
+  onStart,
+  onStartShortcut,
+}: DashboardPageProps) {
   const { t, language } = useI18n();
   const { state, retry } = useTopics(isGuest);
   const topics = state.status === 'ready' ? state.topics : [];
+  const shortcuts = useShortcuts(isGuest);
+  const totalQuestions = topics.reduce(
+    (sum, topic) => sum + topic.questionCount,
+    0,
+  );
   const selection = useTopicSelection(topics);
   const selectedTopics = topics.filter((topic) =>
     selection.selected.includes(topic.slug),
@@ -92,6 +107,20 @@ export function DashboardPage({ isGuest, onStart }: DashboardPageProps) {
             </div>
             <ModeSwitch mode={selection.mode} onChange={selection.changeMode} />
           </div>
+
+          {state.status === 'ready' && shortcuts.status === 'ready' && (
+            <ShortcutCards
+              shortcuts={shortcuts.shortcuts}
+              isGuest={isGuest}
+              totalQuestions={totalQuestions}
+              onStart={(kind) => onStartShortcut(kind, topics)}
+            />
+          )}
+          {state.status !== 'error' &&
+            shortcuts.status !== 'error' &&
+            (state.status === 'loading' || shortcuts.status === 'loading') && (
+              <ShortcutSkeletons count={isGuest ? 1 : 2} />
+            )}
 
           {unselectedNames.length > 0 && (
             <UnselectedNotice
