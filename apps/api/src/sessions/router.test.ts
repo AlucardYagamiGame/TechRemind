@@ -73,13 +73,20 @@ const findSessionUser: AuthService['findSessionUser'] = (token) =>
 function appWith({
   random = keepOrder,
   limit,
-}: { random?: () => number; limit?: LimitValue } = {}) {
+  savedProgress = progress,
+}: {
+  random?: () => number;
+  limit?: LimitValue;
+  savedProgress?: QuestionProgressRow[];
+} = {}) {
   const repository = {
     findTopics: vi.fn((slugs: string[]) =>
       Promise.resolve(topics.filter((topic) => slugs.includes(topic.slug))),
     ),
     listQuestions: vi.fn(() => Promise.resolve(questions)),
     listProgress: vi.fn(() => Promise.resolve(progress)),
+    listAllQuestions: vi.fn(() => Promise.resolve(questions)),
+    listAllProgress: vi.fn(() => Promise.resolve(savedProgress)),
     listQuizOptions: vi.fn((ids: string[]) =>
       Promise.resolve(
         options.filter((option) => ids.includes(option.questionId)),
@@ -323,5 +330,140 @@ describe('POST /api/sessions errors', () => {
 
     expect(response.status).toBe(429);
     expect(response.body.error.code).toBe('too_many_requests');
+  });
+});
+
+const signedIn = { Cookie: 'auth=valid' };
+
+describe('GET /api/sessions/shortcuts', () => {
+  it('counts Unknown and For Review Questions of a User', async () => {
+    const response = await request(appWith().app)
+      .get('/api/sessions/shortcuts')
+      .set(signedIn);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      unknownCount: 1,
+      forReviewCount: 1,
+      hasProgress: true,
+    });
+  });
+
+  it('says there is no progress for a User without answers', async () => {
+    const { app } = appWith({ savedProgress: [] });
+
+    const response = await request(app)
+      .get('/api/sessions/shortcuts')
+      .set(signedIn);
+
+    expect(response.body).toEqual({
+      unknownCount: 0,
+      forReviewCount: 0,
+      hasProgress: false,
+    });
+  });
+
+  it('gives zeros to a Guest without reading progress', async () => {
+    const { app, repository } = appWith();
+
+    const response = await request(app).get('/api/sessions/shortcuts');
+
+    expect(response.body).toEqual({
+      unknownCount: 0,
+      forReviewCount: 0,
+      hasProgress: false,
+    });
+    expect(repository.listAllProgress).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/sessions/shortcut', () => {
+  const post = (app: ReturnType<typeof appWith>['app'], body: object) =>
+    request(app).post('/api/sessions/shortcut').set(signedIn).send(body);
+
+  it('warmup gives only Unknown Questions of a User in Self-Check', async () => {
+    const response = await post(appWith().app, { kind: 'warmup' });
+
+    expect(response.status).toBe(200);
+    expect(ids(response.body)).toEqual(['unknown']);
+    expect(response.body.questions[0]).toMatchObject({
+      mode: 'self_check',
+      status: 'unknown',
+    });
+    expect(response.body.questions[0]).not.toHaveProperty('options');
+  });
+
+  it('warmup gives all Unknown Questions when there are fewer than 5', async () => {
+    const saved: QuestionProgressRow[] = [
+      { questionId: 'known', status: 'unknown', statusUpdatedAt: daysAgo(1) },
+      { questionId: 'new', status: 'unknown', statusUpdatedAt: daysAgo(1) },
+    ];
+
+    const response = await post(appWith({ savedProgress: saved }).app, {
+      kind: 'warmup',
+    });
+
+    expect(ids(response.body).sort()).toEqual(['known', 'new']);
+  });
+
+  it('warmup takes random Questions when the User has no Unknown ones', async () => {
+    const response = await post(appWith({ savedProgress: [] }).app, {
+      kind: 'warmup',
+    });
+
+    expect(ids(response.body)).toEqual(['known', 'new', 'unknown', 'expired']);
+  });
+
+  it('warmup takes at most 5 random Questions for a Guest', async () => {
+    const { app, repository } = appWith();
+
+    const response = await request(app)
+      .post('/api/sessions/shortcut')
+      .send({ kind: 'warmup' });
+
+    expect(response.status).toBe(200);
+    expect(ids(response.body)).toHaveLength(4);
+    expect(
+      response.body.questions.every(
+        (item: SessionQuestion) => item.status === 'new',
+      ),
+    ).toBe(true);
+    expect(repository.listAllProgress).not.toHaveBeenCalled();
+  });
+
+  it('review gives only For Review Questions of a User', async () => {
+    const response = await post(appWith().app, { kind: 'review' });
+
+    expect(response.status).toBe(200);
+    expect(ids(response.body)).toEqual(['expired']);
+    expect(response.body.questions[0]).toMatchObject({
+      mode: 'self_check',
+      status: 'for_review',
+    });
+  });
+
+  it('review answers not_found when nothing is due', async () => {
+    const response = await post(appWith({ savedProgress: [] }).app, {
+      kind: 'review',
+    });
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('not_found');
+  });
+
+  it('review answers unauthorized for a Guest', async () => {
+    const response = await request(appWith().app)
+      .post('/api/sessions/shortcut')
+      .send({ kind: 'review' });
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('unauthorized');
+  });
+
+  it('answers validation_error for an unknown kind', async () => {
+    const response = await post(appWith().app, { kind: 'exam' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('validation_error');
   });
 });

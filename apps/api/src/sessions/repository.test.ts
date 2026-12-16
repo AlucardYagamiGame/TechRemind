@@ -94,3 +94,29 @@ describe('listQuizOptions', () => {
     ]);
   });
 });
+
+describe('listAllQuestions', () => {
+  it('reads public, not retired Questions of not retired Topics', async () => {
+    const { db, queries } = createRecordingDb();
+
+    await createSessionsRepository(db).listAllQuestions();
+
+    const { text, params } = queries[0] as RecordedQuery;
+    expect(text).toMatch(
+      /"questions"\."visibility" = \$1 and "questions"\."retired_at" is null and "topics"\."retired_at" is null/,
+    );
+    expect(params).toEqual(['public']);
+  });
+});
+
+describe('listAllProgress', () => {
+  it('reads the progress of this User only', async () => {
+    const { db, queries } = createRecordingDb();
+
+    await createSessionsRepository(db).listAllProgress('user-1');
+
+    const { text, params } = queries[0] as RecordedQuery;
+    expect(text).toMatch(/"question_progress"\."user_id" = \$1/);
+    expect(params).toEqual(['user-1']);
+  });
+});
