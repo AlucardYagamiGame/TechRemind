@@ -26,9 +26,13 @@ export const uk: Record<MessageKey, string> = {
   'contact.topic.support': 'Підтримка',
   'contact.topic.feedback': 'Відгук',
   'contact.message': 'Повідомлення',
+  'contact.minHint': 'Щонайменше {min} символів.',
   'contact.send': 'Надіслати',
   'contact.sending': 'Надсилаємо…',
   'contact.sent': 'Повідомлення надіслано.',
+  'contact.retryIn': 'Забагато листів. Спробуйте ще раз через {time}.',
+  'contact.sentTitle': 'Лист надіслано',
+  'contact.sendAnother': 'Надіслати інший лист?',
   'profile.avatarHint': 'Значок профілю показує першу літеру вашого email.',
   'profile.languageTitle': 'Мова інтерфейсу',
   'profile.languageText':
@@ -42,6 +46,8 @@ export const uk: Record<MessageKey, string> = {
   'account.guestMenu': 'Меню',
 
   'time.seconds': '{seconds} с',
+  'time.minutes': '{minutes} хв',
+  'time.hours': '{hours} год',
 
   'auth.field.email': 'Email',
   'auth.field.emailPlaceholder': 'name@example.com',

@@ -24,9 +24,13 @@ export const en = {
   'contact.topic.support': 'Support',
   'contact.topic.feedback': 'Feedback',
   'contact.message': 'Message',
+  'contact.minHint': 'At least {min} characters.',
   'contact.send': 'Send',
   'contact.sending': 'Sending…',
   'contact.sent': 'The message is sent.',
+  'contact.retryIn': 'Too many messages. Try again in {time}.',
+  'contact.sentTitle': 'Message sent',
+  'contact.sendAnother': 'Send another message?',
   'profile.avatarHint':
     'Your profile icon shows the first letter of your email.',
   'profile.languageTitle': 'Interface language',
@@ -40,6 +44,8 @@ export const en = {
   'account.guestMenu': 'Menu',
 
   'time.seconds': '{seconds} s',
+  'time.minutes': '{minutes} min',
+  'time.hours': '{hours} h',
 
   'auth.field.email': 'Email',
   'auth.field.emailPlaceholder': 'name@example.com',

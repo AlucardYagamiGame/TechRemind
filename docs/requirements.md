@@ -248,6 +248,8 @@ In the current seed every Question in a Topic with `quizEnabled: true` has 3 or 
 
 As a User, I want to write to support or leave feedback from the application.
 
-- Given I am a User, when I send a topic (`Support` or `Feedback`) and a message of 1 to 450 characters, then the message is emailed to `tech-remind@ukr.net` with my email as the reply address, and I see a confirmation.
-- Given I sent 3 messages within an hour, when I send one more, then it is refused and my text stays in the field.
+- Given I am a User, when I send a topic (`Support` or `Feedback`) and a message of 10 to 450 characters (spaces at the start and the end do not count), then the message is emailed to `tech-remind@ukr.net` with my email as the reply address, and I see a confirmation.
+- Given I sent 3 messages within an hour, when I send one more, then it is refused and my text stays in the field. The limit counts messages of my account, not of my IP address: other Users on the same network are not affected.
+- Given my message was sent, then the form is replaced with a confirmation (an envelope, "Message sent") and the button "Send another message?", which shows an empty form again. The confirmation stays when I open another page and come back, until I press the button or close the tab.
+- Given the limit of messages is reached, then the error says how long to wait ("Try again in 25 min"), taken from the `Retry-After` header; when the answer has no such header, the page says "Try again in 1 hour".
 - Given I am a Guest, when I open `/contact`, then I am sent to the Dashboard.

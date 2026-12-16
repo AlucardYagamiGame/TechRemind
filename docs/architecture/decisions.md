@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-16 — The limit of `/api/contact` is per account, and a sent message shows a confirmation card
+
+- **Context:** The limit of 3 messages an hour was counted per IP address, so Users behind one address (a school, a dormitory) shared it, and one User could still send more from several addresses. The confirmation was a small note under the form that was easy to miss, so a message could be sent twice by mistake.
+- **Decision (owner):** The limiter key is the logged-in User (`userId`); only logged-in Users can send. The value stays 3 an hour. After a message is sent, the form is replaced with a card with an envelope, "Message sent" and the button "Send another message?".
+- **Alternatives:** A second limit of one message a minute: not added, the card already prevents accidental repeats.
+- **Consequences:** The counter is in memory and resets on restart or deploy, as the other limits do.
+
 ### 2026-12-16 — The running Session will survive a reload in `sessionStorage` (planned)
 
 - **Context:** Pressing F5 in the middle of a Session loses it for every viewer (Guest, User and Admin), which breaks training.
