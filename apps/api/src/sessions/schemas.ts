@@ -12,4 +12,10 @@ export const createSessionSchema = z.object({
   count: z.number().int().min(1).max(500),
 });
 
+export const shortcutSessionSchema = z.object({
+  kind: z.enum(['warmup', 'review']),
+});
+
 export type CreateSessionInput = z.output<typeof createSessionSchema>;
+
+export type ShortcutSessionInput = z.output<typeof shortcutSessionSchema>;

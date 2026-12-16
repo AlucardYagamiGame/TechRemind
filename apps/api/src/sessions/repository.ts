@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull, type SQL } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import {
   questionProgress,
@@ -46,10 +46,36 @@ export interface SessionsRepository {
     userId: string,
     questionIds: string[],
   ): Promise<QuestionProgressRow[]>;
+  listAllQuestions(): Promise<SessionQuestionRow[]>;
+  listAllProgress(userId: string): Promise<QuestionProgressRow[]>;
   listQuizOptions(questionIds: string[]): Promise<QuizOptionRow[]>;
 }
 
+const questionColumns = {
+  id: questions.id,
+  slug: questions.slug,
+  topicSlug: topics.slug,
+  promptUk: questions.promptUk,
+  promptEn: questions.promptEn,
+  answerUk: questions.answerUk,
+  answerEn: questions.answerEn,
+  explanationUk: questions.explanationUk,
+  explanationEn: questions.explanationEn,
+};
+
 export function createSessionsRepository(db: Db): SessionsRepository {
+  const selectProgress = async (where: SQL | undefined) => {
+    const rows = await db
+      .select({
+        questionId: questionProgress.questionId,
+        status: questionProgress.status,
+        statusUpdatedAt: questionProgress.statusUpdatedAt,
+      })
+      .from(questionProgress)
+      .where(where);
+    return rows.map((row) => ({ ...row, status: row.status as SavedStatus }));
+  };
+
   return {
     async findTopics(slugs) {
       return db
@@ -64,17 +90,7 @@ export function createSessionsRepository(db: Db): SessionsRepository {
 
     async listQuestions(topicIds) {
       return db
-        .select({
-          id: questions.id,
-          slug: questions.slug,
-          topicSlug: topics.slug,
-          promptUk: questions.promptUk,
-          promptEn: questions.promptEn,
-          answerUk: questions.answerUk,
-          answerEn: questions.answerEn,
-          explanationUk: questions.explanationUk,
-          explanationEn: questions.explanationEn,
-        })
+        .select(questionColumns)
         .from(questions)
         .innerJoin(topics, eq(questions.topicId, topics.id))
         .where(
@@ -86,21 +102,31 @@ export function createSessionsRepository(db: Db): SessionsRepository {
         );
     },
 
-    async listProgress(userId, questionIds) {
-      const rows = await db
-        .select({
-          questionId: questionProgress.questionId,
-          status: questionProgress.status,
-          statusUpdatedAt: questionProgress.statusUpdatedAt,
-        })
-        .from(questionProgress)
+    async listAllQuestions() {
+      return db
+        .select(questionColumns)
+        .from(questions)
+        .innerJoin(topics, eq(questions.topicId, topics.id))
         .where(
           and(
-            eq(questionProgress.userId, userId),
-            inArray(questionProgress.questionId, questionIds),
+            eq(questions.visibility, 'public'),
+            isNull(questions.retiredAt),
+            isNull(topics.retiredAt),
           ),
         );
-      return rows.map((row) => ({ ...row, status: row.status as SavedStatus }));
+    },
+
+    async listProgress(userId, questionIds) {
+      return selectProgress(
+        and(
+          eq(questionProgress.userId, userId),
+          inArray(questionProgress.questionId, questionIds),
+        ),
+      );
+    },
+
+    async listAllProgress(userId) {
+      return selectProgress(eq(questionProgress.userId, userId));
     },
 
     async listQuizOptions(questionIds) {
