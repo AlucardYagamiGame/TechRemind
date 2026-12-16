@@ -52,6 +52,7 @@ Target users: anyone revising a subject, such as school pupils and students prep
   - `For Review` marked manually → `Unknown` after 30 days from the mark.
 - Full Ukrainian and English UI + public question switching.
 - Profile page for a User: the email, the interface language and log out, as in the design draft.
+- Profile photo (`avatar`) of a User: the User can upload their own picture, stored in Cloudinary (decision of 2026-12-16 in `docs/architecture/decisions.md`). Without a photo the first letter of the email is shown, as before. The upload is allowed only for a logged-in User, only PNG, JPEG or WebP (no SVG), and the file is checked and cropped by Cloudinary, not by this server. Without the `CLOUDINARY_*` variables the upload answers `503 avatar_unavailable`.
 
 ### Training history
 
