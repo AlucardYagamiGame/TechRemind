@@ -36,7 +36,7 @@ export const en = {
   'profile.changePhoto': 'Change profile photo',
   'profile.removePhoto': 'Remove photo',
   'profile.avatarBadType': 'Choose a PNG, JPEG or WebP image.',
-  'profile.avatarTooLarge': 'The image must be 2 MB or smaller.',
+  'profile.avatarTooLarge': 'The image must be 15 MB or smaller.',
   'profile.languageTitle': 'Interface language',
   'profile.languageText':
     'The interface and public questions switch to this language.',
