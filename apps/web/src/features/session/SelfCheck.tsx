@@ -20,21 +20,30 @@ const ratings = [
     label: 'session.rating.known',
     RatingIcon: KnownIcon,
     tone: 'text-success',
-    surface: 'border-success/25 bg-success/10',
+    surface: `
+      border-success/25 bg-success/10
+      enabled:hover:border-success/60 enabled:hover:bg-success/20
+    `,
   },
   {
     status: 'for_review',
     label: 'session.rating.forReview',
     RatingIcon: ForReviewIcon,
     tone: 'text-warning',
-    surface: 'border-warning/25 bg-warning/10',
+    surface: `
+      border-warning/25 bg-warning/10
+      enabled:hover:border-warning/60 enabled:hover:bg-warning/20
+    `,
   },
   {
     status: 'unknown',
     label: 'session.rating.unknown',
     RatingIcon: UnknownIcon,
     tone: 'text-danger',
-    surface: 'border-danger/25 bg-danger/10',
+    surface: `
+      border-danger/25 bg-danger/10
+      enabled:hover:border-danger/60 enabled:hover:bg-danger/20
+    `,
   },
 ] as const;
 
@@ -128,7 +137,14 @@ export function SelfCheck({
             </Button>
           </div>
           {!revealed && (
-            <Button onClick={() => setRevealed(true)} className="px-6">
+            <Button
+              onClick={() => setRevealed(true)}
+              className="
+                bg-linear-to-r from-accent-strong from-50% to-brand/70
+                bg-size-[200%_100%] bg-left px-6
+                not-disabled:hover:bg-right not-disabled:hover:brightness-100!
+              "
+            >
               {t('session.showAnswer')}
             </Button>
           )}
@@ -162,6 +178,9 @@ export function SelfCheck({
               className={`
                 flex min-h-16 cursor-pointer flex-col items-center
                 justify-center gap-1 rounded-xl border text-sm font-semibold
+                transition-[background-color,border-color,scale] duration-200
+                ease-out
+                enabled:active:scale-[0.97]
                 disabled:cursor-default
                 aria-pressed:border-accent aria-pressed:bg-accent-tint
                 min-[600px]:min-h-13 min-[600px]:flex-row min-[600px]:gap-2
