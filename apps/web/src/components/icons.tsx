@@ -65,6 +65,14 @@ export function CheckIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function ArrowRightIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeLinejoin="round" {...props}>
+      <path d="M4.5 12h15m0 0-6.75-6.75M19.5 12l-6.75 6.75" />
+    </Icon>
+  );
+}
+
 export function CloseIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>

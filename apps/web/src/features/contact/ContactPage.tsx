@@ -3,7 +3,7 @@ import { ApiError, sendContactMessage } from '../../api.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { AppFooter } from '../../components/AppFooter.tsx';
 import { Button } from '../../components/Button.tsx';
-import { MailIcon } from '../../components/icons.tsx';
+import { ArrowRightIcon, MailIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey, type ClientErrorCode } from '../../i18n/errors.ts';
 import { classes } from '../../lib/classes.ts';
@@ -217,9 +217,24 @@ export function ContactPage() {
                 <Button
                   type="submit"
                   disabled={pending || message.trim().length < minLength}
-                  className="px-8"
+                  className="
+                    group/send border-2 border-accent-strong px-6
+                    transition-[background-color,border-color] duration-300
+                    ease-out
+                    not-disabled:hover:border-brand
+                    not-disabled:hover:bg-transparent
+                  "
                 >
-                  {t(pending ? 'contact.sending' : 'contact.send')}
+                  <span className="flex items-center gap-4 leading-none">
+                    <ArrowRightIcon
+                      className="
+                        -ml-1.5 size-5 flex-none transition-transform
+                        duration-300 ease-out
+                        group-enabled/send:group-hover/send:translate-x-1
+                      "
+                    />
+                    {t(pending ? 'contact.sending' : 'contact.send')}
+                  </span>
                 </Button>
               </div>
             </form>
