@@ -8,8 +8,9 @@ import {
 } from '../../api.ts';
 import type { ClientErrorCode } from '../../i18n/errors.ts';
 import { useAuth } from './AuthContext.ts';
+import { shrinkImage } from './shrinkImage.ts';
 
-const maxFileBytes = 2 * 1024 * 1024;
+const maxFileBytes = 15 * 1024 * 1024;
 const fileTypes = ['image/png', 'image/jpeg', 'image/webp'];
 
 export type AvatarProblem = 'bad_type' | 'too_large' | ClientErrorCode;
@@ -49,8 +50,9 @@ export function useAvatar() {
       return;
     }
     await change(async () => {
+      const small = await shrinkImage(file);
       const { upload: params } = await signAvatarUpload();
-      const version = await uploadAvatarFile(file, params);
+      const version = await uploadAvatarFile(small, params);
       return (await saveAvatar(version)).avatarUrl;
     });
   }

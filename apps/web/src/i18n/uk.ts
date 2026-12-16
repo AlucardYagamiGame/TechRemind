@@ -38,7 +38,7 @@ export const uk: Record<MessageKey, string> = {
   'profile.changePhoto': 'Змінити фото профілю',
   'profile.removePhoto': 'Прибрати фото',
   'profile.avatarBadType': 'Оберіть зображення PNG, JPEG або WebP.',
-  'profile.avatarTooLarge': 'Зображення має бути не більше 2 МБ.',
+  'profile.avatarTooLarge': 'Зображення має бути не більше 15 МБ.',
   'profile.languageTitle': 'Мова інтерфейсу',
   'profile.languageText':
     'Інтерфейс і публічні питання перемикаються на цю мову.',
