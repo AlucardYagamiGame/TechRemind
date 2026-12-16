@@ -56,7 +56,9 @@ describe('GET /api/auth/me', () => {
     const { env, cookie } = await loggedIn();
     const response = await env.get('/api/auth/me', { cookie });
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ user: { email, role: 'user' } });
+    expect(response.body).toEqual({
+      user: { email, role: 'user', avatarUrl: null },
+    });
   });
 
   it('finds the cookie among other cookies', async () => {
@@ -64,7 +66,9 @@ describe('GET /api/auth/me', () => {
     const response = await env.get('/api/auth/me', {
       cookie: `theme=dark; ${cookie}; other=1`,
     });
-    expect(response.body).toEqual({ user: { email, role: 'user' } });
+    expect(response.body).toEqual({
+      user: { email, role: 'user', avatarUrl: null },
+    });
   });
 
   it.each([
@@ -123,7 +127,11 @@ describe('the expiry is extended at most once per day', () => {
     advance(23 * HOUR);
     const response = await env.get('/api/auth/me', { cookie });
 
-    expect(response.body.user).toEqual({ email, role: 'user' });
+    expect(response.body.user).toEqual({
+      email,
+      role: 'user',
+      avatarUrl: null,
+    });
     expect(response.headers['set-cookie']).toBeUndefined();
     expect(env.sessions.get(key)?.expiresAt.getTime()).toBe(original);
   });

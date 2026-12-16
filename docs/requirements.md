@@ -184,6 +184,7 @@ Based on `data/seed.json` and the decisions in `docs/architecture/`. Texts that 
 | `email` | text | Required. Trimmed and lowercased. Unique. |
 | password | text | Required, 8 to 128 characters. Stored only as a hash and never returned. |
 | `role` | `user` or `admin` | Required. |
+| `avatarUrl` | text | Optional. The address of the photo in Cloudinary, built by the server; empty means the first letter of the email is shown. |
 | `emailVerifiedAt` | date | Set when the account is created by registration or by the seed. Empty only for an `Unverified account` left from the earlier registration by link. |
 
 Email verification. All values are fixed in the code and are not configurable, except the daily cap. The limits per email address count requests for a code (the first one and "Resend code"), not only the emails actually sent. A request that ends with an email sending error or with the daily cap error is not counted, and neither is a request refused by a limit itself; so after a failed send the code can be requested again at once.

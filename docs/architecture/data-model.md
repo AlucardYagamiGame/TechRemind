@@ -25,6 +25,7 @@ erDiagram
         text email UK "trimmed, lowercase"
         text passwordHash "Argon2id"
         text role "user or admin, default user"
+        text avatarUrl "nullable, Cloudinary address of the photo"
         timestamptz emailVerifiedAt "nullable, empty = Unverified account"
         timestamptz createdAt
     }
@@ -125,6 +126,7 @@ users 1 ── * questions (ownerId nullable, planned for private questions)
 | `email` | text | Not null. Stored trimmed and lowercased. **Unique index.** Check `users_email_lowercase_check`: `email = lower(email)`. |
 | `passwordHash` | text | Not null. Argon2id hash. Never returned or logged. |
 | `role` | text | Not null, default `'user'`, check in (`'user'`, `'admin'`). |
+| `avatarUrl` | text | **Nullable.** The Cloudinary address of the photo, built by the server as `https://res.cloudinary.com/<cloud>/image/upload/v<version>/avatars/<userId>`. Empty = the first letter of the email is shown. Never taken from the client as a URL. Migration `0005`. |
 | `emailVerifiedAt` | timestamptz | **Nullable.** Empty = `Unverified account`; set when registration is completed. Seeded accounts get it from the seed (see "Seed"). Never cleared once set. No index: it is only read together with the row found by `email`. |
 | `createdAt` | timestamptz | Not null, default now. |
 

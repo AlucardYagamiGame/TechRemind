@@ -12,6 +12,7 @@ import { generateToken, hashToken } from './token.ts';
 export interface PublicUser {
   email: string;
   role: 'user' | 'admin';
+  avatarUrl: string | null;
 }
 
 export interface PasswordHasher {
@@ -28,8 +29,16 @@ export interface AuthServiceOptions {
 
 export type AuthService = ReturnType<typeof createAuthService>;
 
-function toPublicUser(user: { email: string; role: string }): PublicUser {
-  return { email: user.email, role: user.role === 'admin' ? 'admin' : 'user' };
+function toPublicUser(user: {
+  email: string;
+  role: string;
+  avatarUrl: string | null;
+}): PublicUser {
+  return {
+    email: user.email,
+    role: user.role === 'admin' ? 'admin' : 'user',
+    avatarUrl: user.avatarUrl,
+  };
 }
 
 export function createAuthService(options: AuthServiceOptions) {
