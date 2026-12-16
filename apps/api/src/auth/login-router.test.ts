@@ -43,7 +43,9 @@ describe('POST /api/auth/login: success', () => {
     const response = await env.post(path, { email, password });
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ user: { email, role: 'user' } });
+    expect(response.body).toEqual({
+      user: { email, role: 'user', avatarUrl: null },
+    });
     expect(JSON.stringify(response.body)).not.toMatch(/hash|password/i);
     const pair = cookieFrom(response) as string;
     expect(pair).toBeDefined();
@@ -68,7 +70,7 @@ describe('POST /api/auth/login: success', () => {
     });
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
-      user: { email: 'admin@example.com', role: 'admin' },
+      user: { email: 'admin@example.com', role: 'admin', avatarUrl: null },
     });
     expect(env.sentEmails).toHaveLength(0);
   });

@@ -303,7 +303,9 @@ describe('POST /api/auth/register/complete', () => {
     const response = await complete(env, attemptId, code);
 
     expect(response.status).toBe(201);
-    expect(response.body).toEqual({ user: { email, role: 'user' } });
+    expect(response.body).toEqual({
+      user: { email, role: 'user', avatarUrl: null },
+    });
     expect(env.users[0]).toMatchObject({ passwordHash: hashOf(password) });
     expect(env.users[0]?.emailVerifiedAt).not.toBeNull();
     const me = await env.get('/api/auth/me', {

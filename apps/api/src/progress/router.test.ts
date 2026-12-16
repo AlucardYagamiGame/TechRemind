@@ -15,7 +15,7 @@ const findSessionUser: AuthService['findSessionUser'] = (token) =>
   Promise.resolve(
     token === 'valid'
       ? {
-          user: { email: 'a@example.com', role: 'user' },
+          user: { email: 'a@example.com', role: 'user', avatarUrl: null },
           userId: 'user-1',
           extended: false,
         }

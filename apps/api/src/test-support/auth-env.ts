@@ -131,6 +131,7 @@ export function createTestEnv(options: TestEnvOptions = {}) {
           email: input.email,
           passwordHash: input.passwordHash,
           role: 'user',
+          avatarUrl: null,
           emailVerifiedAt: input.now,
         };
         users.push(user);
@@ -138,7 +139,11 @@ export function createTestEnv(options: TestEnvOptions = {}) {
       user.passwordHash = input.passwordHash;
       user.emailVerifiedAt = input.now;
       sessions.set(input.session.id, { ...input.session, userId: user.id });
-      return { email: user.email, role: user.role };
+      return {
+        email: user.email,
+        role: user.role,
+        avatarUrl: user.avatarUrl,
+      };
     },
     findUserByEmail(email) {
       return Promise.resolve(users.find((user) => user.email === email));
@@ -153,7 +158,11 @@ export function createTestEnv(options: TestEnvOptions = {}) {
       if (!session || !user) return Promise.resolve(undefined);
       const record: AuthSessionRecord = {
         ...session,
-        user: { email: user.email, role: user.role },
+        user: {
+          email: user.email,
+          role: user.role,
+          avatarUrl: user.avatarUrl,
+        },
       };
       return Promise.resolve(record);
     },
@@ -239,6 +248,7 @@ export function createTestEnv(options: TestEnvOptions = {}) {
         ? await hashPassword(input.password)
         : hashOf(input.password),
       role: input.role ?? 'user',
+      avatarUrl: null,
       emailVerifiedAt: input.verified ? new Date() : null,
     };
     users.push(user);
