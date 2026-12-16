@@ -3,6 +3,7 @@ import { AppFooter } from '../../components/AppFooter.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import type { Language } from '../../lib/language.ts';
 import { AccountShell } from './AccountShell.tsx';
+import { Avatar } from './Avatar.tsx';
 import { useAuth } from './AuthContext.ts';
 import { LogoutButton } from './LogoutButton.tsx';
 import { pageColumnClass } from '../../lib/pageColumnClass.ts';
@@ -52,7 +53,7 @@ export function ProfilePage() {
                 bg-accent-tint text-2xl font-bold text-accent
               "
             >
-              {user.email.charAt(0).toUpperCase()}
+              <Avatar email={user.email} avatarUrl={user.avatarUrl} />
             </div>
             <div className="flex min-w-0 flex-col gap-1">
               <span

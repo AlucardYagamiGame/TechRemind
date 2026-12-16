@@ -9,6 +9,7 @@ import {
 } from '../../components/icons.tsx';
 import { LanguageToggle } from '../../components/LanguageToggle.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import { Avatar } from './Avatar.tsx';
 import { LogoutButton } from './LogoutButton.tsx';
 import { classes } from '../../lib/classes.ts';
 
@@ -67,7 +68,11 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
       >
         <div className="flex items-center gap-3 px-4 pt-5 pb-4">
           <div aria-hidden="true" className={avatarClass}>
-            {name.charAt(0).toUpperCase()}
+            {user ? (
+              <Avatar email={user.email} avatarUrl={user.avatarUrl} />
+            ) : (
+              name.charAt(0).toUpperCase()
+            )}
           </div>
           <div className="flex min-w-0 flex-col items-start gap-1">
             <span

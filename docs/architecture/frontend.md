@@ -63,6 +63,8 @@ Tests sit next to the code (`*.test.tsx`).
 
 After success the User is set and `/` shows `components/VerifiedBanner.tsx` (the flag is passed in router state, `lib/verifiedState.ts`, not in the URL). Functions in `api.ts`: `requestCode`, `checkCode`, `completeRegistration`. The design draft has no screens for the code and password steps.
 
+**Profile photo.** `features/auth/Avatar.tsx` draws the photo of the User (`avatarUrl`), or the first letter of the email when there is no photo or the image does not load. It is used in the header button, the side menu and the profile page. `api.ts` has `signAvatarUpload`, `uploadAvatarFile` (straight to Cloudinary, 30-second timeout), `saveAvatar` and `removeAvatar` for the upload, which comes in a later change.
+
 **Login (`/login`).** `401 invalid_credentials` shows the generic error, `429 too_many_attempts` the "too many attempts" text.
 
 **Later features.** "Who is logged in" must stay in one place, the Auth context (`setUser`, `checking`), which `SessionRoot` passes to the Session provider: it drops the stored Session when the viewer changes.
