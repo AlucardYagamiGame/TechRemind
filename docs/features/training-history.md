@@ -1,6 +1,6 @@
 # Feature: Training history
 
-> **Status:** in progress since 2026-12-03 (backend done, page not built); the rules are in `docs/requirements.md`
+> **Status:** built (backend and the `/history` page); the rules are in `docs/requirements.md`
 
 ## Idea
 
@@ -22,11 +22,11 @@ A `User` sees a list of past training `Session`s: one line per `Session` with th
 ## What it touches
 
 - **Data:** `training_sessions` (`id`, `userId`, `mode`, `topicIds[]`, `knownCount`, `unknownCount`, `forReviewCount`, `skippedCount`, `finishedAt`).
-- **API:** `POST /api/training-sessions` (on finish), `GET /api/training-sessions`, `DELETE /api/training-sessions`.
-- **UI:** "History" section or page.
-- **Roles:** User only.
+- **API:** `POST`, `GET` and `DELETE /api/training-sessions`, and `DELETE /api/training-sessions/:id` for one line (see backend.md).
+- **UI:** the `/history` page (`features/history/`); `features/session/HistorySaver.tsx` saves a finished Session.
+- **Roles:** every logged-in account, Admins included; a Guest gets `401`.
 
 ## Decisions the MVP must keep open
 
-- Sessions are not stored in MVP; adding this table later needs no change to existing data (already decided).
+- Done: the table was added without changing existing data.
 - The table name must not clash with the login table `auth_sessions`.

@@ -140,7 +140,7 @@ Not built yet:
 
 - [Personal collections and file import](docs/features/personal-collections-import.md): private topics, `.md` and `.txt` import with duplicate detection.
 - [Mixed mode](docs/features/mixed-mode.md): `Self-Check` and `Quiz` in one session.
-- [Guest progress sync](docs/features/guest-progress-sync.md): keep a guest's progress in the browser and merge it on sign-up.
+- [Session restore](docs/features/session-restore.md): the running Session survives a page reload (`sessionStorage`) for Guest, User and Admin.
 - [Public question requests](docs/features/public-question-requests.md): users suggest questions, admins review them.
 - [Question freshness](docs/features/question-freshness.md): technology version, sources and verified date.
 - [PDF and DOCX import](docs/features/import-pdf-docx.md).
