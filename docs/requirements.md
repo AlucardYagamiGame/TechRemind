@@ -73,7 +73,7 @@ Target users: anyone revising a subject, such as school pupils and students prep
 - Admin tools: reviewing User-submitted questions (approve / reject): see [docs/features/public-question-requests.md](features/public-question-requests.md).
 - `pdf` and `docx` file parsing: see [docs/features/import-pdf-docx.md](features/import-pdf-docx.md).
 - Mixed mode (`Self-Check` + `Quiz` combined in one session): see [docs/features/mixed-mode.md](features/mixed-mode.md).
-- Saving Guest progress in `localStorage` across sessions or merging it on registration: see [docs/features/guest-progress-sync.md](features/guest-progress-sync.md).
+- Keeping the running Session in `sessionStorage` so that a page reload (F5) does not lose it, for Guest, User and Admin: see [docs/features/session-restore.md](features/session-restore.md).
 - Password reset: see [docs/features/password-reset.md](features/password-reset.md).
 - OAuth (social login) and changing the email address of an account.
 - AI/LLM answer evaluation, embeddings, or AI-generated questions at runtime.

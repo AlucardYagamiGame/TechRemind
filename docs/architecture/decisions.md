@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-16 — The running Session will survive a reload in `sessionStorage` (planned)
+
+- **Context:** Pressing F5 in the middle of a Session loses it for every viewer (Guest, User and Admin), which breaks training.
+- **Decision (owner):** One rule for all roles: the running Session is kept in `sessionStorage` (one tab; closing the tab ends it). No `localStorage` for progress and no merge of Guest answers on registration, so `POST /api/progress/merge` is not built. Not implemented yet: see [session-restore.md](../features/session-restore.md). This replaces "the Session lives only in memory and is lost on reload" in the entries of 2026-12-02 ("The running Session lives in the session feature" and the routing entry) and the plan to save Guest progress in `localStorage`.
+- **Alternatives:** `localStorage` — survives closing the tab and a logout, so a Session could be shown to the next viewer. Only for Guests — two rules for one behaviour. Server-side Sessions — the server stores none and would need a new table.
+- **Consequences:** Only `features/session/` changes. The stored Session carries its owner (`Guest` or account id) and is removed on logout or when the viewer changes; a Guest's Session is dropped after login. Until it is built the code still loses the Session on reload.
+
 ### 2026-12-15 — Human check (Cloudflare Turnstile) on every request for a `Verification code`
 
 - **Context:** The security report (finding F2) shows that a few IP addresses can use up the daily email cap and block new registrations for everyone. Limits per IP address do not stop that (they are bypassed by changing the address) and punish real Users behind one address.
