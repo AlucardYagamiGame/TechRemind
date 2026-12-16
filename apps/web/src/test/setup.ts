@@ -13,6 +13,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  window.sessionStorage.clear();
   delete window.turnstile;
   cleanup();
   vi.unstubAllGlobals();

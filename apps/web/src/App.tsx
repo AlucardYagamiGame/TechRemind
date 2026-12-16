@@ -18,10 +18,10 @@ import { useStartSession } from './features/session/useStartSession.ts';
 import { I18nProvider } from './i18n/I18nProvider.tsx';
 
 function SessionRoot({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, checking } = useAuth();
 
   return (
-    <SessionProvider viewer={user?.email ?? null}>
+    <SessionProvider viewer={user?.email ?? null} checking={checking}>
       <HistorySaver />
       {children}
     </SessionProvider>
