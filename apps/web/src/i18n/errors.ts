@@ -14,6 +14,7 @@ const errorKeys: Record<ClientErrorCode, MessageKey> = {
   email_daily_limit_reached: 'errors.email_daily_limit_reached',
   captcha_failed: 'errors.captcha_failed',
   captcha_unavailable: 'errors.captcha_unavailable',
+  avatar_unavailable: 'errors.avatar_unavailable',
   network_error: 'errors.network_error',
   unknown: 'errors.unknown',
   quiz_not_enabled: 'errors.quiz_not_enabled',

@@ -195,6 +195,8 @@ export const en = {
   'errors.captcha_failed': 'The human check failed. Please try again.',
   'errors.captcha_unavailable':
     'The human check is not available right now, please try again later.',
+  'errors.avatar_unavailable':
+    'Photo upload is not available right now, please try again later.',
   'errors.quiz_not_enabled':
     'Quiz is still in development for one of the selected topics.',
   'errors.network_error':
