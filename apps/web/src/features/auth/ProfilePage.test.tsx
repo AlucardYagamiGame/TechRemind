@@ -9,7 +9,7 @@ const json = (status: number, body: unknown) =>
     headers: { 'Content-Type': 'application/json' },
   });
 
-const member = { email: 'olha@example.com', role: 'user' };
+const member = { email: 'olha@example.com', role: 'user', avatarUrl: null };
 
 function renderProfile(me: unknown = member) {
   vi.stubGlobal(
@@ -61,6 +61,21 @@ describe('Profile page', () => {
     expect(
       menu.getByRole('link', { name: 'Profile', hidden: true }),
     ).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('shows the photo of the User in the profile and in the header', async () => {
+    const photo =
+      'https://res.cloudinary.com/demo-cloud/image/upload/v7/avatars/u1';
+    renderProfile({ ...member, avatarUrl: photo });
+    await heading();
+
+    expect(screen.getByRole('main').querySelector('img')).toHaveAttribute(
+      'src',
+      photo,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Account menu' }).querySelector('img'),
+    ).toHaveAttribute('src', photo);
   });
 
   it('opens and closes the side menu with the avatar', async () => {
