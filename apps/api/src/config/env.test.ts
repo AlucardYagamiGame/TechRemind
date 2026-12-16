@@ -237,4 +237,46 @@ describe('loadConfig', () => {
       ).toBe('http://localhost:5173');
     });
   });
+
+  describe('Cloudinary', () => {
+    const all = {
+      CLOUDINARY_CLOUD_NAME: 'demo-cloud',
+      CLOUDINARY_API_KEY: '123456',
+      CLOUDINARY_API_SECRET: 'fake-secret',
+      CLOUDINARY_UPLOAD_PRESET: 'avatars',
+    };
+
+    it('is off when no variable is set, also in production', () => {
+      expect(loadConfig({}).cloudinary).toBeUndefined();
+      expect(
+        loadConfig({
+          ...productionEmailEnv,
+          NODE_ENV: 'production',
+          DATABASE_URL: 'postgresql://x',
+        }).cloudinary,
+      ).toBeUndefined();
+    });
+
+    it('reads all four variables', () => {
+      expect(loadConfig(all).cloudinary).toEqual({
+        cloudName: 'demo-cloud',
+        apiKey: '123456',
+        apiSecret: 'fake-secret',
+        uploadPreset: 'avatars',
+      });
+    });
+
+    it.each(Object.keys(all))('requires %s when another one is set', (name) => {
+      expect(() => loadConfig({ ...all, [name]: '' })).toThrow(
+        new RegExp(name),
+      );
+    });
+
+    it.each(['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_UPLOAD_PRESET'])(
+      'rejects characters that could change the URL in %s',
+      (name) => {
+        expect(() => loadConfig({ ...all, [name]: 'a/b?c' })).toThrow();
+      },
+    );
+  });
 });

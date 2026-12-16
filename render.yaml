@@ -36,5 +36,13 @@ services:
         sync: false
       - key: VITE_TURNSTILE_SITE_KEY
         sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_UPLOAD_PRESET
+        sync: false
       - key: EMAIL_DAILY_LIMIT
         value: "250"
