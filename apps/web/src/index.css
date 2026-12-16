@@ -126,14 +126,22 @@
     transition: transform 150ms var(--ease-out);
   }
 
-  .range:not(:disabled):hover::-webkit-slider-thumb,
   .range:not(:disabled):active::-webkit-slider-thumb {
     transform: scale(1.12);
   }
 
-  .range:not(:disabled):hover::-moz-range-thumb,
   .range:not(:disabled):active::-moz-range-thumb {
     transform: scale(1.12);
+  }
+
+  @media (hover: hover) {
+    .range:not(:disabled):hover::-webkit-slider-thumb {
+      transform: scale(1.12);
+    }
+
+    .range:not(:disabled):hover::-moz-range-thumb {
+      transform: scale(1.12);
+    }
   }
 
   .range:focus-visible {
