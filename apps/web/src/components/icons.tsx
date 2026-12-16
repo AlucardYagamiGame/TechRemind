@@ -194,3 +194,19 @@ export function ChartIcon(props: SVGProps<SVGSVGElement>) {
     </Icon>
   );
 }
+
+export function BoltIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeLinejoin="round" {...props}>
+      <path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" />
+    </Icon>
+  );
+}
+
+export function RepeatIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeLinejoin="round" {...props}>
+      <path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v3.5h3.5M4 13a8 8 0 0 0 14.5 4.5M20 20v-3.5h-3.5" />
+    </Icon>
+  );
+}
