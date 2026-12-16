@@ -113,6 +113,29 @@ describe('Account menu', () => {
     expect(menu.getByRole('button', { name: 'Log out' })).toBeEnabled();
   });
 
+  it('opens and closes the same menu from the three-line button', async () => {
+    renderApp();
+
+    const burger = await screen.findByRole('button', {
+      name: 'Navigation menu',
+    });
+    expect(burger).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(burger);
+
+    expect(burger).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      screen.getByRole('button', { name: 'Account menu' }),
+    ).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      screen.getByRole('complementary', { name: 'Account and navigation' }),
+    ).toBeVisible();
+
+    fireEvent.click(burger);
+
+    expect(burger).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('marks an Admin', async () => {
     renderApp({ me: { email: 'root@example.com', role: 'admin' } });
 

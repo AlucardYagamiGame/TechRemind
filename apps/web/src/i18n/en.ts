@@ -9,6 +9,7 @@ export const en = {
   'language.name.en': 'English',
 
   'account.menu': 'Account menu',
+  'account.navMenu': 'Navigation menu',
   'account.menuLabel': 'Account and navigation',
   'account.subtitle': 'TechRemind account',
   'account.admin': 'Admin',
@@ -42,7 +43,6 @@ export const en = {
     'The interface and public questions switch to this language.',
   'profile.logoutTitle': 'Log out',
   'profile.logoutText': 'Your progress stays saved. Log in again to continue.',
-  'account.language': 'Language',
   'account.guest': 'Guest',
   'account.guestSubtitle': 'Progress is not saved',
   'account.guestMenu': 'Menu',
