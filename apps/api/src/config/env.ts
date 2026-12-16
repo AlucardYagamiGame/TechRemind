@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
+import type { CloudinaryConfig } from '../auth/cloudinary.ts';
 
 const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);
 
@@ -22,6 +23,21 @@ const optionalEmailAddress = z.preprocess(
   emptyToUndefined,
   z.email().optional(),
 );
+
+const cloudinaryName = z.preprocess(
+  emptyToUndefined,
+  z
+    .string()
+    .regex(/^[A-Za-z0-9_-]+$/, 'must contain only letters, digits, - and _')
+    .optional(),
+);
+
+const cloudinaryVariables = [
+  'CLOUDINARY_CLOUD_NAME',
+  'CLOUDINARY_API_KEY',
+  'CLOUDINARY_API_SECRET',
+  'CLOUDINARY_UPLOAD_PRESET',
+] as const;
 
 const minAuthSecretLength = 32;
 
@@ -80,6 +96,10 @@ const envSchema = z
         .optional(),
     ),
     TURNSTILE_SECRET_KEY: optionalText,
+    CLOUDINARY_CLOUD_NAME: cloudinaryName,
+    CLOUDINARY_API_KEY: optionalText,
+    CLOUDINARY_API_SECRET: optionalText,
+    CLOUDINARY_UPLOAD_PRESET: cloudinaryName,
     EMAIL_DAILY_LIMIT: z.preprocess(
       emptyToUndefined,
       z.coerce.number().int().positive().default(250),
@@ -114,6 +134,17 @@ const envSchema = z
         path: ['EMAIL_FROM'],
         message: 'EMAIL_FROM is required when BREVO_API_KEY is set',
       });
+    }
+    const setCloudinary = cloudinaryVariables.filter((name) => env[name]);
+    if (setCloudinary.length > 0 && setCloudinary.length < 4) {
+      for (const name of cloudinaryVariables) {
+        if (!env[name])
+          context.addIssue({
+            code: 'custom',
+            path: [name],
+            message: `${name} is required when another CLOUDINARY_ variable is set`,
+          });
+      }
     }
     if (env.APP_BASE_URL) {
       const problem = appBaseUrlProblem(env.APP_BASE_URL, production);
@@ -157,6 +188,7 @@ export interface AppConfig {
   emailDailyLimit: number;
   authSecret: string;
   turnstileSecretKey: string;
+  cloudinary: CloudinaryConfig | undefined;
 }
 
 export function loadConfig(
@@ -182,5 +214,17 @@ export function loadConfig(
     emailDailyLimit: env.EMAIL_DAILY_LIMIT,
     authSecret: env.AUTH_SECRET ?? randomBytes(32).toString('base64url'),
     turnstileSecretKey: env.TURNSTILE_SECRET_KEY ?? turnstileTestSecretKey,
+    cloudinary:
+      env.CLOUDINARY_CLOUD_NAME &&
+      env.CLOUDINARY_API_KEY &&
+      env.CLOUDINARY_API_SECRET &&
+      env.CLOUDINARY_UPLOAD_PRESET
+        ? {
+            cloudName: env.CLOUDINARY_CLOUD_NAME,
+            apiKey: env.CLOUDINARY_API_KEY,
+            apiSecret: env.CLOUDINARY_API_SECRET,
+            uploadPreset: env.CLOUDINARY_UPLOAD_PRESET,
+          }
+        : undefined,
   };
 }

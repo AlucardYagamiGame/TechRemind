@@ -42,6 +42,7 @@ describe('AppError', () => {
       email_daily_limit_reached: 503,
       captcha_failed: 400,
       captcha_unavailable: 503,
+      avatar_unavailable: 503,
     };
     expect(errorStatusByCode).toEqual(expected);
   });

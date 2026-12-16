@@ -197,6 +197,8 @@ export const uk: Record<MessageKey, string> = {
   'errors.captcha_failed': 'Перевірка не пройшла. Спробуйте ще раз.',
   'errors.captcha_unavailable':
     'Перевірка зараз недоступна, спробуйте пізніше.',
+  'errors.avatar_unavailable':
+    'Завантаження фото зараз недоступне, спробуйте пізніше.',
   'errors.quiz_not_enabled': 'Для однієї з вибраних тем квіз ще в розробці.',
   'errors.network_error':
     'Немає зв’язку із сервером. Перевірте з’єднання та спробуйте ще раз.',
