@@ -15,6 +15,8 @@ import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
 import { createLimiters } from './auth/limiters.ts';
 import { createTurnstileVerifier } from './auth/turnstile.ts';
+import { createImportRouter } from './collections/import-router.ts';
+import { createImportService } from './collections/import-service.ts';
 import { createQuestionsRouter } from './collections/question-router.ts';
 import { createQuestionsService } from './collections/question-service.ts';
 import { createQuestionsRepository } from './collections/question-repository.ts';
@@ -68,6 +70,7 @@ export interface AppOptions {
   contactRouter?: Router;
   collectionsRouter?: Router;
   questionsRouter?: Router;
+  importRouter?: Router;
   webDist?: string;
   generalLimit?: LimitValue;
 }
@@ -106,6 +109,8 @@ export function createApp(options: AppOptions = {}): Express {
   if (options.adminRouter) instance.use('/api/admin', options.adminRouter);
   if (options.contactRouter)
     instance.use('/api/contact', options.contactRouter);
+  if (options.importRouter)
+    instance.use('/api/collections/:id/import', options.importRouter);
   if (options.questionsRouter)
     instance.use('/api/collections/:id/questions', options.questionsRouter);
   if (options.collectionsRouter)
@@ -165,6 +170,7 @@ if (import.meta.main) {
   let contactRouter: Router | undefined;
   let collectionsRouter: Router | undefined;
   let questionsRouter: Router | undefined;
+  let importRouter: Router | undefined;
   if (config.databaseUrl) {
     const { pool, db } = createDb(config.databaseUrl);
     try {
@@ -269,6 +275,14 @@ if (import.meta.main) {
       optionalUser,
     });
 
+    importRouter = createImportRouter({
+      service: createImportService({
+        collections: createCollectionsRepository(db),
+        questions: createQuestionsRepository(db),
+      }),
+      optionalUser,
+    });
+
     try {
       await registration.cleanupOldCodes();
       await authService.cleanupExpiredSessions();
@@ -293,6 +307,7 @@ if (import.meta.main) {
     ...(contactRouter ? { contactRouter } : {}),
     ...(collectionsRouter ? { collectionsRouter } : {}),
     ...(questionsRouter ? { questionsRouter } : {}),
+    ...(importRouter ? { importRouter } : {}),
     ...(serveBuiltFrontend ? { webDist } : {}),
   });
   server.listen(port, (error) => {
