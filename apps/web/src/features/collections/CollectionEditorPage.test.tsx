@@ -114,9 +114,10 @@ describe('Collection editor', () => {
     expect(screen.getByText('What is a closure?')).toBeInTheDocument();
     expect(screen.getByText('A function with its scope.')).toBeInTheDocument();
     expect(screen.getByText('Scope')).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: '← My collections' }),
-    ).toHaveAttribute('href', '/collections');
+    expect(screen.getByRole('link', { name: '← My topics' })).toHaveAttribute(
+      'href',
+      '/collections',
+    );
   });
 
   it('shows the Ukrainian text when the interface is Ukrainian', async () => {
@@ -154,7 +155,7 @@ describe('Collection editor', () => {
   it('says the Collection was not found and shows no Questions', async () => {
     renderEditor({ collectionStatus: 404, questionsStatus: 404 });
     expect(
-      await screen.findByText('This collection was not found.'),
+      await screen.findByText('This topic was not found.'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
@@ -204,11 +205,20 @@ const writes = (fetchMock: ReturnType<typeof vi.fn>, method: string) =>
     ([, init]) => (init as RequestInit | undefined)?.method === method,
   );
 
+const pickLanguage = (name: string) =>
+  fireEvent.click(
+    within(screen.getByRole('group', { name: 'Language' })).getByRole(
+      'button',
+      { name },
+    ),
+  );
+
 describe('adding a Question', () => {
   const open = async () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Add question' }),
     );
+    pickLanguage('English');
   };
 
   it('adds an English-only Question to the list', async () => {
@@ -242,14 +252,6 @@ describe('adding a Question', () => {
     ['nothing filled in', []],
     ['a question without an answer', [['Question (English)', 'Q']]],
     ['an answer without a question', [['Answer (English)', 'A']]],
-    [
-      'an explanation without a question in that language',
-      [
-        ['Question (English)', 'Q'],
-        ['Answer (English)', 'A'],
-        ['Explanation (Ukrainian, optional)', 'Пояснення'],
-      ],
-    ],
   ])('does not send %s', async (_name, entries) => {
     const fetchMock = renderEditor();
     await open();
@@ -259,7 +261,7 @@ describe('adding a Question', () => {
     save();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Fill in the question and the answer in at least one language',
+      'Fill in the question and the answer',
     );
     expect(writes(fetchMock, 'POST')).toHaveLength(0);
   });
@@ -312,6 +314,7 @@ describe('editing a Question', () => {
     expect(screen.getByLabelText('Question (English)')).toHaveValue(
       'What is a promise?',
     );
+    pickLanguage('Ukrainian');
     fill('Question (Ukrainian)', 'Що таке проміс?');
     fill('Answer (Ukrainian)', 'Майбутнє значення.');
     save();
@@ -358,7 +361,9 @@ describe('deleting a Question', () => {
     const item = await itemOf('What is a promise?');
 
     fireEvent.click(within(item).getByRole('button', { name: 'Delete' }));
-    expect(item).toHaveTextContent('Delete this question?');
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      'Questions to delete: 1.',
+    );
     expect(writes(fetchMock, 'DELETE')).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
 

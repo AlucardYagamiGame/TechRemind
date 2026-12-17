@@ -113,7 +113,7 @@ describe('Collections on the Dashboard', () => {
     const notes = await card('JS notes');
 
     expect(notes).toHaveTextContent('Questions: 3');
-    expect(notes).toHaveTextContent('My collection · Self-Check only');
+    expect(notes).toHaveTextContent('My topic · Self-Check only');
     expect(notes).not.toHaveTextContent('Quiz');
     expect(notes).toHaveTextContent('Some questions are in one language only');
     expect(await card('SQL')).not.toHaveTextContent('one language only');

@@ -92,7 +92,7 @@ function CollectionsRoute() {
   if (user?.role !== 'admin') return <Navigate to="/" replace />;
 
   return (
-    <AccountShell>
+    <AccountShell fitScreen>
       <CollectionsPage />
     </AccountShell>
   );

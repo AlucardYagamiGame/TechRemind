@@ -3,9 +3,10 @@ import { Link } from 'react-router';
 import type { CollectionSummaryDto } from '../../../../api/src/collections/service.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
-import { TextField } from '../../components/TextField.tsx';
+import { PencilIcon, TrashCanIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey } from '../../i18n/errors.ts';
+import { TitleField } from './TitleField.tsx';
 import type { Failure } from './useCollections.ts';
 
 interface CollectionRowProps {
@@ -26,6 +27,9 @@ export function CollectionRow({
   const [title, setTitle] = useState(collection.title);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure>(null);
+  const partial =
+    collection.translated.uk < collection.questionCount ||
+    collection.translated.en < collection.questionCount;
 
   function open(next: Mode) {
     setTitle(collection.title);
@@ -46,20 +50,23 @@ export function CollectionRow({
     if ((await run(() => onRename(title.trim()))) === null) setMode('view');
   }
 
+  const stats = `${t('collections.questions', { count: collection.questionCount })} · ${t('collections.translated', { uk: collection.translated.uk, en: collection.translated.en })}`;
+
   return (
     <li
       className="
-        flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4
+        relative flex flex-col gap-3 rounded-2xl border border-line bg-surface
+        p-5
+        hover:border-accent
       "
     >
       {mode === 'rename' ? (
         <form onSubmit={submitRename} className="flex flex-col gap-3">
-          <TextField
+          <TitleField
             label={t('collections.renameLabel', { title: collection.title })}
             value={title}
-            maxLength={100}
             autoFocus
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={setTitle}
           />
           <div className="flex gap-2">
             <Button
@@ -74,47 +81,30 @@ export function CollectionRow({
             </Button>
           </div>
         </form>
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-[17px] font-semibold">
-              <Link
-                to={`/collections/${collection.id}`}
-                className="hover:underline"
-              >
-                {collection.title}
-              </Link>
-            </h2>
-            <p className="text-sm text-muted">
-              {t('collections.questions', { count: collection.questionCount })}
-              {' · '}
-              {t('collections.translated', {
-                uk: collection.translated.uk,
-                en: collection.translated.en,
-              })}
-            </p>
-          </div>
-          {mode === 'view' && (
-            <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => open('rename')}>
-                {t('collections.rename')}
-              </Button>
-              <Button variant="danger" onClick={() => open('delete')}>
-                {t('collections.delete')}
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {mode === 'delete' && (
-        <div className="flex flex-col gap-3">
-          <p className="text-sm">
-            {t('collections.deleteConfirm', { title: collection.title })}
+      ) : mode === 'delete' ? (
+        <div
+          className="
+            grid grid-cols-[minmax(0,1fr)_auto] gap-x-3
+            max-[599px]:grid-cols-1
+          "
+        >
+          <h2 className="col-span-full text-[17px] font-semibold wrap-anywhere">
+            {collection.title}
+          </h2>
+          <p className="col-start-1 mt-4 text-sm text-muted">{stats}</p>
+          <p className="col-start-1 mt-3 text-sm">
+            {t('collections.deleteConfirm')}
           </p>
-          <div className="flex gap-2">
+          <div
+            className="
+              col-start-2 row-span-2 row-start-2 flex gap-2 self-end
+              max-[599px]:col-start-1 max-[599px]:row-span-1
+              max-[599px]:row-start-auto max-[599px]:mt-3
+              max-[599px]:justify-end
+            "
+          >
             <Button
-              variant="danger"
+              variant="destructive"
               disabled={busy}
               onClick={() => void run(onDelete)}
             >
@@ -123,6 +113,59 @@ export function CollectionRow({
             <Button variant="secondary" onClick={() => open('view')}>
               {t('collections.cancel')}
             </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <Link
+            to={`/collections/${collection.id}`}
+            aria-label={collection.title}
+            className="absolute inset-0 rounded-2xl"
+          />
+          <div className="flex min-w-0 flex-1 basis-48 flex-col gap-3">
+            <h2 className="text-[17px] font-semibold">
+              <button
+                type="button"
+                aria-label={t('collections.rename')}
+                onClick={() => open('rename')}
+                className="
+                  relative z-10 block max-w-full cursor-text text-left
+                  wrap-anywhere
+                  hover:underline
+                "
+              >
+                {collection.title}
+              </button>
+            </h2>
+            <p className="text-sm text-muted">{stats}</p>
+          </div>
+          <div className="relative z-10 flex items-center gap-1">
+            {partial && (
+              <Link
+                to={`/collections/${collection.id}`}
+                className="
+                  flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm
+                  font-medium text-muted
+                  hover:text-ink
+                "
+              >
+                <PencilIcon className="size-5" />
+                {t('collections.addLanguage')}
+              </Link>
+            )}
+            <button
+              type="button"
+              aria-label={t('collections.delete')}
+              title={t('collections.delete')}
+              onClick={() => open('delete')}
+              className="
+                flex size-10 cursor-pointer items-center justify-center
+                rounded-lg text-muted
+                hover:text-danger
+              "
+            >
+              <TrashCanIcon className="size-5.5" />
+            </button>
           </div>
         </div>
       )}

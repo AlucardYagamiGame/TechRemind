@@ -119,7 +119,7 @@ export function TopicCard({
           </svg>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h3 className="text-base leading-5.5 font-semibold">
+          <h3 className="text-base leading-5.5 font-semibold wrap-anywhere">
             <label
               htmlFor={checkboxId}
               className={classes(

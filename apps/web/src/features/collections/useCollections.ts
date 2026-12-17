@@ -51,7 +51,9 @@ export function useCollections() {
     );
   }
 
-  async function create(title: string): Promise<Failure> {
+  async function create(
+    title: string,
+  ): Promise<{ id: string | null; failure: Failure }> {
     try {
       const { collection } = await createCollection(title);
       change((list) => [
@@ -64,9 +66,9 @@ export function useCollections() {
         },
         ...list,
       ]);
-      return null;
+      return { id: collection.id, failure: null };
     } catch (error) {
-      return toFailure(error);
+      return { id: null, failure: toFailure(error) };
     }
   }
 

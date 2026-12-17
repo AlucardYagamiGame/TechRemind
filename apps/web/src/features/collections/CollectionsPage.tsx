@@ -1,17 +1,19 @@
 import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router';
 import { Alert } from '../../components/Alert.tsx';
 import { AppFooter } from '../../components/AppFooter.tsx';
 import { Button } from '../../components/Button.tsx';
-import { TextField } from '../../components/TextField.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey } from '../../i18n/errors.ts';
 import { classes } from '../../lib/classes.ts';
 import { pageColumnClass } from '../../lib/pageColumnClass.ts';
 import { CollectionRow } from './CollectionRow.tsx';
+import { TitleField } from './TitleField.tsx';
 import { useCollections, type Failure } from './useCollections.ts';
 
 export function CollectionsPage() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const { state, retry, create, rename, remove } = useCollections();
   const [title, setTitle] = useState('');
   const [creating, setCreating] = useState(false);
@@ -21,10 +23,13 @@ export function CollectionsPage() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     setCreating(true);
-    const result = await create(title.trim());
+    const { id, failure: created } = await create(title.trim());
     setCreating(false);
-    setFailure(result);
-    if (result === null) setTitle('');
+    setFailure(created);
+    if (id !== null) {
+      setTitle('');
+      void navigate(`/collections/${id}`);
+    }
   }
 
   return (
@@ -32,9 +37,10 @@ export function CollectionsPage() {
       <main
         className={classes(
           `
-            w-full flex-1 px-4 pt-5 pb-8
+            flex w-full flex-1 flex-col px-4 pt-5 pb-8
             min-[600px]:px-6 min-[600px]:pt-7
             min-[1024px]:px-8
+            fit-screen:min-h-0
           `,
           pageColumnClass,
         )}
@@ -43,6 +49,7 @@ export function CollectionsPage() {
           className="
             flex max-w-180 flex-col gap-5
             min-[1024px]:max-w-none
+            fit-screen:min-h-0 fit-screen:flex-1
           "
         >
           <div className="flex flex-col gap-1.5">
@@ -54,21 +61,24 @@ export function CollectionsPage() {
             </p>
           </div>
 
-          <form onSubmit={submit} className="flex max-w-120 flex-col gap-3">
-            <TextField
-              label={t('collections.name')}
-              value={title}
-              maxLength={100}
-              onChange={(event) => setTitle(event.target.value)}
-            />
+          <form onSubmit={submit} className="flex max-w-180 flex-col gap-3">
+            <div className="flex items-end gap-3">
+              <div className="min-w-0 flex-1">
+                <TitleField
+                  label={t('collections.name')}
+                  value={title}
+                  onChange={setTitle}
+                />
+              </div>
+              <Button
+                type="submit"
+                disabled={creating || title.trim() === ''}
+                className="flex-none"
+              >
+                {t('collections.create')}
+              </Button>
+            </div>
             {failure && <Alert tone="error">{t(errorKey(failure))}</Alert>}
-            <Button
-              type="submit"
-              disabled={creating || title.trim() === ''}
-              className="self-start"
-            >
-              {t('collections.create')}
-            </Button>
           </form>
 
           {state.status === 'loading' && (
@@ -101,7 +111,15 @@ export function CollectionsPage() {
           )}
 
           {collections.length > 0 && (
-            <ul className="flex flex-col gap-3">
+            <ul
+              className="
+                flex flex-col gap-3
+                fit-screen:min-h-0 fit-screen:overflow-y-auto fit-screen:p-0.5
+                fit-screen:[scrollbar-color:var(--color-line)_transparent]
+                fit-screen:[scrollbar-gutter:stable]
+                fit-screen:[scrollbar-width:thin]
+              "
+            >
               {collections.map((collection) => (
                 <CollectionRow
                   key={collection.id}

@@ -89,9 +89,10 @@ describe('Collections page', () => {
     expect(first).toHaveTextContent('UK: 3 · EN: 1');
     expect(screen.getByText('SQL')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-    expect(
-      screen.getByRole('link', { name: 'My collections' }),
-    ).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'My topics' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   it.each([
@@ -102,13 +103,13 @@ describe('Collections page', () => {
 
     expect(
       await screen.findByRole('heading', { level: 1 }),
-    ).not.toHaveTextContent('My collections');
+    ).not.toHaveTextContent('My topics');
     expect(calls(fetchMock, 'GET')).toHaveLength(0);
   });
 
   it('shows the empty state', async () => {
     renderCollections({ list: [] });
-    expect(await screen.findByText('No collections yet')).toBeInTheDocument();
+    expect(await screen.findByText('No topics yet')).toBeInTheDocument();
   });
 
   it('shows an error and loads again on retry', async () => {
@@ -122,22 +123,22 @@ describe('Collections page', () => {
 
 describe('creating a Collection', () => {
   const type = (value: string) =>
-    fireEvent.change(screen.getByLabelText('Collection name'), {
+    fireEvent.change(screen.getByLabelText('Topic name'), {
       target: { value },
     });
 
-  it('adds it to the list and clears the field', async () => {
+  it('creates it and opens its editor', async () => {
     const fetchMock = renderCollections({
       write: () => json(201, { collection: saved('c-3', 'React') }),
     });
     await screen.findByText('JS notes');
 
     type('  React ');
-    fireEvent.click(screen.getByRole('button', { name: 'Create collection' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create my topic' }));
 
-    const row = (await screen.findByText('React')).closest('li');
-    expect(row).toHaveTextContent('Questions: 0');
-    expect(screen.getByLabelText('Collection name')).toHaveValue('');
+    expect(
+      await screen.findByRole('link', { name: '← My topics' }),
+    ).toBeInTheDocument();
     expect(calls(fetchMock, 'POST')[0]?.[1]).toMatchObject({
       body: JSON.stringify({ title: 'React' }),
     });
@@ -148,12 +149,12 @@ describe('creating a Collection', () => {
     await screen.findByText('JS notes');
     type('   ');
     expect(
-      screen.getByRole('button', { name: 'Create collection' }),
+      screen.getByRole('button', { name: 'Create my topic' }),
     ).toBeDisabled();
   });
 
   it.each([
-    ['title_taken', 'You already have a collection with this name.'],
+    ['title_taken', 'You already have a topic with this name.'],
     ['limit_reached', 'You have reached the limit.'],
   ])('explains %s', async (code, text) => {
     renderCollections({
@@ -162,10 +163,10 @@ describe('creating a Collection', () => {
     await screen.findByText('JS notes');
 
     type('JS notes');
-    fireEvent.click(screen.getByRole('button', { name: 'Create collection' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create my topic' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(text);
-    expect(screen.getAllByText('JS notes')).toHaveLength(1);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
 });
 
@@ -184,8 +185,14 @@ describe('renaming a Collection', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByText('JavaScript')).toBeInTheDocument();
-    expect(screen.queryByText('JS notes')).not.toBeInTheDocument();
+    await vi.waitFor(() =>
+      expect(
+        screen.queryByLabelText('New name for JS notes'),
+      ).not.toBeInTheDocument(),
+    );
+    const list = screen.getByRole('list');
+    expect(within(list).getByText('JavaScript')).toBeInTheDocument();
+    expect(within(list).queryByText('JS notes')).not.toBeInTheDocument();
     expect(calls(fetchMock, 'PUT')[0]).toEqual([
       '/api/collections/c-1',
       expect.objectContaining({
@@ -236,7 +243,7 @@ describe('deleting a Collection', () => {
     ) as HTMLElement;
 
     fireEvent.click(within(row).getByRole('button', { name: 'Delete' }));
-    expect(row).toHaveTextContent('Delete “JS notes” and all its questions?');
+    expect(row).toHaveTextContent('Delete this topic and all its questions?');
     expect(calls(fetchMock, 'DELETE')).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
 
