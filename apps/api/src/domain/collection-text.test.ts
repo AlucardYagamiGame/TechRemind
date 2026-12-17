@@ -238,6 +238,74 @@ describe('parseCollectionText: explanation', () => {
   });
 });
 
+describe('parseCollectionText: code blocks', () => {
+  it('keeps headings and Explanation inside a fenced block as answer text', () => {
+    const result = parse([
+      'lang: en',
+      '## Q',
+      'Example:',
+      '```js',
+      '## not a question',
+      'Explanation: not an explanation',
+      '```',
+      'After the code.',
+    ]);
+    expect(result.errors).toEqual([]);
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]?.answer).toBe(
+      'Example:\n```js\n## not a question\nExplanation: not an explanation\n```\nAfter the code.',
+    );
+  });
+
+  it('supports tilde fences and a longer closing fence', () => {
+    const tilde = parse(['lang: en', '## Q', '~~~', '## x', '~~~', 'End']);
+    expect(tilde.items).toHaveLength(1);
+    const longer = parse(['lang: en', '## Q', '```', '## x', '`````', 'End']);
+    expect(longer.items).toHaveLength(1);
+    expect(longer.errors).toEqual([]);
+  });
+
+  it('does not close a fence with a shorter or different fence', () => {
+    const result = parse([
+      'lang: en',
+      '## Q',
+      '````',
+      '```',
+      '~~~~',
+      '## inside',
+    ]);
+    expect(result.items).toEqual([]);
+    expect(result.errors).toEqual([{ line: 3, code: 'unclosed_code_block' }]);
+  });
+
+  it('drops a question with an unclosed code block and keeps the others', () => {
+    const result = parse([
+      'lang: en',
+      '## Good',
+      'A',
+      '## Broken',
+      '```',
+      'code never closed',
+    ]);
+    expect(result.items.map((item) => item.prompt)).toEqual(['Good']);
+    expect(result.errors).toEqual([{ line: 5, code: 'unclosed_code_block' }]);
+  });
+
+  it('keeps a fence inside an explanation', () => {
+    const result = parse([
+      'lang: en',
+      '## Q',
+      'A',
+      'Explanation: See:',
+      '```',
+      '## x',
+      '```',
+    ]);
+    expect(result.errors).toEqual([]);
+    expect(result.items[0]?.explanation).toBe('See:\n```\n## x\n```');
+  });
+});
+
 describe('parseCollectionText: errors', () => {
   it('reports text before the first question and keeps parsing', () => {
     const result = parse(['lang: en', 'stray text', '', '## Q', 'A']);

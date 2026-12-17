@@ -9,7 +9,8 @@ export type ParseErrorCode =
   | 'empty_answer'
   | 'prompt_too_long'
   | 'answer_too_long'
-  | 'explanation_too_long';
+  | 'explanation_too_long'
+  | 'unclosed_code_block';
 
 export interface ParsedItem {
   line: number;
@@ -37,7 +38,15 @@ export const maxParseErrors = 100;
 
 const EXPLANATION_MARKER = 'explanation:';
 const LANGUAGE_MARKER = 'lang:';
+const FENCE_OPENER = /^ {0,3}(`{3,}|~{3,})/;
+const FENCE_CLOSER = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
 const QUESTION_HEADING = /^##[ \t]/;
+
+interface Fence {
+  character: string;
+  length: number;
+  line: number;
+}
 
 interface Draft {
   line: number;
@@ -45,6 +54,7 @@ interface Draft {
   answer: string[];
   explanation: string[];
   inExplanation: boolean;
+  unclosedFenceLine: number | null;
 }
 
 function joinWithoutBlankEdges(lines: readonly string[]): string {
@@ -97,11 +107,16 @@ export function parseCollectionText(
   }
 
   let draft: Draft | null = null;
+  let fence: Fence | null = null;
 
   const finishDraft = (): void => {
     if (draft === null) return;
     const finished = draft;
     draft = null;
+    if (finished.unclosedFenceLine !== null) {
+      addError(finished.unclosedFenceLine, 'unclosed_code_block');
+      return;
+    }
     const answer = joinWithoutBlankEdges(finished.answer);
     const explanation = joinWithoutBlankEdges(finished.explanation);
     const before = errors.length;
@@ -126,6 +141,20 @@ export function parseCollectionText(
     const text = lines[index]!;
     const lineNumber = index + 1;
 
+    if (fence !== null && draft !== null) {
+      (draft.inExplanation ? draft.explanation : draft.answer).push(text);
+      const closer = FENCE_CLOSER.exec(text);
+      if (
+        closer !== null &&
+        closer[1]![0] === fence.character &&
+        closer[1]!.length >= fence.length
+      ) {
+        fence = null;
+        draft.unclosedFenceLine = null;
+      }
+      continue;
+    }
+
     if (QUESTION_HEADING.test(text)) {
       finishDraft();
       draft = {
@@ -134,6 +163,7 @@ export function parseCollectionText(
         answer: [],
         explanation: [],
         inExplanation: false,
+        unclosedFenceLine: null,
       };
       continue;
     }
@@ -142,6 +172,18 @@ export function parseCollectionText(
       const isTitle = /^#[ \t]/.test(text);
       if (text.trim() !== '' && !isTitle)
         addError(lineNumber, 'text_outside_question');
+      continue;
+    }
+
+    const opener = FENCE_OPENER.exec(text);
+    if (opener !== null) {
+      fence = {
+        character: opener[1]![0]!,
+        length: opener[1]!.length,
+        line: lineNumber,
+      };
+      draft.unclosedFenceLine = lineNumber;
+      (draft.inExplanation ? draft.explanation : draft.answer).push(text);
       continue;
     }
 
