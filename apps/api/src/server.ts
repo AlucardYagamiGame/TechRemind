@@ -15,6 +15,9 @@ import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
 import { createLimiters } from './auth/limiters.ts';
 import { createTurnstileVerifier } from './auth/turnstile.ts';
+import { createCollectionsRepository } from './collections/repository.ts';
+import { createCollectionsRouter } from './collections/router.ts';
+import { createCollectionsService } from './collections/service.ts';
 import { loadConfig } from './config/env.ts';
 import { createContactRouter } from './contact/router.ts';
 import { createContactService } from './contact/service.ts';
@@ -60,6 +63,7 @@ export interface AppOptions {
   historyRouter?: Router;
   adminRouter?: Router;
   contactRouter?: Router;
+  collectionsRouter?: Router;
   webDist?: string;
   generalLimit?: LimitValue;
 }
@@ -98,6 +102,8 @@ export function createApp(options: AppOptions = {}): Express {
   if (options.adminRouter) instance.use('/api/admin', options.adminRouter);
   if (options.contactRouter)
     instance.use('/api/contact', options.contactRouter);
+  if (options.collectionsRouter)
+    instance.use('/api/collections', options.collectionsRouter);
   instance.use('/api', apiNotFound);
 
   if (options.webDist) serveFrontend(instance, options.webDist);
@@ -151,6 +157,7 @@ if (import.meta.main) {
   let historyRouter: Router | undefined;
   let adminRouter: Router | undefined;
   let contactRouter: Router | undefined;
+  let collectionsRouter: Router | undefined;
   if (config.databaseUrl) {
     const { pool, db } = createDb(config.databaseUrl);
     try {
@@ -240,6 +247,13 @@ if (import.meta.main) {
       optionalUser,
     });
 
+    collectionsRouter = createCollectionsRouter({
+      service: createCollectionsService({
+        repository: createCollectionsRepository(db),
+      }),
+      optionalUser,
+    });
+
     try {
       await registration.cleanupOldCodes();
       await authService.cleanupExpiredSessions();
@@ -262,6 +276,7 @@ if (import.meta.main) {
     ...(historyRouter ? { historyRouter } : {}),
     ...(adminRouter ? { adminRouter } : {}),
     ...(contactRouter ? { contactRouter } : {}),
+    ...(collectionsRouter ? { collectionsRouter } : {}),
     ...(serveBuiltFrontend ? { webDist } : {}),
   });
   server.listen(port, (error) => {
