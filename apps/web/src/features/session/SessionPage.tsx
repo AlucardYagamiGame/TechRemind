@@ -13,6 +13,7 @@ import { SelfCheck } from './SelfCheck.tsx';
 import { useSession } from './SessionContext.ts';
 import { SessionHeader } from './SessionHeader.tsx';
 import { SessionProgress } from './SessionProgress.tsx';
+import { pickText } from '../../lib/localized.ts';
 
 const belowDesktop = '(max-width: 1023.98px)';
 const phoneScreen = '(max-width: 599.98px)';
@@ -112,7 +113,7 @@ export function SessionPage() {
           >
             <QuestionHeading
               topicName={topicName(question)}
-              prompt={question.prompt[language]}
+              prompt={pickText(question.prompt, language)}
             />
             <Card
               question={question}
