@@ -65,6 +65,18 @@ function setup(limiter = createCollectionsLimiter()) {
           ),
         listPromptsByOwner: (ownerId) =>
           Promise.resolve(store.filter((row) => row.ownerId === ownerId)),
+        insertMany: (ownerId, collectionId, items) => {
+          const created = items.map((item) => ({
+            ...item,
+            id: randomUUID(),
+            sortOrder: store.length,
+            createdAt: new Date(),
+            ownerId,
+            collectionId,
+          }));
+          store.push(...created);
+          return Promise.resolve({ status: 'ok', questions: created });
+        },
       },
     }),
     optionalUser: createOptionalUser({
@@ -112,25 +124,30 @@ function setup(limiter = createCollectionsLimiter()) {
 const A = 'auth=admin-a';
 const B = 'auth=admin-b';
 const preview = (id: string) => `/api/collections/${id}/import/preview`;
+const confirm = (id: string) => `/api/collections/${id}/import/confirm`;
 
 const file = (...blocks: string[]) => `lang: en\n\n${blocks.join('\n\n')}\n`;
 const block = (prompt: string, answer = 'An answer', explanation = '') =>
   `## ${prompt}\n${answer}${explanation ? `\nExplanation: ${explanation}` : ''}`;
 
 describe('access', () => {
-  it('refuses a Guest', async () => {
+  const endpoints = ['preview', 'confirm'] as const;
+
+  it.each(endpoints)('refuses a Guest on %s', async (name) => {
     const { app, calls } = setup();
+    const id = randomUUID();
     const response = await request(app)
-      .post(preview(randomUUID()))
+      .post(name === 'preview' ? preview(id) : confirm(id))
       .send({ content: file(block('Q')) });
     expect(response.status).toBe(401);
     expect(calls.count).toBe(0);
   });
 
-  it('refuses a User', async () => {
+  it.each(endpoints)('refuses a User on %s', async (name) => {
     const { app, calls } = setup();
+    const id = randomUUID();
     const response = await request(app)
-      .post(preview(randomUUID()))
+      .post(name === 'preview' ? preview(id) : confirm(id))
       .set('Cookie', 'auth=user')
       .send({ content: file(block('Q')) });
     expect(response.status).toBe(403);
@@ -311,6 +328,121 @@ describe('POST /api/collections/:id/import/preview', () => {
       .send({ content: file(block('New one'), block('New two')) });
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe('limit_reached');
+  });
+});
+
+describe('POST /api/collections/:id/import/confirm', () => {
+  it('adds the items in the language of the file and leaves the other empty', async () => {
+    const { app, addCollection, store } = setup();
+    const collection = addCollection('owner-a');
+
+    const response = await request(app)
+      .post(confirm(collection))
+      .set('Cookie', A)
+      .send({
+        content: `lang: uk\n\n## Що таке замикання?\nФункція\nExplanation: Область\n\n## Що таке проміс?\nОб'єкт\n`,
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ added: 2, skipped: [] });
+    expect(store).toHaveLength(2);
+    expect(store[0]).toMatchObject({
+      ownerId: 'owner-a',
+      collectionId: collection,
+      promptUk: 'Що таке замикання?',
+      promptEn: '',
+      answerUk: 'Функція',
+      answerEn: '',
+      explanationUk: 'Область',
+      explanationEn: null,
+    });
+    expect(store[1]).toMatchObject({ explanationUk: null });
+  });
+
+  it('adds only the ok items and lists the skipped ones', async () => {
+    const { app, addCollection, addQuestion, store } = setup();
+    const collection = addCollection('owner-a');
+    addQuestion('owner-a', collection, { promptEn: 'Known' });
+
+    const response = await request(app)
+      .post(confirm(collection))
+      .set('Cookie', A)
+      .send({ content: file(block('Known'), block('Fresh'), block('fresh')) });
+
+    expect(response.body).toEqual({
+      added: 1,
+      skipped: [
+        { line: 3, reason: 'exact' },
+        { line: 9, reason: 'repeated_in_file' },
+      ],
+    });
+    expect(store.map((row) => row.promptEn)).toEqual(['Known', 'Fresh']);
+  });
+
+  it('skips everything when the same file is confirmed twice', async () => {
+    const { app, addCollection, store } = setup();
+    const collection = addCollection('owner-a');
+    const content = file(block('One'), block('Two'));
+    await request(app)
+      .post(confirm(collection))
+      .set('Cookie', A)
+      .send({ content });
+    const again = await request(app)
+      .post(confirm(collection))
+      .set('Cookie', A)
+      .send({ content });
+    expect(again.body.added).toBe(0);
+    expect(again.body.skipped).toHaveLength(2);
+    expect(store).toHaveLength(2);
+  });
+
+  it('writes nothing when the file has format errors', async () => {
+    const { app, addCollection, store } = setup();
+    const collection = addCollection('owner-a');
+    const response = await request(app)
+      .post(confirm(collection))
+      .set('Cookie', A)
+      .send({ content: `lang: en\n\n${block('Good')}\n\n## Bad\n` });
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('validation_error');
+    expect(store).toHaveLength(0);
+  });
+
+  it('gives 404 and writes nothing for the Collection of another account', async () => {
+    const { app, addCollection, store } = setup();
+    const collection = addCollection('owner-a');
+    const response = await request(app)
+      .post(confirm(collection))
+      .set('Cookie', B)
+      .send({ content: file(block('Hijack')) });
+    expect(response.status).toBe(404);
+    expect(store).toHaveLength(0);
+  });
+
+  it('refuses a file over the limits and writes nothing', async () => {
+    const { app, addCollection, store } = setup();
+    const collection = addCollection('owner-a');
+    const blocks = Array.from(
+      { length: collectionLimits.admin.itemsPerImport + 1 },
+      (_, index) => block(`Question ${index}`),
+    );
+    const response = await request(app)
+      .post(confirm(collection))
+      .set('Cookie', A)
+      .send({ content: file(...blocks) });
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('limit_reached');
+    expect(store).toHaveLength(0);
+  });
+
+  it('refuses a file that is not text', async () => {
+    const { app, addCollection } = setup();
+    const collection = addCollection('owner-a');
+    const response = await request(app)
+      .post(confirm(collection))
+      .set('Cookie', A)
+      .send({ content: ['x'] });
+    expect(response.status).toBe(400);
   });
 });
 
