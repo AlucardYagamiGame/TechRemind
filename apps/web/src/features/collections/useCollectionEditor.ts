@@ -92,5 +92,14 @@ export function useCollectionEditor(id: string) {
     }
   }
 
-  return { state, retry, add, update, remove };
+  async function reload() {
+    try {
+      const { questions } = await fetchCollectionQuestions(id);
+      change(() => questions);
+    } catch {
+      return;
+    }
+  }
+
+  return { state, retry, add, update, remove, reload };
 }

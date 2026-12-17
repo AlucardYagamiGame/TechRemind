@@ -6,14 +6,16 @@ import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { classes } from '../../lib/classes.ts';
 import { pageColumnClass } from '../../lib/pageColumnClass.ts';
+import { ImportPanel } from './ImportPanel.tsx';
 import { QuestionForm } from './QuestionForm.tsx';
 import { QuestionItem } from './QuestionItem.tsx';
 import { useCollectionEditor } from './useCollectionEditor.ts';
 
 export function CollectionEditorPage({ id }: { id: string }) {
   const { t } = useI18n();
-  const { state, retry, add, update, remove } = useCollectionEditor(id);
+  const { state, retry, add, update, remove, reload } = useCollectionEditor(id);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   return (
     <>
@@ -80,9 +82,27 @@ export function CollectionEditorPage({ id }: { id: string }) {
                   />
                 </div>
               ) : (
-                <Button className="w-fit" onClick={() => setAdding(true)}>
-                  {t('editor.add')}
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button onClick={() => setAdding(true)}>
+                    {t('editor.add')}
+                  </Button>
+                  {!importing && (
+                    <Button
+                      variant="secondary"
+                      onClick={() => setImporting(true)}
+                    >
+                      {t('import.open')}
+                    </Button>
+                  )}
+                </div>
+              )}
+
+              {importing && (
+                <ImportPanel
+                  collectionId={id}
+                  onImported={() => void reload()}
+                  onClose={() => setImporting(false)}
+                />
               )}
 
               {state.questions.length === 0 ? (
