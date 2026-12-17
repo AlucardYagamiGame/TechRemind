@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App.tsx';
@@ -17,14 +17,25 @@ const collection = (id: string, title: string, questionCount = 3) => ({
   updatedAt: '2026-12-02T10:00:00.000Z',
 });
 
+const saved = (id: string, title: string) => ({
+  id,
+  title,
+  createdAt: '2026-12-01T10:00:00.000Z',
+  updatedAt: '2026-12-03T10:00:00.000Z',
+});
+
+type Handler = (method: string, body: unknown) => Response;
+
 function renderCollections({
   role = 'admin',
   list = [collection('c-1', 'JS notes'), collection('c-2', 'SQL')],
   listStatus = 200,
+  write = () => json(200, {}),
 }: {
   role?: 'admin' | 'user' | null;
   list?: unknown[];
   listStatus?: number;
+  write?: Handler;
 } = {}) {
   const fetchMock = vi.fn((path: string, init?: RequestInit) => {
     if (path === '/api/auth/me')
@@ -42,7 +53,8 @@ function renderCollections({
           ? json(200, { collections: list })
           : json(listStatus, { error: { code: 'internal_error' } }),
       );
-    return Promise.resolve(json(404, {}));
+    const body = init?.body ? JSON.parse(init.body as string) : undefined;
+    return Promise.resolve(write(method, body));
   });
   vi.stubGlobal('fetch', fetchMock);
   render(
@@ -105,5 +117,164 @@ describe('Collections page', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
 
     expect(calls(fetchMock, 'GET')).toHaveLength(2);
+  });
+});
+
+describe('creating a Collection', () => {
+  const type = (value: string) =>
+    fireEvent.change(screen.getByLabelText('Collection name'), {
+      target: { value },
+    });
+
+  it('adds it to the list and clears the field', async () => {
+    const fetchMock = renderCollections({
+      write: () => json(201, { collection: saved('c-3', 'React') }),
+    });
+    await screen.findByText('JS notes');
+
+    type('  React ');
+    fireEvent.click(screen.getByRole('button', { name: 'Create collection' }));
+
+    const row = (await screen.findByText('React')).closest('li');
+    expect(row).toHaveTextContent('Questions: 0');
+    expect(screen.getByLabelText('Collection name')).toHaveValue('');
+    expect(calls(fetchMock, 'POST')[0]?.[1]).toMatchObject({
+      body: JSON.stringify({ title: 'React' }),
+    });
+  });
+
+  it('does not allow an empty name', async () => {
+    renderCollections();
+    await screen.findByText('JS notes');
+    type('   ');
+    expect(
+      screen.getByRole('button', { name: 'Create collection' }),
+    ).toBeDisabled();
+  });
+
+  it.each([
+    ['title_taken', 'You already have a collection with this name.'],
+    ['limit_reached', 'You have reached the limit.'],
+  ])('explains %s', async (code, text) => {
+    renderCollections({
+      write: () => json(409, { error: { code, message: 'x' } }),
+    });
+    await screen.findByText('JS notes');
+
+    type('JS notes');
+    fireEvent.click(screen.getByRole('button', { name: 'Create collection' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(text);
+    expect(screen.getAllByText('JS notes')).toHaveLength(1);
+  });
+});
+
+describe('renaming a Collection', () => {
+  it('saves the new name', async () => {
+    const fetchMock = renderCollections({
+      write: () => json(200, { collection: saved('c-1', 'JavaScript') }),
+    });
+    const row = (await screen.findByText('JS notes')).closest(
+      'li',
+    ) as HTMLElement;
+
+    fireEvent.click(within(row).getByRole('button', { name: 'Rename' }));
+    fireEvent.change(screen.getByLabelText('New name for JS notes'), {
+      target: { value: ' JavaScript ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('JavaScript')).toBeInTheDocument();
+    expect(screen.queryByText('JS notes')).not.toBeInTheDocument();
+    expect(calls(fetchMock, 'PUT')[0]).toEqual([
+      '/api/collections/c-1',
+      expect.objectContaining({
+        body: JSON.stringify({ title: 'JavaScript' }),
+      }),
+    ]);
+  });
+
+  it('keeps the form open and explains a taken name', async () => {
+    renderCollections({
+      write: () => json(409, { error: { code: 'title_taken', message: 'x' } }),
+    });
+    const row = (await screen.findByText('JS notes')).closest(
+      'li',
+    ) as HTMLElement;
+
+    fireEvent.click(within(row).getByRole('button', { name: 'Rename' }));
+    fireEvent.change(screen.getByLabelText('New name for JS notes'), {
+      target: { value: 'SQL' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('already have');
+    expect(screen.getByLabelText('New name for JS notes')).toBeInTheDocument();
+  });
+
+  it('closes the form on cancel without a request', async () => {
+    const fetchMock = renderCollections();
+    const row = (await screen.findByText('JS notes')).closest(
+      'li',
+    ) as HTMLElement;
+
+    fireEvent.click(within(row).getByRole('button', { name: 'Rename' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByText('JS notes')).toBeInTheDocument();
+    expect(calls(fetchMock, 'PUT')).toHaveLength(0);
+  });
+});
+
+describe('deleting a Collection', () => {
+  it('asks first, then removes it', async () => {
+    const fetchMock = renderCollections({
+      write: () => new Response(null, { status: 204 }),
+    });
+    const row = (await screen.findByText('JS notes')).closest(
+      'li',
+    ) as HTMLElement;
+
+    fireEvent.click(within(row).getByRole('button', { name: 'Delete' }));
+    expect(row).toHaveTextContent('Delete “JS notes” and all its questions?');
+    expect(calls(fetchMock, 'DELETE')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
+
+    await vi.waitFor(() =>
+      expect(screen.queryByText('JS notes')).not.toBeInTheDocument(),
+    );
+    expect(calls(fetchMock, 'DELETE')[0]?.[0]).toBe('/api/collections/c-1');
+    expect(screen.getByText('SQL')).toBeInTheDocument();
+  });
+
+  it('keeps the Collection on cancel', async () => {
+    const fetchMock = renderCollections();
+    const row = (await screen.findByText('JS notes')).closest(
+      'li',
+    ) as HTMLElement;
+
+    fireEvent.click(within(row).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByText('JS notes')).toBeInTheDocument();
+    expect(calls(fetchMock, 'DELETE')).toHaveLength(0);
+  });
+
+  it('shows an error and keeps the Collection when deleting fails', async () => {
+    renderCollections({
+      write: () =>
+        json(500, { error: { code: 'internal_error', message: 'x' } }),
+    });
+    const row = (await screen.findByText('JS notes')).closest(
+      'li',
+    ) as HTMLElement;
+
+    fireEvent.click(within(row).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong',
+    );
+    expect(screen.getByText('JS notes')).toBeInTheDocument();
   });
 });
