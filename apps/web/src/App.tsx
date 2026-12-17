@@ -40,6 +40,7 @@ function HomeRoute() {
     <AccountShell fitScreen>
       <DashboardPage
         isGuest={!user}
+        showCollections={user?.role === 'admin'}
         onStart={startSession}
         onStartShortcut={startShortcut}
       />

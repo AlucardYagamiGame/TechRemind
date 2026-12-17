@@ -191,6 +191,8 @@ export const en = {
   'dashboard.topic.questions': 'Questions: {count}',
   'dashboard.topic.quizReady': 'Quiz ready',
   'dashboard.topic.quizInDevelopment': 'Quiz is still in development',
+  'dashboard.collection.badge': 'My collection · Self-Check only',
+  'dashboard.collection.partial': 'Some questions are in one language only',
   'dashboard.topic.readiness': 'Readiness {percent}%',
   'dashboard.topic.reviewed': 'Reviewed {reviewed} / {total}',
 

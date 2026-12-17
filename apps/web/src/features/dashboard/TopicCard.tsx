@@ -2,6 +2,7 @@ import { useId } from 'react';
 import type { TopicSummary } from '../../../../api/src/topics/service.ts';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { classes } from '../../lib/classes.ts';
+import { collectionIdOf } from '../../lib/collectionTopic.ts';
 
 const ringLength = 2 * Math.PI * 22;
 
@@ -60,6 +61,8 @@ export function TopicCard({
   const checkboxId = useId();
   const quizStateId = useId();
   const { reviewedCount, readinessPercent, questionCount, quizEnabled } = topic;
+  const isCollection = collectionIdOf(topic.slug) !== null;
+  const note = isCollection ? topic.description[language] : '';
 
   return (
     <li
@@ -145,11 +148,14 @@ export function TopicCard({
               )}
             >
               {t(
-                quizEnabled
-                  ? 'dashboard.topic.quizReady'
-                  : 'dashboard.topic.quizInDevelopment',
+                isCollection
+                  ? 'dashboard.collection.badge'
+                  : quizEnabled
+                    ? 'dashboard.topic.quizReady'
+                    : 'dashboard.topic.quizInDevelopment',
               )}
             </span>
+            {note && <span>{note}</span>}
           </div>
         </div>
         {readinessPercent !== undefined && (
