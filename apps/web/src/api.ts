@@ -25,6 +25,10 @@ import type {
   ShortcutSessionInput,
 } from '../../api/src/sessions/schemas.ts';
 import type { Shortcuts } from '../../api/src/sessions/service.ts';
+import type {
+  ImportPreview,
+  ImportResult,
+} from '../../api/src/collections/import-service.ts';
 import type { QuestionDto } from '../../api/src/collections/question-service.ts';
 import type { QuestionBody } from '../../api/src/collections/schemas.ts';
 import type {
@@ -313,4 +317,22 @@ export async function deleteQuestion(
   await request(`/api/collections/${collectionId}/questions/${questionId}`, {
     method: 'DELETE',
   });
+}
+
+export async function previewImport(
+  collectionId: string,
+  content: string,
+): Promise<ImportPreview> {
+  return readJson(
+    await post(`/api/collections/${collectionId}/import/preview`, { content }),
+  );
+}
+
+export async function confirmImport(
+  collectionId: string,
+  content: string,
+): Promise<ImportResult> {
+  return readJson(
+    await post(`/api/collections/${collectionId}/import/confirm`, { content }),
+  );
 }
