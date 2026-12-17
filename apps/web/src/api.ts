@@ -25,6 +25,7 @@ import type {
   ShortcutSessionInput,
 } from '../../api/src/sessions/schemas.ts';
 import type { Shortcuts } from '../../api/src/sessions/service.ts';
+import type { CollectionSummaryDto } from '../../api/src/collections/service.ts';
 import type { TopicsResponse } from '../../api/src/topics/router.ts';
 import type { ClientErrorCode } from './i18n/errors.ts';
 
@@ -236,4 +237,10 @@ export async function saveAvatar(version: number): Promise<AvatarResponse> {
 
 export async function removeAvatar(): Promise<void> {
   await request('/api/profile/avatar', { method: 'DELETE' });
+}
+
+export async function fetchCollections(
+  signal?: AbortSignal,
+): Promise<{ collections: CollectionSummaryDto[] }> {
+  return readJson(await request('/api/collections', { signal }));
 }

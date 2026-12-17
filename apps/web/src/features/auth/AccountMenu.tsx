@@ -3,6 +3,7 @@ import type { PublicUser } from '../../../../api/src/auth/service.ts';
 import {
   DashboardIcon,
   ChartIcon,
+  FolderIcon,
   HistoryIcon,
   MailIcon,
   UserIcon,
@@ -160,6 +161,21 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
                 "
               />
               {t('account.history')}
+            </NavLink>
+          )}
+          {user?.role === 'admin' && (
+            <NavLink
+              to="/collections"
+              onClick={onNavigate}
+              className={navLinkClass}
+            >
+              <FolderIcon
+                className="
+                  size-5 flex-none transition-transform duration-200 ease-out
+                  group-not-aria-[current=page]/nav:group-hover/nav:translate-x-0.5
+                "
+              />
+              {t('account.collections')}
             </NavLink>
           )}
           {user?.role === 'admin' && (

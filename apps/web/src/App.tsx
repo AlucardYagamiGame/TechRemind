@@ -7,6 +7,7 @@ import { AuthProvider } from './features/auth/AuthProvider.tsx';
 import { LoginPage } from './features/auth/LoginPage.tsx';
 import { ProfilePage } from './features/auth/ProfilePage.tsx';
 import { RegisterPage } from './features/auth/RegisterPage.tsx';
+import { CollectionsPage } from './features/collections/CollectionsPage.tsx';
 import { ContactPage } from './features/contact/ContactPage.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
 import { HistoryPage } from './features/history/HistoryPage.tsx';
@@ -82,6 +83,19 @@ function AnalyticsRoute() {
   );
 }
 
+function CollectionsRoute() {
+  const { user, checking } = useAuth();
+
+  if (!user && checking) return null;
+  if (user?.role !== 'admin') return <Navigate to="/" replace />;
+
+  return (
+    <AccountShell>
+      <CollectionsPage />
+    </AccountShell>
+  );
+}
+
 export default function App() {
   return (
     <I18nProvider>
@@ -95,6 +109,7 @@ export default function App() {
             <Route path="/history" element={<HistoryRoute />} />
             <Route path="/contact" element={<ContactRoute />} />
             <Route path="/analytics" element={<AnalyticsRoute />} />
+            <Route path="/collections" element={<CollectionsRoute />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
