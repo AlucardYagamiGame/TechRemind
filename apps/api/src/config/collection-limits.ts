@@ -15,6 +15,8 @@ export const collectionTitleMaxLength = 100;
 
 export const collectionFieldMaxLength = 5000;
 
+export const importContentMaxLength = 100_000;
+
 export function getCollectionLimits(role: string): CollectionLimits {
   return role === 'admin' ? collectionLimits.admin : collectionLimits.user;
 }

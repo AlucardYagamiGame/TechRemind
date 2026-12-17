@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   collectionFieldMaxLength,
+  importContentMaxLength,
   collectionLimits,
   collectionTitleMaxLength,
   getCollectionLimits,
@@ -41,6 +42,7 @@ describe('collection-limits', () => {
   it('has the title and field lengths', () => {
     expect(collectionTitleMaxLength).toBe(100);
     expect(collectionFieldMaxLength).toBe(5000);
+    expect(importContentMaxLength).toBe(100_000);
   });
 
   it('returns the limits of the role', () => {
