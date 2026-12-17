@@ -33,7 +33,7 @@ Tests sit next to the code (`*.test.tsx`).
 
 | Path | Page | Notes |
 | --- | --- | --- |
-| `/` | Dashboard | Guest and User |
+| `/` | Dashboard | Guest and User. For an Admin it also lists their Collections with questions as cards next to the Topics (`useCollectionTopics`): a Collection is mapped to a `TopicSummary` with the slug `collection:<id>` (`lib/collectionTopic.ts`), `quizEnabled: false` and the badge "My collection · Self-Check only", so selection, the Question count, the setup panel and Quiz mode (which unselects and disables it) work as for Topics. Collections without Questions are left out and a failed load shows only the Topics. `useStartSession` splits the selected slugs into `topicSlugs` and `collectionIds`; the Session heading shows the Collection title; `HistorySaver` leaves Collections out of the saved Topics and saves nothing for a Session made only of Collections (history has no Collections yet) |
 | `/session` | Session | Redirects to `/` if no Session is running |
 | `/session/result` | Session Result | Redirects to `/` if there is no result |
 | `/contact` | Contact us | User only; a Guest is redirected to `/` |
