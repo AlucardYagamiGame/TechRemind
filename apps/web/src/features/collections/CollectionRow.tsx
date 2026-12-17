@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import type { CollectionSummaryDto } from '../../../../api/src/collections/service.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
@@ -76,7 +77,14 @@ export function CollectionRow({
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h2 className="text-[17px] font-semibold">{collection.title}</h2>
+            <h2 className="text-[17px] font-semibold">
+              <Link
+                to={`/collections/${collection.id}`}
+                className="hover:underline"
+              >
+                {collection.title}
+              </Link>
+            </h2>
             <p className="text-sm text-muted">
               {t('collections.questions', { count: collection.questionCount })}
               {' · '}
