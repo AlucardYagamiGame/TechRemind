@@ -25,6 +25,7 @@ import type {
   ShortcutSessionInput,
 } from '../../api/src/sessions/schemas.ts';
 import type { Shortcuts } from '../../api/src/sessions/service.ts';
+import type { QuestionDto } from '../../api/src/collections/question-service.ts';
 import type {
   CollectionDto,
   CollectionSummaryDto,
@@ -263,4 +264,20 @@ export async function renameCollection(
 
 export async function deleteCollection(id: string): Promise<void> {
   await request(`/api/collections/${id}`, { method: 'DELETE' });
+}
+
+export async function fetchCollection(
+  id: string,
+  signal?: AbortSignal,
+): Promise<{ collection: CollectionDto }> {
+  return readJson(await request(`/api/collections/${id}`, { signal }));
+}
+
+export async function fetchCollectionQuestions(
+  id: string,
+  signal?: AbortSignal,
+): Promise<{ questions: QuestionDto[] }> {
+  return readJson(
+    await request(`/api/collections/${id}/questions`, { signal }),
+  );
 }
