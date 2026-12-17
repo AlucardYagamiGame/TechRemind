@@ -5,7 +5,7 @@
 ## First version (decided 2026-12-17)
 
 - **Access:** Admin only (`requireUser`, then `requireAdmin`); opening it to Users later removes `requireAdmin`. Limits already exist per role (see `docs/requirements.md`).
-- **Duplicates:** exact match of the normalised prompt (Unicode NFKC, lowercase, punctuation and backticks removed, whitespace collapsed), per language, among the owner's private Questions and earlier items of the same file. An exact `Duplicate` is never added. Similar-text matching, "Add anyway" and showing the closest match for similar items are **later**.
+- **Duplicates:** exact match of the normalised prompt (Unicode NFKC, lowercase, backticks and double quotes removed, the typographic apostrophe made plain, whitespace collapsed, trailing `?!.:;,` removed; punctuation inside the text is kept, so `C++` and `C#` stay different), per language, among the owner's private Questions and earlier items of the same file. An exact `Duplicate` is never added. Similar-text matching, "Add anyway" and showing the closest match for similar items are **later**.
 - **Import file** (`.md` or `.txt`, same grammar, read in the browser and sent as JSON `{ content }`, at most 100 kB, no upload dependency):
 
 ```
