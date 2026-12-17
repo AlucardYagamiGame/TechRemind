@@ -14,7 +14,7 @@ apps/web/src/
     dashboard/             Dashboard page, Topic cards, training setup (mode, slider, Difficulty Preset)
     session/               Session page (Self-Check, Quiz), Session context, Session Result page
     auth/                  Login, Register (email, code and password steps), Auth context
-    collections/           (Admin only first) My collections list (`CollectionsPage`, `useCollections`); planned: create, rename and delete, Collection editor, question form, Import file dialog with preview
+    collections/           (Admin only first) My collections list with create, rename and delete (`CollectionsPage`, `CollectionRow`, `useCollections`); planned: Collection editor, question form, Import file dialog with preview
   components/              small shared components (Button, Card, ...); a component moves here when used a second time
   hooks/                   shared hooks (useI18n, ...)
   lib/                     pure helpers (roundPercent, sessionScorePercent, language detection)
@@ -37,7 +37,7 @@ Tests sit next to the code (`*.test.tsx`).
 | `/session` | Session | Redirects to `/` if no Session is running |
 | `/session/result` | Session Result | Redirects to `/` if there is no result |
 | `/contact` | Contact us | User only; a Guest is redirected to `/` |
-| `/collections`, `/collections/:id` | My collections, Collection editor | `/collections` is implemented as a read-only list (create, rename with `PUT` and delete after a confirmation, with the texts for `title_taken` and `limit_reached`, are planned); `/collections/:id` (editor) is planned. Admin only: others are redirected to `/` (`CollectionsRoute` in `App.tsx`, like `AnalyticsRoute`). A menu item "My collections" shows only for an Admin |
+| `/collections`, `/collections/:id` | My collections, Collection editor | `/collections` is implemented (list, create, rename with `PUT`, delete after a confirmation; the error texts for `title_taken` and `limit_reached`); `/collections/:id` (editor) is planned. Admin only: others are redirected to `/` (`CollectionsRoute` in `App.tsx`, like `AnalyticsRoute`). A menu item "My collections" shows only for an Admin |
 | `/login`, `/register` | Auth forms | Controlled forms. `/register` has three steps (see "Registration steps") |
 
 ## Rules

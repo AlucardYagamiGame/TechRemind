@@ -4,9 +4,13 @@ import {
   createSession,
   checkCode,
   completeRegistration,
+  createCollection,
+  deleteCollection,
+  fetchCollections,
   login,
   logout,
   removeAvatar,
+  renameCollection,
   requestCode,
   saveAvatar,
   saveProgress,
@@ -302,5 +306,46 @@ describe('profile photo requests', () => {
       status: 503,
     });
     await expect(removeAvatar()).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe('collections', () => {
+  it('lists, creates, renames and deletes with the right requests', async () => {
+    const fetchMock = stubFetch(json(200, { collections: [] }));
+
+    await expect(fetchCollections()).resolves.toEqual({ collections: [] });
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/collections', {
+      signal: undefined,
+    });
+
+    fetchMock.mockResolvedValue(json(201, { collection: { id: 'c-1' } }));
+    await createCollection('JS');
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/collections', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: 'JS' }),
+    });
+
+    fetchMock.mockResolvedValue(json(200, { collection: { id: 'c-1' } }));
+    await renameCollection('c-1', 'JavaScript');
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/collections/c-1', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: 'JavaScript' }),
+    });
+
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    await deleteCollection('c-1');
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/collections/c-1', {
+      method: 'DELETE',
+    });
+  });
+
+  it('turns a 409 into an ApiError with the code', async () => {
+    stubFetch(json(409, { error: { code: 'title_taken', message: 'x' } }));
+    const error = await createCollection('JS').catch(
+      (thrown: unknown) => thrown,
+    );
+    expect(error).toMatchObject({ code: 'title_taken', status: 409 });
   });
 });

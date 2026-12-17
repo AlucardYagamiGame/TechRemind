@@ -1,15 +1,31 @@
+import { useState, type FormEvent } from 'react';
 import { Alert } from '../../components/Alert.tsx';
 import { AppFooter } from '../../components/AppFooter.tsx';
 import { Button } from '../../components/Button.tsx';
+import { TextField } from '../../components/TextField.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import { errorKey } from '../../i18n/errors.ts';
 import { classes } from '../../lib/classes.ts';
 import { pageColumnClass } from '../../lib/pageColumnClass.ts';
-import { useCollections } from './useCollections.ts';
+import { CollectionRow } from './CollectionRow.tsx';
+import { useCollections, type Failure } from './useCollections.ts';
 
 export function CollectionsPage() {
   const { t } = useI18n();
-  const { state, retry } = useCollections();
+  const { state, retry, create, rename, remove } = useCollections();
+  const [title, setTitle] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [failure, setFailure] = useState<Failure>(null);
   const collections = state.status === 'ready' ? state.collections : [];
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setCreating(true);
+    const result = await create(title.trim());
+    setCreating(false);
+    setFailure(result);
+    if (result === null) setTitle('');
+  }
 
   return (
     <>
@@ -37,6 +53,23 @@ export function CollectionsPage() {
               {t('collections.subtitle')}
             </p>
           </div>
+
+          <form onSubmit={submit} className="flex max-w-120 flex-col gap-3">
+            <TextField
+              label={t('collections.name')}
+              value={title}
+              maxLength={100}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+            {failure && <Alert tone="error">{t(errorKey(failure))}</Alert>}
+            <Button
+              type="submit"
+              disabled={creating || title.trim() === ''}
+              className="self-start"
+            >
+              {t('collections.create')}
+            </Button>
+          </form>
 
           {state.status === 'loading' && (
             <p role="status" className="text-muted">
@@ -70,27 +103,12 @@ export function CollectionsPage() {
           {collections.length > 0 && (
             <ul className="flex flex-col gap-3">
               {collections.map((collection) => (
-                <li
+                <CollectionRow
                   key={collection.id}
-                  className="
-                    flex flex-col gap-1 rounded-2xl border border-line
-                    bg-surface p-4
-                  "
-                >
-                  <h2 className="text-[17px] font-semibold">
-                    {collection.title}
-                  </h2>
-                  <p className="text-sm text-muted">
-                    {t('collections.questions', {
-                      count: collection.questionCount,
-                    })}
-                    {' · '}
-                    {t('collections.translated', {
-                      uk: collection.translated.uk,
-                      en: collection.translated.en,
-                    })}
-                  </p>
-                </li>
+                  collection={collection}
+                  onRename={(next) => rename(collection.id, next)}
+                  onDelete={() => remove(collection.id)}
+                />
               ))}
             </ul>
           )}
