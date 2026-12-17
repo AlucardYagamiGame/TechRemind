@@ -11,6 +11,7 @@ const question = (id: string): SessionQuestion => ({
   id,
   slug: id,
   topicSlug: 'javascript',
+  collectionId: null,
   mode: 'self_check',
   prompt: { uk: id, en: id },
   answer: { uk: id, en: id },
