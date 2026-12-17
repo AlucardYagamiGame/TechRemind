@@ -26,6 +26,7 @@ import type {
 } from '../../api/src/sessions/schemas.ts';
 import type { Shortcuts } from '../../api/src/sessions/service.ts';
 import type { QuestionDto } from '../../api/src/collections/question-service.ts';
+import type { QuestionBody } from '../../api/src/collections/schemas.ts';
 import type {
   CollectionDto,
   CollectionSummaryDto,
@@ -280,4 +281,36 @@ export async function fetchCollectionQuestions(
   return readJson(
     await request(`/api/collections/${id}/questions`, { signal }),
   );
+}
+
+export async function createQuestion(
+  collectionId: string,
+  body: QuestionBody,
+): Promise<{ question: QuestionDto }> {
+  return readJson(
+    await post(`/api/collections/${collectionId}/questions`, body),
+  );
+}
+
+export async function updateQuestion(
+  collectionId: string,
+  questionId: string,
+  body: QuestionBody,
+): Promise<{ question: QuestionDto }> {
+  return readJson(
+    await sendJson(
+      'PUT',
+      `/api/collections/${collectionId}/questions/${questionId}`,
+      body,
+    ),
+  );
+}
+
+export async function deleteQuestion(
+  collectionId: string,
+  questionId: string,
+): Promise<void> {
+  await request(`/api/collections/${collectionId}/questions/${questionId}`, {
+    method: 'DELETE',
+  });
 }

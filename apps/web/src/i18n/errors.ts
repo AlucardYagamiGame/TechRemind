@@ -21,7 +21,7 @@ const errorKeys: Record<ClientErrorCode, MessageKey> = {
   unauthorized: 'errors.unknown',
   forbidden_origin: 'errors.unknown',
   forbidden: 'errors.unknown',
-  duplicate_question: 'errors.unknown',
+  duplicate_question: 'errors.duplicate_question',
   limit_reached: 'errors.limit_reached',
   title_taken: 'errors.title_taken',
   not_found: 'errors.unknown',
