@@ -13,6 +13,7 @@ import { useSession } from './SessionContext.ts';
 import type { AnswerStatus } from './sessionReducer.ts';
 import { useOnPage } from './useOnPage.ts';
 import { useSaveAnswer } from './useSaveAnswer.ts';
+import { pickText } from '../../lib/localized.ts';
 
 const ratings = [
   {
@@ -112,7 +113,7 @@ export function SelfCheck({
             {t('session.answer')}
           </span>
           <p className="text-base leading-6.5">
-            <InlineText text={question.answer[language]} />
+            <InlineText text={pickText(question.answer, language)} />
           </p>
         </section>
       )}
