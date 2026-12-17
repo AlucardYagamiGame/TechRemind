@@ -181,6 +181,8 @@ describe('access', () => {
   const endpoints = [
     ['get', url(ID)],
     ['post', url(ID)],
+    ['put', url(ID, ID)],
+    ['delete', url(ID, ID)],
   ] as const;
 
   it.each(endpoints)('refuses a Guest on %s %s', async (method, path) => {
@@ -402,6 +404,122 @@ describe('POST /api/collections/:id/questions', () => {
 
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe('limit_reached');
+  });
+});
+
+describe('PUT /api/collections/:id/questions/:questionId', () => {
+  it('edits a Question of the caller', async () => {
+    const { app, addCollection, addQuestion, store } = setup();
+    const collection = addCollection('owner-a');
+    const row = addQuestion('owner-a', collection, 'Old');
+
+    const response = await request(app)
+      .put(url(collection, row.id))
+      .set('Cookie', A)
+      .send(english('New question', 'New answer'));
+
+    expect(response.status).toBe(200);
+    expect(response.body.question).toMatchObject({
+      id: row.id,
+      prompt: { en: 'New question' },
+    });
+    expect(store.get(row.id)?.promptEn).toBe('New question');
+  });
+
+  it('allows saving a Question with its own prompt unchanged', async () => {
+    const { app, addCollection, addQuestion } = setup();
+    const collection = addCollection('owner-a');
+    const row = addQuestion('owner-a', collection, 'Same prompt');
+    const response = await request(app)
+      .put(url(collection, row.id))
+      .set('Cookie', A)
+      .send(english('Same prompt', 'Better answer'));
+    expect(response.status).toBe(200);
+  });
+
+  it('refuses a prompt that another Question of the caller already has', async () => {
+    const { app, addCollection, addQuestion } = setup();
+    const collection = addCollection('owner-a');
+    addQuestion('owner-a', collection, 'First');
+    const second = addQuestion('owner-a', collection, 'Second');
+    const response = await request(app)
+      .put(url(collection, second.id))
+      .set('Cookie', A)
+      .send(english('first'));
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('duplicate_question');
+  });
+
+  it('gives 404 and changes nothing for a Question of another account', async () => {
+    const { app, addCollection, addQuestion, store } = setup();
+    const collection = addCollection('owner-a');
+    const row = addQuestion('owner-a', collection, 'Original');
+    const response = await request(app)
+      .put(url(collection, row.id))
+      .set('Cookie', B)
+      .send(english('Hijacked'));
+    expect(response.status).toBe(404);
+    expect(store.get(row.id)?.promptEn).toBe('Original');
+  });
+
+  it('gives 404 when the Question is not in this Collection', async () => {
+    const { app, addCollection, addQuestion, store } = setup();
+    const first = addCollection('owner-a');
+    const other = addCollection('owner-a');
+    const row = addQuestion('owner-a', first, 'Original');
+    const response = await request(app)
+      .put(url(other, row.id))
+      .set('Cookie', A)
+      .send(english('Moved'));
+    expect(response.status).toBe(404);
+    expect(store.get(row.id)?.promptEn).toBe('Original');
+  });
+
+  it('refuses an invalid body and ids that are not uuids', async () => {
+    const { app, addCollection, addQuestion } = setup();
+    const collection = addCollection('owner-a');
+    const row = addQuestion('owner-a', collection, 'Old');
+    const body = await request(app)
+      .put(url(collection, row.id))
+      .set('Cookie', A)
+      .send({ prompt: empty, answer: empty });
+    expect(body.status).toBe(400);
+    const id = await request(app)
+      .put(`${url(collection)}/1`)
+      .set('Cookie', A)
+      .send(english('Q'));
+    expect(id.status).toBe(400);
+  });
+});
+
+describe('DELETE /api/collections/:id/questions/:questionId', () => {
+  it('deletes a Question of the caller', async () => {
+    const { app, addCollection, addQuestion, store } = setup();
+    const collection = addCollection('owner-a');
+    const row = addQuestion('owner-a', collection, 'Q');
+    const response = await request(app)
+      .delete(url(collection, row.id))
+      .set('Cookie', A);
+    expect(response.status).toBe(204);
+    expect(store.size).toBe(0);
+  });
+
+  it('gives 404 and deletes nothing for another account or another Collection', async () => {
+    const { app, addCollection, addQuestion, store } = setup();
+    const collection = addCollection('owner-a');
+    const other = addCollection('owner-a');
+    const row = addQuestion('owner-a', collection, 'Q');
+
+    const foreign = await request(app)
+      .delete(url(collection, row.id))
+      .set('Cookie', B);
+    const wrongCollection = await request(app)
+      .delete(url(other, row.id))
+      .set('Cookie', A);
+
+    expect(foreign.status).toBe(404);
+    expect(wrongCollection.status).toBe(404);
+    expect(store.size).toBe(1);
   });
 });
 

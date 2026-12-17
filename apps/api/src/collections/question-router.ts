@@ -4,7 +4,11 @@ import { requireAdmin, requireUser } from '../http/authorization-middleware.ts';
 import { createCollectionsLimiter } from '../http/rate-limit.ts';
 import { parseInput } from '../http/validate.ts';
 import type { QuestionsService } from './question-service.ts';
-import { collectionParamsSchema, questionBodySchema } from './schemas.ts';
+import {
+  collectionParamsSchema,
+  questionBodySchema,
+  questionParamsSchema,
+} from './schemas.ts';
 
 export interface QuestionsRouterOptions {
   service: QuestionsService;
@@ -34,6 +38,22 @@ export function createQuestionsRouter({
     const input = parseInput(questionBodySchema, request.body);
     const question = await service.create(userId, userRole, id, input);
     response.status(201).json({ question });
+  });
+
+  router.put('/:questionId', limiter, async (request, response) => {
+    const { userId } = caller(response.locals);
+    const { id, questionId } = parseInput(questionParamsSchema, request.params);
+    const input = parseInput(questionBodySchema, request.body);
+    response.json({
+      question: await service.update(userId, id, questionId, input),
+    });
+  });
+
+  router.delete('/:questionId', limiter, async (request, response) => {
+    const { userId } = caller(response.locals);
+    const { id, questionId } = parseInput(questionParamsSchema, request.params);
+    await service.remove(userId, id, questionId);
+    response.status(204).end();
   });
 
   return router;

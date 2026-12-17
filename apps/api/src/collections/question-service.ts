@@ -29,6 +29,17 @@ export interface QuestionsService {
     collectionId: string,
     input: QuestionBody,
   ): Promise<QuestionDto>;
+  update(
+    ownerId: string,
+    collectionId: string,
+    questionId: string,
+    input: QuestionBody,
+  ): Promise<QuestionDto>;
+  remove(
+    ownerId: string,
+    collectionId: string,
+    questionId: string,
+  ): Promise<void>;
 }
 
 export interface QuestionsServiceOptions {
@@ -56,6 +67,8 @@ function toContent(input: QuestionBody): QuestionContent {
   };
 }
 
+const notFound = () => new AppError('not_found', 'Question not found');
+
 export function createQuestionsService({
   collections,
   questions,
@@ -65,8 +78,14 @@ export function createQuestionsService({
       throw new AppError('not_found', 'Collection not found');
   };
 
-  const rejectDuplicate = async (ownerId: string, input: QuestionBody) => {
-    const rows = await questions.listPromptsByOwner(ownerId);
+  const rejectDuplicate = async (
+    ownerId: string,
+    input: QuestionBody,
+    ownQuestionId?: string,
+  ) => {
+    const rows = (await questions.listPromptsByOwner(ownerId)).filter(
+      (row) => row.id !== ownQuestionId,
+    );
     const ukIndex = createDuplicateIndex(
       rows.map((row) => ({ id: row.id, prompt: row.promptUk })),
     );
@@ -106,6 +125,29 @@ export function createQuestionsService({
       if (result.status === 'limit_reached')
         throw new AppError('limit_reached', 'Question limit reached');
       return toDto(result.questions[0]!);
+    },
+
+    async update(ownerId, collectionId, questionId, input) {
+      const current = await questions.findInCollection(
+        ownerId,
+        collectionId,
+        questionId,
+      );
+      if (!current) throw notFound();
+      await rejectDuplicate(ownerId, input, questionId);
+      const row = await questions.update(
+        ownerId,
+        collectionId,
+        questionId,
+        toContent(input),
+      );
+      if (!row) throw notFound();
+      return toDto(row);
+    },
+
+    async remove(ownerId, collectionId, questionId) {
+      if (!(await questions.delete(ownerId, collectionId, questionId)))
+        throw notFound();
     },
   };
 }

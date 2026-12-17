@@ -19,6 +19,11 @@ const languages = ['uk', 'en'] as const;
 const text = z.string().trim().max(collectionFieldMaxLength);
 const localizedText = z.strictObject({ uk: text, en: text });
 
+export const questionParamsSchema = z.object({
+  id: z.uuid(),
+  questionId: z.uuid(),
+});
+
 export const questionBodySchema = z
   .strictObject({
     prompt: localizedText,
