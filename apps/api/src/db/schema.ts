@@ -118,6 +118,29 @@ export const topics = pgTable(
   (table) => [uniqueIndex('topics_slug_unique').on(table.slug)],
 );
 
+export const collections = pgTable(
+  'collections',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id),
+    title: text('title').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('collections_owner_id_lower_title_unique').on(
+      table.ownerId,
+      sql`lower(${table.title})`,
+    ),
+  ],
+);
+
 export const questions = pgTable(
   'questions',
   {
@@ -126,6 +149,9 @@ export const questions = pgTable(
     visibility: text('visibility').notNull().default('public'),
     ownerId: uuid('owner_id').references(() => users.id),
     topicId: uuid('topic_id').references(() => topics.id),
+    collectionId: uuid('collection_id').references(() => collections.id, {
+      onDelete: 'cascade',
+    }),
     promptUk: text('prompt_uk').notNull(),
     promptEn: text('prompt_en').notNull(),
     answerUk: text('answer_uk').notNull(),
@@ -145,6 +171,11 @@ export const questions = pgTable(
       table.visibility,
       table.topicId,
     ),
+    index('questions_collection_id_sort_order_idx').on(
+      table.collectionId,
+      table.sortOrder,
+    ),
+    index('questions_owner_id_idx').on(table.ownerId),
     check(
       'questions_visibility_check',
       sql`${table.visibility} in ('public', 'private')`,
@@ -152,6 +183,14 @@ export const questions = pgTable(
     check(
       'questions_public_has_slug_and_topic_check',
       sql`${table.visibility} <> 'public' or (${table.slug} is not null and ${table.topicId} is not null)`,
+    ),
+    check(
+      'questions_private_shape_check',
+      sql`(${table.visibility} <> 'private' or (${table.ownerId} is not null and ${table.collectionId} is not null and ${table.topicId} is null)) and (${table.visibility} <> 'public' or ${table.collectionId} is null)`,
+    ),
+    check(
+      'questions_private_has_language_check',
+      sql`${table.visibility} <> 'private' or (${table.promptUk} <> '' and ${table.answerUk} <> '') or (${table.promptEn} <> '' and ${table.answerEn} <> '')`,
     ),
   ],
 );
