@@ -14,7 +14,7 @@ apps/web/src/
     dashboard/             Dashboard page, Topic cards, training setup (mode, slider, Difficulty Preset)
     session/               Session page (Self-Check, Quiz), Session context, Session Result page
     auth/                  Login, Register (email, code and password steps), Auth context
-    collections/           (Admin only first) My collections list with create, rename and delete (`CollectionsPage`, `CollectionRow`, `useCollections`) and the Collection editor with the Question list (`CollectionEditorPage`, `QuestionItem`, `useCollectionEditor`); planned: question form (add, edit, delete), Import file dialog with preview
+    collections/           (Admin only first) My collections list with create, rename and delete (`CollectionsPage`, `CollectionRow`, `useCollections`) and the Collection editor with the Question list, add, edit and delete (`CollectionEditorPage`, `QuestionItem`, `QuestionForm`, `useCollectionEditor`); planned: Import file dialog with preview
   components/              small shared components (Button, Card, ...); a component moves here when used a second time
   hooks/                   shared hooks (useI18n, ...)
   lib/                     pure helpers (roundPercent, sessionScorePercent, language detection)
@@ -37,7 +37,7 @@ Tests sit next to the code (`*.test.tsx`).
 | `/session` | Session | Redirects to `/` if no Session is running |
 | `/session/result` | Session Result | Redirects to `/` if there is no result |
 | `/contact` | Contact us | User only; a Guest is redirected to `/` |
-| `/collections`, `/collections/:id` | My collections, Collection editor | `/collections` is implemented (list, create, rename with `PUT`, delete after a confirmation; the error texts for `title_taken` and `limit_reached`); `/collections/:id` is implemented as a read-only editor: the title, the Question count and the Questions in the interface language, falling back to the other language with a note "Only in …"; a foreign or unknown id shows a not-found message. Adding, editing and deleting a Question are planned. Collection titles on the list link to it. Admin only: others are redirected to `/` (`CollectionsRoute` in `App.tsx`, like `AnalyticsRoute`). A menu item "My collections" shows only for an Admin |
+| `/collections`, `/collections/:id` | My collections, Collection editor | `/collections` is implemented (list, create, rename with `PUT`, delete after a confirmation; the error texts for `title_taken` and `limit_reached`); `/collections/:id` is implemented as the editor: the title, the Question count and the Questions in the interface language, falling back to the other language with a note "Only in …"; a foreign or unknown id shows a not-found message. A Question is added, edited (the second language can be added to it) and deleted after a confirmation; the form is checked in the browser the same way as on the server (at least one language with both a question and an answer, an explanation only with a question), and `duplicate_question` and `limit_reached` have their own texts. Collection titles on the list link to it. Admin only: others are redirected to `/` (`CollectionsRoute` in `App.tsx`, like `AnalyticsRoute`). A menu item "My collections" shows only for an Admin |
 | `/login`, `/register` | Auth forms | Controlled forms. `/register` has three steps (see "Registration steps") |
 
 ## Rules
