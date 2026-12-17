@@ -8,6 +8,7 @@ import {
   deleteQuestion,
   fetchCollection,
   fetchCollectionQuestions,
+  renameCollection,
   updateQuestion,
 } from '../../api.ts';
 import { toFailure, type Failure } from './useCollections.ts';
@@ -92,6 +93,26 @@ export function useCollectionEditor(id: string) {
     }
   }
 
+  async function removeMany(questionIds: string[]): Promise<Failure> {
+    for (const questionId of questionIds) {
+      const failure = await remove(questionId);
+      if (failure) return failure;
+    }
+    return null;
+  }
+
+  async function rename(title: string): Promise<Failure> {
+    try {
+      const { collection } = await renameCollection(id, title);
+      setState((current) =>
+        current.status === 'ready' ? { ...current, collection } : current,
+      );
+      return null;
+    } catch (error) {
+      return toFailure(error);
+    }
+  }
+
   async function reload() {
     try {
       const { questions } = await fetchCollectionQuestions(id);
@@ -101,5 +122,5 @@ export function useCollectionEditor(id: string) {
     }
   }
 
-  return { state, retry, add, update, remove, reload };
+  return { state, retry, add, update, remove, removeMany, rename, reload };
 }

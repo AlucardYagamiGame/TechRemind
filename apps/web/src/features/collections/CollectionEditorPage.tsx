@@ -3,19 +3,57 @@ import { Link } from 'react-router';
 import { Alert } from '../../components/Alert.tsx';
 import { AppFooter } from '../../components/AppFooter.tsx';
 import { Button } from '../../components/Button.tsx';
+import { TrashCanIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { classes } from '../../lib/classes.ts';
 import { pageColumnClass } from '../../lib/pageColumnClass.ts';
+import { DeleteQuestionsDialog } from './DeleteQuestionsDialog.tsx';
+import { EditableTitle } from './EditableTitle.tsx';
 import { ImportPanel } from './ImportPanel.tsx';
 import { QuestionForm } from './QuestionForm.tsx';
 import { QuestionItem } from './QuestionItem.tsx';
+import type { Failure } from './useCollections.ts';
 import { useCollectionEditor } from './useCollectionEditor.ts';
 
 export function CollectionEditorPage({ id }: { id: string }) {
   const { t } = useI18n();
-  const { state, retry, add, update, remove, reload } = useCollectionEditor(id);
+  const { state, retry, add, update, removeMany, rename, reload } =
+    useCollectionEditor(id);
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [pending, setPending] = useState<string[]>([]);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteFailure, setDeleteFailure] = useState<Failure>(null);
+  const existing =
+    state.status === 'ready'
+      ? selected.filter((questionId) =>
+          state.questions.some((question) => question.id === questionId),
+        )
+      : [];
+
+  function toggle(questionId: string) {
+    setSelected((current) =>
+      current.includes(questionId)
+        ? current.filter((item) => item !== questionId)
+        : [...current, questionId],
+    );
+  }
+
+  function askDelete(questionIds: string[]) {
+    setDeleteFailure(null);
+    setPending(questionIds);
+  }
+
+  async function confirmDelete() {
+    setDeleting(true);
+    const failure = await removeMany(pending);
+    setDeleting(false);
+    setDeleteFailure(failure);
+    if (failure) return;
+    setSelected((current) => current.filter((item) => !pending.includes(item)));
+    setPending([]);
+  }
 
   return (
     <>
@@ -64,9 +102,10 @@ export function CollectionEditorPage({ id }: { id: string }) {
           {state.status === 'ready' && (
             <>
               <div className="flex flex-col gap-1.5">
-                <h1 className="text-3xl font-bold tracking-[-0.015em]">
-                  {state.collection.title}
-                </h1>
+                <EditableTitle
+                  title={state.collection.title}
+                  onRename={rename}
+                />
                 <p className="text-[15px] text-muted">
                   {t('collections.questions', {
                     count: state.questions.length,
@@ -82,7 +121,7 @@ export function CollectionEditorPage({ id }: { id: string }) {
                   />
                 </div>
               ) : (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Button onClick={() => setAdding(true)}>
                     {t('editor.add')}
                   </Button>
@@ -94,6 +133,16 @@ export function CollectionEditorPage({ id }: { id: string }) {
                       {t('import.open')}
                     </Button>
                   )}
+                  <Button
+                    variant="danger"
+                    disabled={existing.length === 0}
+                    onClick={() => askDelete(existing)}
+                    className="ml-auto flex items-center gap-2"
+                  >
+                    <TrashCanIcon className="size-5" />
+                    {t('editor.delete')}
+                    {existing.length > 0 && ` (${existing.length})`}
+                  </Button>
                 </div>
               )}
 
@@ -118,21 +167,33 @@ export function CollectionEditorPage({ id }: { id: string }) {
                   <p className="text-sm text-muted">{t('editor.emptyText')}</p>
                 </div>
               ) : (
-                <ul className="flex flex-col gap-3">
-                  {state.questions.map((question) => (
-                    <QuestionItem
-                      key={question.id}
-                      question={question}
-                      onUpdate={(body) => update(question.id, body)}
-                      onDelete={() => remove(question.id)}
-                    />
-                  ))}
-                </ul>
+                <>
+                  <ul className="flex flex-col gap-3">
+                    {state.questions.map((question, index) => (
+                      <QuestionItem
+                        key={question.id}
+                        question={question}
+                        number={index + 1}
+                        selected={selected.includes(question.id)}
+                        onSelect={() => toggle(question.id)}
+                        onUpdate={(body) => update(question.id, body)}
+                        onDelete={() => askDelete([question.id])}
+                      />
+                    ))}
+                  </ul>
+                </>
               )}
             </>
           )}
         </div>
       </main>
+      <DeleteQuestionsDialog
+        count={pending.length}
+        busy={deleting}
+        failure={deleteFailure}
+        onConfirm={() => void confirmDelete()}
+        onClose={() => setPending([])}
+      />
       <AppFooter />
     </>
   );

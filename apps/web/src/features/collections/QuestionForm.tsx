@@ -1,4 +1,10 @@
-import { useId, useState, type FormEvent } from 'react';
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import type { QuestionDto } from '../../../../api/src/collections/question-service.ts';
 import type { QuestionBody } from '../../../../api/src/collections/schemas.ts';
 import { Alert } from '../../components/Alert.tsx';
@@ -6,6 +12,7 @@ import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey } from '../../i18n/errors.ts';
 import type { MessageKey } from '../../i18n/en.ts';
+import { classes } from '../../lib/classes.ts';
 import type { Failure } from './useCollections.ts';
 
 const languages = ['uk', 'en'] as const;
@@ -34,17 +41,26 @@ const labels: Record<Kind, Record<(typeof languages)[number], MessageKey>> = {
   },
 };
 
-function isValid({ prompt, answer, explanation }: QuestionBody): boolean {
-  const filled = (text: string | undefined) => (text ?? '').trim() !== '';
-  const complete = languages.filter(
-    (language) => filled(prompt[language]) && filled(answer[language]),
-  );
-  const broken = languages.some(
-    (language) =>
-      filled(prompt[language]) !== filled(answer[language]) ||
-      (filled(explanation?.[language]) && !filled(prompt[language])),
-  );
-  return complete.length > 0 && !broken;
+type Choice = (typeof languages)[number];
+
+const choiceLabels: Record<Choice, MessageKey> = {
+  uk: 'editor.form.uk',
+  en: 'editor.form.en',
+};
+
+const filled = (text: string | undefined) => (text ?? '').trim() !== '';
+
+function initialChoice(
+  question: QuestionDto | undefined,
+  language: Choice,
+): Choice | null {
+  if (!question) return null;
+  const other: Choice = language === 'uk' ? 'en' : 'uk';
+  return filled(question.prompt[language]) ? language : other;
+}
+
+function isValid(body: QuestionBody, choice: Choice): boolean {
+  return filled(body.prompt[choice]) && filled(body.answer[choice]);
 }
 
 function Area({
@@ -57,21 +73,32 @@ function Area({
   onChange: (value: string) => void;
 }) {
   const id = useId();
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useLayoutEffect(() => {
+    const area = ref.current;
+    if (!area) return;
+    area.style.height = 'auto';
+    area.style.height = `${area.scrollHeight + 2}px`;
+  }, [value]);
+
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       <textarea
+        ref={ref}
         id={id}
         rows={2}
         maxLength={maxLength}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className="
-          w-full resize-y rounded-xl border border-line bg-field px-3.5 py-3
-          text-[15px] text-ink
+          max-h-96 w-full resize-none overflow-y-auto rounded-xl border
+          border-line bg-field px-3.5 py-3 text-[15px] text-ink
           focus:border-accent focus:ring-3 focus:ring-accent/25
+          [scrollbar-color:var(--color-line)_transparent] [scrollbar-width:thin]
           focus:outline-hidden
         "
       />
@@ -90,7 +117,7 @@ export function QuestionForm({
   onSubmit,
   onClose,
 }: QuestionFormProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [body, setBody] = useState<QuestionBody>(
     question
       ? {
@@ -99,6 +126,9 @@ export function QuestionForm({
           explanation: question.explanation,
         }
       : blank,
+  );
+  const [choice, setChoice] = useState<Choice | null>(
+    initialChoice(question, language),
   );
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure>(null);
@@ -118,7 +148,7 @@ export function QuestionForm({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!isValid(body)) {
+    if (!choice || !isValid(body, choice)) {
       setInvalid(true);
       return;
     }
@@ -131,7 +161,31 @@ export function QuestionForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
-      {languages.map((language) => (
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="mb-1.5 text-sm font-medium">
+          {t('editor.form.language')}
+        </legend>
+        <div className="flex flex-wrap gap-2">
+          {languages.map((item) => (
+            <Button
+              key={item}
+              variant="secondary"
+              aria-pressed={choice === item}
+              onClick={() => {
+                setInvalid(false);
+                setChoice(item);
+              }}
+              className={classes(
+                'min-h-11',
+                choice === item && 'border-accent bg-selected',
+              )}
+            >
+              {t(choiceLabels[item])}
+            </Button>
+          ))}
+        </div>
+      </fieldset>
+      {(choice ? [choice] : []).map((language) => (
         <div key={language} className="flex flex-col gap-3">
           {(['prompt', 'answer', 'explanation'] as const).map((kind) => (
             <Area
@@ -146,7 +200,11 @@ export function QuestionForm({
       {invalid && <Alert tone="error">{t('editor.form.invalid')}</Alert>}
       {failure && <Alert tone="error">{t(errorKey(failure))}</Alert>}
       <div className="flex gap-2">
-        <Button type="submit" disabled={busy} className="min-h-11">
+        <Button
+          type="submit"
+          disabled={busy || choice === null}
+          className="min-h-11"
+        >
           {t('editor.save')}
         </Button>
         <Button variant="secondary" onClick={onClose}>
