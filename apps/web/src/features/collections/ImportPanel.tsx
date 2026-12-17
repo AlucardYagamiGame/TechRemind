@@ -5,6 +5,7 @@ import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import type { MessageKey } from '../../i18n/en.ts';
+import { ImportPrompt } from './ImportPrompt.tsx';
 import { useImport } from './useImport.ts';
 
 const errorKeys: Record<ParseErrorCode, MessageKey> = {
@@ -62,6 +63,7 @@ export function ImportPanel({
               className="text-[15px] font-normal"
             />
           </label>
+          <ImportPrompt />
         </>
       )}
 
