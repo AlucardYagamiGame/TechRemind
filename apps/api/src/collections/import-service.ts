@@ -9,7 +9,10 @@ import {
 } from '../domain/collection-text.ts';
 import { createDuplicateIndex } from '../domain/duplicate.ts';
 import { AppError } from '../http/errors.ts';
-import type { QuestionsRepository } from './question-repository.ts';
+import type {
+  QuestionContent,
+  QuestionsRepository,
+} from './question-repository.ts';
 import type { CollectionsRepository } from './repository.ts';
 
 export type ImportVerdict = 'ok' | 'exact' | 'repeated_in_file';
@@ -28,6 +31,11 @@ export interface ImportPreview {
   errors: ParseError[];
 }
 
+export interface ImportResult {
+  added: number;
+  skipped: { line: number; reason: Exclude<ImportVerdict, 'ok'> }[];
+}
+
 export interface ImportService {
   preview(
     ownerId: string,
@@ -35,14 +43,36 @@ export interface ImportService {
     collectionId: string,
     content: string,
   ): Promise<ImportPreview>;
+  confirm(
+    ownerId: string,
+    role: string,
+    collectionId: string,
+    content: string,
+  ): Promise<ImportResult>;
 }
 
 export interface ImportServiceOptions {
   collections: Pick<CollectionsRepository, 'findByOwner'>;
   questions: Pick<
     QuestionsRepository,
-    'listInCollection' | 'listPromptsByOwner'
+    'listInCollection' | 'listPromptsByOwner' | 'insertMany'
   >;
+}
+
+function toContent(
+  item: ImportItem,
+  language: CollectionLanguage,
+): QuestionContent {
+  const isUk = language === 'uk';
+  const explanation = item.explanation || null;
+  return {
+    promptUk: isUk ? item.prompt : '',
+    promptEn: isUk ? '' : item.prompt,
+    answerUk: isUk ? item.answer : '',
+    answerEn: isUk ? '' : item.answer,
+    explanationUk: isUk ? explanation : null,
+    explanationEn: isUk ? null : explanation,
+  };
 }
 
 export function createImportService({
@@ -89,7 +119,7 @@ export function createImportService({
     if (currentCount + addable > limits.questionsPerCollection)
       throw new AppError('limit_reached', 'Question limit reached');
 
-    return { language, items, errors: parsed.errors };
+    return { language, items, errors: parsed.errors, limits };
   };
 
   return {
@@ -101,6 +131,38 @@ export function createImportService({
         content,
       );
       return { language, items, errors };
+    },
+
+    async confirm(ownerId, role, collectionId, content) {
+      const { language, items, errors, limits } = await analyse(
+        ownerId,
+        role,
+        collectionId,
+        content,
+      );
+      if (language === null || errors.length > 0)
+        throw new AppError('validation_error', 'The file has errors');
+
+      const addable = items.filter((item) => item.verdict === 'ok');
+      const result = await questions.insertMany(
+        ownerId,
+        collectionId,
+        addable.map((item) => toContent(item, language)),
+        limits.questionsPerCollection,
+      );
+      if (result.status === 'not_found')
+        throw new AppError('not_found', 'Collection not found');
+      if (result.status === 'limit_reached')
+        throw new AppError('limit_reached', 'Question limit reached');
+
+      return {
+        added: addable.length,
+        skipped: items.flatMap((item) =>
+          item.verdict === 'ok'
+            ? []
+            : [{ line: item.line, reason: item.verdict }],
+        ),
+      };
     },
   };
 }

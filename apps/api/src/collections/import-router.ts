@@ -29,5 +29,12 @@ export function createImportRouter({
     response.json(await service.preview(userId, userRole, id, content));
   });
 
+  router.post('/confirm', limiter, async (request, response) => {
+    const { userId, userRole } = caller(response.locals);
+    const { id } = parseInput(collectionParamsSchema, request.params);
+    const { content } = parseInput(importBodySchema, request.body);
+    response.json(await service.confirm(userId, userRole, id, content));
+  });
+
   return router;
 }
