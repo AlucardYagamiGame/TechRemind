@@ -36,7 +36,7 @@ apps/api/
     email/       send-email.ts (EmailSender type, Brevo sender, log-only sender), templates.ts (uk and en texts, pure)
     test-support/ in-memory repositories, fake sender and a ready test app for the auth tests; recording-db.ts (Drizzle on a fake pg client that records the SQL, for repository tests) (not in the build)
     topics/      router.ts, service.ts, repository.ts
-    collections/ router.ts, service.ts, repository.ts, schemas.ts (private Collections, Admin only; see "Private Collections"). Every repository function takes the owner id
+    collections/ router.ts, service.ts, repository.ts (Collections), question-repository.ts (private Questions: list, find, insertMany, update, delete, listPromptsByOwner), schemas.ts (private Collections, Admin only; see "Private Collections"). Every repository function takes the owner id; a Question query also filters on the Collection and `visibility = 'private'`, and `insertMany` locks the Collection row and checks the limit in one transaction
     sessions/    router.ts, service.ts, repository.ts, schemas.ts (Zod body)
     progress/    router.ts, service.ts, repository.ts, schemas.ts (Zod params and body)
     domain/      decay.ts, queue.ts, percent.ts, readiness.ts, verification-code.ts   pure functions, no DB, no Express
