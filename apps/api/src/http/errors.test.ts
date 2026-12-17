@@ -28,6 +28,7 @@ describe('AppError', () => {
       validation_error: 400,
       invalid_credentials: 401,
       email_taken: 409,
+      duplicate_question: 409,
       limit_reached: 409,
       title_taken: 409,
       payload_too_large: 413,
