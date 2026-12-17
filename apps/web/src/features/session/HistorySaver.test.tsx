@@ -5,7 +5,7 @@ import { HistorySaver } from './HistorySaver.tsx';
 import { useSession } from './SessionContext.ts';
 import { SessionProvider } from './SessionProvider.tsx';
 
-function finishSession(viewer: string | null) {
+function finishSession(viewer: string | null, slugs: string[] = ['react']) {
   const fetchMock = vi.fn(() =>
     Promise.resolve(new Response(null, { status: 201 })),
   );
@@ -21,7 +21,10 @@ function finishSession(viewer: string | null) {
   act(() =>
     result.current.start({
       mode: 'quiz',
-      topics: [{ slug: 'react', name: { uk: 'React', en: 'React' } }],
+      topics: slugs.map((slug) => ({
+        slug,
+        name: { uk: slug, en: slug },
+      })),
       questions: [],
     }),
   );
@@ -52,5 +55,25 @@ describe('HistorySaver', () => {
 
   it('saves nothing for a Guest', () => {
     expect(finishSession(null)).not.toHaveBeenCalled();
+  });
+
+  it('leaves Collections out of the saved Topics', () => {
+    const fetchMock = finishSession('a@example.com', [
+      'react',
+      'collection:c-1',
+    ]);
+
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      '/api/training-sessions',
+      expect.objectContaining({
+        body: expect.stringContaining('"topicSlugs":["react"]'),
+      }),
+    );
+  });
+
+  it('saves nothing for a Session made only of Collections', () => {
+    expect(
+      finishSession('a@example.com', ['collection:c-1']),
+    ).not.toHaveBeenCalled();
   });
 });

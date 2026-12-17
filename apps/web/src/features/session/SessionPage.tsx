@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router';
 import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import type { SessionQuestion } from '../../../../api/src/sessions/service.ts';
 import { useMediaQuery } from '../../hooks/useMediaQuery.ts';
+import { toCollectionSlug } from '../../lib/collectionTopic.ts';
 import { FinishButton } from './FinishButton.tsx';
 import { QuestionHeading } from './QuestionHeading.tsx';
 import { Quiz } from './Quiz.tsx';
@@ -40,8 +42,13 @@ export function SessionPage() {
   const total = session.questions.length;
   const question = session.questions[answeredCount];
   const Card = session.mode === 'quiz' ? Quiz : SelfCheck;
-  const topicName = (slug: string | null) =>
-    session.topics.find((item) => item.slug === slug)?.name[language] ?? '';
+  const topicName = ({ topicSlug, collectionId }: SessionQuestion) => {
+    const slug =
+      topicSlug ?? (collectionId ? toCollectionSlug(collectionId) : null);
+    return (
+      session.topics.find((item) => item.slug === slug)?.name[language] ?? ''
+    );
+  };
   const previousButton = (
     <Button
       variant="secondary"
@@ -84,7 +91,7 @@ export function SessionPage() {
               key={session.questions[viewed].id}
               question={session.questions[viewed]}
               outcome={session.outcomes[viewed]}
-              topicName={topicName(session.questions[viewed].topicSlug)}
+              topicName={topicName(session.questions[viewed])}
               previous={!phone && previousButton}
               onReturn={() => setViewed(null)}
             />
@@ -104,7 +111,7 @@ export function SessionPage() {
             }
           >
             <QuestionHeading
-              topicName={topicName(question.topicSlug)}
+              topicName={topicName(question)}
               prompt={question.prompt[language]}
             />
             <Card
