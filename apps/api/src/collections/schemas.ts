@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   collectionFieldMaxLength,
+  importContentMaxLength,
   collectionTitleMaxLength,
 } from '../config/collection-limits.ts';
 
@@ -61,3 +62,7 @@ export const questionBodySchema = z
   });
 
 export type QuestionBody = z.output<typeof questionBodySchema>;
+
+export const importBodySchema = z.strictObject({
+  content: z.string().max(importContentMaxLength),
+});
