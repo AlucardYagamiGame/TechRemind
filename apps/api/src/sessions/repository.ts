@@ -1,6 +1,7 @@
-import { and, eq, inArray, isNull, type SQL } from 'drizzle-orm';
+import { and, count, eq, inArray, isNull, type SQL } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import {
+  collections,
   questionProgress,
   questions,
   quizOptions,
@@ -17,7 +18,8 @@ export interface SessionTopicRow {
 export interface SessionQuestionRow {
   id: string;
   slug: string | null;
-  topicSlug: string;
+  topicSlug: string | null;
+  collectionId: string | null;
   promptUk: string;
   promptEn: string;
   answerUk: string;
@@ -46,6 +48,11 @@ export interface SessionsRepository {
     userId: string,
     questionIds: string[],
   ): Promise<QuestionProgressRow[]>;
+  countOwnedCollections(ownerId: string, ids: string[]): Promise<number>;
+  listCollectionQuestions(
+    ownerId: string,
+    collectionIds: string[],
+  ): Promise<SessionQuestionRow[]>;
   listAllQuestions(): Promise<SessionQuestionRow[]>;
   listAllProgress(userId: string): Promise<QuestionProgressRow[]>;
   listQuizOptions(questionIds: string[]): Promise<QuizOptionRow[]>;
@@ -61,6 +68,7 @@ const questionColumns = {
   answerEn: questions.answerEn,
   explanationUk: questions.explanationUk,
   explanationEn: questions.explanationEn,
+  collectionId: questions.collectionId,
 };
 
 export function createSessionsRepository(db: Db): SessionsRepository {
@@ -98,6 +106,30 @@ export function createSessionsRepository(db: Db): SessionsRepository {
             inArray(questions.topicId, topicIds),
             eq(questions.visibility, 'public'),
             isNull(questions.retiredAt),
+          ),
+        );
+    },
+
+    async countOwnedCollections(ownerId, ids) {
+      const [row] = await db
+        .select({ total: count() })
+        .from(collections)
+        .where(
+          and(eq(collections.ownerId, ownerId), inArray(collections.id, ids)),
+        );
+      return row?.total ?? 0;
+    },
+
+    async listCollectionQuestions(ownerId, collectionIds) {
+      return db
+        .select(questionColumns)
+        .from(questions)
+        .leftJoin(topics, eq(questions.topicId, topics.id))
+        .where(
+          and(
+            eq(questions.ownerId, ownerId),
+            inArray(questions.collectionId, collectionIds),
+            eq(questions.visibility, 'private'),
           ),
         );
     },

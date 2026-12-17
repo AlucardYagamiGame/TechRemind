@@ -120,3 +120,49 @@ describe('listAllProgress', () => {
     expect(params).toEqual(['user-1']);
   });
 });
+
+describe('countOwnedCollections', () => {
+  it('counts only the Collections of this owner among the asked ids', async () => {
+    const { db, queries } = createRecordingDb([['2']]);
+
+    const total = await createSessionsRepository(db).countOwnedCollections(
+      'owner-1',
+      ['c-1', 'c-2'],
+    );
+
+    const { text, params } = queries[0] as RecordedQuery;
+    expect(text).toMatch(
+      /"collections"\."owner_id" = \$1 and "collections"\."id" in \(\$2, \$3\)/,
+    );
+    expect(params).toEqual(['owner-1', 'c-1', 'c-2']);
+    expect(total).toBe(2);
+  });
+
+  it('gives 0 when nothing matches', async () => {
+    const { db } = createRecordingDb();
+    expect(
+      await createSessionsRepository(db).countOwnedCollections('owner-1', [
+        'c-1',
+      ]),
+    ).toBe(0);
+  });
+});
+
+describe('listCollectionQuestions', () => {
+  it('reads only private Questions of this owner in the asked Collections', async () => {
+    const { db, queries } = createRecordingDb();
+
+    await createSessionsRepository(db).listCollectionQuestions('owner-1', [
+      'c-1',
+    ]);
+
+    const { text, params } = queries[0] as RecordedQuery;
+    expect(text).toMatch(
+      /left join "topics" on "questions"\."topic_id" = "topics"\."id"/,
+    );
+    expect(text).toMatch(
+      /"questions"\."owner_id" = \$1 and "questions"\."collection_id" in \(\$2\) and "questions"\."visibility" = \$3/,
+    );
+    expect(params).toEqual(['owner-1', 'c-1', 'private']);
+  });
+});
