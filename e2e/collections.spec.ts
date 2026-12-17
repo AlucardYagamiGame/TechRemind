@@ -167,15 +167,18 @@ test('an Admin builds a Collection, imports a file and practises it', async ({
   const backend = await mockBackend(page);
 
   await page.goto('/collections');
-  await expect(page.getByText('No collections yet')).toBeVisible();
+  await expect(page.getByText('No topics yet')).toBeVisible();
 
-  await page.getByLabel('Collection name').fill('JS notes');
-  await page.getByRole('button', { name: 'Create collection' }).click();
-  await page.getByRole('link', { name: 'JS notes' }).click();
+  await page.getByLabel('Topic name').fill('JS notes');
+  await page.getByRole('button', { name: 'Create my topic' }).click();
   await expect(page).toHaveURL(new RegExp(`/collections/${collectionId}$`));
   await expect(page.getByText('No questions yet')).toBeVisible();
 
   await page.getByRole('button', { name: 'Add question' }).click();
+  await page
+    .getByRole('group', { name: 'Language' })
+    .getByRole('button', { name: 'English' })
+    .click();
   await page.getByLabel('Question (English)').fill('What is a closure?');
   await page.getByLabel('Answer (English)').fill('A function with its scope.');
   await page.getByRole('button', { name: 'Save' }).click();
