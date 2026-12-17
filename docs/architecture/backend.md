@@ -36,7 +36,7 @@ apps/api/
     email/       send-email.ts (EmailSender type, Brevo sender, log-only sender), templates.ts (uk and en texts, pure)
     test-support/ in-memory repositories, fake sender and a ready test app for the auth tests; recording-db.ts (Drizzle on a fake pg client that records the SQL, for repository tests) (not in the build)
     topics/      router.ts, service.ts, repository.ts
-    collections/ router.ts, service.ts, repository.ts (Collections), question-repository.ts (private Questions: list, find, insertMany, update, delete, listPromptsByOwner), schemas.ts (private Collections, Admin only; see "Private Collections"). Every repository function takes the owner id; a Question query also filters on the Collection and `visibility = 'private'`, and `insertMany` locks the Collection row and checks the limit in one transaction
+    collections/ router.ts, service.ts, repository.ts (Collections), question-router.ts and question-service.ts (private Questions: routes and rules), question-repository.ts (private Questions: list, find, insertMany, update, delete, listPromptsByOwner), schemas.ts (private Collections, Admin only; see "Private Collections"). Every repository function takes the owner id; a Question query also filters on the Collection and `visibility = 'private'`, and `insertMany` locks the Collection row and checks the limit in one transaction
     sessions/    router.ts, service.ts, repository.ts, schemas.ts (Zod body)
     progress/    router.ts, service.ts, repository.ts, schemas.ts (Zod params and body)
     domain/      decay.ts, queue.ts, percent.ts, readiness.ts, verification-code.ts   pure functions, no DB, no Express
@@ -110,7 +110,7 @@ Keep this section up to date. Status: `GET /api/version`, the `/api/auth/*` endp
 
 ### Private Collections (decided 2026-12-17)
 
-Status: the five `/api/collections` and `/api/collections/:id` endpoints are implemented (`collections/router.ts`, `service.ts`, `schemas.ts`, `repository.ts`), active when a database is configured. For now `GET /api/collections/:id` returns only `{ collection }` (the questions come with the question endpoints) and the list has no `reviewedCount` and `readinessPercent` yet. The question and import endpoints are not implemented. The web client maps `limit_reached` and `title_taken` to the generic error text until the Collections screens exist.
+Status: the five `/api/collections` and `/api/collections/:id` endpoints are implemented (`collections/router.ts`, `service.ts`, `schemas.ts`, `repository.ts`), active when a database is configured. For now `GET /api/collections/:id` returns only `{ collection }` (the questions come with the question endpoints) and the list has no `reviewedCount` and `readinessPercent` yet. The question list endpoint is implemented (`collections/question-router.ts`, `question-service.ts`); add, edit and delete are not yet. The list of a Collection's Questions is `GET /api/collections/:id/questions` with no `status` yet (progress comes later), and `GET /api/collections/:id` stays `{ collection }`. The import endpoints are not implemented. The web client maps `limit_reached` and `title_taken` to the generic error text until the Collections screens exist.
 
 All routes need a login and the `Admin` role: a Guest gets `401 unauthorized`, a User `403 forbidden`. A foreign id, or a Question that is not in that Collection, gets `404 not_found`. A non-uuid id gets `400`. Writes (`POST`, `PUT`, `DELETE`) share one limiter (60 per minute per account, keyed by the logged-in User like the contact limiter, `config/rate-limits.ts`); reading is not limited. The title is trimmed and the body accepts only `title` (unknown fields give `400`). Limits (constants in `config/collection-limits.ts`): User 20 Collections, 100 Questions per Collection, 100 items per import; Admin 50, 200, 200; 5,000 characters per field. Over a limit: `409 limit_reached`.
 
@@ -121,6 +121,7 @@ All routes need a login and the `Admin` role: a Guest gets `401 unauthorized`, a
 | GET | `/api/collections/:id` | | `200 { collection, questions: [{ id, prompt, answer, explanation, status }] }` (texts as `{ uk, en }`, `''` = missing) | 404 |
 | PUT | `/api/collections/:id` | `{ title }` | `200 { collection }` | 400, 404, 409 `title_taken` |
 | DELETE | `/api/collections/:id` | | `204` | 404 |
+| GET | `/api/collections/:id/questions` | | `200 { questions: [{ id, prompt, answer, explanation }] }` (texts as `{ uk, en }`, `''` = missing) | 404 |
 | POST | `/api/collections/:id/questions` | `{ prompt: {uk,en}, answer: {uk,en}, explanation?: {uk,en} }` (a language with a prompt needs an answer; at least one language) | `201 { question }` | 400, 404, 409 `duplicate_question` (`fields: { questionId }`), 409 `limit_reached` |
 | PUT | `/api/collections/:id/questions/:questionId` | the same fields | `200 { question }` | 400, 404, 409 `duplicate_question` |
 | DELETE | `/api/collections/:id/questions/:questionId` | | `204` | 404 |
