@@ -14,6 +14,7 @@ apps/web/src/
     dashboard/             Dashboard page, Topic cards, training setup (mode, slider, Difficulty Preset)
     session/               Session page (Self-Check, Quiz), Session context, Session Result page
     auth/                  Login, Register (email, code and password steps), Auth context
+    collections/           (planned, Admin only first) My collections list, Collection editor, question form, Import file dialog with preview
   components/              small shared components (Button, Card, ...); a component moves here when used a second time
   hooks/                   shared hooks (useI18n, ...)
   lib/                     pure helpers (roundPercent, sessionScorePercent, language detection)
@@ -36,6 +37,7 @@ Tests sit next to the code (`*.test.tsx`).
 | `/session` | Session | Redirects to `/` if no Session is running |
 | `/session/result` | Session Result | Redirects to `/` if there is no result |
 | `/contact` | Contact us | User only; a Guest is redirected to `/` |
+| `/collections`, `/collections/:id` | My collections, Collection editor | Planned. Admin only: others are redirected to `/` (`CollectionsRoute` in `App.tsx`, like `AnalyticsRoute`). A menu item shows only for an Admin |
 | `/login`, `/register` | Auth forms | Controlled forms. `/register` has three steps (see "Registration steps") |
 
 ## Rules
@@ -45,7 +47,7 @@ Tests sit next to the code (`*.test.tsx`).
 - Every screen handles loading, error and empty states; semantic accessible HTML.
 - Use `api.ts` for all requests (relative `/api/...` URLs). No `fetch` inside components.
 - UI texts only from `i18n/uk.ts` and `i18n/en.ts` (same keys, typed); API errors are shown by translating `error.code`; a request that does not reach the server, or a 502, 503 or 504 without a code, is `network_error`. Language: first browser language starting with `uk` or `en`, else `en`; saved in `localStorage`; any `localStorage` failure falls back to the default.
-- API data contains both languages; components pick the text by the current language.
+- API data contains both languages; components pick the text by the current language. For a private Question a language may be `''` (`Missing translation`): the planned `lib/localized.ts` shows the other language, and prompt, answer and explanation of one Question switch together.
 - Types of API responses are imported from `apps/api` with `import type` only.
 - The client calculates `sessionScorePercent` (`Known / (total in Session - Skipped)`, half up; dash and "No answers" when the denominator is 0). `reviewedCount`, `readinessPercent` and statuses come from the API.
 - Saving a status (`PUT /api/progress/...`) failing must show an error in the interface language, but the answer still counts in the Session Result.

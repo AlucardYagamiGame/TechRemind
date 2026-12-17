@@ -18,6 +18,8 @@ erDiagram
     questions ||--o{ question_progress : "is tracked by"
     topics |o--o{ questions : "topicId, optional"
     users |o--o{ questions : "ownerId, optional"
+    users ||--o{ collections : "owns"
+    collections |o--o{ questions : "collectionId, private only"
     questions ||--o{ quiz_options : "has options"
 
     users {
@@ -57,12 +59,21 @@ erDiagram
         timestamptz retiredAt "nullable, set by the seed"
     }
 
+    collections {
+        uuid id PK
+        uuid ownerId FK
+        text title
+        timestamptz createdAt
+        timestamptz updatedAt
+    }
+
     questions {
         uuid id PK
         text slug UK "nullable"
         text visibility "public or private, default public"
         uuid ownerId FK "nullable"
         uuid topicId FK "nullable"
+        uuid collectionId FK "nullable, private only"
         text promptUk
         text promptEn
         text answerUk
@@ -102,6 +113,8 @@ Cardinality and `ON DELETE` of each foreign key (from the migration SQL):
 | `quiz_options.questionId` -> `questions.id` | one Question, many options; required | cascade |
 | `questions.topicId` -> `topics.id` | one Topic, many Questions; a Question has zero or one Topic | no action (a Topic or User row cannot be deleted while Questions refer to it) |
 | `questions.ownerId` -> `users.id` | one User, many Questions; a Question has zero or one owner | no action |
+| `collections.ownerId` -> `users.id` | one User, many Collections; required | no action (like `questions.ownerId`) |
+| `questions.collectionId` -> `collections.id` | one Collection, many Questions; a private Question has one, a public one none | cascade (a Collection delete removes its Questions, and their options and progress by cascade) |
 
 `question_progress` is the link table between `users` and `questions`: its primary key is the pair (`userId`, `questionId`), so a User has at most one status per Question. The seed never deletes Topics or Questions; it sets `retiredAt`.
 
@@ -113,7 +126,8 @@ users 1 ── * email_verification_tokens
 users 1 ── * question_progress * ── 1 questions
 topics 1 ── * questions (topicId nullable)
 questions 1 ── * quiz_options
-users 1 ── * questions (ownerId nullable, planned for private questions)
+users 1 ── * questions (ownerId nullable)
+users 1 ── * collections 1 ── * questions (collectionId, private questions only)
 ```
 
 ## Tables
@@ -180,6 +194,19 @@ One table for public and (later) private questions (see the ownership decision).
 | `createdAt` | timestamptz | Not null, default now. |
 
 Checks: `questions_public_has_slug_and_topic_check` (`visibility <> 'public' or (slug is not null and topic_id is not null)`). There is no check on `ownerId`: a public question may have an owner (the earlier `questions_public_has_no_owner_check` was dropped in migration `0001`). Indexes: `topicId`; `(visibility, topicId)` for public queries.
+
+**Private Questions (decided 2026-12-17, migration `0006`).** `questions` gains `collectionId` (uuid, nullable, FK `collections.id`, on delete cascade). Checks: `questions_private_shape_check` (a `private` row has `ownerId` and `collectionId` and no `topicId`; a `public` row has no `collectionId`) and `questions_private_has_language_check` (a `private` row has a non-empty prompt and answer in at least one language). A missing language is `''`, because the language columns stay `NOT NULL` (see the decision). Indexes: (`collectionId`, `sortOrder`) and `ownerId`. Public queries keep filtering `visibility = 'public'`; every query on private rows filters on `ownerId`.
+
+### `collections`
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | uuid | PK |
+| `ownerId` | uuid | Not null, FK `users.id`, no action. Index. |
+| `title` | text | Not null, 1 to 100 characters after trimming. Unique per owner, case-insensitive: unique index on (`ownerId`, `lower(title)`). |
+| `createdAt`, `updatedAt` | timestamptz | Not null, default now. |
+
+The limits (Collections per account, Questions per Collection) are checked by the API, not by the database.
 
 ### `quiz_options`
 
