@@ -11,6 +11,11 @@ const variants = {
     min-h-12 rounded-xl border-line bg-field text-[15px] font-medium text-ink
     not-disabled:hover:border-control not-disabled:hover:bg-raised
   `,
+  destructive: `
+    min-h-11 rounded-[10px] border-transparent bg-danger-strong text-[15px]
+    font-semibold text-white
+    not-disabled:hover:brightness-115
+  `,
   danger: `
     min-h-11 rounded-[10px] border-danger-line bg-field text-[15px] font-medium
     text-ink
