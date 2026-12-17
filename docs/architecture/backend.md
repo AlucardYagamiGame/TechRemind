@@ -36,9 +36,11 @@ apps/api/
     email/       send-email.ts (EmailSender type, Brevo sender, log-only sender), templates.ts (uk and en texts, pure)
     test-support/ in-memory repositories, fake sender and a ready test app for the auth tests; recording-db.ts (Drizzle on a fake pg client that records the SQL, for repository tests) (not in the build)
     topics/      router.ts, service.ts, repository.ts
+    collections/ router.ts, service.ts, repository.ts, schemas.ts (private Collections, Admin only; see "Private Collections"). Every repository function takes the owner id
     sessions/    router.ts, service.ts, repository.ts, schemas.ts (Zod body)
     progress/    router.ts, service.ts, repository.ts, schemas.ts (Zod params and body)
     domain/      decay.ts, queue.ts, percent.ts, readiness.ts, verification-code.ts   pure functions, no DB, no Express
+                 collection-text.ts (the Import file parser), duplicate.ts (text normalising and the exact `Duplicate` check)
 ```
 
 Tests sit next to the code (`*.test.ts`).
@@ -105,6 +107,25 @@ Keep this section up to date. Status: `GET /api/version`, the `/api/auth/*` endp
 | GET | `/api/sessions/shortcuts` | optional | Counts for the Dashboard cards. A Guest gets zeros | `200 { unknownCount, forReviewCount, hasProgress }` (`hasProgress`: the User has any Question that is not `New`; statuses include decay) | 429 `too_many_requests` |
 | POST | `/api/sessions/shortcut` | optional | Body `{ kind: 'warmup' \| 'review' }`, always `self_check`, stores nothing. `warmup`: up to 5 random `Unknown` Questions from all Topics; a Guest, or a User without `Unknown` ones, gets up to 5 random Questions. `review`: up to 20 random `For Review` Questions, User only | `200 { questions: [...] }` | 400 `validation_error`, 401 `unauthorized` (`review` as a Guest), 404 `not_found` (nothing to put in the Session), 429 `too_many_requests` |
 | PUT | `/api/progress/:questionId` | yes | `:questionId` is the question `id` (uuid) of a public, not retired Question. Body `{ status: 'known' \| 'unknown' \| 'for_review' }`; sets the status and its date to now (idempotent upsert) | `200 { questionId, status, statusUpdatedAt }` | 400 (also a non-uuid id), 401 `unauthorized`, 404 `not_found` |
+
+### Private Collections (decided 2026-12-17, not implemented yet)
+
+All routes need a login and the `Admin` role: a Guest gets `401 unauthorized`, a User `403 forbidden`. A foreign id, or a Question that is not in that Collection, gets `404 not_found`. A non-uuid id gets `400`. Writes share one limiter (60 per minute per account, `config/rate-limits.ts`). Limits (constants in `config/collection-limits.ts`): User 20 Collections, 100 Questions per Collection, 100 items per import; Admin 50, 200, 200; 5,000 characters per field. Over a limit: `409 limit_reached`.
+
+| Method | Path | Body | Success | Errors (besides the common ones) |
+| --- | --- | --- | --- | --- |
+| GET | `/api/collections` | | `200 { collections: [{ id, title, questionCount, translated: { uk, en }, reviewedCount, readinessPercent, updatedAt }] }` | |
+| POST | `/api/collections` | `{ title }` | `201 { collection }` | 400, 409 `title_taken`, 409 `limit_reached` |
+| GET | `/api/collections/:id` | | `200 { collection, questions: [{ id, prompt, answer, explanation, status }] }` (texts as `{ uk, en }`, `''` = missing) | 404 |
+| PUT | `/api/collections/:id` | `{ title }` | `200 { collection }` | 400, 404, 409 `title_taken` |
+| DELETE | `/api/collections/:id` | | `204` | 404 |
+| POST | `/api/collections/:id/questions` | `{ prompt: {uk,en}, answer: {uk,en}, explanation?: {uk,en} }` (a language with a prompt needs an answer; at least one language) | `201 { question }` | 400, 404, 409 `duplicate_question` (`fields: { questionId }`), 409 `limit_reached` |
+| PUT | `/api/collections/:id/questions/:questionId` | the same fields | `200 { question }` | 400, 404, 409 `duplicate_question` |
+| DELETE | `/api/collections/:id/questions/:questionId` | | `204` | 404 |
+| POST | `/api/collections/:id/import/preview` | `{ content }` (the file text, within the 100 kB body limit) | `200 { language, items: [{ line, prompt, answer, explanation, verdict: 'ok' \| 'exact' \| 'repeated_in_file' }], errors: [{ line, code }] }`; writes nothing | 400, 404, 409 `limit_reached` |
+| POST | `/api/collections/:id/import/confirm` | `{ content }` | `200 { added, skipped: [{ line, reason }] }`; parses and checks again, adds the `ok` items in one transaction | 400, 404, 409 `limit_reached` |
+
+New error codes: `limit_reached` (409), `title_taken` (409), `duplicate_question` (409). Edits use `PUT`, because `http/origin-check.ts` covers only POST, PUT and DELETE. Planned changes to existing endpoints (steps 5 of the plan): `POST /api/sessions` accepts `collectionIds` (Self-Check only; a Collection of another account is `404`), a session item gets `collectionId` and `topicSlug` may be null, and `PUT /api/progress/:questionId` also accepts the caller's own private Questions. File format and duplicate rules: `docs/features/personal-collections-import.md`.
 
 Any other `/api` path: JSON 404 `not_found`. A malformed JSON body: 400 `validation_error`. A JSON body over the `express.json()` limit (100 kB): 413 `payload_too_large`. `email` is at most 254 characters.
 
