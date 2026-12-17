@@ -398,3 +398,173 @@ describe('deleting a Question', () => {
     expect(screen.getByText('What is a promise?')).toBeInTheDocument();
   });
 });
+
+const fileOf = (content: string, name = 'questions.md') =>
+  new File([content], name, { type: 'text/markdown' });
+
+const chooseFile = async (file: File) => {
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Import from file' }),
+  );
+  fireEvent.change(screen.getByLabelText('File'), {
+    target: { files: [file] },
+  });
+};
+
+const previewOf = (
+  items: { line: number; prompt: string; verdict: string }[],
+  errors: { line: number; code: string }[] = [],
+) => ({
+  language: 'en',
+  items: items.map((item) => ({ answer: 'A', explanation: '', ...item })),
+  errors,
+});
+
+const importWrite =
+  (preview: unknown, result: unknown = { added: 1, skipped: [] }) =>
+  (_method: string, path: string) =>
+    path.endsWith('/import/preview') ? json(200, preview) : json(200, result);
+
+describe('importing from a file', () => {
+  it('shows what the file contains before anything is saved', async () => {
+    const fetchMock = renderEditor({
+      write: importWrite(
+        previewOf([
+          { line: 3, prompt: 'What is hoisting?', verdict: 'ok' },
+          { line: 7, prompt: 'What is a closure?', verdict: 'exact' },
+          {
+            line: 11,
+            prompt: 'What is hoisting?',
+            verdict: 'repeated_in_file',
+          },
+        ]),
+      ),
+    });
+
+    await chooseFile(fileOf('lang: en\n\n## What is hoisting?\nA\n'));
+
+    expect(
+      await screen.findByText('Language of the file: EN'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('New: 1 · Already yours: 1 · Repeated in the file: 1'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Already yours')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Add 1 questions' }),
+    ).toBeEnabled();
+    expect(writes(fetchMock, 'POST')).toHaveLength(1);
+    expect(writes(fetchMock, 'POST')[0]?.[0]).toBe(
+      '/api/collections/c-1/import/preview',
+    );
+  });
+
+  it('adds the questions, reloads the list and says how many were added', async () => {
+    const fetchMock = renderEditor({
+      write: importWrite(
+        previewOf([{ line: 3, prompt: 'What is hoisting?', verdict: 'ok' }]),
+        { added: 1, skipped: [{ line: 7, reason: 'exact' }] },
+      ),
+    });
+    await chooseFile(fileOf('lang: en\n\n## What is hoisting?\nA\n'));
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add 1 questions' }),
+    );
+
+    expect(
+      await screen.findByText('Added: 1. Skipped: 1.'),
+    ).toBeInTheDocument();
+    expect(writes(fetchMock, 'POST')[1]).toEqual([
+      '/api/collections/c-1/import/confirm',
+      expect.objectContaining({
+        body: JSON.stringify({
+          content: 'lang: en\n\n## What is hoisting?\nA\n',
+        }),
+      }),
+    ]);
+    const lists = asked(fetchMock).filter((path) =>
+      path.endsWith('/questions'),
+    );
+    expect(lists).toHaveLength(2);
+  });
+
+  it('lists the format errors with their lines and does not allow adding', async () => {
+    renderEditor({
+      write: importWrite(
+        previewOf(
+          [{ line: 3, prompt: 'Fine', verdict: 'ok' }],
+          [
+            { line: 6, code: 'empty_answer' },
+            { line: 9, code: 'unclosed_code_block' },
+          ],
+        ),
+      ),
+    });
+    await chooseFile(fileOf('x'));
+
+    expect(
+      await screen.findByText('Line 6: the question has no answer'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Line 9: a code block is not closed'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Add 1 questions' }),
+    ).toBeDisabled();
+  });
+
+  it('does not allow adding when nothing is new', async () => {
+    renderEditor({
+      write: importWrite(
+        previewOf([
+          { line: 3, prompt: 'What is a closure?', verdict: 'exact' },
+        ]),
+      ),
+    });
+    await chooseFile(fileOf('x'));
+    expect(
+      await screen.findByRole('button', { name: 'Add 0 questions' }),
+    ).toBeDisabled();
+  });
+
+  it('lets the Admin choose another file', async () => {
+    renderEditor({
+      write: importWrite(
+        previewOf([{ line: 3, prompt: 'One', verdict: 'ok' }]),
+      ),
+    });
+    await chooseFile(fileOf('x'));
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Choose another file' }),
+    );
+
+    expect(screen.getByLabelText('File')).toBeInTheDocument();
+  });
+
+  it('refuses a file over 100 kB without a request', async () => {
+    const fetchMock = renderEditor();
+    await chooseFile(fileOf('a'.repeat(100_001)));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('too large');
+    expect(writes(fetchMock, 'POST')).toHaveLength(0);
+  });
+
+  it.each([
+    ['limit_reached', 'reached the limit'],
+    ['internal_error', 'Something went wrong'],
+  ])('explains %s from the preview', async (code, text) => {
+    renderEditor({ write: () => json(409, { error: { code, message: 'x' } }) });
+    await chooseFile(fileOf('x'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(text);
+    expect(screen.getByLabelText('File')).toBeInTheDocument();
+  });
+
+  it('closes the panel', async () => {
+    renderEditor();
+    await chooseFile(fileOf('x'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
+    expect(screen.queryByLabelText('File')).not.toBeInTheDocument();
+  });
+});
