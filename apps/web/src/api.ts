@@ -21,7 +21,7 @@ import type { ErrorBody, ErrorFields } from '../../api/src/http/errors.ts';
 import type { SaveProgressInput } from '../../api/src/progress/schemas.ts';
 import type { SessionsResponse } from '../../api/src/sessions/router.ts';
 import type {
-  CreateSessionInput,
+  CreateSessionRequest,
   ShortcutSessionInput,
 } from '../../api/src/sessions/schemas.ts';
 import type { Shortcuts } from '../../api/src/sessions/service.ts';
@@ -147,7 +147,7 @@ export async function completeRegistration(
 }
 
 export async function createSession(
-  input: CreateSessionInput,
+  input: CreateSessionRequest,
 ): Promise<SessionsResponse> {
   return readJson(await post('/api/sessions', input));
 }

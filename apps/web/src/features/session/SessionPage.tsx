@@ -40,7 +40,7 @@ export function SessionPage() {
   const total = session.questions.length;
   const question = session.questions[answeredCount];
   const Card = session.mode === 'quiz' ? Quiz : SelfCheck;
-  const topicName = (slug: string) =>
+  const topicName = (slug: string | null) =>
     session.topics.find((item) => item.slug === slug)?.name[language] ?? '';
   const previousButton = (
     <Button
