@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App.tsx';
@@ -38,15 +38,26 @@ function renderEditor({
   collectionStatus = 200,
   questionsStatus = 200,
   questions = [both, englishOnly],
+  write = () => json(404, {}),
 }: {
   role?: 'admin' | 'user' | null;
   language?: 'en' | 'uk';
   collectionStatus?: number;
   questionsStatus?: number;
   questions?: unknown[];
+  write?: (method: string, path: string, body: unknown) => Response;
 } = {}) {
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue([language]);
-  const fetchMock = vi.fn((path: string) => {
+  const fetchMock = vi.fn((path: string, init?: RequestInit) => {
+    const method = init?.method ?? 'GET';
+    if (method !== 'GET')
+      return Promise.resolve(
+        write(
+          method,
+          path,
+          init?.body ? JSON.parse(init.body as string) : undefined,
+        ),
+      );
     if (path === '/api/auth/me')
       return Promise.resolve(
         role
@@ -166,5 +177,224 @@ describe('Collection editor', () => {
       await screen.findByRole('heading', { level: 1 }),
     ).not.toHaveTextContent('JS notes');
     expect(asked(fetchMock)).toHaveLength(0);
+  });
+});
+
+const created = {
+  id: 'q-3',
+  prompt: { uk: '', en: 'What is hoisting?' },
+  answer: { uk: '', en: 'Declarations move up.' },
+  explanation: empty,
+};
+
+const conflict = (code: string) => () =>
+  json(409, { error: { code, message: 'x' } });
+
+const fill = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+const save = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+const itemOf = async (text: string) =>
+  (await screen.findByText(text)).closest('li') as HTMLElement;
+
+const writes = (fetchMock: ReturnType<typeof vi.fn>, method: string) =>
+  fetchMock.mock.calls.filter(
+    ([, init]) => (init as RequestInit | undefined)?.method === method,
+  );
+
+describe('adding a Question', () => {
+  const open = async () => {
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add question' }),
+    );
+  };
+
+  it('adds an English-only Question to the list', async () => {
+    const fetchMock = renderEditor({
+      write: () => json(201, { question: created }),
+    });
+    await open();
+
+    fill('Question (English)', ' What is hoisting? ');
+    fill('Answer (English)', 'Declarations move up.');
+    save();
+
+    expect(await screen.findByText('Questions: 3')).toBeInTheDocument();
+    expect(screen.getByText('Declarations move up.')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Add question' }),
+    ).toBeInTheDocument();
+    expect(writes(fetchMock, 'POST')[0]).toEqual([
+      '/api/collections/c-1/questions',
+      expect.objectContaining({
+        body: JSON.stringify({
+          prompt: { uk: '', en: ' What is hoisting? ' },
+          answer: { uk: '', en: 'Declarations move up.' },
+          explanation: { uk: '', en: '' },
+        }),
+      }),
+    ]);
+  });
+
+  it.each([
+    ['nothing filled in', []],
+    ['a question without an answer', [['Question (English)', 'Q']]],
+    ['an answer without a question', [['Answer (English)', 'A']]],
+    [
+      'an explanation without a question in that language',
+      [
+        ['Question (English)', 'Q'],
+        ['Answer (English)', 'A'],
+        ['Explanation (Ukrainian, optional)', 'Пояснення'],
+      ],
+    ],
+  ])('does not send %s', async (_name, entries) => {
+    const fetchMock = renderEditor();
+    await open();
+
+    for (const [label, value] of entries as [string, string][])
+      fill(label, value);
+    save();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Fill in the question and the answer in at least one language',
+    );
+    expect(writes(fetchMock, 'POST')).toHaveLength(0);
+  });
+
+  it('closes the form on cancel without a request', async () => {
+    const fetchMock = renderEditor();
+    await open();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(
+      screen.getByRole('button', { name: 'Add question' }),
+    ).toBeInTheDocument();
+    expect(writes(fetchMock, 'POST')).toHaveLength(0);
+  });
+
+  it.each([
+    ['duplicate_question', 'already have a question with this text'],
+    ['limit_reached', 'reached the limit'],
+  ])('explains %s and keeps the form', async (code, text) => {
+    renderEditor({ write: conflict(code) });
+    await open();
+
+    fill('Question (English)', 'What is a closure?');
+    fill('Answer (English)', 'A');
+    save();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(text);
+    expect(screen.getByLabelText('Question (English)')).toHaveValue(
+      'What is a closure?',
+    );
+    expect(screen.getByText('Questions: 2')).toBeInTheDocument();
+  });
+});
+
+describe('editing a Question', () => {
+  const updated = {
+    ...englishOnly,
+    prompt: { uk: 'Що таке проміс?', en: 'What is a promise?' },
+    answer: { uk: 'Майбутнє значення.', en: 'A future value.' },
+  };
+
+  it('shows the saved texts and adds the second language', async () => {
+    const fetchMock = renderEditor({
+      write: () => json(200, { question: updated }),
+    });
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Edit' }));
+    expect(screen.getByLabelText('Question (English)')).toHaveValue(
+      'What is a promise?',
+    );
+    fill('Question (Ukrainian)', 'Що таке проміс?');
+    fill('Answer (Ukrainian)', 'Майбутнє значення.');
+    save();
+
+    await vi.waitFor(() =>
+      expect(screen.queryByText('Only in English')).not.toBeInTheDocument(),
+    );
+    expect(writes(fetchMock, 'PUT')[0]?.[0]).toBe(
+      '/api/collections/c-1/questions/q-2',
+    );
+  });
+
+  it('keeps the form open and explains a duplicate', async () => {
+    renderEditor({ write: conflict('duplicate_question') });
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Edit' }));
+    fill('Question (English)', 'What is a closure?');
+    save();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'already have a question',
+    );
+    expect(screen.getByLabelText('Question (English)')).toBeInTheDocument();
+  });
+
+  it('closes the form on cancel without a request', async () => {
+    const fetchMock = renderEditor();
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByText('What is a promise?')).toBeInTheDocument();
+    expect(writes(fetchMock, 'PUT')).toHaveLength(0);
+  });
+});
+
+describe('deleting a Question', () => {
+  it('asks first, then removes it', async () => {
+    const fetchMock = renderEditor({
+      write: () => new Response(null, { status: 204 }),
+    });
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Delete' }));
+    expect(item).toHaveTextContent('Delete this question?');
+    expect(writes(fetchMock, 'DELETE')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
+
+    await vi.waitFor(() =>
+      expect(screen.queryByText('What is a promise?')).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText('Questions: 1')).toBeInTheDocument();
+    expect(writes(fetchMock, 'DELETE')[0]?.[0]).toBe(
+      '/api/collections/c-1/questions/q-2',
+    );
+  });
+
+  it('keeps the Question on cancel', async () => {
+    const fetchMock = renderEditor();
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByText('What is a promise?')).toBeInTheDocument();
+    expect(writes(fetchMock, 'DELETE')).toHaveLength(0);
+  });
+
+  it('shows an error and keeps the Question when deleting fails', async () => {
+    renderEditor({
+      write: () =>
+        json(500, { error: { code: 'internal_error', message: 'x' } }),
+    });
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong',
+    );
+    expect(screen.getByText('What is a promise?')).toBeInTheDocument();
   });
 });

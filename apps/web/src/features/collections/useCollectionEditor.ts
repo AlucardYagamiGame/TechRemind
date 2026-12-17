@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
 import type { QuestionDto } from '../../../../api/src/collections/question-service.ts';
 import type { CollectionDto } from '../../../../api/src/collections/service.ts';
+import type { QuestionBody } from '../../../../api/src/collections/schemas.ts';
 import {
   ApiError,
+  createQuestion,
+  deleteQuestion,
   fetchCollection,
   fetchCollectionQuestions,
+  updateQuestion,
 } from '../../api.ts';
+import { toFailure, type Failure } from './useCollections.ts';
 
 type State =
   | { status: 'loading' }
@@ -44,5 +49,48 @@ export function useCollectionEditor(id: string) {
     setAttempt((current) => current + 1);
   }
 
-  return { state, retry };
+  function change(update: (list: QuestionDto[]) => QuestionDto[]) {
+    setState((current) =>
+      current.status === 'ready'
+        ? { ...current, questions: update(current.questions) }
+        : current,
+    );
+  }
+
+  async function add(body: QuestionBody): Promise<Failure> {
+    try {
+      const { question } = await createQuestion(id, body);
+      change((list) => [...list, question]);
+      return null;
+    } catch (error) {
+      return toFailure(error);
+    }
+  }
+
+  async function update(
+    questionId: string,
+    body: QuestionBody,
+  ): Promise<Failure> {
+    try {
+      const { question } = await updateQuestion(id, questionId, body);
+      change((list) =>
+        list.map((item) => (item.id === questionId ? question : item)),
+      );
+      return null;
+    } catch (error) {
+      return toFailure(error);
+    }
+  }
+
+  async function remove(questionId: string): Promise<Failure> {
+    try {
+      await deleteQuestion(id, questionId);
+      change((list) => list.filter((item) => item.id !== questionId));
+      return null;
+    } catch (error) {
+      return toFailure(error);
+    }
+  }
+
+  return { state, retry, add, update, remove };
 }

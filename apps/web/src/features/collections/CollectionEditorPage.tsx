@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../components/Alert.tsx';
 import { AppFooter } from '../../components/AppFooter.tsx';
@@ -5,12 +6,14 @@ import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { classes } from '../../lib/classes.ts';
 import { pageColumnClass } from '../../lib/pageColumnClass.ts';
+import { QuestionForm } from './QuestionForm.tsx';
 import { QuestionItem } from './QuestionItem.tsx';
 import { useCollectionEditor } from './useCollectionEditor.ts';
 
 export function CollectionEditorPage({ id }: { id: string }) {
   const { t } = useI18n();
-  const { state, retry } = useCollectionEditor(id);
+  const { state, retry, add, update, remove } = useCollectionEditor(id);
+  const [adding, setAdding] = useState(false);
 
   return (
     <>
@@ -69,6 +72,19 @@ export function CollectionEditorPage({ id }: { id: string }) {
                 </p>
               </div>
 
+              {adding ? (
+                <div className="rounded-2xl border border-line bg-surface p-4">
+                  <QuestionForm
+                    onSubmit={add}
+                    onClose={() => setAdding(false)}
+                  />
+                </div>
+              ) : (
+                <Button className="w-fit" onClick={() => setAdding(true)}>
+                  {t('editor.add')}
+                </Button>
+              )}
+
               {state.questions.length === 0 ? (
                 <div
                   className="
@@ -84,7 +100,12 @@ export function CollectionEditorPage({ id }: { id: string }) {
               ) : (
                 <ul className="flex flex-col gap-3">
                   {state.questions.map((question) => (
-                    <QuestionItem key={question.id} question={question} />
+                    <QuestionItem
+                      key={question.id}
+                      question={question}
+                      onUpdate={(body) => update(question.id, body)}
+                      onDelete={() => remove(question.id)}
+                    />
                   ))}
                 </ul>
               )}
