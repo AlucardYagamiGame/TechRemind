@@ -1,0 +1,98 @@
+import { Link } from 'react-router';
+import { Alert } from '../../components/Alert.tsx';
+import { AppFooter } from '../../components/AppFooter.tsx';
+import { Button } from '../../components/Button.tsx';
+import { useI18n } from '../../hooks/useI18n.ts';
+import { classes } from '../../lib/classes.ts';
+import { pageColumnClass } from '../../lib/pageColumnClass.ts';
+import { QuestionItem } from './QuestionItem.tsx';
+import { useCollectionEditor } from './useCollectionEditor.ts';
+
+export function CollectionEditorPage({ id }: { id: string }) {
+  const { t } = useI18n();
+  const { state, retry } = useCollectionEditor(id);
+
+  return (
+    <>
+      <main
+        className={classes(
+          `
+            w-full flex-1 px-4 pt-5 pb-8
+            min-[600px]:px-6 min-[600px]:pt-7
+            min-[1024px]:px-8
+          `,
+          pageColumnClass,
+        )}
+      >
+        <div
+          className="
+            flex max-w-180 flex-col gap-5
+            min-[1024px]:max-w-none
+          "
+        >
+          <Link
+            to="/collections"
+            className="w-fit text-sm font-semibold text-accent"
+          >
+            ← {t('collections.back')}
+          </Link>
+
+          {state.status === 'loading' && (
+            <p role="status" className="text-muted">
+              {t('editor.loading')}
+            </p>
+          )}
+
+          {state.status === 'not_found' && (
+            <Alert tone="info">{t('editor.notFound')}</Alert>
+          )}
+
+          {state.status === 'error' && (
+            <div className="flex flex-col items-start gap-3">
+              <Alert tone="error">{t('editor.error')}</Alert>
+              <Button variant="danger" onClick={retry}>
+                {t('editor.retry')}
+              </Button>
+            </div>
+          )}
+
+          {state.status === 'ready' && (
+            <>
+              <div className="flex flex-col gap-1.5">
+                <h1 className="text-3xl font-bold tracking-[-0.015em]">
+                  {state.collection.title}
+                </h1>
+                <p className="text-[15px] text-muted">
+                  {t('collections.questions', {
+                    count: state.questions.length,
+                  })}
+                </p>
+              </div>
+
+              {state.questions.length === 0 ? (
+                <div
+                  className="
+                    flex flex-col items-start gap-2 rounded-2xl border
+                    border-dashed border-line p-6
+                  "
+                >
+                  <span className="text-[17px] font-semibold">
+                    {t('editor.empty')}
+                  </span>
+                  <p className="text-sm text-muted">{t('editor.emptyText')}</p>
+                </div>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {state.questions.map((question) => (
+                    <QuestionItem key={question.id} question={question} />
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </div>
+      </main>
+      <AppFooter />
+    </>
+  );
+}
