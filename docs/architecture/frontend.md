@@ -14,7 +14,7 @@ apps/web/src/
     dashboard/             Dashboard page, Topic cards, training setup (mode, slider, Difficulty Preset)
     session/               Session page (Self-Check, Quiz), Session context, Session Result page
     auth/                  Login, Register (email, code and password steps), Auth context
-    collections/           (Admin only first) My collections list with create, rename and delete (`CollectionsPage`, `CollectionRow`, `useCollections`) and the Collection editor with the Question list, add, edit and delete (`CollectionEditorPage`, `QuestionItem`, `QuestionForm`, `useCollectionEditor`) and the Import file panel (`ImportPanel`, `useImport`)
+    collections/           (Admin only first) My collections list with create, rename and delete (`CollectionsPage`, `CollectionRow`, `useCollections`) and the Collection editor with the Question list, add, edit and delete (`CollectionEditorPage`, `QuestionItem`, `QuestionForm`, `useCollectionEditor`) and the Import file panel (`ImportPanel`, `useImport`) and a "Copy prompt for AI" button (`ImportPrompt`)
   components/              small shared components (Button, Card, ...); a component moves here when used a second time
   hooks/                   shared hooks (useI18n, ...)
   lib/                     pure helpers (roundPercent, sessionScorePercent, language detection)

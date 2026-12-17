@@ -19,7 +19,8 @@ Explanation: Optional explanation line.
 - **Preview** `POST /api/collections/:id/import/preview` body `{ content }` writes nothing and returns `{ language, items: [{ line, prompt, answer, explanation, verdict: 'ok' | 'exact' | 'repeated_in_file' }], errors: [{ line, code }] }`. **Confirm** `POST /api/collections/:id/import/confirm` body `{ content }` parses and checks again on the server, adds the `ok` items in one transaction and returns `{ added, skipped }`; the client never sends parsed items.
 - **Languages:** a Question may have one language only (the other is `''`). The editor adds the second language to one Question. Attaching a second-language file to existing Questions is **later**.
 - **Endpoints** (all under `/api/collections`; edits use `PUT`, because the Origin check covers only POST, PUT and DELETE): `GET /`, `POST /`, `GET /:id`, `PUT /:id`, `DELETE /:id`, `POST /:id/questions`, `PUT /:id/questions/:questionId`, `DELETE /:id/questions/:questionId`, `POST /:id/import/preview`, `POST /:id/import/confirm`. Every query includes the owner; a question-level query also checks that the Question belongs to that Collection.
-- **Not in the first version:** the AI prompt generator (after the manual import works), AI translation or field filling, a prompt injection check, similar duplicates, moving a Question, sharing.
+- **Prompt for AI (added 2026-12-17):** the import panel has a "Copy prompt for AI" button (`ImportPrompt`). It copies a fixed text in the interface language that asks the user's own AI for one code block in the import format, with the topic left to fill in and 20 questions by default. Nothing is sent from the site.
+- **Not in the first version:** AI translation or field filling, a prompt injection check, similar duplicates, moving a Question, sharing.
 
 ## Idea
 
