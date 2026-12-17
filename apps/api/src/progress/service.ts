@@ -29,7 +29,7 @@ export function createProgressService(
 
   return {
     async saveStatus(userId, questionId, status) {
-      if (!(await repository.hasPublicQuestion(questionId)))
+      if (!(await repository.canSaveProgress(userId, questionId)))
         throw new AppError('not_found', 'Question not found');
 
       const statusUpdatedAt = now();
