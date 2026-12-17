@@ -66,9 +66,22 @@ Target users: anyone revising a subject, such as school pupils and students prep
 - `Total users` and `Topic popularity` are defined in the glossary. Unverified accounts, Admins and the seeded test user are not counted.
 - Topics are listed from the most to the least popular; a Topic nobody practiced shows `0`.
 
+### Personal Collections (Admin first)
+
+Details and the planned steps: [docs/features/personal-collections-import.md](features/personal-collections-import.md). Decisions: "Private Collections" in [decisions.md](architecture/decisions.md).
+
+- At first only an Admin can use it: a Guest is refused with `401`, a User with `403`. Later the same endpoints open to every User with lower limits.
+- An Admin creates, renames and deletes `Collection` decks, and adds, edits and deletes single Questions in them. A Collection and its Questions are visible only to the owner; another account's id gets `404`, never the data.
+- A Question has a prompt and an answer in Ukrainian, English or both. A Collection may have Questions without a translation (`Missing translation`): the Dashboard card says so, the Session still starts and shows the other language for such a Question.
+- Questions can also be added from an `Import file` (`.md` or `.txt`, one language per file, format in the feature doc). The preview writes nothing and shows format errors and Duplicates; the confirm adds the new items in one transaction. A file can be imported again later into an existing Collection.
+- A `Duplicate` is a Question of the same owner with the same prompt after normalising the text (in any of the owner's Collections, or earlier in the same file). It is never added. Other accounts are never compared.
+- Limits per role (constants in one file): User 20 Collections, 100 Questions per Collection, 100 items per import; Admin 50, 200, 200; at most 5,000 characters per field; a file body at most 100 kB. Over a limit the API answers `409 limit_reached`.
+- A Collection is trained in `Self-Check` only, next to public Topics; `Quiz` is not available for it. Progress, `Readiness` and statuses work as for public Questions.
+- Collection-only Sessions are not saved in the History.
+
 ### Out of scope
 
-- Personal `Collection` decks and file import (`md`, `txt`) with fuzzy duplicate detection: see [docs/features/personal-collections-import.md](features/personal-collections-import.md).
+- Similar-text (fuzzy) duplicate detection, choosing a second-language file for existing Questions, moving a Question between Collections, sharing a Collection and AI import: see [docs/features/personal-collections-import.md](features/personal-collections-import.md).
 - User requests to add questions to public Topics: see [docs/features/public-question-requests.md](features/public-question-requests.md).
 - Question freshness for public Questions: technology version, primary sources, verified date and revision history: see [docs/features/question-freshness.md](features/question-freshness.md).
 - Admin tools: reviewing User-submitted questions (approve / reject): see [docs/features/public-question-requests.md](features/public-question-requests.md).
