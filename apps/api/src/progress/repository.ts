@@ -1,4 +1,4 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, or } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import { questionProgress, questions } from '../db/schema.ts';
 import type { SavedStatus } from '../domain/decay.ts';
@@ -11,21 +11,29 @@ export interface ProgressRecord {
 }
 
 export interface ProgressRepository {
-  hasPublicQuestion(questionId: string): Promise<boolean>;
+  canSaveProgress(userId: string, questionId: string): Promise<boolean>;
   saveStatus(record: ProgressRecord): Promise<void>;
 }
 
 export function createProgressRepository(db: Db): ProgressRepository {
   return {
-    async hasPublicQuestion(questionId) {
+    async canSaveProgress(userId, questionId) {
       const rows = await db
         .select({ id: questions.id })
         .from(questions)
         .where(
           and(
             eq(questions.id, questionId),
-            eq(questions.visibility, 'public'),
-            isNull(questions.retiredAt),
+            or(
+              and(
+                eq(questions.visibility, 'public'),
+                isNull(questions.retiredAt),
+              ),
+              and(
+                eq(questions.visibility, 'private'),
+                eq(questions.ownerId, userId),
+              ),
+            ),
           ),
         )
         .limit(1);
