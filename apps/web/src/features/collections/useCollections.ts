@@ -16,7 +16,7 @@ type State =
 
 export type Failure = ClientErrorCode | null;
 
-const toFailure = (error: unknown): ClientErrorCode =>
+export const toFailure = (error: unknown): ClientErrorCode =>
   error instanceof ApiError ? error.code : 'unknown';
 
 export function useCollections() {
