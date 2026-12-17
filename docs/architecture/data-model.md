@@ -202,7 +202,7 @@ Checks: `questions_public_has_slug_and_topic_check` (`visibility <> 'public' or 
 | Column | Type | Rules |
 | --- | --- | --- |
 | `id` | uuid | PK |
-| `ownerId` | uuid | Not null, FK `users.id`, no action. Index. |
+| `ownerId` | uuid | Not null, FK `users.id`, no action. Looked up through the unique index below (the owner is its first column), so it has no index of its own. |
 | `title` | text | Not null, 1 to 100 characters after trimming. Unique per owner, case-insensitive: unique index on (`ownerId`, `lower(title)`). |
 | `createdAt`, `updatedAt` | timestamptz | Not null, default now. |
 
