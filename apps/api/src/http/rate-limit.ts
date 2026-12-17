@@ -4,6 +4,7 @@ import rateLimit, {
 } from 'express-rate-limit';
 import {
   avatarRateLimit,
+  collectionsRateLimit,
   contactRateLimit,
   generalRateLimit,
   sessionsRateLimit,
@@ -57,6 +58,12 @@ export function createContactLimiter(
 
 export function createAvatarLimiter(
   value: LimitValue = avatarRateLimit,
+): RateLimitRequestHandler {
+  return createUserLimiter(value);
+}
+
+export function createCollectionsLimiter(
+  value: LimitValue = collectionsRateLimit,
 ): RateLimitRequestHandler {
   return createUserLimiter(value);
 }

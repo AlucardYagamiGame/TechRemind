@@ -9,6 +9,8 @@ export const errorStatusByCode = {
   forbidden: 403,
   not_found: 404,
   email_taken: 409,
+  limit_reached: 409,
+  title_taken: 409,
   payload_too_large: 413,
   too_many_attempts: 429,
   too_many_requests: 429,
