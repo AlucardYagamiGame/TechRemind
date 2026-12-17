@@ -152,6 +152,7 @@ npm run test:e2e
 - After a run, open the HTML report with `npx playwright show-report`. Failed tests keep a trace (`test-results/`) that you can open in the report.
 - Debug interactively: `npx playwright test --ui` or `npx playwright test --headed`.
 - Tests live in `e2e/*.spec.ts`. Keep E2E tests for important user flows; test details with unit tests.
+- `e2e/collections.spec.ts` runs the whole Collections flow of an Admin (create, add a Question, import a file, start a Session) in a real browser, but answers the `/api/**` calls itself with `page.route`, so it needs no database and no password. It does not test the real API or the SQL; to check those by hand, run `npm run dev` against a development database and log in as the seed Admin.
 
 ## Troubleshooting
 
