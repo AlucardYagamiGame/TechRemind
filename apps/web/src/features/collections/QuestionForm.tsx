@@ -9,10 +9,10 @@ import type { QuestionDto } from '../../../../api/src/collections/question-servi
 import type { QuestionBody } from '../../../../api/src/collections/schemas.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
+import { PillChoice } from '../../components/PillChoice.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey } from '../../i18n/errors.ts';
 import type { MessageKey } from '../../i18n/en.ts';
-import { classes } from '../../lib/classes.ts';
 import type { Failure } from './useCollections.ts';
 
 const languages = ['uk', 'en'] as const;
@@ -54,13 +54,17 @@ function initialChoice(
   question: QuestionDto | undefined,
   language: Choice,
 ): Choice | null {
-  if (!question) return null;
+  if (!question) return 'en';
   const other: Choice = language === 'uk' ? 'en' : 'uk';
   return filled(question.prompt[language]) ? language : other;
 }
 
 function isValid(body: QuestionBody, choice: Choice): boolean {
-  return filled(body.prompt[choice]) && filled(body.answer[choice]);
+  return (
+    filled(body.prompt[choice]) &&
+    filled(body.answer[choice]) &&
+    filled(body.explanation?.[choice])
+  );
 }
 
 function Area({
@@ -84,13 +88,20 @@ function Area({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label
+        htmlFor={id}
+        className="
+          text-sm font-medium
+          after:ml-0.5 after:content-['*']
+        "
+      >
         {label}
       </label>
       <textarea
         ref={ref}
         id={id}
-        rows={2}
+        rows={1}
+        aria-required="true"
         maxLength={maxLength}
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -110,12 +121,14 @@ interface QuestionFormProps {
   question?: QuestionDto;
   onSubmit: (body: QuestionBody) => Promise<Failure>;
   onClose: () => void;
+  onLanguageChange?: (language: Choice) => void;
 }
 
 export function QuestionForm({
   question,
   onSubmit,
   onClose,
+  onLanguageChange,
 }: QuestionFormProps) {
   const { t, language } = useI18n();
   const [body, setBody] = useState<QuestionBody>(
@@ -132,14 +145,13 @@ export function QuestionForm({
   );
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure>(null);
-  const [invalid, setInvalid] = useState(false);
+  const formId = useId();
 
   function change(
     kind: Kind,
     language: (typeof languages)[number],
     value: string,
   ) {
-    setInvalid(false);
     setBody((current) => ({
       ...current,
       [kind]: { ...current[kind], [language]: value },
@@ -148,10 +160,7 @@ export function QuestionForm({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!choice || !isValid(body, choice)) {
-      setInvalid(true);
-      return;
-    }
+    if (!choice || !isValid(body, choice)) return;
     setBusy(true);
     const result = await onSubmit(body);
     setBusy(false);
@@ -161,30 +170,37 @@ export function QuestionForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-sm font-medium">
-          {t('editor.form.language')}
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {languages.map((item) => (
-            <Button
-              key={item}
-              variant="secondary"
-              aria-pressed={choice === item}
-              onClick={() => {
-                setInvalid(false);
-                setChoice(item);
-              }}
-              className={classes(
-                'min-h-11',
-                choice === item && 'border-accent bg-selected',
-              )}
-            >
-              {t(choiceLabels[item])}
-            </Button>
-          ))}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <fieldset className="flex flex-col gap-1.5">
+          <legend className="mb-1.5 text-sm font-medium">
+            {t('editor.form.language')}
+          </legend>
+          <PillChoice
+            name={formId}
+            value={choice}
+            options={languages.map((item) => ({
+              value: item,
+              label: t(choiceLabels[item]),
+            }))}
+            onChange={(item) => {
+              setChoice(item);
+              onLanguageChange?.(item);
+            }}
+          />
+        </fieldset>
+        <div className="flex gap-2">
+          <Button
+            type="submit"
+            disabled={busy || choice === null || !isValid(body, choice)}
+            className="min-h-11 min-w-32"
+          >
+            {t('editor.save')}
+          </Button>
+          <Button variant="secondary" onClick={onClose} className="min-h-11">
+            {t('editor.cancel')}
+          </Button>
         </div>
-      </fieldset>
+      </div>
       {(choice ? [choice] : []).map((language) => (
         <div key={language} className="flex flex-col gap-3">
           {(['prompt', 'answer', 'explanation'] as const).map((kind) => (
@@ -197,20 +213,7 @@ export function QuestionForm({
           ))}
         </div>
       ))}
-      {invalid && <Alert tone="error">{t('editor.form.invalid')}</Alert>}
       {failure && <Alert tone="error">{t(errorKey(failure))}</Alert>}
-      <div className="flex gap-2">
-        <Button
-          type="submit"
-          disabled={busy || choice === null}
-          className="min-h-11"
-        >
-          {t('editor.save')}
-        </Button>
-        <Button variant="secondary" onClick={onClose}>
-          {t('editor.cancel')}
-        </Button>
-      </div>
     </form>
   );
 }

@@ -1,11 +1,12 @@
-import type { ChangeEvent } from 'react';
+import { useId, useState, type ChangeEvent } from 'react';
 import type { ImportPreview } from '../../../../api/src/collections/import-service.ts';
 import type { ParseErrorCode } from '../../../../api/src/domain/collection-text.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
+import { UploadIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import { classes } from '../../lib/classes.ts';
 import type { MessageKey } from '../../i18n/en.ts';
-import { ImportPrompt } from './ImportPrompt.tsx';
 import { useImport } from './useImport.ts';
 
 const errorKeys: Record<ParseErrorCode, MessageKey> = {
@@ -23,17 +24,26 @@ const errorKeys: Record<ParseErrorCode, MessageKey> = {
 
 interface ImportPanelProps {
   collectionId: string;
+  actionClass: string;
   onImported: () => void;
-  onClose: () => void;
 }
 
 export function ImportPanel({
   collectionId,
+  actionClass,
   onImported,
-  onClose,
 }: ImportPanelProps) {
   const { t } = useI18n();
-  const { state, choose, confirm, reset } = useImport(collectionId, onImported);
+  const [pasted, setPasted] = useState('');
+  const pastedId = useId();
+  const hintId = useId();
+  const { state, choose, choosePasted, confirm, reset } = useImport(
+    collectionId,
+    () => {
+      setPasted('');
+      onImported();
+    },
+  );
 
   function pick(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -41,29 +51,67 @@ export function ImportPanel({
     if (file) void choose(file);
   }
 
-  const showPicker = state.status === 'idle' || state.status === 'failed';
+  const showPicker =
+    state.status === 'idle' ||
+    state.status === 'failed' ||
+    state.status === 'done';
 
   return (
     <section
       className="
-        flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4
+        flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5
       "
     >
-      <h2 className="text-[17px] font-semibold">{t('import.title')}</h2>
-
       {showPicker && (
         <>
-          <p className="text-sm text-muted">{t('import.hint')}</p>
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            {t('import.file')}
-            <input
-              type="file"
-              accept=".md,.txt,text/markdown,text/plain"
-              onChange={pick}
-              className="text-[15px] font-normal"
-            />
+          <label htmlFor={pastedId} className="text-[17px] font-semibold">
+            {t('import.paste')}
           </label>
-          <ImportPrompt />
+          <textarea
+            id={pastedId}
+            value={pasted}
+            onChange={(event) => setPasted(event.target.value)}
+            aria-describedby={hintId}
+            className="
+              h-45 w-full resize-y rounded-xl border border-line bg-field p-4
+              text-base text-ink
+              focus:border-accent focus:ring-3 focus:ring-accent/25
+              focus:outline-hidden
+            "
+          />
+          <p id={hintId} className="text-[15px] text-muted">
+            {t('import.hint')}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <label
+              className={classes(
+                `
+                  relative cursor-pointer rounded-full border border-line
+                  bg-field text-ink
+                  hover:border-control hover:bg-raised
+                  has-focus-visible:outline-2 has-focus-visible:outline-accent
+                `,
+                actionClass,
+              )}
+            >
+              <UploadIcon className="size-5" />
+              {t('import.file')}
+              <input
+                type="file"
+                accept=".md,.txt,text/markdown,text/plain"
+                onChange={pick}
+                className="sr-only"
+              />
+            </label>
+            <Button
+              variant="success"
+              disabled={pasted.trim() === ''}
+              onClick={() => void choosePasted(pasted)}
+              className={classes('ml-auto', actionClass)}
+            >
+              {t('import.check')}
+            </Button>
+          </div>
         </>
       )}
 
@@ -91,12 +139,6 @@ export function ImportPanel({
           })}
         </Alert>
       )}
-
-      <div>
-        <Button variant="secondary" onClick={onClose}>
-          {t('import.close')}
-        </Button>
-      </div>
     </section>
   );
 }

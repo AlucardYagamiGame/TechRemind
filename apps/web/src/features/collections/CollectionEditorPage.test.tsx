@@ -207,10 +207,9 @@ const writes = (fetchMock: ReturnType<typeof vi.fn>, method: string) =>
 
 const pickLanguage = (name: string) =>
   fireEvent.click(
-    within(screen.getByRole('group', { name: 'Language' })).getByRole(
-      'button',
-      { name },
-    ),
+    within(screen.getByRole('group', { name: 'Language' })).getByRole('radio', {
+      name,
+    }),
   );
 
 describe('adding a Question', () => {
@@ -221,6 +220,16 @@ describe('adding a Question', () => {
     pickLanguage('English');
   };
 
+  it('starts a new Question in English', async () => {
+    renderEditor({ language: 'uk' });
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Додати питання' }),
+    );
+
+    expect(screen.getByRole('radio', { name: 'Англійська' })).toBeChecked();
+    expect(screen.getByLabelText('Питання (англійською)')).toBeInTheDocument();
+  });
+
   it('adds an English-only Question to the list', async () => {
     const fetchMock = renderEditor({
       write: () => json(201, { question: created }),
@@ -229,6 +238,7 @@ describe('adding a Question', () => {
 
     fill('Question (English)', ' What is hoisting? ');
     fill('Answer (English)', 'Declarations move up.');
+    fill('Explanation (English)', 'Only the declarations.');
     save();
 
     expect(await screen.findByText('Questions: 3')).toBeInTheDocument();
@@ -242,7 +252,7 @@ describe('adding a Question', () => {
         body: JSON.stringify({
           prompt: { uk: '', en: ' What is hoisting? ' },
           answer: { uk: '', en: 'Declarations move up.' },
-          explanation: { uk: '', en: '' },
+          explanation: { uk: '', en: 'Only the declarations.' },
         }),
       }),
     ]);
@@ -252,17 +262,22 @@ describe('adding a Question', () => {
     ['nothing filled in', []],
     ['a question without an answer', [['Question (English)', 'Q']]],
     ['an answer without a question', [['Answer (English)', 'A']]],
-  ])('does not send %s', async (_name, entries) => {
+    [
+      'a question and an answer without an explanation',
+      [
+        ['Question (English)', 'Q'],
+        ['Answer (English)', 'A'],
+      ],
+    ],
+  ])('does not allow saving %s', async (_name, entries) => {
     const fetchMock = renderEditor();
     await open();
 
     for (const [label, value] of entries as [string, string][])
       fill(label, value);
-    save();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Fill in the question and the answer',
-    );
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    save();
     expect(writes(fetchMock, 'POST')).toHaveLength(0);
   });
 
@@ -287,6 +302,7 @@ describe('adding a Question', () => {
 
     fill('Question (English)', 'What is a closure?');
     fill('Answer (English)', 'A');
+    fill('Explanation (English)', 'E');
     save();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(text);
@@ -317,6 +333,7 @@ describe('editing a Question', () => {
     pickLanguage('Ukrainian');
     fill('Question (Ukrainian)', 'Що таке проміс?');
     fill('Answer (Ukrainian)', 'Майбутнє значення.');
+    fill('Explanation (Ukrainian)', 'Пояснення.');
     save();
 
     await vi.waitFor(() =>
@@ -333,6 +350,7 @@ describe('editing a Question', () => {
 
     fireEvent.click(within(item).getByRole('button', { name: 'Edit' }));
     fill('Question (English)', 'What is a closure?');
+    fill('Explanation (English)', 'E');
     save();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -408,10 +426,8 @@ const fileOf = (content: string, name = 'questions.md') =>
   new File([content], name, { type: 'text/markdown' });
 
 const chooseFile = async (file: File) => {
-  fireEvent.click(
-    await screen.findByRole('button', { name: 'Import from file' }),
-  );
-  fireEvent.change(screen.getByLabelText('File'), {
+  fireEvent.click(await screen.findByRole('button', { name: 'Paste' }));
+  fireEvent.change(screen.getByLabelText('Upload .md or .txt file'), {
     target: { files: [file] },
   });
 };
@@ -541,11 +557,11 @@ describe('importing from a file', () => {
     });
     await chooseFile(fileOf('x'));
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Choose another file' }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Start over' }));
 
-    expect(screen.getByLabelText('File')).toBeInTheDocument();
+    expect(
+      screen.getByLabelText('Upload .md or .txt file'),
+    ).toBeInTheDocument();
   });
 
   it('refuses a file over 100 kB without a request', async () => {
@@ -563,13 +579,110 @@ describe('importing from a file', () => {
     renderEditor({ write: () => json(409, { error: { code, message: 'x' } }) });
     await chooseFile(fileOf('x'));
     expect(await screen.findByRole('alert')).toHaveTextContent(text);
-    expect(screen.getByLabelText('File')).toBeInTheDocument();
+    expect(
+      screen.getByLabelText('Upload .md or .txt file'),
+    ).toBeInTheDocument();
   });
 
-  it('closes the panel', async () => {
+  it('closes the panel with the Paste button', async () => {
     renderEditor();
-    await chooseFile(fileOf('x'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
-    expect(screen.queryByLabelText('File')).not.toBeInTheDocument();
+    const paste = await screen.findByRole('button', { name: 'Paste' });
+    expect(paste).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(paste);
+    expect(paste).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByLabelText('Paste text questions')).toBeInTheDocument();
+
+    fireEvent.click(paste);
+    expect(
+      screen.queryByLabelText('Paste text questions'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('opens the paste area by itself while the topic has no questions', async () => {
+    renderEditor({ questions: [] });
+    expect(
+      await screen.findByLabelText('Paste text questions'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Paste' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Copy prompt for AI' }),
+    ).toBeInTheDocument();
+  });
+});
+
+const pasteText = async (text: string) => {
+  fireEvent.click(await screen.findByRole('button', { name: 'Paste' }));
+  fireEvent.change(screen.getByLabelText('Paste text questions'), {
+    target: { value: text },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Load questions' }));
+};
+
+describe('importing pasted text', () => {
+  it('previews the pasted text and adds it after confirming', async () => {
+    const fetchMock = renderEditor({
+      write: importWrite(
+        previewOf([{ line: 3, prompt: 'What is hoisting?', verdict: 'ok' }]),
+      ),
+    });
+    const text = 'lang: en\n\n## What is hoisting?\nA\n';
+
+    await pasteText(text);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add 1 questions' }),
+    );
+
+    expect(
+      await screen.findByText('Added: 1. Skipped: 0.'),
+    ).toBeInTheDocument();
+    expect(writes(fetchMock, 'POST')).toEqual([
+      [
+        '/api/collections/c-1/import/preview',
+        expect.objectContaining({ body: JSON.stringify({ content: text }) }),
+      ],
+      [
+        '/api/collections/c-1/import/confirm',
+        expect.objectContaining({ body: JSON.stringify({ content: text }) }),
+      ],
+    ]);
+  });
+
+  it('does not allow checking empty or blank text', async () => {
+    renderEditor();
+    fireEvent.click(await screen.findByRole('button', { name: 'Paste' }));
+    const check = screen.getByRole('button', { name: 'Load questions' });
+    expect(check).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText('Paste text questions'), {
+      target: { value: '  \n ' },
+    });
+    expect(check).toBeDisabled();
+  });
+
+  it('refuses text over 100 kB without a request', async () => {
+    const fetchMock = renderEditor();
+    await pasteText('a'.repeat(100_001));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('too large');
+    expect(writes(fetchMock, 'POST')).toHaveLength(0);
+  });
+
+  it('clears the pasted text after a successful import', async () => {
+    renderEditor({
+      write: importWrite(
+        previewOf([{ line: 3, prompt: 'One', verdict: 'ok' }]),
+      ),
+    });
+    await pasteText('lang: en');
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add 1 questions' }),
+    );
+    await screen.findByText('Added: 1. Skipped: 0.');
+
+    expect(screen.getByLabelText('Paste text questions')).toHaveValue('');
   });
 });

@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-18 — The Collection editor fits the screen like History
+
+- **Context:** On desktop the footer followed the page content of the Collection editor and moved when the paste area opened or closed.
+- **Decision (owner):** The editor route uses `AccountShell fitScreen`, like History: the title and the button row stay in place and the add form, the paste area and the Question list scroll in their own area, so the footer stays at the bottom. The footer itself does not change (sticky only below 1024px, no background on desktop).
+- **Alternatives:** A sticky footer on every screen with a solid or blurred background: rejected by the owner, it hid the page and changed the look of the footer.
+- **Consequences:** Below the `fit-screen` size (1024 × 700) the whole page scrolls as before.
+
 ### 2026-12-18 — CI runs the checks as parallel jobs
 
 - **Context:** One CI job ran `npm run verify`, so every check waited for the one before it, and the whole run took about 1.5 minutes.

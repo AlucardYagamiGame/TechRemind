@@ -177,15 +177,16 @@ test('an Admin builds a Collection, imports a file and practises it', async ({
   await page.getByRole('button', { name: 'Add question' }).click();
   await page
     .getByRole('group', { name: 'Language' })
-    .getByRole('button', { name: 'English' })
+    .getByRole('radio', { name: 'English' })
     .click();
   await page.getByLabel('Question (English)').fill('What is a closure?');
   await page.getByLabel('Answer (English)').fill('A function with its scope.');
+  await page.getByLabel('Explanation (English)').fill('It keeps its scope.');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Questions: 1')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Import from file' }).click();
-  await page.getByLabel('File').setInputFiles({
+  await page.getByRole('button', { name: 'Paste' }).click();
+  await page.getByLabel('Upload .md or .txt file').setInputFiles({
     name: 'questions.md',
     mimeType: 'text/markdown',
     buffer: Buffer.from(

@@ -53,6 +53,8 @@ function renderCollections({
           ? json(200, { collections: list })
           : json(listStatus, { error: { code: 'internal_error' } }),
       );
+    if (path.endsWith('/questions') && method === 'GET')
+      return Promise.resolve(json(200, { questions: [] }));
     const body = init?.body ? JSON.parse(init.body as string) : undefined;
     return Promise.resolve(write(method, body));
   });

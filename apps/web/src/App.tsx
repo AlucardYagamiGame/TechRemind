@@ -107,7 +107,7 @@ function CollectionEditorRoute() {
   if (user?.role !== 'admin') return <Navigate to="/" replace />;
 
   return (
-    <AccountShell>
+    <AccountShell fitScreen>
       <CollectionEditorPage key={id} id={id} />
     </AccountShell>
   );
