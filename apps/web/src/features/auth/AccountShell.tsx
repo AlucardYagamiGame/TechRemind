@@ -26,7 +26,8 @@ const toggleScreen = '(max-width: 1023.98px)';
 
 const menuButtonClass = `
   flex size-11 flex-none cursor-pointer items-center justify-center rounded-full
-  border-2 bg-accent-tint text-sm font-bold text-accent
+  border-3 bg-accent-tint text-sm font-bold text-accent
+  focus-visible:outline-action
 `;
 
 interface AccountShellProps {
@@ -127,9 +128,19 @@ export function AccountShell({
             onClick={toggleMenu}
             className={classes(
               menuButtonClass,
-              isMenuOpen ? 'border-accent' : 'border-transparent',
-              'max-[1023px]:hidden',
+              `
+                border-transparent
+                max-[1023px]:hidden
+              `,
             )}
+            style={
+              isMenuOpen
+                ? {
+                    background:
+                      'linear-gradient(var(--color-panel), var(--color-panel)) padding-box, linear-gradient(135deg, var(--color-accent), var(--color-action)) border-box',
+                  }
+                : undefined
+            }
           >
             <Avatar email={user.email} avatarUrl={user.avatarUrl} />
           </button>
