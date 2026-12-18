@@ -21,10 +21,20 @@ import type { ErrorBody, ErrorFields } from '../../api/src/http/errors.ts';
 import type { SaveProgressInput } from '../../api/src/progress/schemas.ts';
 import type { SessionsResponse } from '../../api/src/sessions/router.ts';
 import type {
-  CreateSessionInput,
+  CreateSessionRequest,
   ShortcutSessionInput,
 } from '../../api/src/sessions/schemas.ts';
 import type { Shortcuts } from '../../api/src/sessions/service.ts';
+import type {
+  ImportPreview,
+  ImportResult,
+} from '../../api/src/collections/import-service.ts';
+import type { QuestionDto } from '../../api/src/collections/question-service.ts';
+import type { QuestionBody } from '../../api/src/collections/schemas.ts';
+import type {
+  CollectionDto,
+  CollectionSummaryDto,
+} from '../../api/src/collections/service.ts';
 import type { TopicsResponse } from '../../api/src/topics/router.ts';
 import type { ClientErrorCode } from './i18n/errors.ts';
 
@@ -147,7 +157,7 @@ export async function completeRegistration(
 }
 
 export async function createSession(
-  input: CreateSessionInput,
+  input: CreateSessionRequest,
 ): Promise<SessionsResponse> {
   return readJson(await post('/api/sessions', input));
 }
@@ -236,4 +246,93 @@ export async function saveAvatar(version: number): Promise<AvatarResponse> {
 
 export async function removeAvatar(): Promise<void> {
   await request('/api/profile/avatar', { method: 'DELETE' });
+}
+
+export async function fetchCollections(
+  signal?: AbortSignal,
+): Promise<{ collections: CollectionSummaryDto[] }> {
+  return readJson(await request('/api/collections', { signal }));
+}
+
+export async function createCollection(
+  title: string,
+): Promise<{ collection: CollectionDto }> {
+  return readJson(await post('/api/collections', { title }));
+}
+
+export async function renameCollection(
+  id: string,
+  title: string,
+): Promise<{ collection: CollectionDto }> {
+  return readJson(await sendJson('PUT', `/api/collections/${id}`, { title }));
+}
+
+export async function deleteCollection(id: string): Promise<void> {
+  await request(`/api/collections/${id}`, { method: 'DELETE' });
+}
+
+export async function fetchCollection(
+  id: string,
+  signal?: AbortSignal,
+): Promise<{ collection: CollectionDto }> {
+  return readJson(await request(`/api/collections/${id}`, { signal }));
+}
+
+export async function fetchCollectionQuestions(
+  id: string,
+  signal?: AbortSignal,
+): Promise<{ questions: QuestionDto[] }> {
+  return readJson(
+    await request(`/api/collections/${id}/questions`, { signal }),
+  );
+}
+
+export async function createQuestion(
+  collectionId: string,
+  body: QuestionBody,
+): Promise<{ question: QuestionDto }> {
+  return readJson(
+    await post(`/api/collections/${collectionId}/questions`, body),
+  );
+}
+
+export async function updateQuestion(
+  collectionId: string,
+  questionId: string,
+  body: QuestionBody,
+): Promise<{ question: QuestionDto }> {
+  return readJson(
+    await sendJson(
+      'PUT',
+      `/api/collections/${collectionId}/questions/${questionId}`,
+      body,
+    ),
+  );
+}
+
+export async function deleteQuestion(
+  collectionId: string,
+  questionId: string,
+): Promise<void> {
+  await request(`/api/collections/${collectionId}/questions/${questionId}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function previewImport(
+  collectionId: string,
+  content: string,
+): Promise<ImportPreview> {
+  return readJson(
+    await post(`/api/collections/${collectionId}/import/preview`, { content }),
+  );
+}
+
+export async function confirmImport(
+  collectionId: string,
+  content: string,
+): Promise<ImportResult> {
+  return readJson(
+    await post(`/api/collections/${collectionId}/import/confirm`, { content }),
+  );
 }

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router';
 import { createSession } from '../../api.ts';
+import { collectionIdOf } from '../../lib/collectionTopic.ts';
 import { useSession } from './SessionContext.ts';
 import type { SessionStart, SessionTopic } from './sessionReducer.ts';
 import { useOnPage } from './useOnPage.ts';
@@ -16,9 +17,15 @@ export function useStartSession() {
   const onPage = useOnPage();
 
   return async ({ mode, topics, count }: StartSessionInput) => {
+    const collectionIds = topics.flatMap(
+      (topic) => collectionIdOf(topic.slug) ?? [],
+    );
     const { questions } = await createSession({
       mode,
-      topicSlugs: topics.map((topic) => topic.slug),
+      topicSlugs: topics
+        .filter((topic) => collectionIdOf(topic.slug) === null)
+        .map((topic) => topic.slug),
+      ...(collectionIds.length > 0 ? { collectionIds } : {}),
       count,
     });
     if (!onPage.current) return;

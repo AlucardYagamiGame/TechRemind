@@ -22,7 +22,14 @@ const restrictImports = (...patterns) => ({
   ],
 });
 
-const features = ['analytics', 'auth', 'dashboard', 'history', 'session'];
+const features = [
+  'analytics',
+  'auth',
+  'collections',
+  'dashboard',
+  'history',
+  'session',
+];
 
 export default defineConfig([
   globalIgnores(['dist']),

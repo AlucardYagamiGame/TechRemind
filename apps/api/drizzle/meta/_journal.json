@@ -43,6 +43,13 @@
       "when": 1797421034016,
       "tag": "0005_pink_professor_monster",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797497532367,
+      "tag": "0006_violet_cerebro",
+      "breakpoints": true
     }
   ]
 }

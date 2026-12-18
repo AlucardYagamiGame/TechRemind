@@ -75,19 +75,6 @@ describe('Profile page', () => {
     ).toHaveAttribute('aria-current', 'page');
   });
 
-  it('opens and closes the side menu with the avatar', async () => {
-    renderProfile();
-    await heading();
-    const avatar = screen.getByRole('button', { name: 'Account menu' });
-    expect(avatar).toHaveAttribute('aria-expanded', 'false');
-
-    fireEvent.click(avatar);
-    expect(avatar).toHaveAttribute('aria-expanded', 'true');
-
-    fireEvent.click(avatar);
-    expect(avatar).toHaveAttribute('aria-expanded', 'false');
-  });
-
   it('switches the interface language', async () => {
     renderProfile();
     await heading();

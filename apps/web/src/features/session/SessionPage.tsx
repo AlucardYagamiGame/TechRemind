@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router';
 import { Button } from '../../components/Button.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import type { SessionQuestion } from '../../../../api/src/sessions/service.ts';
 import { useMediaQuery } from '../../hooks/useMediaQuery.ts';
+import { toCollectionSlug } from '../../lib/collectionTopic.ts';
 import { FinishButton } from './FinishButton.tsx';
 import { QuestionHeading } from './QuestionHeading.tsx';
 import { Quiz } from './Quiz.tsx';
@@ -11,6 +13,7 @@ import { SelfCheck } from './SelfCheck.tsx';
 import { useSession } from './SessionContext.ts';
 import { SessionHeader } from './SessionHeader.tsx';
 import { SessionProgress } from './SessionProgress.tsx';
+import { pickText } from '../../lib/localized.ts';
 
 const belowDesktop = '(max-width: 1023.98px)';
 const phoneScreen = '(max-width: 599.98px)';
@@ -40,8 +43,13 @@ export function SessionPage() {
   const total = session.questions.length;
   const question = session.questions[answeredCount];
   const Card = session.mode === 'quiz' ? Quiz : SelfCheck;
-  const topicName = (slug: string) =>
-    session.topics.find((item) => item.slug === slug)?.name[language] ?? '';
+  const topicName = ({ topicSlug, collectionId }: SessionQuestion) => {
+    const slug =
+      topicSlug ?? (collectionId ? toCollectionSlug(collectionId) : null);
+    return (
+      session.topics.find((item) => item.slug === slug)?.name[language] ?? ''
+    );
+  };
   const previousButton = (
     <Button
       variant="secondary"
@@ -84,7 +92,7 @@ export function SessionPage() {
               key={session.questions[viewed].id}
               question={session.questions[viewed]}
               outcome={session.outcomes[viewed]}
-              topicName={topicName(session.questions[viewed].topicSlug)}
+              topicName={topicName(session.questions[viewed])}
               previous={!phone && previousButton}
               onReturn={() => setViewed(null)}
             />
@@ -104,8 +112,8 @@ export function SessionPage() {
             }
           >
             <QuestionHeading
-              topicName={topicName(question.topicSlug)}
-              prompt={question.prompt[language]}
+              topicName={topicName(question)}
+              prompt={pickText(question.prompt, language)}
             />
             <Card
               question={question}

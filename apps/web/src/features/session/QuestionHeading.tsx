@@ -18,8 +18,8 @@ export function QuestionHeading({
     <div className="flex flex-col gap-3">
       <span
         className="
-          self-start rounded-full bg-accent-tint px-2.5 py-0.5 text-xs
-          font-semibold text-accent
+          self-start rounded-full border border-accent/30 bg-accent-tint px-2.5
+          py-0.5 text-xs font-semibold text-accent
         "
       >
         {topicName}
@@ -28,9 +28,9 @@ export function QuestionHeading({
         ref={heading}
         tabIndex={-1}
         className="
-          text-xl leading-7 font-semibold tracking-[-0.01em]
+          text-2xl leading-8 font-semibold tracking-[-0.03em]
           focus:outline-none
-          min-[600px]:text-2xl min-[600px]:leading-8
+          min-[600px]:text-[30px] min-[600px]:leading-9
         "
       >
         <InlineText text={prompt} />

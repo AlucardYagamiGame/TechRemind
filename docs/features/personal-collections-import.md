@@ -1,6 +1,26 @@
 # Feature: Personal collections and file import
 
-> **Status:** planned — do not implement as part of the MVP
+> **Status:** in progress (2026-12-17), Admin only first. This file records the first version; what is not in it stays planned below.
+
+## First version (decided 2026-12-17)
+
+- **Access:** Admin only (`requireUser`, then `requireAdmin`); opening it to Users later removes `requireAdmin`. Limits already exist per role (see `docs/requirements.md`).
+- **Duplicates:** exact match of the normalised prompt (Unicode NFKC, lowercase, backticks and double quotes removed, the typographic apostrophe made plain, whitespace collapsed, trailing `?!.:;,` removed; punctuation inside the text is kept, so `C++` and `C#` stay different), per language, among the owner's private Questions and earlier items of the same file. An exact `Duplicate` is never added. Similar-text matching, "Add anyway" and showing the closest match for similar items are **later**.
+- **Import file** (`.md` or `.txt`, same grammar, read in the browser and sent as JSON `{ content }`, at most 100 kB, no upload dependency):
+
+```
+lang: en
+## What is a closure?
+A function together with its lexical scope.
+Explanation: Optional explanation line.
+```
+
+  The first line is `lang: uk` or `lang: en`. Each `## ` line starts a Question; the lines after it are the answer; a line starting with `Explanation:` begins the optional explanation. A leading `# Title` line is ignored. Text inside a fenced code block is plain text, so a `## ` there does not start a Question. The text is plain text and never HTML.
+- **Preview** `POST /api/collections/:id/import/preview` body `{ content }` writes nothing and returns `{ language, items: [{ line, prompt, answer, explanation, verdict: 'ok' | 'exact' | 'repeated_in_file' }], errors: [{ line, code }] }`. **Confirm** `POST /api/collections/:id/import/confirm` body `{ content }` parses and checks again on the server, adds the `ok` items in one transaction and returns `{ added, skipped }`; the client never sends parsed items.
+- **Languages:** a Question may have one language only (the other is `''`). The editor adds the second language to one Question. Attaching a second-language file to existing Questions is **later**.
+- **Endpoints** (all under `/api/collections`; edits use `PUT`, because the Origin check covers only POST, PUT and DELETE): `GET /`, `POST /`, `GET /:id`, `PUT /:id`, `DELETE /:id`, `POST /:id/questions`, `PUT /:id/questions/:questionId`, `DELETE /:id/questions/:questionId`, `POST /:id/import/preview`, `POST /:id/import/confirm`. Every query includes the owner; a question-level query also checks that the Question belongs to that Collection.
+- **Prompt for AI (added 2026-12-17):** the import panel has a "Copy prompt for AI" button (`ImportPrompt`). It copies a fixed text in the interface language that asks the user's own AI for one code block in the import format, with the topic left to fill in and 20 questions by default. Nothing is sent from the site.
+- **Not in the first version:** AI translation or field filling, a prompt injection check, similar duplicates, moving a Question, sharing.
 
 ## Idea
 

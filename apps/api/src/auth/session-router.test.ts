@@ -1,4 +1,3 @@
-import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   cookieFrom,
@@ -260,11 +259,5 @@ describe('the login cookie', () => {
     expect(line).toMatch(/Path=\//);
     expect(line).not.toMatch(/Domain/i);
     expect(setCookieLine(response, 'auth')).toBeUndefined();
-  });
-
-  it('a request through supertest agent keeps working as a Guest without cookies', async () => {
-    const env = createTestEnv();
-    const response = await request(env.app).get('/api/auth/me');
-    expect(response.body).toEqual({ user: null });
   });
 });

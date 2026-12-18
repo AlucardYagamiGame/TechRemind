@@ -59,7 +59,7 @@ function SessionResult({ session }: { session: Session }) {
           className="
             flex flex-col items-center gap-6 px-4 py-6
             min-[600px]:rounded-card min-[600px]:border min-[600px]:border-line
-            min-[600px]:bg-surface min-[600px]:p-8
+            min-[600px]:bg-surface min-[600px]:p-8 min-[600px]:backdrop-blur-xl
           "
         >
           <div className="flex flex-col items-center gap-1.5 text-center">
@@ -67,7 +67,7 @@ function SessionResult({ session }: { session: Session }) {
               ref={heading}
               tabIndex={-1}
               className="
-                text-[28px] leading-8.5 font-bold tracking-[-0.015em]
+                text-[34px] leading-9 font-semibold tracking-[-0.04em]
                 outline-hidden
               "
             >
@@ -107,8 +107,8 @@ function SessionResult({ session }: { session: Session }) {
             to="/"
             className={`
               flex min-h-12 w-full max-w-90 items-center justify-center
-              rounded-xl bg-accent-strong px-4 text-base font-semibold
-              text-white
+              rounded-full px-4 text-base font-semibold
+              transition-[background-position] duration-300 ease-out
               ${primaryHoverClass}
             `}
           >

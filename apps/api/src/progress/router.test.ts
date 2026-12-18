@@ -24,7 +24,7 @@ const findSessionUser: AuthService['findSessionUser'] = (token) =>
 
 function appWith({ exists = true }: { exists?: boolean } = {}) {
   const repository = {
-    hasPublicQuestion: vi.fn(() => Promise.resolve(exists)),
+    canSaveProgress: vi.fn(() => Promise.resolve(exists)),
     saveStatus: vi.fn(() => Promise.resolve()),
   } satisfies ProgressRepository;
   const service = createProgressService({ repository, now: () => now });
@@ -57,6 +57,10 @@ describe('PUT /api/progress/:questionId', () => {
         status,
         statusUpdatedAt: '2026-12-02T12:00:00.000Z',
       });
+      expect(repository.canSaveProgress).toHaveBeenCalledWith(
+        'user-1',
+        questionId,
+      );
       expect(repository.saveStatus).toHaveBeenCalledWith({
         userId: 'user-1',
         questionId,
@@ -113,10 +117,10 @@ describe('PUT /api/progress/:questionId', () => {
       code: 'validation_error',
       fields: { questionId: 'invalid_format' },
     });
-    expect(repository.hasPublicQuestion).not.toHaveBeenCalled();
+    expect(repository.canSaveProgress).not.toHaveBeenCalled();
   });
 
-  it('answers not_found for a Question that is unknown, retired or not public', async () => {
+  it('answers not_found for a Question that is unknown, retired or private to another account', async () => {
     const { app, repository } = appWith({ exists: false });
 
     const response = await request(app)

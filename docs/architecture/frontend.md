@@ -14,6 +14,7 @@ apps/web/src/
     dashboard/             Dashboard page, Topic cards, training setup (mode, slider, Difficulty Preset)
     session/               Session page (Self-Check, Quiz), Session context, Session Result page
     auth/                  Login, Register (email, code and password steps), Auth context
+    collections/           (Admin only first) My collections list with create, rename and delete (`CollectionsPage`, `CollectionRow`, `useCollections`) and the Collection editor with the Question list, add, edit and delete (`CollectionEditorPage`, `QuestionItem`, `QuestionForm`, `useCollectionEditor`) and the Import file panel (`ImportPanel`, `useImport`) and a "Copy prompt for AI" button (`ImportPrompt`)
   components/              small shared components (Button, Card, ...); a component moves here when used a second time
   hooks/                   shared hooks (useI18n, ...)
   lib/                     pure helpers (roundPercent, sessionScorePercent, language detection)
@@ -32,24 +33,35 @@ Tests sit next to the code (`*.test.tsx`).
 
 | Path | Page | Notes |
 | --- | --- | --- |
-| `/` | Dashboard | Guest and User |
+| `/` | Dashboard | Guest and User. For an Admin it also lists their Collections with questions as cards next to the Topics (`useCollectionTopics`): a Collection is mapped to a `TopicSummary` with the slug `collection:<id>` (`lib/collectionTopic.ts`), `quizEnabled: false` and the badge "My collection · Self-Check only", so selection, the Question count, the setup panel and Quiz mode (which unselects and disables it) work as for Topics. Collections without Questions are left out and a failed load shows only the Topics. `useStartSession` splits the selected slugs into `topicSlugs` and `collectionIds`; the Session heading shows the Collection title; `HistorySaver` leaves Collections out of the saved Topics and saves nothing for a Session made only of Collections (history has no Collections yet) |
 | `/session` | Session | Redirects to `/` if no Session is running |
 | `/session/result` | Session Result | Redirects to `/` if there is no result |
 | `/contact` | Contact us | User only; a Guest is redirected to `/` |
+| `/collections`, `/collections/:id` | My collections, Collection editor | `/collections` is implemented (list, create, rename with `PUT`, delete after a confirmation; the error texts for `title_taken` and `limit_reached`); `/collections/:id` is implemented as the editor: the title, the Question count and the Questions in the interface language, falling back to the other language with a note "Only in …"; a foreign or unknown id shows a not-found message. A Question is added, edited (the second language can be added to it) and deleted after a confirmation; the form is checked in the browser the same way as on the server (at least one language with both a question and an answer, an explanation only with a question), and `duplicate_question` and `limit_reached` have their own texts. "Import from file" opens a panel: the Admin chooses a `.md` or `.txt` file (at most 100 kB, checked in the browser), the server previews it (`POST .../import/preview`) and the panel lists every item with its verdict (new, already yours, repeated in the file) and every format error with its line. "Add N questions" calls `.../import/confirm` and is disabled while the file has errors or nothing is new; afterwards the list is loaded again and the panel says how many were added and skipped. Collection titles on the list link to it. Admin only: others are redirected to `/` (`CollectionsRoute` in `App.tsx`, like `AnalyticsRoute`). A menu item "My collections" shows only for an Admin |
 | `/login`, `/register` | Auth forms | Controlled forms. `/register` has three steps (see "Registration steps") |
 
 ## Rules
 
-- Function components and hooks, Tailwind utility classes, dark theme with blue accents. No UI library.
+- Function components and hooks, Tailwind utility classes, night theme with blue and cyan accents (see "Look"). No UI library.
 - `src/index.css` imports Tailwind.
 - Every screen handles loading, error and empty states; semantic accessible HTML.
 - Use `api.ts` for all requests (relative `/api/...` URLs). No `fetch` inside components.
 - UI texts only from `i18n/uk.ts` and `i18n/en.ts` (same keys, typed); API errors are shown by translating `error.code`; a request that does not reach the server, or a 502, 503 or 504 without a code, is `network_error`. Language: first browser language starting with `uk` or `en`, else `en`; saved in `localStorage`; any `localStorage` failure falls back to the default.
-- API data contains both languages; components pick the text by the current language.
+- API data contains both languages; components pick the text by the current language. For a private Question a language may be `''` (`Missing translation`): the planned `lib/localized.ts` shows the other language, and prompt, answer and explanation of one Question switch together.
 - Types of API responses are imported from `apps/api` with `import type` only.
 - The client calculates `sessionScorePercent` (`Known / (total in Session - Skipped)`, half up; dash and "No answers" when the denominator is 0). `reviewedCount`, `readinessPercent` and statuses come from the API.
 - Saving a status (`PUT /api/progress/...`) failing must show an error in the interface language, but the answer still counts in the Session Result.
 - Guest: no progress requests are made.
+
+## Look (approved by the owner 2026-12-18)
+
+The owner approved a "night, gaming blue" redesign for long, calm study sessions. It replaces the colours of the exported design folder; the layout and behaviour of every screen stay the same.
+
+- Colours live in `src/index.css` (`@theme`). Main action blue `--color-action` (`#2d63e6`, white text), cyan `--color-accent` for focus, selection, rings and progress, solid `--color-panel` for modals only. `surface`, `field`, `line` and `header` are semi-transparent so the background shows through; text `ink` is a soft white (`#e6ebf3`).
+- No brightness filters on hover (they tire the eyes). Blue actions use `primaryHoverClass` (`lib/primaryHoverClass.ts`, the `.action-surface` class in `index.css`): a solid blue with a soft cyan glow that slides in diagonally on hover. Icon buttons use `lib/iconButtonClass.ts`: `deleteIconButtonClass` (round, soft red on hover) and `editIconButtonClass` (round, soft green).
+- Scrollbars are thin and dark with a faint cyan thumb (`index.css`).
+- `components/NightBackground.tsx` draws the animated background on one fixed `<canvas>` behind the app (mounted once in `App.tsx`, `aria-hidden`, no library): drifting stars, a blue haze, a perspective grid and dotted horizon rings. It reacts only to the user: stars near the mouse join into a faint constellation, a click sends a ripple. `lib/backgroundLevel.ts` sets the strength by route: `full` on `/`, `/login`, `/register`; `calm` on other pages; `quiet` on `/session` and `/session/result`, where the constellation and ripples are off so nothing distracts during a test. It draws one still frame with `prefers-reduced-motion` and stops while the tab is hidden.
+- `components/PillChoice.tsx` is the shared pill switch for a small set of radio options (Contact topic, Profile language).
 
 ## Registration steps (decided 2026-12-14)
 

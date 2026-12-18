@@ -210,3 +210,36 @@ export function RepeatIcon(props: SVGProps<SVGSVGElement>) {
     </Icon>
   );
 }
+
+export function FolderIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="1.8" strokeLinejoin="round" {...props}>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </Icon>
+  );
+}
+
+export function PencilIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="1.8" strokeLinejoin="round" {...props}>
+      <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16z" />
+      <path d="m13.5 6.5 4 4" />
+    </Icon>
+  );
+}
+
+export function PlusIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="1.8" {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </Icon>
+  );
+}
+
+export function TrashCanIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="1.8" strokeLinejoin="round" {...props}>
+      <path d="M3 6h18M8 6V4h8v2M5 6l1.2 13.2A2 2 0 0 0 8.2 21h7.6a2 2 0 0 0 2-1.8L19 6" />
+    </Icon>
+  );
+}

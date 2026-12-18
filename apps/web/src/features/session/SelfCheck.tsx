@@ -13,6 +13,7 @@ import { useSession } from './SessionContext.ts';
 import type { AnswerStatus } from './sessionReducer.ts';
 import { useOnPage } from './useOnPage.ts';
 import { useSaveAnswer } from './useSaveAnswer.ts';
+import { pickText } from '../../lib/localized.ts';
 
 const ratings = [
   {
@@ -98,8 +99,8 @@ export function SelfCheck({
           tabIndex={-1}
           aria-label={t('session.referenceAnswer')}
           className="
-            flex flex-col gap-2 rounded-[14px] border border-line bg-surface
-            px-4.5 py-4
+            flex flex-col gap-2 rounded-2xl border border-l-2 border-line
+            border-l-accent bg-surface px-4.5 py-4 backdrop-blur-xl
             focus:outline-none
           "
         >
@@ -112,7 +113,7 @@ export function SelfCheck({
             {t('session.answer')}
           </span>
           <p className="text-base leading-6.5">
-            <InlineText text={question.answer[language]} />
+            <InlineText text={pickText(question.answer, language)} />
           </p>
         </section>
       )}
@@ -137,14 +138,7 @@ export function SelfCheck({
             </Button>
           </div>
           {!revealed && (
-            <Button
-              onClick={() => setRevealed(true)}
-              className="
-                bg-linear-to-r from-accent-strong from-50% to-brand/70
-                bg-size-[200%_100%] bg-origin-border bg-left px-6
-                not-disabled:hover:bg-right not-disabled:hover:brightness-100!
-              "
-            >
+            <Button onClick={() => setRevealed(true)} className="px-6">
               {t('session.showAnswer')}
             </Button>
           )}
@@ -177,7 +171,8 @@ export function SelfCheck({
               onClick={() => rate(status)}
               className={`
                 flex min-h-16 cursor-pointer flex-col items-center
-                justify-center gap-1 rounded-xl border text-sm font-semibold
+                justify-center gap-1 rounded-2xl border text-sm font-semibold
+                backdrop-blur-xl
                 transition-[background-color,border-color,scale] duration-200
                 ease-out
                 enabled:active:scale-[0.97]

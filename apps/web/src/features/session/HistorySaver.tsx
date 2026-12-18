@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { saveHistory } from '../../api.ts';
+import { collectionIdOf } from '../../lib/collectionTopic.ts';
 import { useSession } from './SessionContext.ts';
 import type { Outcome, Session } from './sessionReducer.ts';
 
@@ -11,11 +12,15 @@ export function HistorySaver() {
     if (!session?.finished || !session.viewer || saved.current === session)
       return;
     saved.current = session;
+    const topicSlugs = session.topics
+      .map((topic) => topic.slug)
+      .filter((slug) => collectionIdOf(slug) === null);
+    if (topicSlugs.length === 0) return;
     const count = (outcome: Outcome) =>
       session.outcomes.filter((item) => item === outcome).length;
     saveHistory({
       mode: session.mode,
-      topicSlugs: session.topics.map((topic) => topic.slug),
+      topicSlugs,
       knownCount: count('known'),
       unknownCount: count('unknown'),
       forReviewCount: count('for_review'),

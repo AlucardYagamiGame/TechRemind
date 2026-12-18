@@ -7,6 +7,7 @@ import { Avatar } from './Avatar.tsx';
 import { MenuToggle } from './MenuToggle.tsx';
 import { useAuth } from './AuthContext.ts';
 import { classes } from '../../lib/classes.ts';
+import { primaryHoverClass } from '../../lib/primaryHoverClass.ts';
 
 const columns = {
   closed: 'grid-cols-[0_minmax(0,1fr)]',
@@ -25,7 +26,8 @@ const toggleScreen = '(max-width: 1023.98px)';
 
 const menuButtonClass = `
   flex size-11 flex-none cursor-pointer items-center justify-center rounded-full
-  border-2 bg-accent-tint text-sm font-bold text-accent
+  border-3 bg-accent-tint text-sm font-bold text-accent
+  focus-visible:outline-action
 `;
 
 interface AccountShellProps {
@@ -85,8 +87,10 @@ export function AccountShell({
             <Link
               to="/login"
               className="
-                hidden min-h-10 items-center rounded-[10px] border border-line
-                bg-surface px-4 text-sm font-medium
+                hidden min-h-10 items-center rounded-full bg-raised px-4.5
+                text-[11.5px] font-semibold tracking-[0.06em] uppercase
+                transition-colors duration-300 ease-out
+                hover:text-accent
                 min-[600px]:flex
               "
             >
@@ -94,11 +98,13 @@ export function AccountShell({
             </Link>
             <Link
               to="/register"
-              className="
-                hidden min-h-10 items-center rounded-[10px] bg-accent-strong
-                px-4 text-sm font-semibold text-white
+              className={`
+                hidden min-h-10 items-center rounded-full px-4.5 text-[11.5px]
+                font-semibold tracking-[0.06em] uppercase
+                transition-[background-position] duration-300 ease-out
                 min-[600px]:flex
-              "
+                ${primaryHoverClass}
+              `}
             >
               {t('auth.link.createAccount')}
             </Link>
@@ -122,9 +128,19 @@ export function AccountShell({
             onClick={toggleMenu}
             className={classes(
               menuButtonClass,
-              isMenuOpen ? 'border-accent' : 'border-transparent',
-              'max-[1023px]:hidden',
+              `
+                border-transparent
+                max-[1023px]:hidden
+              `,
             )}
+            style={
+              isMenuOpen
+                ? {
+                    background:
+                      'linear-gradient(var(--color-panel), var(--color-panel)) padding-box, linear-gradient(135deg, var(--color-accent), var(--color-action)) border-box',
+                  }
+                : undefined
+            }
           >
             <Avatar email={user.email} avatarUrl={user.avatarUrl} />
           </button>

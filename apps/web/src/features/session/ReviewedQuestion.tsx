@@ -6,6 +6,7 @@ import { useI18n } from '../../hooks/useI18n.ts';
 import { InlineText } from './InlineText.tsx';
 import { QuestionHeading } from './QuestionHeading.tsx';
 import type { Outcome } from './sessionReducer.ts';
+import { pickText } from '../../lib/localized.ts';
 
 const outcomeLabels = {
   known: 'session.rating.known',
@@ -47,7 +48,7 @@ export function ReviewedQuestion({
     >
       <QuestionHeading
         topicName={topicName}
-        prompt={question.prompt[language]}
+        prompt={pickText(question.prompt, language)}
       />
       <div
         className="
@@ -98,7 +99,7 @@ export function ReviewedQuestion({
               {t('session.answer')}
             </span>
             <p className="text-base leading-6.5">
-              <InlineText text={question.answer[language]} />
+              <InlineText text={pickText(question.answer, language)} />
             </p>
           </section>
         )}

@@ -18,7 +18,8 @@ export interface SessionOption {
 export interface SessionQuestion {
   id: string;
   slug: string | null;
-  topicSlug: string;
+  topicSlug: string | null;
+  collectionId: string | null;
   mode: CreateSessionInput['mode'];
   prompt: LocalizedText;
   answer: LocalizedText;
@@ -37,6 +38,7 @@ export interface SessionsService {
   createSession(
     input: CreateSessionInput,
     userId?: string,
+    role?: string,
   ): Promise<SessionQuestion[]>;
   getShortcuts(userId?: string): Promise<Shortcuts>;
   createShortcutSession(
@@ -65,12 +67,13 @@ function toSessionQuestion(
     id: question.id,
     slug: question.slug,
     topicSlug: question.topicSlug,
+    collectionId: question.collectionId,
     mode,
     prompt: { uk: question.promptUk, en: question.promptEn },
     answer: { uk: question.answerUk, en: question.answerEn },
     explanation:
-      explanationUk && explanationEn
-        ? { uk: explanationUk, en: explanationEn }
+      explanationUk || explanationEn
+        ? { uk: explanationUk ?? '', en: explanationEn ?? '' }
         : null,
     status,
   };
@@ -117,8 +120,20 @@ export function createSessionsService(
   }
 
   return {
-    async createSession({ mode, topicSlugs, count }, userId) {
-      const topics = await repository.findTopics(topicSlugs);
+    async createSession(
+      { mode, topicSlugs, collectionIds, count },
+      userId,
+      role,
+    ) {
+      if (collectionIds.length > 0) {
+        if (!userId)
+          throw new AppError('unauthorized', 'Sign in to use Collections');
+        if (role !== 'admin')
+          throw new AppError('forbidden', 'Collections are not available');
+      }
+
+      const topics =
+        topicSlugs.length > 0 ? await repository.findTopics(topicSlugs) : [];
       if (topics.length < topicSlugs.length)
         throw new AppError('not_found', 'Topic not found');
       if (mode === 'quiz' && topics.some((topic) => !topic.quizEnabled)) {
@@ -128,9 +143,24 @@ export function createSessionsService(
         );
       }
 
-      const questions = await repository.listQuestions(
-        topics.map((topic) => topic.id),
-      );
+      if (userId && collectionIds.length > 0) {
+        const owned = await repository.countOwnedCollections(
+          userId,
+          collectionIds,
+        );
+        if (owned < collectionIds.length)
+          throw new AppError('not_found', 'Collection not found');
+      }
+
+      const topicQuestions =
+        topics.length > 0
+          ? await repository.listQuestions(topics.map((topic) => topic.id))
+          : [];
+      const collectionQuestions =
+        userId && collectionIds.length > 0
+          ? await repository.listCollectionQuestions(userId, collectionIds)
+          : [];
+      const questions = [...topicQuestions, ...collectionQuestions];
       if (count > questions.length)
         throw new AppError('validation_error', 'Invalid request', {
           count: 'too_big',

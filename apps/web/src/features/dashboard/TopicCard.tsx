@@ -2,6 +2,7 @@ import { useId } from 'react';
 import type { TopicSummary } from '../../../../api/src/topics/service.ts';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { classes } from '../../lib/classes.ts';
+import { collectionIdOf } from '../../lib/collectionTopic.ts';
 
 const ringLength = 2 * Math.PI * 22;
 
@@ -23,7 +24,7 @@ function ReadinessRing({ percent }: { percent: number }) {
             cx="26"
             cy="26"
             r="22"
-            className="stroke-accent"
+            className="stroke-accent drop-shadow-[0_0_2px_var(--color-accent)]"
             strokeLinecap="round"
             strokeDasharray={`${(percent / 100) * ringLength} ${ringLength}`}
             transform="rotate(-90 26 26)"
@@ -60,27 +61,34 @@ export function TopicCard({
   const checkboxId = useId();
   const quizStateId = useId();
   const { reviewedCount, readinessPercent, questionCount, quizEnabled } = topic;
+  const isCollection = collectionIdOf(topic.slug) !== null;
+  const note = isCollection ? topic.description[language] : '';
 
   return (
     <li
       className={classes(
         `
-          relative flex min-w-0 flex-col gap-3 rounded-[14px] border p-4
-          select-none
+          relative flex min-w-0 flex-col gap-3 rounded-2xl border p-4
+          backdrop-blur-md select-none
         `,
         `
-          transition-[border-color,background-color,translate] duration-150
-          ease-out
+          transition-[border-color,background-color,translate,box-shadow]
+          duration-150 ease-out
         `,
-        checked ? 'border-accent bg-selected' : 'border-line bg-surface',
+        checked
+          ? `
+            border-accent bg-[rgb(23_42_62/0.85)]
+            shadow-[0_0_24px_-12px_var(--color-accent)]
+          `
+          : 'border-line bg-panel/85',
         disabled
           ? 'opacity-50'
           : `
-            hover:border-accent
+            hover:border-accent/60
             lg:hover:-translate-y-0.5
             motion-reduce:hover:translate-y-0
           `,
-        !disabled && !checked ? 'hover:bg-accent-tint' : '',
+        !disabled && !checked ? `hover:bg-[rgb(22_38_57/0.85)]` : '',
       )}
     >
       <div className="flex items-start gap-3">
@@ -116,11 +124,11 @@ export function TopicCard({
           </svg>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h3 className="text-base leading-5.5 font-semibold">
+          <h3 className="text-base leading-5.5 font-semibold wrap-anywhere">
             <label
               htmlFor={checkboxId}
               className={classes(
-                'after:absolute after:inset-0 after:z-10 after:rounded-[14px]',
+                'after:absolute after:inset-0 after:z-10 after:rounded-2xl',
                 disabled ? 'after:cursor-not-allowed' : 'after:cursor-pointer',
               )}
             >
@@ -145,11 +153,14 @@ export function TopicCard({
               )}
             >
               {t(
-                quizEnabled
-                  ? 'dashboard.topic.quizReady'
-                  : 'dashboard.topic.quizInDevelopment',
+                isCollection
+                  ? 'dashboard.collection.badge'
+                  : quizEnabled
+                    ? 'dashboard.topic.quizReady'
+                    : 'dashboard.topic.quizInDevelopment',
               )}
             </span>
+            {note && <span>{note}</span>}
           </div>
         </div>
         {readinessPercent !== undefined && (

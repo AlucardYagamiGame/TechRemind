@@ -17,6 +17,30 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-18 — CI runs the checks as parallel jobs
+
+- **Context:** One CI job ran `npm run verify`, so every check waited for the one before it, and the whole run took about 1.5 minutes.
+- **Decision (owner):** `ci.yml` runs one job per check in parallel: format check, lint, typecheck, web tests, API tests and build, each with its own `npm ci`. A final job named `verify` needs all of them and fails unless every one passed, so the check name `verify` stays the same for branch rules and for Render's `checksPass`. `npm run verify` stays the local full check. This replaces the `npm run verify` step of "2026-11-27 — CI and deploy are configured in the repository".
+- **Alternatives:** One job with `npm run verify` — simplest, but slowest. A faster test DOM (happy-dom) — a new dependency, and some tests might behave differently.
+- **Consequences:** The wait is about the slowest single check plus setup, but a run uses more runner minutes, because each job installs packages again.
+
+### 2026-12-17 — Private Collections, Admin first
+
+- **Context:** The planned feature `docs/features/personal-collections-import.md` is built first for the owner's Admin account, then opened to Users. Neon and Render free (512 MB RAM, one process) are used, so the work per request and the stored volume must stay small. This builds on "2026-11-28 — Question ownership is ready for personal Collections".
+- **Decision (owner):**
+  - New table `collections` (`ownerId`, `title`) and `questions.collectionId` (cascade on delete). Private Questions have `ownerId` and `collectionId` and no `topicId`; public ones have no `collectionId`. A Collection delete removes its Questions, their `quiz_options` and `question_progress`.
+  - A missing language is stored as `''` (columns stay `NOT NULL`), so public queries and types do not change. A database check requires, for a private Question, a non-empty prompt and answer in at least one language. The API keeps `{ uk, en }`; the client shows the interface language and falls back to the other (`lib/localized.ts`).
+  - Access: `requireUser` and `requireAdmin` on every `/api/collections` route (no environment variable). Opening it to Users later removes `requireAdmin`.
+  - Limits per role are constants in `config/collection-limits.ts`: User 20 Collections, 100 Questions per Collection, 100 items per import; Admin 50, 200, 200; 5,000 characters per field. There is no separate total limit. A write limiter (60 per minute per account) goes in `config/rate-limits.ts`.
+  - Every repository function takes the owner id and puts it in `WHERE`; a question-level query filters on the Question id, the Collection id and the owner. A foreign id is `404`, never `403`.
+  - Import: the browser reads the file and sends JSON `{ content }` (the 100 kB `express.json()` limit applies, no `multer`). A pure parser in `domain/` (line based, fenced code is plain text). The preview writes nothing; the confirm sends the same content, the server parses and checks again and writes in one transaction. The client never sends parsed items.
+  - Duplicates: exact match of the normalised prompt, per language, only among the owner's own Questions (all Collections) and the file itself; never against other accounts. An exact `Duplicate` is never added. The matcher is a pure function without any owner logic, so the public question requests feature can reuse it.
+  - Edits use `PUT`: `origin-check.ts` covers only POST, PUT and DELETE, and a `PATCH` would skip the check.
+  - `POST /api/sessions` accepts `collectionIds` (Self-Check only; `quiz` gives `400 quiz_not_enabled`); `PUT /api/progress/:questionId` also accepts the caller's own private Questions. The shortcuts stay public only. A Session of Collections only is not saved in the History.
+  - No new dependency.
+- **Alternatives:** Nullable language columns or a translations table (public session code and types would change). Similar-text duplicates in the first version (millions of comparisons on one free CPU for 200 items against thousands of Questions; the threshold is not tested on Ukrainian text). An env var for the access gate (not a limit, and a hard-coded check is simpler). `PATCH` and a change to the Origin check. Multipart upload with `multer` (a dependency, and the file would pass through Render). A server-side preview state (the stateless confirm cannot be tampered with).
+- **Consequences:** A user can store at most 2,000 Questions (20 x 100) and the Admin 10,000; with many Users the free Neon storage can fill, so a global ceiling or lower limits may be needed before the feature opens. Similar duplicates, a second-language file for existing Questions, the AI prompt generator and any AI check are later. The ER diagram and `data-model.md` get the new table and column.
+
 ### 2026-12-16 — Profile photo stored in Cloudinary with a signed upload
 
 - **Context:** A User should be able to add their own picture. The rules: no new npm dependencies, nothing that could infect the site, as simple as possible. Neon and Render free are already used.

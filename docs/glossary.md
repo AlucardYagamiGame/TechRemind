@@ -14,7 +14,10 @@ The exact domain words of **TechRemind** and what they mean in this application.
 | **Human check** | The Cloudflare Turnstile widget on the email and code steps of registration. A request for a Verification code is accepted only with a token that passed it; the token works once and for 5 minutes. | Verification code | `turnstileToken` |
 | **Admin** | A seeded account with role `admin`; has the same capabilities as a User and also sees Analytics (moderation is out of scope). | User | `'admin'` |
 | **Topic** | A public, bilingual (`uk`, `en`) category of questions seeded for all users, with a `quizEnabled` flag indicating whether Quiz mode is ready for it. | Collection | `Topic`, `quizEnabled` |
-| **Collection** | A private deck of questions created and owned by a single User (planned feature, not in MVP). | Topic | `Collection` |
+| **Collection** | A private deck of questions created and owned by a single account (Admin first, Users later). Trained in Self-Check only. | Topic | `Collection`, `collections` |
+| **Import file** | A `.md` or `.txt` file with Questions in one language, read in the browser and sent as text; the format is in `docs/features/personal-collections-import.md`. | Seed | `content` |
+| **Duplicate** | A Question of the same owner whose prompt is equal to another after normalising the text (any Collection of the owner, or an earlier item of the same Import file). It is never added. | Similar question | `duplicate_question`, `verdict: 'exact'` |
+| **Missing translation** | A Question that has text in only one language (the other is empty). The client shows the other language. | Quiz not enabled | `''` in `promptUk`, `promptEn` |
 | **Question** | One study item belonging to a Topic (with bilingual prompt, reference answer, and optional quiz options when Quiz is enabled). | Session | `Question` |
 | **Self-Check** | Training mode where the user sees the question, optionally reveals the reference answer, and rates themselves (`Known`, `Unknown`, `For Review`) or skips. | Quiz | `'self_check'` |
 | **Quiz** | Training mode for public Topics with `quizEnabled: true`, where the user picks from shuffled answer options (or skips) and gets an immediate check. | Self-Check | `'quiz'` |

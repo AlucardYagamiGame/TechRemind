@@ -29,6 +29,7 @@ const question = (id: string, topicSlug: string): SessionQuestionRow => ({
   id,
   slug: `${id}-slug`,
   topicSlug,
+  collectionId: null,
   promptUk: `${id} питання`,
   promptEn: `${id} prompt`,
   answerUk: `${id} відповідь`,
@@ -59,25 +60,56 @@ const options: QuizOptionRow[] = questions.flatMap(({ id }) => [
   { questionId: id, textUk: `${id} ні`, textEn: `${id} no`, isCorrect: false },
 ]);
 
-const findSessionUser: AuthService['findSessionUser'] = (token) =>
-  Promise.resolve(
-    token === 'valid'
+const sessionUsers: Record<string, { userId: string; role: 'user' | 'admin' }> =
+  {
+    valid: { userId: 'user-1', role: 'user' },
+    admin: { userId: 'admin-1', role: 'admin' },
+  };
+
+const findSessionUser: AuthService['findSessionUser'] = (token) => {
+  const person = sessionUsers[token];
+  return Promise.resolve(
+    person
       ? {
-          user: { email: 'a@example.com', role: 'user', avatarUrl: null },
-          userId: 'user-1',
+          user: { email: 'a@example.com', role: person.role, avatarUrl: null },
+          userId: person.userId,
           extended: false,
         }
       : undefined,
   );
+};
+
+const COLLECTION = '11111111-1111-4111-8111-111111111111';
+const OTHER_COLLECTION = '22222222-2222-4222-8222-222222222222';
+
+const privateQuestion = (
+  id: string,
+  collectionId: string,
+): SessionQuestionRow => ({
+  id,
+  slug: null,
+  topicSlug: null,
+  collectionId,
+  promptUk: '',
+  promptEn: `${id} prompt`,
+  answerUk: '',
+  answerEn: `${id} answer`,
+  explanationUk: null,
+  explanationEn: 'because',
+});
 
 function appWith({
   random = keepOrder,
   limit,
   savedProgress = progress,
+  ownedCollectionIds = [],
+  collectionRows = [],
 }: {
   random?: () => number;
   limit?: LimitValue;
   savedProgress?: QuestionProgressRow[];
+  ownedCollectionIds?: string[];
+  collectionRows?: SessionQuestionRow[];
 } = {}) {
   const repository = {
     findTopics: vi.fn((slugs: string[]) =>
@@ -85,6 +117,16 @@ function appWith({
     ),
     listQuestions: vi.fn(() => Promise.resolve(questions)),
     listProgress: vi.fn(() => Promise.resolve(progress)),
+    countOwnedCollections: vi.fn((_ownerId: string, ids: string[]) =>
+      Promise.resolve(
+        ids.filter((id) => ownedCollectionIds.includes(id)).length,
+      ),
+    ),
+    listCollectionQuestions: vi.fn((_ownerId: string, ids: string[]) =>
+      Promise.resolve(
+        collectionRows.filter((row) => ids.includes(row.collectionId ?? '')),
+      ),
+    ),
     listAllQuestions: vi.fn(() => Promise.resolve(questions)),
     listAllProgress: vi.fn(() => Promise.resolve(savedProgress)),
     listQuizOptions: vi.fn((ids: string[]) =>
@@ -131,6 +173,7 @@ describe('POST /api/sessions for a Guest', () => {
           id: 'known',
           slug: 'known-slug',
           topicSlug: 'javascript',
+          collectionId: null,
           mode: 'self_check',
           prompt: { uk: 'known питання', en: 'known prompt' },
           answer: { uk: 'known відповідь', en: 'known answer' },
@@ -141,6 +184,7 @@ describe('POST /api/sessions for a Guest', () => {
           id: 'new',
           slug: 'new-slug',
           topicSlug: 'javascript',
+          collectionId: null,
           mode: 'self_check',
           prompt: { uk: 'new питання', en: 'new prompt' },
           answer: { uk: 'new відповідь', en: 'new answer' },
@@ -209,6 +253,149 @@ describe('POST /api/sessions for a User', () => {
       'unknown',
       'expired',
     ]);
+  });
+});
+
+describe('POST /api/sessions with Collections', () => {
+  const admin = 'auth=admin';
+  const withCollection = {
+    ownedCollectionIds: [COLLECTION],
+    collectionRows: [
+      privateQuestion('mine-1', COLLECTION),
+      privateQuestion('mine-2', COLLECTION),
+    ],
+  };
+  const body = { mode: 'self_check', collectionIds: [COLLECTION], count: 2 };
+
+  it('gives the private Questions of an own Collection to an Admin', async () => {
+    const { app, repository } = appWith(withCollection);
+
+    const response = await request(app)
+      .post('/api/sessions')
+      .set('Cookie', admin)
+      .send(body);
+
+    expect(response.status).toBe(200);
+    expect(response.body.questions).toEqual([
+      {
+        id: 'mine-1',
+        slug: null,
+        topicSlug: null,
+        collectionId: COLLECTION,
+        mode: 'self_check',
+        prompt: { uk: '', en: 'mine-1 prompt' },
+        answer: { uk: '', en: 'mine-1 answer' },
+        explanation: { uk: '', en: 'because' },
+        status: 'new',
+      },
+      expect.objectContaining({ id: 'mine-2' }),
+    ]);
+    expect(repository.countOwnedCollections).toHaveBeenCalledWith('admin-1', [
+      COLLECTION,
+    ]);
+    expect(repository.listCollectionQuestions).toHaveBeenCalledWith('admin-1', [
+      COLLECTION,
+    ]);
+    expect(repository.findTopics).not.toHaveBeenCalled();
+    expect(repository.listQuestions).not.toHaveBeenCalled();
+  });
+
+  it('mixes Topics and Collections in one Session', async () => {
+    const { app } = appWith(withCollection);
+
+    const response = await request(app)
+      .post('/api/sessions')
+      .set('Cookie', admin)
+      .send({ ...body, topicSlugs: ['javascript'], count: 6 });
+
+    expect(response.status).toBe(200);
+    expect(ids(response.body).sort()).toEqual(
+      ['expired', 'known', 'mine-1', 'mine-2', 'new', 'unknown'].sort(),
+    );
+  });
+
+  it('counts the private Questions for the available total', async () => {
+    const { app } = appWith(withCollection);
+    const response = await request(app)
+      .post('/api/sessions')
+      .set('Cookie', admin)
+      .send({ ...body, count: 3 });
+    expect(response.status).toBe(400);
+    expect(response.body.error.fields).toEqual({ count: 'too_big' });
+  });
+
+  it('answers not_found for a Collection the caller does not own', async () => {
+    const { app, repository } = appWith(withCollection);
+
+    const response = await request(app)
+      .post('/api/sessions')
+      .set('Cookie', admin)
+      .send({ ...body, collectionIds: [COLLECTION, OTHER_COLLECTION] });
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('not_found');
+    expect(repository.listCollectionQuestions).not.toHaveBeenCalled();
+  });
+
+  it('answers unauthorized for a Guest', async () => {
+    const { app, repository } = appWith(withCollection);
+    const response = await request(app).post('/api/sessions').send(body);
+    expect(response.status).toBe(401);
+    expect(repository.countOwnedCollections).not.toHaveBeenCalled();
+  });
+
+  it('answers forbidden for a User who is not an Admin', async () => {
+    const { app, repository } = appWith(withCollection);
+    const response = await request(app)
+      .post('/api/sessions')
+      .set('Cookie', 'auth=valid')
+      .send(body);
+    expect(response.status).toBe(403);
+    expect(repository.countOwnedCollections).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['Quiz mode', { mode: 'quiz' }, { collectionIds: 'invalid_value' }],
+    [
+      'an id that is not a uuid',
+      { collectionIds: ['nope'] },
+      { 'collectionIds.0': 'invalid_format' },
+    ],
+    [
+      'a repeated id',
+      { collectionIds: [COLLECTION, COLLECTION] },
+      { collectionIds: 'duplicate' },
+    ],
+    [
+      'too many ids',
+      {
+        collectionIds: Array.from(
+          { length: 21 },
+          (_, index) =>
+            `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+        ),
+      },
+      { collectionIds: 'too_many' },
+    ],
+    [
+      'empty Topics and Collections',
+      { collectionIds: [], topicSlugs: [] },
+      { topicSlugs: 'too_few' },
+    ],
+  ])('rejects %s', async (_name, change, fields) => {
+    const { app, repository } = appWith(withCollection);
+
+    const response = await request(app)
+      .post('/api/sessions')
+      .set('Cookie', admin)
+      .send({ ...body, ...change });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatchObject({
+      code: 'validation_error',
+      fields,
+    });
+    expect(repository.countOwnedCollections).not.toHaveBeenCalled();
   });
 });
 

@@ -27,7 +27,7 @@ export function ScoreRing({ percent }: { percent: number | null }) {
             r="70"
             strokeLinecap="round"
             strokeDasharray={`${(percent / 100) * ringLength} ${ringLength}`}
-            className="stroke-accent"
+            className="stroke-accent drop-shadow-[0_0_3px_var(--color-accent)]"
           />
         )}
       </svg>
@@ -35,7 +35,7 @@ export function ScoreRing({ percent }: { percent: number | null }) {
         aria-hidden="true"
         className="
           absolute inset-0 flex items-center justify-center text-[40px]
-          font-bold
+          font-semibold tracking-[-0.04em]
         "
       >
         {percent === null ? '—' : `${percent}%`}

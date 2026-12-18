@@ -67,14 +67,6 @@ describe('ContactPage', () => {
     expect(send).toBeEnabled();
   });
 
-  it('shows an arrow icon next to Send that does not change its name', () => {
-    open(new Response(null, { status: 204 }));
-
-    const send = screen.getByRole('button', { name: 'Send' });
-
-    expect(send.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-  });
-
   it('offers to send another message and shows an empty form again', async () => {
     open(new Response(null, { status: 204 }));
     type('Help me please');

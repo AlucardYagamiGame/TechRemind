@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useParams } from 'react-router';
+import { NightBackground } from './components/NightBackground.tsx';
 import { AnalyticsPage } from './features/analytics/AnalyticsPage.tsx';
 import { AccountShell } from './features/auth/AccountShell.tsx';
 import { useAuth } from './features/auth/AuthContext.ts';
@@ -7,6 +8,8 @@ import { AuthProvider } from './features/auth/AuthProvider.tsx';
 import { LoginPage } from './features/auth/LoginPage.tsx';
 import { ProfilePage } from './features/auth/ProfilePage.tsx';
 import { RegisterPage } from './features/auth/RegisterPage.tsx';
+import { CollectionEditorPage } from './features/collections/CollectionEditorPage.tsx';
+import { CollectionsPage } from './features/collections/CollectionsPage.tsx';
 import { ContactPage } from './features/contact/ContactPage.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
 import { HistoryPage } from './features/history/HistoryPage.tsx';
@@ -38,6 +41,7 @@ function HomeRoute() {
     <AccountShell fitScreen>
       <DashboardPage
         isGuest={!user}
+        showCollections={user?.role === 'admin'}
         onStart={startSession}
         onStartShortcut={startShortcut}
       />
@@ -82,9 +86,37 @@ function AnalyticsRoute() {
   );
 }
 
+function CollectionsRoute() {
+  const { user, checking } = useAuth();
+
+  if (!user && checking) return null;
+  if (user?.role !== 'admin') return <Navigate to="/" replace />;
+
+  return (
+    <AccountShell fitScreen>
+      <CollectionsPage />
+    </AccountShell>
+  );
+}
+
+function CollectionEditorRoute() {
+  const { user, checking } = useAuth();
+  const { id = '' } = useParams();
+
+  if (!user && checking) return null;
+  if (user?.role !== 'admin') return <Navigate to="/" replace />;
+
+  return (
+    <AccountShell>
+      <CollectionEditorPage key={id} id={id} />
+    </AccountShell>
+  );
+}
+
 export default function App() {
   return (
     <I18nProvider>
+      <NightBackground />
       <AuthProvider>
         <SessionRoot>
           <Routes>
@@ -95,6 +127,11 @@ export default function App() {
             <Route path="/history" element={<HistoryRoute />} />
             <Route path="/contact" element={<ContactRoute />} />
             <Route path="/analytics" element={<AnalyticsRoute />} />
+            <Route path="/collections" element={<CollectionsRoute />} />
+            <Route
+              path="/collections/:id"
+              element={<CollectionEditorRoute />}
+            />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,0 +1,575 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../../App.tsx';
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+const empty = { uk: '', en: '' };
+
+const both = {
+  id: 'q-1',
+  prompt: { uk: 'Що таке замикання?', en: 'What is a closure?' },
+  answer: { uk: 'Функція зі своєю областю.', en: 'A function with its scope.' },
+  explanation: { uk: 'Область видимості', en: 'Scope' },
+};
+
+const englishOnly = {
+  id: 'q-2',
+  prompt: { uk: '', en: 'What is a promise?' },
+  answer: { uk: '', en: 'A future value.' },
+  explanation: empty,
+};
+
+const saved = {
+  id: 'c-1',
+  title: 'JS notes',
+  createdAt: '2026-12-01T10:00:00.000Z',
+  updatedAt: '2026-12-02T10:00:00.000Z',
+};
+
+function renderEditor({
+  role = 'admin',
+  language = 'en',
+  collectionStatus = 200,
+  questionsStatus = 200,
+  questions = [both, englishOnly],
+  write = () => json(404, {}),
+}: {
+  role?: 'admin' | 'user' | null;
+  language?: 'en' | 'uk';
+  collectionStatus?: number;
+  questionsStatus?: number;
+  questions?: unknown[];
+  write?: (method: string, path: string, body: unknown) => Response;
+} = {}) {
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue([language]);
+  const fetchMock = vi.fn((path: string, init?: RequestInit) => {
+    const method = init?.method ?? 'GET';
+    if (method !== 'GET')
+      return Promise.resolve(
+        write(
+          method,
+          path,
+          init?.body ? JSON.parse(init.body as string) : undefined,
+        ),
+      );
+    if (path === '/api/auth/me')
+      return Promise.resolve(
+        role
+          ? json(200, { user: { email: 'a@example.com', role } })
+          : json(401, { error: { code: 'unauthorized', message: 'x' } }),
+      );
+    if (path === '/api/topics')
+      return Promise.resolve(json(200, { topics: [] }));
+    if (path === '/api/collections/c-1')
+      return Promise.resolve(
+        collectionStatus === 200
+          ? json(200, { collection: saved })
+          : json(collectionStatus, {
+              error: { code: 'not_found', message: 'x' },
+            }),
+      );
+    if (path === '/api/collections/c-1/questions')
+      return Promise.resolve(
+        questionsStatus === 200
+          ? json(200, { questions })
+          : json(questionsStatus, { error: { code: 'internal_error' } }),
+      );
+    return Promise.resolve(json(404, {}));
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  render(
+    <MemoryRouter initialEntries={['/collections/c-1']}>
+      <App />
+    </MemoryRouter>,
+  );
+  return fetchMock;
+}
+
+const asked = (fetchMock: ReturnType<typeof vi.fn>) =>
+  fetchMock.mock.calls
+    .map(([path]) => String(path))
+    .filter((path) => path.startsWith('/api/collections'));
+
+beforeEach(() => {
+  vi.stubGlobal('localStorage', {
+    getItem: () => null,
+    setItem: () => undefined,
+  });
+});
+
+describe('Collection editor', () => {
+  it('shows the title, the count and the Questions in the interface language', async () => {
+    renderEditor();
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'JS notes' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Questions: 2')).toBeInTheDocument();
+    expect(screen.getByText('What is a closure?')).toBeInTheDocument();
+    expect(screen.getByText('A function with its scope.')).toBeInTheDocument();
+    expect(screen.getByText('Scope')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '← My topics' })).toHaveAttribute(
+      'href',
+      '/collections',
+    );
+  });
+
+  it('shows the Ukrainian text when the interface is Ukrainian', async () => {
+    renderEditor({ language: 'uk' });
+    expect(await screen.findByText('Що таке замикання?')).toBeInTheDocument();
+    expect(screen.getByText('Функція зі своєю областю.')).toBeInTheDocument();
+  });
+
+  it('falls back to the other language and says so', async () => {
+    renderEditor({ language: 'uk' });
+
+    const fallback = (await screen.findByText('What is a promise?')).closest(
+      'li',
+    );
+
+    expect(fallback).toHaveTextContent('A future value.');
+    expect(fallback).toHaveTextContent('Лише мовою: English');
+    expect(
+      screen.getByText('Що таке замикання?').closest('li'),
+    ).not.toHaveTextContent('Лише мовою');
+  });
+
+  it('shows no explanation line when there is none', async () => {
+    renderEditor({ questions: [englishOnly] });
+    const item = (await screen.findByText('What is a promise?')).closest('li');
+    expect(item).not.toHaveTextContent('Explanation');
+  });
+
+  it('shows the empty state', async () => {
+    renderEditor({ questions: [] });
+    expect(await screen.findByText('No questions yet')).toBeInTheDocument();
+    expect(screen.getByText('Questions: 0')).toBeInTheDocument();
+  });
+
+  it('says the Collection was not found and shows no Questions', async () => {
+    renderEditor({ collectionStatus: 404, questionsStatus: 404 });
+    expect(
+      await screen.findByText('This topic was not found.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+  });
+
+  it('shows an error and loads both again on retry', async () => {
+    const fetchMock = renderEditor({ questionsStatus: 500 });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+
+    expect(asked(fetchMock)).toHaveLength(4);
+  });
+
+  it.each([
+    ['a User', 'user' as const],
+    ['a Guest', null],
+  ])('sends %s away without asking for the Collection', async (_name, role) => {
+    const fetchMock = renderEditor({ role });
+
+    expect(
+      await screen.findByRole('heading', { level: 1 }),
+    ).not.toHaveTextContent('JS notes');
+    expect(asked(fetchMock)).toHaveLength(0);
+  });
+});
+
+const created = {
+  id: 'q-3',
+  prompt: { uk: '', en: 'What is hoisting?' },
+  answer: { uk: '', en: 'Declarations move up.' },
+  explanation: empty,
+};
+
+const conflict = (code: string) => () =>
+  json(409, { error: { code, message: 'x' } });
+
+const fill = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+const save = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+const itemOf = async (text: string) =>
+  (await screen.findByText(text)).closest('li') as HTMLElement;
+
+const writes = (fetchMock: ReturnType<typeof vi.fn>, method: string) =>
+  fetchMock.mock.calls.filter(
+    ([, init]) => (init as RequestInit | undefined)?.method === method,
+  );
+
+const pickLanguage = (name: string) =>
+  fireEvent.click(
+    within(screen.getByRole('group', { name: 'Language' })).getByRole(
+      'button',
+      { name },
+    ),
+  );
+
+describe('adding a Question', () => {
+  const open = async () => {
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add question' }),
+    );
+    pickLanguage('English');
+  };
+
+  it('adds an English-only Question to the list', async () => {
+    const fetchMock = renderEditor({
+      write: () => json(201, { question: created }),
+    });
+    await open();
+
+    fill('Question (English)', ' What is hoisting? ');
+    fill('Answer (English)', 'Declarations move up.');
+    save();
+
+    expect(await screen.findByText('Questions: 3')).toBeInTheDocument();
+    expect(screen.getByText('Declarations move up.')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Add question' }),
+    ).toBeInTheDocument();
+    expect(writes(fetchMock, 'POST')[0]).toEqual([
+      '/api/collections/c-1/questions',
+      expect.objectContaining({
+        body: JSON.stringify({
+          prompt: { uk: '', en: ' What is hoisting? ' },
+          answer: { uk: '', en: 'Declarations move up.' },
+          explanation: { uk: '', en: '' },
+        }),
+      }),
+    ]);
+  });
+
+  it.each([
+    ['nothing filled in', []],
+    ['a question without an answer', [['Question (English)', 'Q']]],
+    ['an answer without a question', [['Answer (English)', 'A']]],
+  ])('does not send %s', async (_name, entries) => {
+    const fetchMock = renderEditor();
+    await open();
+
+    for (const [label, value] of entries as [string, string][])
+      fill(label, value);
+    save();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Fill in the question and the answer',
+    );
+    expect(writes(fetchMock, 'POST')).toHaveLength(0);
+  });
+
+  it('closes the form on cancel without a request', async () => {
+    const fetchMock = renderEditor();
+    await open();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(
+      screen.getByRole('button', { name: 'Add question' }),
+    ).toBeInTheDocument();
+    expect(writes(fetchMock, 'POST')).toHaveLength(0);
+  });
+
+  it.each([
+    ['duplicate_question', 'already have a question with this text'],
+    ['limit_reached', 'reached the limit'],
+  ])('explains %s and keeps the form', async (code, text) => {
+    renderEditor({ write: conflict(code) });
+    await open();
+
+    fill('Question (English)', 'What is a closure?');
+    fill('Answer (English)', 'A');
+    save();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(text);
+    expect(screen.getByLabelText('Question (English)')).toHaveValue(
+      'What is a closure?',
+    );
+    expect(screen.getByText('Questions: 2')).toBeInTheDocument();
+  });
+});
+
+describe('editing a Question', () => {
+  const updated = {
+    ...englishOnly,
+    prompt: { uk: 'Що таке проміс?', en: 'What is a promise?' },
+    answer: { uk: 'Майбутнє значення.', en: 'A future value.' },
+  };
+
+  it('shows the saved texts and adds the second language', async () => {
+    const fetchMock = renderEditor({
+      write: () => json(200, { question: updated }),
+    });
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Edit' }));
+    expect(screen.getByLabelText('Question (English)')).toHaveValue(
+      'What is a promise?',
+    );
+    pickLanguage('Ukrainian');
+    fill('Question (Ukrainian)', 'Що таке проміс?');
+    fill('Answer (Ukrainian)', 'Майбутнє значення.');
+    save();
+
+    await vi.waitFor(() =>
+      expect(screen.queryByText('Only in English')).not.toBeInTheDocument(),
+    );
+    expect(writes(fetchMock, 'PUT')[0]?.[0]).toBe(
+      '/api/collections/c-1/questions/q-2',
+    );
+  });
+
+  it('keeps the form open and explains a duplicate', async () => {
+    renderEditor({ write: conflict('duplicate_question') });
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Edit' }));
+    fill('Question (English)', 'What is a closure?');
+    save();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'already have a question',
+    );
+    expect(screen.getByLabelText('Question (English)')).toBeInTheDocument();
+  });
+
+  it('closes the form on cancel without a request', async () => {
+    const fetchMock = renderEditor();
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByText('What is a promise?')).toBeInTheDocument();
+    expect(writes(fetchMock, 'PUT')).toHaveLength(0);
+  });
+});
+
+describe('deleting a Question', () => {
+  it('asks first, then removes it', async () => {
+    const fetchMock = renderEditor({
+      write: () => new Response(null, { status: 204 }),
+    });
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Delete' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      'Questions to delete: 1.',
+    );
+    expect(writes(fetchMock, 'DELETE')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
+
+    await vi.waitFor(() =>
+      expect(screen.queryByText('What is a promise?')).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText('Questions: 1')).toBeInTheDocument();
+    expect(writes(fetchMock, 'DELETE')[0]?.[0]).toBe(
+      '/api/collections/c-1/questions/q-2',
+    );
+  });
+
+  it('keeps the Question on cancel', async () => {
+    const fetchMock = renderEditor();
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByText('What is a promise?')).toBeInTheDocument();
+    expect(writes(fetchMock, 'DELETE')).toHaveLength(0);
+  });
+
+  it('shows an error and keeps the Question when deleting fails', async () => {
+    renderEditor({
+      write: () =>
+        json(500, { error: { code: 'internal_error', message: 'x' } }),
+    });
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong',
+    );
+    expect(screen.getByText('What is a promise?')).toBeInTheDocument();
+  });
+});
+
+const fileOf = (content: string, name = 'questions.md') =>
+  new File([content], name, { type: 'text/markdown' });
+
+const chooseFile = async (file: File) => {
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Import from file' }),
+  );
+  fireEvent.change(screen.getByLabelText('File'), {
+    target: { files: [file] },
+  });
+};
+
+const previewOf = (
+  items: { line: number; prompt: string; verdict: string }[],
+  errors: { line: number; code: string }[] = [],
+) => ({
+  language: 'en',
+  items: items.map((item) => ({ answer: 'A', explanation: '', ...item })),
+  errors,
+});
+
+const importWrite =
+  (preview: unknown, result: unknown = { added: 1, skipped: [] }) =>
+  (_method: string, path: string) =>
+    path.endsWith('/import/preview') ? json(200, preview) : json(200, result);
+
+describe('importing from a file', () => {
+  it('shows what the file contains before anything is saved', async () => {
+    const fetchMock = renderEditor({
+      write: importWrite(
+        previewOf([
+          { line: 3, prompt: 'What is hoisting?', verdict: 'ok' },
+          { line: 7, prompt: 'What is a closure?', verdict: 'exact' },
+          {
+            line: 11,
+            prompt: 'What is hoisting?',
+            verdict: 'repeated_in_file',
+          },
+        ]),
+      ),
+    });
+
+    await chooseFile(fileOf('lang: en\n\n## What is hoisting?\nA\n'));
+
+    expect(
+      await screen.findByText('Language of the file: EN'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('New: 1 · Already yours: 1 · Repeated in the file: 1'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Already yours')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Add 1 questions' }),
+    ).toBeEnabled();
+    expect(writes(fetchMock, 'POST')).toHaveLength(1);
+    expect(writes(fetchMock, 'POST')[0]?.[0]).toBe(
+      '/api/collections/c-1/import/preview',
+    );
+  });
+
+  it('adds the questions, reloads the list and says how many were added', async () => {
+    const fetchMock = renderEditor({
+      write: importWrite(
+        previewOf([{ line: 3, prompt: 'What is hoisting?', verdict: 'ok' }]),
+        { added: 1, skipped: [{ line: 7, reason: 'exact' }] },
+      ),
+    });
+    await chooseFile(fileOf('lang: en\n\n## What is hoisting?\nA\n'));
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add 1 questions' }),
+    );
+
+    expect(
+      await screen.findByText('Added: 1. Skipped: 1.'),
+    ).toBeInTheDocument();
+    expect(writes(fetchMock, 'POST')[1]).toEqual([
+      '/api/collections/c-1/import/confirm',
+      expect.objectContaining({
+        body: JSON.stringify({
+          content: 'lang: en\n\n## What is hoisting?\nA\n',
+        }),
+      }),
+    ]);
+    const lists = asked(fetchMock).filter((path) =>
+      path.endsWith('/questions'),
+    );
+    expect(lists).toHaveLength(2);
+  });
+
+  it('lists the format errors with their lines and does not allow adding', async () => {
+    renderEditor({
+      write: importWrite(
+        previewOf(
+          [{ line: 3, prompt: 'Fine', verdict: 'ok' }],
+          [
+            { line: 6, code: 'empty_answer' },
+            { line: 9, code: 'unclosed_code_block' },
+          ],
+        ),
+      ),
+    });
+    await chooseFile(fileOf('x'));
+
+    expect(
+      await screen.findByText('Line 6: the question has no answer'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Line 9: a code block is not closed'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Add 1 questions' }),
+    ).toBeDisabled();
+  });
+
+  it('does not allow adding when nothing is new', async () => {
+    renderEditor({
+      write: importWrite(
+        previewOf([
+          { line: 3, prompt: 'What is a closure?', verdict: 'exact' },
+        ]),
+      ),
+    });
+    await chooseFile(fileOf('x'));
+    expect(
+      await screen.findByRole('button', { name: 'Add 0 questions' }),
+    ).toBeDisabled();
+  });
+
+  it('lets the Admin choose another file', async () => {
+    renderEditor({
+      write: importWrite(
+        previewOf([{ line: 3, prompt: 'One', verdict: 'ok' }]),
+      ),
+    });
+    await chooseFile(fileOf('x'));
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Choose another file' }),
+    );
+
+    expect(screen.getByLabelText('File')).toBeInTheDocument();
+  });
+
+  it('refuses a file over 100 kB without a request', async () => {
+    const fetchMock = renderEditor();
+    await chooseFile(fileOf('a'.repeat(100_001)));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('too large');
+    expect(writes(fetchMock, 'POST')).toHaveLength(0);
+  });
+
+  it.each([
+    ['limit_reached', 'reached the limit'],
+    ['internal_error', 'Something went wrong'],
+  ])('explains %s from the preview', async (code, text) => {
+    renderEditor({ write: () => json(409, { error: { code, message: 'x' } }) });
+    await chooseFile(fileOf('x'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(text);
+    expect(screen.getByLabelText('File')).toBeInTheDocument();
+  });
+
+  it('closes the panel', async () => {
+    renderEditor();
+    await chooseFile(fileOf('x'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
+    expect(screen.queryByLabelText('File')).not.toBeInTheDocument();
+  });
+});

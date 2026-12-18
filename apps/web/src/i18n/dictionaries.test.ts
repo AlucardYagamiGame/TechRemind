@@ -31,6 +31,9 @@ describe('error texts', () => {
   it('maps API codes and field codes to keys', () => {
     expect(errorKey('too_many_requests')).toBe('errors.too_many_requests');
     expect(errorKey('quiz_not_enabled')).toBe('errors.quiz_not_enabled');
+    expect(errorKey('title_taken')).toBe('errors.title_taken');
+    expect(errorKey('duplicate_question')).toBe('errors.duplicate_question');
+    expect(errorKey('limit_reached')).toBe('errors.limit_reached');
     expect(errorKey('internal_error')).toBe('errors.unknown');
     expect(fieldErrorKey('email', 'required')).toBe('auth.field.invalidEmail');
     expect(fieldErrorKey('password', 'too_long')).toBe(

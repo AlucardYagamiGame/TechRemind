@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Navigate } from 'react-router';
 import { AppFooter } from '../../components/AppFooter.tsx';
 import { ImageIcon, SpinnerIcon } from '../../components/icons.tsx';
+import { PillChoice } from '../../components/PillChoice.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey } from '../../i18n/errors.ts';
 import type { Language } from '../../lib/language.ts';
@@ -14,7 +15,7 @@ import { pageColumnClass } from '../../lib/pageColumnClass.ts';
 import { classes } from '../../lib/classes.ts';
 
 const languages: Language[] = ['uk', 'en'];
-const card = 'rounded-2xl border border-line bg-surface p-6';
+const card = 'rounded-2xl border border-line bg-surface p-6 backdrop-blur-xl';
 
 export function ProfilePage() {
   const { t, language, setLanguage } = useI18n();
@@ -42,13 +43,18 @@ export function ProfilePage() {
             min-[1024px]:max-w-none
           "
         >
-          <h1 className="text-[30px] leading-9 font-bold tracking-[-0.015em]">
+          <h1
+            className="
+              text-[34px] leading-[1.02] font-semibold tracking-[-0.045em]
+              min-[600px]:text-[44px]
+            "
+          >
             {t('account.profile')}
           </h1>
 
           <section
             className={`
-              flex items-center gap-4
+              flex items-start gap-4
               ${card}
             `}
           >
@@ -94,7 +100,7 @@ export function ProfilePage() {
                 if (file) void upload(file);
               }}
             />
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-1 self-center">
               <span
                 className="truncate text-xl font-semibold"
                 title={user.email}
@@ -104,19 +110,6 @@ export function ProfilePage() {
               <span className="text-sm text-muted">
                 {t('profile.avatarHint')}
               </span>
-              {user.avatarUrl && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void remove()}
-                  className="
-                    cursor-pointer self-start text-sm text-muted underline
-                    disabled:cursor-wait
-                  "
-                >
-                  {t('profile.removePhoto')}
-                </button>
-              )}
               {problem && (
                 <p role="alert" className="text-sm text-danger">
                   {problem === 'bad_type'
@@ -127,6 +120,23 @@ export function ProfilePage() {
                 </p>
               )}
             </div>
+            {user.avatarUrl && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void remove()}
+                className="
+                  flex min-h-9 flex-none cursor-pointer items-center
+                  rounded-full border border-line px-3.5 text-[13px] font-medium
+                  text-muted transition-colors duration-200 ease-out
+                  not-disabled:hover:border-danger/50
+                  not-disabled:hover:text-danger
+                  disabled:cursor-wait
+                "
+              >
+                {t('profile.removePhoto')}
+              </button>
+            )}
           </section>
 
           <section
@@ -143,30 +153,16 @@ export function ProfilePage() {
                 {t('profile.languageText')}
               </p>
             </div>
-            <div
-              role="radiogroup"
-              aria-label={t('profile.languageTitle')}
-              className="flex flex-wrap gap-2.5"
-            >
-              {languages.map((option) => (
-                <label
-                  key={option}
-                  className="
-                    flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl
-                    border border-line bg-field px-4.5 text-[15px] font-medium
-                    has-checked:border-accent has-checked:bg-accent-tint
-                  "
-                >
-                  <input
-                    type="radio"
-                    name="language"
-                    checked={option === language}
-                    onChange={() => setLanguage(option)}
-                    className="size-4 accent-accent"
-                  />
-                  {t(`language.name.${option}`)}
-                </label>
-              ))}
+            <div role="radiogroup" aria-label={t('profile.languageTitle')}>
+              <PillChoice
+                name="language"
+                value={language}
+                options={languages.map((option) => ({
+                  value: option,
+                  label: t(`language.name.${option}`),
+                }))}
+                onChange={setLanguage}
+              />
             </div>
           </section>
 
@@ -186,8 +182,10 @@ export function ProfilePage() {
             </div>
             <LogoutButton
               className="
-                inline-flex items-center gap-2 rounded-xl border border-line
-                bg-field px-4.5 font-medium
+                inline-flex items-center gap-2 rounded-full border border-line
+                bg-field px-4.5 font-medium transition-colors duration-200
+                ease-out
+                hover:border-danger-line hover:bg-danger/10 hover:text-danger
               "
             />
           </section>

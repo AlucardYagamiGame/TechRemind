@@ -29,7 +29,8 @@ export function StepHeading({
           ref={heading}
           tabIndex={-1}
           className="
-            text-[28px] leading-8.5 font-bold tracking-[-0.015em] outline-hidden
+            text-[34px] leading-9 font-semibold tracking-[-0.04em]
+            outline-hidden
           "
         >
           {title}

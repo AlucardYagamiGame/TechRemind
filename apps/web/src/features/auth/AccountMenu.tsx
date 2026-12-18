@@ -1,8 +1,12 @@
+import { useId } from 'react';
 import { Link, NavLink } from 'react-router';
 import type { PublicUser } from '../../../../api/src/auth/service.ts';
 import {
+  ArrowRightIcon,
+  BoltIcon,
   DashboardIcon,
   ChartIcon,
+  FolderIcon,
   HistoryIcon,
   MailIcon,
   UserIcon,
@@ -12,6 +16,7 @@ import { useI18n } from '../../hooks/useI18n.ts';
 import { Avatar } from './Avatar.tsx';
 import { LogoutButton } from './LogoutButton.tsx';
 import { classes } from '../../lib/classes.ts';
+import { primaryHoverClass } from '../../lib/primaryHoverClass.ts';
 
 interface AccountMenuProps {
   id: string;
@@ -29,7 +34,8 @@ const asideClass = `
 
 const panelClass = `
   sticky top-16 flex h-[calc(100dvh-4rem)] w-full flex-col overflow-y-auto
-  border-r border-line bg-surface transition-transform duration-250
+  border-r border-line bg-surface backdrop-blur-xl transition-transform
+  duration-250
   motion-reduce:transition-none
   min-[600px]:w-(--side-panel)
 `;
@@ -38,6 +44,7 @@ const navLinkClass = `
   group/nav relative flex min-h-11 items-center gap-3 rounded-[10px] px-3
   text-[15px] font-medium transition-colors duration-200 ease-out
   aria-[current=page]:bg-accent-tint aria-[current=page]:text-accent
+  aria-[current=page]:shadow-[inset_0_0_0_1px_rgb(63_216_255/0.18)]
   aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-2.5
   aria-[current=page]:before:left-0 aria-[current=page]:before:w-0.75
   aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-accent
@@ -55,6 +62,7 @@ const avatarClass = `
 
 export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
   const { t } = useI18n();
+  const guestTitleId = useId();
   const name = user ? user.email : t('account.guest');
 
   return (
@@ -164,6 +172,21 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
           )}
           {user?.role === 'admin' && (
             <NavLink
+              to="/collections"
+              onClick={onNavigate}
+              className={navLinkClass}
+            >
+              <FolderIcon
+                className="
+                  size-5 flex-none transition-transform duration-200 ease-out
+                  group-not-aria-[current=page]/nav:group-hover/nav:translate-x-0.5
+                "
+              />
+              {t('account.collections')}
+            </NavLink>
+          )}
+          {user?.role === 'admin' && (
+            <NavLink
               to="/analytics"
               onClick={onNavigate}
               className={navLinkClass}
@@ -203,32 +226,69 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
           <LanguageToggle fullNames />
         </div>
 
-        <div className="mt-auto flex flex-col gap-2 border-t border-line p-2.5">
-          {user ? (
+        {user ? (
+          <div className="mt-auto flex flex-col gap-2 border-t border-line p-2.5">
             <LogoutButton />
-          ) : (
-            <>
+          </div>
+        ) : (
+          <section
+            aria-labelledby={guestTitleId}
+            className="
+              mx-4 my-auto flex flex-col items-center gap-5 rounded-3xl border
+              border-line bg-surface px-5 pt-7
+              pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center
+            "
+          >
+            <span
+              aria-hidden="true"
+              className="
+                flex size-16 items-center justify-center rounded-full border
+                border-accent/30 bg-accent-tint text-accent
+                shadow-[0_0_32px_-12px_var(--color-accent)]
+              "
+            >
+              <BoltIcon className="size-7" />
+            </span>
+            <div className="flex flex-col gap-2">
+              <h2
+                id={guestTitleId}
+                className="text-2xl font-semibold tracking-[-0.03em]"
+              >
+                {t('auth.register.title')}
+              </h2>
+              <p className="text-base leading-6 text-muted">
+                {t('auth.register.subtitle')}
+              </p>
+            </div>
+            <div className="flex w-full flex-col gap-3">
+              <Link
+                to="/register"
+                onClick={onNavigate}
+                className={`
+                  flex min-h-14 items-center justify-center gap-2 rounded-full
+                  text-lg font-semibold transition-[background-position]
+                  duration-300 ease-out
+                  ${primaryHoverClass}
+                `}
+              >
+                {t('auth.link.createAccount')}
+                <ArrowRightIcon aria-hidden="true" className="size-5" />
+              </Link>
               <Link
                 to="/login"
+                onClick={onNavigate}
                 className="
-                  flex min-h-11 items-center justify-center rounded-[10px]
-                  border border-line bg-field text-[15px] font-medium
+                  flex min-h-14 items-center justify-center rounded-full border
+                  border-line bg-field text-lg font-semibold transition-colors
+                  duration-200 ease-out
+                  hover:border-control hover:bg-raised
                 "
               >
                 {t('auth.link.login')}
               </Link>
-              <Link
-                to="/register"
-                className="
-                  flex min-h-11 items-center justify-center rounded-[10px]
-                  bg-accent-strong text-[15px] font-semibold text-white
-                "
-              >
-                {t('auth.link.createAccount')}
-              </Link>
-            </>
-          )}
-        </div>
+            </div>
+          </section>
+        )}
       </div>
     </aside>
   );

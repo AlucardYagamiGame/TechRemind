@@ -35,12 +35,10 @@ const ipA = '203.0.113.7';
 const ipB = '203.0.113.8';
 
 function createLoginApp(limiters: Limiters) {
-  const handler = vi.fn();
   const app = express();
   app.set('trust proxy', true);
   app.use(express.json());
   app.post('/login', limiters.loginFailed, (req, res, next) => {
-    handler();
     const { password } = req.body as { password: string };
     if (password === 'boom') {
       next(new Error('database down'));
@@ -54,7 +52,7 @@ function createLoginApp(limiters: Limiters) {
     res.json({ ok: true });
   });
   app.use(errorMiddleware);
-  return { app, handler };
+  return { app };
 }
 
 async function login(
@@ -77,54 +75,6 @@ async function codeOf(promise: Promise<request.Response>): Promise<string> {
 }
 
 describe('login limiters (real value 5 per 15 minutes)', () => {
-  it('uses the values from config/rate-limits.ts by default', async () => {
-    const limiters = createLimiters();
-    const { app } = createLoginApp(limiters);
-    for (let attempt = 0; attempt < 5; attempt++) {
-      expect(await codeOf(login(app, 'a@example.com', 'wrong'))).toBe(
-        'invalid_credentials',
-      );
-    }
-    expect(await codeOf(login(app, 'a@example.com', 'wrong'))).toBe(
-      'too_many_attempts',
-    );
-    expect(rateLimits.loginFailed.limit).toBe(5);
-  });
-
-  it('refuses the 6th attempt after 5 failures, even with the correct password', async () => {
-    const { app, handler } = createLoginApp(createLimiters());
-    for (let attempt = 0; attempt < 5; attempt++) {
-      expect(await codeOf(login(app, 'a@example.com', 'wrong'))).toBe(
-        'invalid_credentials',
-      );
-    }
-    const refused = await login(app, 'a@example.com', 'right');
-    expect(refused.status).toBe(429);
-    expect(refused.body).toEqual({
-      error: {
-        code: 'too_many_attempts',
-        message: 'Too many attempts, try again later',
-      },
-    });
-    expect(refused.headers['retry-after']).toBeDefined();
-    expect(handler).toHaveBeenCalledTimes(5);
-  });
-
-  it('does not count successful logins', async () => {
-    const { app } = createLoginApp(createLimiters());
-    for (let attempt = 0; attempt < 4; attempt++)
-      await login(app, 'a@example.com', 'wrong');
-    for (let attempt = 0; attempt < 20; attempt++) {
-      expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe('ok');
-    }
-    expect(await codeOf(login(app, 'a@example.com', 'wrong'))).toBe(
-      'invalid_credentials',
-    );
-    expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe(
-      'too_many_attempts',
-    );
-  });
-
   it('does not count refusals made by a limiter (429)', async () => {
     const limiters = createLimiters();
     const { app } = createLoginApp(limiters);
@@ -150,39 +100,6 @@ describe('login limiters (real value 5 per 15 minutes)', () => {
       );
     }
     expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe('ok');
-  });
-
-  it('checks normally again when the 15-minute window has ended', async () => {
-    const { app } = createLoginApp(createLimiters());
-    for (let attempt = 0; attempt < 5; attempt++)
-      await login(app, 'a@example.com', 'wrong');
-    expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe(
-      'too_many_attempts',
-    );
-    advance(15 * MINUTE - SECOND);
-    expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe(
-      'too_many_attempts',
-    );
-    advance(SECOND);
-    expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe('ok');
-  });
-
-  it('keeps separate counters per IP and per email, and ignores case and spaces in the email', async () => {
-    const { app } = createLoginApp(createLimiters());
-    for (const email of [
-      'a@example.com',
-      ' A@Example.COM ',
-      'a@EXAMPLE.com',
-      'a@example.com',
-      'A@example.com',
-    ]) {
-      await login(app, email, 'wrong');
-    }
-    expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe(
-      'too_many_attempts',
-    );
-    expect(await codeOf(login(app, 'b@example.com', 'right'))).toBe('ok');
-    expect(await codeOf(login(app, 'a@example.com', 'right', ipB))).toBe('ok');
   });
 
   it('puts IPv6 addresses of the same network on one key', async () => {

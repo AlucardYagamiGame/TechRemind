@@ -15,6 +15,14 @@ import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
 import { createLimiters } from './auth/limiters.ts';
 import { createTurnstileVerifier } from './auth/turnstile.ts';
+import { createImportRouter } from './collections/import-router.ts';
+import { createImportService } from './collections/import-service.ts';
+import { createQuestionsRouter } from './collections/question-router.ts';
+import { createQuestionsService } from './collections/question-service.ts';
+import { createQuestionsRepository } from './collections/question-repository.ts';
+import { createCollectionsRepository } from './collections/repository.ts';
+import { createCollectionsRouter } from './collections/router.ts';
+import { createCollectionsService } from './collections/service.ts';
 import { loadConfig } from './config/env.ts';
 import { createContactRouter } from './contact/router.ts';
 import { createContactService } from './contact/service.ts';
@@ -60,6 +68,9 @@ export interface AppOptions {
   historyRouter?: Router;
   adminRouter?: Router;
   contactRouter?: Router;
+  collectionsRouter?: Router;
+  questionsRouter?: Router;
+  importRouter?: Router;
   webDist?: string;
   generalLimit?: LimitValue;
 }
@@ -98,6 +109,12 @@ export function createApp(options: AppOptions = {}): Express {
   if (options.adminRouter) instance.use('/api/admin', options.adminRouter);
   if (options.contactRouter)
     instance.use('/api/contact', options.contactRouter);
+  if (options.importRouter)
+    instance.use('/api/collections/:id/import', options.importRouter);
+  if (options.questionsRouter)
+    instance.use('/api/collections/:id/questions', options.questionsRouter);
+  if (options.collectionsRouter)
+    instance.use('/api/collections', options.collectionsRouter);
   instance.use('/api', apiNotFound);
 
   if (options.webDist) serveFrontend(instance, options.webDist);
@@ -151,6 +168,9 @@ if (import.meta.main) {
   let historyRouter: Router | undefined;
   let adminRouter: Router | undefined;
   let contactRouter: Router | undefined;
+  let collectionsRouter: Router | undefined;
+  let questionsRouter: Router | undefined;
+  let importRouter: Router | undefined;
   if (config.databaseUrl) {
     const { pool, db } = createDb(config.databaseUrl);
     try {
@@ -240,6 +260,29 @@ if (import.meta.main) {
       optionalUser,
     });
 
+    collectionsRouter = createCollectionsRouter({
+      service: createCollectionsService({
+        repository: createCollectionsRepository(db),
+      }),
+      optionalUser,
+    });
+
+    questionsRouter = createQuestionsRouter({
+      service: createQuestionsService({
+        collections: createCollectionsRepository(db),
+        questions: createQuestionsRepository(db),
+      }),
+      optionalUser,
+    });
+
+    importRouter = createImportRouter({
+      service: createImportService({
+        collections: createCollectionsRepository(db),
+        questions: createQuestionsRepository(db),
+      }),
+      optionalUser,
+    });
+
     try {
       await registration.cleanupOldCodes();
       await authService.cleanupExpiredSessions();
@@ -262,6 +305,9 @@ if (import.meta.main) {
     ...(historyRouter ? { historyRouter } : {}),
     ...(adminRouter ? { adminRouter } : {}),
     ...(contactRouter ? { contactRouter } : {}),
+    ...(collectionsRouter ? { collectionsRouter } : {}),
+    ...(questionsRouter ? { questionsRouter } : {}),
+    ...(importRouter ? { importRouter } : {}),
     ...(serveBuiltFrontend ? { webDist } : {}),
   });
   server.listen(port, (error) => {

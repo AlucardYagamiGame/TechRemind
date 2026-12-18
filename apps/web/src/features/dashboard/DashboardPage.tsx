@@ -14,10 +14,12 @@ import { useSettingsSheet } from './useSettingsSheet.ts';
 import { useShortcuts, type ShortcutKind } from './useShortcuts.ts';
 import { useStartRequest, type StartRequest } from './useStartRequest.ts';
 import { useTopicSelection } from './useTopicSelection.ts';
-import { useTopics } from './useTopics.ts';
+import { useCollectionTopics } from './useCollectionTopics.ts';
+import { useTopics, type TopicsState } from './useTopics.ts';
 
 interface DashboardPageProps {
   isGuest: boolean;
+  showCollections?: boolean;
   onStart: (request: StartRequest) => Promise<void>;
   onStartShortcut: (
     kind: ShortcutKind,
@@ -27,14 +29,19 @@ interface DashboardPageProps {
 
 export function DashboardPage({
   isGuest,
+  showCollections = false,
   onStart,
   onStartShortcut,
 }: DashboardPageProps) {
   const { t, language } = useI18n();
   const { state, retry } = useTopics(isGuest);
-  const topics = state.status === 'ready' ? state.topics : [];
+  const publicTopics = state.status === 'ready' ? state.topics : [];
+  const collectionTopics = useCollectionTopics(showCollections);
+  const topics = [...publicTopics, ...collectionTopics];
+  const listState: TopicsState =
+    state.status === 'ready' ? { status: 'ready', topics } : state;
   const shortcuts = useShortcuts(isGuest);
-  const totalQuestions = topics.reduce(
+  const totalQuestions = publicTopics.reduce(
     (sum, topic) => sum + topic.questionCount,
     0,
   );
@@ -79,6 +86,7 @@ export function DashboardPage({
           min-[1024px]:content-start min-[1024px]:items-start min-[1024px]:px-8
           min-[1024px]:py-8
           fit-screen:min-h-0 fit-screen:grid-rows-[minmax(0,1fr)]
+          fit-screen:pb-2
         "
       >
         <div
@@ -98,7 +106,12 @@ export function DashboardPage({
             "
           >
             <div className="flex min-w-0 flex-col gap-1.5">
-              <h1 className="text-3xl font-bold tracking-[-0.015em]">
+              <h1
+                className="
+                  text-[34px] leading-[1.02] font-semibold tracking-[-0.045em]
+                  min-[600px]:text-[44px]
+                "
+              >
                 {t('dashboard.title')}
               </h1>
               <p className="text-[15px] leading-5.5 text-muted">
@@ -113,7 +126,7 @@ export function DashboardPage({
               shortcuts={shortcuts.shortcuts}
               isGuest={isGuest}
               totalQuestions={totalQuestions}
-              onStart={(kind) => onStartShortcut(kind, topics)}
+              onStart={(kind) => onStartShortcut(kind, publicTopics)}
             />
           )}
           {state.status !== 'error' &&
@@ -129,7 +142,7 @@ export function DashboardPage({
             />
           )}
 
-          <TopicList state={state} selection={selection} onRetry={retry} />
+          <TopicList state={listState} selection={selection} onRetry={retry} />
         </div>
 
         {sheetOpen && (

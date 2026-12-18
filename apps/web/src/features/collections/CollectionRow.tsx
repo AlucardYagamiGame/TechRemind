@@ -1,0 +1,173 @@
+import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
+import type { CollectionSummaryDto } from '../../../../api/src/collections/service.ts';
+import { Alert } from '../../components/Alert.tsx';
+import { Button } from '../../components/Button.tsx';
+import { PlusIcon, TrashCanIcon } from '../../components/icons.tsx';
+import { useI18n } from '../../hooks/useI18n.ts';
+import { errorKey } from '../../i18n/errors.ts';
+import { deleteIconButtonClass } from '../../lib/iconButtonClass.ts';
+import { TitleField } from './TitleField.tsx';
+import type { Failure } from './useCollections.ts';
+
+interface CollectionRowProps {
+  collection: CollectionSummaryDto;
+  onRename: (title: string) => Promise<Failure>;
+  onDelete: () => Promise<Failure>;
+}
+
+type Mode = 'view' | 'rename' | 'delete';
+
+export function CollectionRow({
+  collection,
+  onRename,
+  onDelete,
+}: CollectionRowProps) {
+  const { t } = useI18n();
+  const [mode, setMode] = useState<Mode>('view');
+  const [title, setTitle] = useState(collection.title);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<Failure>(null);
+  const partial =
+    collection.translated.uk < collection.questionCount ||
+    collection.translated.en < collection.questionCount;
+
+  function open(next: Mode) {
+    setTitle(collection.title);
+    setFailure(null);
+    setMode(next);
+  }
+
+  async function run(action: () => Promise<Failure>) {
+    setBusy(true);
+    const result = await action();
+    setBusy(false);
+    setFailure(result);
+    return result;
+  }
+
+  async function submitRename(event: FormEvent) {
+    event.preventDefault();
+    if ((await run(() => onRename(title.trim()))) === null) setMode('view');
+  }
+
+  const stats = `${t('collections.questions', { count: collection.questionCount })} · ${t('collections.translated', { uk: collection.translated.uk, en: collection.translated.en })}`;
+
+  return (
+    <li
+      className="
+        relative flex flex-col gap-3 rounded-2xl border border-line bg-surface
+        p-5
+        hover:border-accent
+      "
+    >
+      {mode === 'rename' ? (
+        <form onSubmit={submitRename} className="flex flex-col gap-3">
+          <TitleField
+            label={t('collections.renameLabel', { title: collection.title })}
+            value={title}
+            autoFocus
+            onChange={setTitle}
+          />
+          <div className="flex justify-end gap-2">
+            <Button
+              type="submit"
+              disabled={busy || title.trim() === ''}
+              className="min-h-11"
+            >
+              {t('collections.save')}
+            </Button>
+            <Button variant="secondary" onClick={() => open('view')}>
+              {t('collections.cancel')}
+            </Button>
+          </div>
+        </form>
+      ) : mode === 'delete' ? (
+        <div
+          className="
+            grid grid-cols-[minmax(0,1fr)_auto] gap-x-3
+            max-[599px]:grid-cols-1
+          "
+        >
+          <h2 className="col-span-full text-[17px] font-semibold wrap-anywhere">
+            {collection.title}
+          </h2>
+          <p className="col-start-1 mt-4 text-sm text-muted">{stats}</p>
+          <p className="col-start-1 mt-3 text-sm">
+            {t('collections.deleteConfirm')}
+          </p>
+          <div
+            className="
+              col-start-2 row-span-2 row-start-2 flex gap-2 self-end
+              max-[599px]:col-start-1 max-[599px]:row-span-1
+              max-[599px]:row-start-auto max-[599px]:mt-3
+              max-[599px]:justify-end
+            "
+          >
+            <Button
+              variant="destructive"
+              disabled={busy}
+              onClick={() => void run(onDelete)}
+            >
+              {t('collections.deleteYes')}
+            </Button>
+            <Button variant="secondary" onClick={() => open('view')}>
+              {t('collections.cancel')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <Link
+            to={`/collections/${collection.id}`}
+            aria-label={collection.title}
+            className="absolute inset-0 rounded-2xl"
+          />
+          <div className="flex min-w-0 flex-1 basis-48 flex-col gap-3">
+            <h2 className="text-[17px] font-semibold">
+              <button
+                type="button"
+                aria-label={t('collections.rename')}
+                onClick={() => open('rename')}
+                className="
+                  relative z-10 block max-w-full cursor-text text-left
+                  wrap-anywhere
+                  hover:underline
+                "
+              >
+                {collection.title}
+              </button>
+            </h2>
+            <p className="text-sm text-muted">{stats}</p>
+          </div>
+          <div className="relative z-10 flex items-center gap-1">
+            {partial && (
+              <Link
+                to={`/collections/${collection.id}`}
+                className="
+                  flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm
+                  font-medium text-muted transition-colors duration-200 ease-out
+                  hover:bg-success/10 hover:text-success
+                "
+              >
+                <PlusIcon className="size-5" />
+                {t('collections.addLanguage')}
+              </Link>
+            )}
+            <button
+              type="button"
+              aria-label={t('collections.delete')}
+              title={t('collections.delete')}
+              onClick={() => open('delete')}
+              className={deleteIconButtonClass}
+            >
+              <TrashCanIcon className="size-5.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {failure && <Alert tone="error">{t(errorKey(failure))}</Alert>}
+    </li>
+  );
+}
