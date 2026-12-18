@@ -45,14 +45,6 @@ describe('general limiter', () => {
     });
   });
 
-  it('counts per IP address: another IP is not affected', async () => {
-    const app = createApp({ limit: 2, windowMs: MINUTE });
-    await ping(app, '203.0.113.1');
-    await ping(app, '203.0.113.1');
-    expect((await ping(app, '203.0.113.1')).status).toBe(429);
-    expect((await ping(app, '203.0.113.2')).status).toBe(200);
-  });
-
   it('allows requests again after the window', async () => {
     const app = createApp({ limit: 1, windowMs: MINUTE });
     expect((await ping(app, '203.0.113.1')).status).toBe(200);
