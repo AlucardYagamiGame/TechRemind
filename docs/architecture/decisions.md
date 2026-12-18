@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-18 — CI runs the checks as parallel jobs
+
+- **Context:** One CI job ran `npm run verify`, so every check waited for the one before it, and the whole run took about 1.5 minutes.
+- **Decision (owner):** `ci.yml` runs one job per check in parallel: format check, lint, typecheck, web tests, API tests and build, each with its own `npm ci`. A final job named `verify` needs all of them and fails unless every one passed, so the check name `verify` stays the same for branch rules and for Render's `checksPass`. `npm run verify` stays the local full check. This replaces the `npm run verify` step of "2026-11-27 — CI and deploy are configured in the repository".
+- **Alternatives:** One job with `npm run verify` — simplest, but slowest. A faster test DOM (happy-dom) — a new dependency, and some tests might behave differently.
+- **Consequences:** The wait is about the slowest single check plus setup, but a run uses more runner minutes, because each job installs packages again.
+
 ### 2026-12-17 — Private Collections, Admin first
 
 - **Context:** The planned feature `docs/features/personal-collections-import.md` is built first for the owner's Admin account, then opened to Users. Neon and Render free (512 MB RAM, one process) are used, so the work per request and the stored volume must stay small. This builds on "2026-11-28 — Question ownership is ready for personal Collections".
