@@ -13,7 +13,7 @@ export function AppHeader({ children, languageClass }: AppHeaderProps) {
     <header
       className="
         sticky top-0 z-40 flex min-h-16 flex-wrap items-center gap-2 border-b
-        border-line bg-header px-4
+        border-line bg-header px-4 backdrop-blur-md
       "
     >
       <div className="flex min-w-0 flex-1">

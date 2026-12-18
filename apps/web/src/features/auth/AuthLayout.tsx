@@ -14,6 +14,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               flex flex-col gap-5 px-4 py-6
               min-[600px]:rounded-card min-[600px]:border
               min-[600px]:border-line min-[600px]:bg-surface min-[600px]:p-8
+              min-[600px]:backdrop-blur-xl
             "
           >
             {children}
