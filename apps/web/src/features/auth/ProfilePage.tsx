@@ -183,7 +183,9 @@ export function ProfilePage() {
             <LogoutButton
               className="
                 inline-flex items-center gap-2 rounded-full border border-line
-                bg-field px-4.5 font-medium
+                bg-field px-4.5 font-medium transition-colors duration-200
+                ease-out
+                hover:border-danger-line hover:bg-danger/10 hover:text-danger
               "
             />
           </section>
