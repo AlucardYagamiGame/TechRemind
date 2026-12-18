@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router';
+import { NightBackground } from './components/NightBackground.tsx';
 import { AnalyticsPage } from './features/analytics/AnalyticsPage.tsx';
 import { AccountShell } from './features/auth/AccountShell.tsx';
 import { useAuth } from './features/auth/AuthContext.ts';
@@ -115,6 +116,7 @@ function CollectionEditorRoute() {
 export default function App() {
   return (
     <I18nProvider>
+      <NightBackground />
       <AuthProvider>
         <SessionRoot>
           <Routes>
