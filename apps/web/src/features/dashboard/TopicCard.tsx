@@ -24,7 +24,7 @@ function ReadinessRing({ percent }: { percent: number }) {
             cx="26"
             cy="26"
             r="22"
-            className="stroke-accent"
+            className="stroke-accent drop-shadow-[0_0_2px_var(--color-accent)]"
             strokeLinecap="round"
             strokeDasharray={`${(percent / 100) * ringLength} ${ringLength}`}
             transform="rotate(-90 26 26)"
@@ -68,18 +68,23 @@ export function TopicCard({
     <li
       className={classes(
         `
-          relative flex min-w-0 flex-col gap-3 rounded-[14px] border p-4
-          select-none
+          relative flex min-w-0 flex-col gap-3 rounded-2xl border p-4
+          backdrop-blur-xl select-none
         `,
         `
-          transition-[border-color,background-color,translate] duration-150
-          ease-out
+          transition-[border-color,background-color,translate,box-shadow]
+          duration-150 ease-out
         `,
-        checked ? 'border-accent bg-selected' : 'border-line bg-surface',
+        checked
+          ? `
+            border-accent bg-selected
+            shadow-[0_0_24px_-12px_var(--color-accent)]
+          `
+          : 'border-line bg-surface',
         disabled
           ? 'opacity-50'
           : `
-            hover:border-accent
+            hover:border-accent/60
             lg:hover:-translate-y-0.5
             motion-reduce:hover:translate-y-0
           `,
@@ -123,7 +128,7 @@ export function TopicCard({
             <label
               htmlFor={checkboxId}
               className={classes(
-                'after:absolute after:inset-0 after:z-10 after:rounded-[14px]',
+                'after:absolute after:inset-0 after:z-10 after:rounded-2xl',
                 disabled ? 'after:cursor-not-allowed' : 'after:cursor-pointer',
               )}
             >

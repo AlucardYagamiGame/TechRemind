@@ -86,6 +86,7 @@ export function DashboardPage({
           min-[1024px]:content-start min-[1024px]:items-start min-[1024px]:px-8
           min-[1024px]:py-8
           fit-screen:min-h-0 fit-screen:grid-rows-[minmax(0,1fr)]
+          fit-screen:pb-2
         "
       >
         <div
@@ -105,7 +106,12 @@ export function DashboardPage({
             "
           >
             <div className="flex min-w-0 flex-col gap-1.5">
-              <h1 className="text-3xl font-bold tracking-[-0.015em]">
+              <h1
+                className="
+                  text-[34px] leading-[1.02] font-semibold tracking-[-0.045em]
+                  min-[600px]:text-[44px]
+                "
+              >
                 {t('dashboard.title')}
               </h1>
               <p className="text-[15px] leading-5.5 text-muted">

@@ -6,7 +6,6 @@ import { useI18n } from '../../hooks/useI18n.ts';
 import { matchingPreset, presetOptions } from './presets.ts';
 import type { Mode } from './useTopicSelection.ts';
 import { classes } from '../../lib/classes.ts';
-import { primaryHoverClass } from '../../lib/primaryHoverClass.ts';
 
 interface SessionSetupProps {
   id: string;
@@ -52,6 +51,7 @@ export function SessionSetup({
       className={classes(
         `
           flex-col gap-4.5 rounded-2xl border border-line bg-surface p-5
+          backdrop-blur-xl
           max-lg:mx-auto max-lg:w-full max-lg:max-w-120
           lg:sticky lg:top-22 lg:flex
           fit-screen:max-h-full
@@ -228,7 +228,7 @@ export function SessionSetup({
       </div>
 
       <Button
-        className={classes('shrink-0', primaryHoverClass)}
+        className="shrink-0"
         disabled={empty || starting}
         onClick={onStart}
       >

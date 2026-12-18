@@ -6,6 +6,7 @@ import { Button } from '../../components/Button.tsx';
 import { PencilIcon, TrashCanIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey } from '../../i18n/errors.ts';
+import { deleteIconButtonClass } from '../../lib/iconButtonClass.ts';
 import { TitleField } from './TitleField.tsx';
 import type { Failure } from './useCollections.ts';
 
@@ -68,7 +69,7 @@ export function CollectionRow({
             autoFocus
             onChange={setTitle}
           />
-          <div className="flex gap-2">
+          <div className="flex justify-end gap-2">
             <Button
               type="submit"
               disabled={busy || title.trim() === ''}
@@ -144,9 +145,9 @@ export function CollectionRow({
               <Link
                 to={`/collections/${collection.id}`}
                 className="
-                  flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm
-                  font-medium text-muted
-                  hover:text-ink
+                  flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm
+                  font-medium text-muted transition-colors duration-200 ease-out
+                  hover:bg-success/10 hover:text-success
                 "
               >
                 <PencilIcon className="size-5" />
@@ -158,11 +159,7 @@ export function CollectionRow({
               aria-label={t('collections.delete')}
               title={t('collections.delete')}
               onClick={() => open('delete')}
-              className="
-                flex size-10 cursor-pointer items-center justify-center
-                rounded-lg text-muted
-                hover:text-danger
-              "
+              className={deleteIconButtonClass}
             >
               <TrashCanIcon className="size-5.5" />
             </button>

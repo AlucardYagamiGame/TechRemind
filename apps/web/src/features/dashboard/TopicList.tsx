@@ -12,7 +12,9 @@ const grid =
 
 const scrollArea = `
   fit-screen:min-h-0 fit-screen:content-start fit-screen:overflow-y-auto
-  fit-screen:p-0.5 fit-screen:[scrollbar-color:var(--color-line)_transparent]
+  fit-screen:p-0.5 fit-screen:pb-8
+  fit-screen:mask-b-from-[calc(100%-2rem)]
+  fit-screen:[scrollbar-color:var(--color-line)_transparent]
   fit-screen:[scrollbar-gutter:stable] fit-screen:[scrollbar-width:thin]
 `;
 

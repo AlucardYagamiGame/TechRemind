@@ -3,6 +3,10 @@ import type { QuestionDto } from '../../../../api/src/collections/question-servi
 import type { QuestionBody } from '../../../../api/src/collections/schemas.ts';
 import { PencilIcon, TrashCanIcon } from '../../components/icons.tsx';
 import { classes } from '../../lib/classes.ts';
+import {
+  deleteIconButtonClass,
+  editIconButtonClass,
+} from '../../lib/iconButtonClass.ts';
 import { useI18n } from '../../hooks/useI18n.ts';
 import type { Language } from '../../lib/language.ts';
 import { QuestionForm } from './QuestionForm.tsx';
@@ -40,12 +44,6 @@ export function QuestionItem({
     question.prompt[language] === '' || question.prompt[other] === '';
 
   const viewing = mode === 'view';
-  const iconButton = `
-    flex size-10 flex-none cursor-pointer items-center justify-center
-    rounded-lg text-muted
-    hover:text-ink
-  `;
-
   return (
     <li
       onClick={viewing ? onSelect : undefined}
@@ -137,7 +135,7 @@ export function QuestionItem({
                   aria-label={t('editor.edit')}
                   title={t('editor.edit')}
                   onClick={() => setMode('edit')}
-                  className={iconButton}
+                  className={editIconButtonClass}
                 >
                   <PencilIcon className="size-6" />
                 </button>
@@ -149,7 +147,7 @@ export function QuestionItem({
                     event.stopPropagation();
                     onDelete();
                   }}
-                  className={classes(iconButton, 'hover:text-danger')}
+                  className={deleteIconButtonClass}
                 >
                   <TrashCanIcon className="size-5.5" />
                 </button>
