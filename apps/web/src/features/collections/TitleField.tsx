@@ -30,10 +30,13 @@ export function TitleField({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-sm font-medium">
+        <label
+          htmlFor={id}
+          className="min-w-0 text-sm font-medium wrap-anywhere"
+        >
           {label}
         </label>
-        <span className="text-[13px] text-muted">
+        <span className="flex-none text-[13px] text-muted tabular-nums">
           {value.length}/{titleMaxLength}
         </span>
       </div>

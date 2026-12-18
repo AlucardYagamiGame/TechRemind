@@ -1,6 +1,8 @@
 import type { HistoryEntry } from '../../../../api/src/history/service.ts';
 import { TrashCanIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import { classes } from '../../lib/classes.ts';
+import { deleteIconButtonClass } from '../../lib/iconButtonClass.ts';
 import { sessionScorePercent } from '../../lib/percent.ts';
 
 interface HistoryItemProps {
@@ -32,6 +34,7 @@ export function HistoryItem({ session, disabled, onDelete }: HistoryItemProps) {
     <article
       className="
         flex justify-between gap-4 rounded-2xl border border-line bg-surface p-5
+        backdrop-blur-xl
       "
     >
       <div className="flex min-w-0 flex-col justify-between gap-4">
@@ -59,7 +62,7 @@ export function HistoryItem({ session, disabled, onDelete }: HistoryItemProps) {
           ))}
         </dl>
       </div>
-      <div className="flex flex-none flex-col items-center justify-between gap-3">
+      <div className="flex flex-none flex-col items-end justify-between gap-3">
         <div className="flex flex-col items-end">
           <b className="text-2xl">{percent === null ? '—' : `${percent}%`}</b>
           <span className="text-xs text-muted">{t('history.result')}</span>
@@ -69,11 +72,7 @@ export function HistoryItem({ session, disabled, onDelete }: HistoryItemProps) {
           aria-label={t('history.delete', { date })}
           disabled={disabled}
           onClick={onDelete}
-          className="
-            flex size-10 flex-none cursor-pointer items-center justify-center
-            rounded-lg text-muted
-            disabled:cursor-wait disabled:opacity-50
-          "
+          className={classes('-mr-2', deleteIconButtonClass)}
         >
           <TrashCanIcon className="size-5.5" />
         </button>

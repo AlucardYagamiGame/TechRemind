@@ -21,15 +21,15 @@ export function ModeSwitch({
       role="group"
       aria-label={t('dashboard.mode.label')}
       className="
-        relative grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface
-        p-1 select-none
+        relative grid grid-cols-2 gap-1 rounded-full border border-line
+        bg-surface p-1 backdrop-blur-md select-none
       "
     >
       <span
         aria-hidden="true"
         className={classes(
           `
-            absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-lg
+            absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-full
             bg-raised transition-transform duration-200 ease-out
             motion-reduce:transition-none
           `,
@@ -44,7 +44,7 @@ export function ModeSwitch({
           onClick={() => onChange(item.mode)}
           className={classes(
             `
-              relative min-h-9 cursor-pointer rounded-lg px-4.5 text-sm
+              relative min-h-9 cursor-pointer rounded-full px-4.5 text-sm
               font-semibold transition-colors duration-200
             `,
             mode === item.mode ? 'text-ink' : 'text-muted',

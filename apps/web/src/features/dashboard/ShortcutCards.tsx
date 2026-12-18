@@ -7,6 +7,7 @@ import {
   RepeatIcon,
 } from '../../components/icons.tsx';
 import { classes } from '../../lib/classes.ts';
+import { primaryHoverClass } from '../../lib/primaryHoverClass.ts';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey, type ClientErrorCode } from '../../i18n/errors.ts';
 import type { ShortcutKind } from './useShortcuts.ts';
@@ -100,9 +101,9 @@ function ShortcutCard({
   return (
     <div
       className="
-        @container flex min-w-0 flex-col rounded-[14px] bg-surface p-4
-        transition-colors duration-150 ease-out
-        hover:bg-field
+        @container flex min-w-0 flex-col rounded-2xl border border-line
+        bg-surface p-4 backdrop-blur-xl transition-colors duration-150 ease-out
+        hover:border-accent/40
       "
     >
       <div
@@ -114,8 +115,9 @@ function ShortcutCard({
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <span
             className="
-              flex size-10 flex-none items-center justify-center rounded-[10px]
+              flex size-10 flex-none items-center justify-center rounded-full
               bg-accent-tint text-accent
+              shadow-[0_0_14px_-6px_var(--color-accent)]
             "
           >
             {icon}
@@ -134,18 +136,14 @@ function ShortcutCard({
               flex min-h-12 w-full flex-none cursor-pointer items-center
               justify-center gap-1.5
               @min-[26rem]:w-40
-              rounded-xl border px-6 text-[15px] font-semibold
-              transition-[background-position,scale] duration-200 ease-out
+              rounded-full border px-6 text-[15px] font-semibold
+              transition-[background-position,scale] duration-300 ease-out
               not-disabled:active:scale-[0.97]
               disabled:cursor-not-allowed disabled:border-line disabled:bg-field
-              disabled:text-muted
+              disabled:text-muted disabled:shadow-none
             `,
-            `
-              border-transparent bg-linear-to-r/oklch from-accent-strong
-              from-50% to-brand bg-size-[200%_100%] bg-origin-border bg-left
-              text-white
-              not-disabled:hover:bg-right
-            `,
+            'border-transparent',
+            primaryHoverClass,
           )}
         >
           {action}

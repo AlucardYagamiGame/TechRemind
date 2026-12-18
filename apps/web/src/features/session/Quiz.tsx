@@ -52,7 +52,7 @@ export function Quiz({ question, chosen, isUser, previous }: QuizProps) {
           const right = answered && option.isCorrect;
           const wrong = answered && picked === index && !option.isCorrect;
           const tone = right
-            ? 'border-success bg-success-surface'
+            ? 'border-success bg-success-surface shadow-[0_0_20px_-12px_var(--color-success)]'
             : wrong
               ? 'border-danger bg-danger-surface'
               : answered
@@ -72,8 +72,8 @@ export function Quiz({ question, chosen, isUser, previous }: QuizProps) {
               className={classes(
                 `
                   group flex min-h-13 cursor-pointer items-center gap-3
-                  rounded-xl border px-3.5 py-3 text-left text-[15px]
-                  leading-5.5
+                  rounded-2xl border px-3.5 py-3 text-left text-[15px]
+                  backdrop-blur-xl leading-5.5
                   transition-[border-color,background-color,translate]
                   duration-150 ease-out
                   disabled:cursor-default
@@ -83,10 +83,10 @@ export function Quiz({ question, chosen, isUser, previous }: QuizProps) {
             >
               <span
                 className="
-                  flex size-7 flex-none items-center justify-center rounded-lg
+                  flex size-7 flex-none items-center justify-center rounded-full
                   bg-raised text-[13px] font-semibold transition-colors
                   duration-150 ease-out
-                  group-enabled:group-hover:bg-brand/50
+                  group-enabled:group-hover:bg-accent/30
                 "
               >
                 {letters[index]}
@@ -125,8 +125,8 @@ export function Quiz({ question, chosen, isUser, previous }: QuizProps) {
         <div
           role="status"
           className="
-            flex flex-col gap-2 rounded-[14px] border border-line bg-surface
-            px-4.5 py-4
+            flex flex-col gap-2 rounded-2xl border border-l-2 border-line
+            border-l-accent bg-surface px-4.5 py-4 backdrop-blur-xl
           "
         >
           <span

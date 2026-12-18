@@ -157,7 +157,7 @@ export function AnalyticsPage() {
                               "
                             >
                               <div
-                                className="h-full rounded-full bg-accent"
+                                className="h-full rounded-full bg-action"
                                 style={{
                                   width: `${(topic.userCount / most) * 100}%`,
                                 }}
