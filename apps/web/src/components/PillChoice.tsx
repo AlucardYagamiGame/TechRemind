@@ -1,6 +1,6 @@
 interface PillChoiceProps<T extends string> {
   name: string;
-  value: T;
+  value: T | null;
   options: readonly { value: T; label: string }[];
   onChange: (value: T) => void;
 }
