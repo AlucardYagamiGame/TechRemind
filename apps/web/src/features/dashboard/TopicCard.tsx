@@ -69,7 +69,7 @@ export function TopicCard({
       className={classes(
         `
           relative flex min-w-0 flex-col gap-3 rounded-2xl border p-4
-          backdrop-blur-xl select-none
+          backdrop-blur-md select-none
         `,
         `
           transition-[border-color,background-color,translate,box-shadow]
@@ -77,10 +77,10 @@ export function TopicCard({
         `,
         checked
           ? `
-            border-accent bg-selected
+            border-accent bg-[rgb(23_42_62/0.85)]
             shadow-[0_0_24px_-12px_var(--color-accent)]
           `
-          : 'border-line bg-surface',
+          : 'border-line bg-panel/85',
         disabled
           ? 'opacity-50'
           : `
@@ -88,7 +88,7 @@ export function TopicCard({
             lg:hover:-translate-y-0.5
             motion-reduce:hover:translate-y-0
           `,
-        !disabled && !checked ? 'hover:bg-accent-tint' : '',
+        !disabled && !checked ? `hover:bg-[rgb(22_38_57/0.85)]` : '',
       )}
     >
       <div className="flex items-start gap-3">
