@@ -1,16 +1,24 @@
 import { useState } from 'react';
 import { Button } from '../../components/Button.tsx';
+import { CopyIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
+import type { Language } from '../../lib/language.ts';
 
-export function ImportPrompt() {
+interface ImportPromptProps {
+  language: Language;
+  className: string;
+}
+
+export function ImportPrompt({ language, className }: ImportPromptProps) {
   const { t } = useI18n();
+  const languageName = language === 'uk' ? 'Ukrainian' : 'English';
   const [copied, setCopied] = useState(false);
   const prompt = `You are a study question generator for a spaced repetition app.
 Input:
 
 * Topic: [JavaScript]
 * Number of questions: [20]
-* Language: [uk or en]
+* Language: ${language}
 * Output file: [md ot txt]
 
 Requirements:
@@ -21,11 +29,11 @@ Requirements:
 * Questions must be self-contained and suitable for studying or technical interviews.
 * Answers must be accurate, clear, and concise but sufficiently detailed.
 * Add explanations only when they provide useful additional context.
-* Use only the selected language: uk (Ukrainian) or en (English).
+* Use only ${languageName}.
 
 Output format example:
 
-lang: en
+lang: ${language}
 ## <the full question>
 <the answer>
 Explanation: <1-2 lines>
@@ -35,7 +43,7 @@ Explanation: <1-2 lines>
 
 Formatting rules:
 
-* First line: lang: uk or lang: en.
+* First line: lang: ${language}.
 * One blank line after the language declaration.
 * Questions start with ## . The ## line holds the whole question, never "Question 1".
 * Answer immediately follows the question on the next line.
@@ -50,19 +58,20 @@ Generate the questions immediately. Never return a template or explain the instr
     try {
       await navigator.clipboard.writeText(prompt);
       setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
     }
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <Button variant="secondary" onClick={() => void copy()}>
-        {t('import.prompt.copy')}
-      </Button>
-      {copied && (
-        <span className="text-sm text-muted">{t('import.prompt.copied')}</span>
-      )}
-    </div>
+    <Button
+      variant="secondary"
+      onClick={() => void copy()}
+      className={className}
+    >
+      <CopyIcon className="size-5" />
+      {t(copied ? 'import.prompt.copied' : 'import.prompt.copy')}
+    </Button>
   );
 }

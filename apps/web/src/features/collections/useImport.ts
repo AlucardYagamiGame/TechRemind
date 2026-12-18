@@ -20,19 +20,28 @@ type State =
 export function useImport(collectionId: string, onImported: () => void) {
   const [state, setState] = useState<State>({ status: 'idle' });
 
-  async function choose(file: File) {
-    if (file.size > maxFileBytes) {
+  async function preview(size: number, read: () => Promise<string>) {
+    if (size > maxFileBytes) {
       setState({ status: 'failed', key: 'import.tooBig' });
       return;
     }
     setState({ status: 'busy' });
     try {
-      const content = await file.text();
-      const preview = await previewImport(collectionId, content);
-      setState({ status: 'preview', content, preview });
+      const content = await read();
+      const result = await previewImport(collectionId, content);
+      setState({ status: 'preview', content, preview: result });
     } catch (error) {
       setState({ status: 'failed', key: errorKey(toFailure(error)) });
     }
+  }
+
+  function choose(file: File) {
+    return preview(file.size, () => file.text());
+  }
+
+  function choosePasted(text: string) {
+    const size = new TextEncoder().encode(text).length;
+    return preview(size, () => Promise.resolve(text));
   }
 
   async function confirm() {
@@ -52,5 +61,5 @@ export function useImport(collectionId: string, onImported: () => void) {
     setState({ status: 'idle' });
   }
 
-  return { state, choose, confirm, reset };
+  return { state, choose, choosePasted, confirm, reset };
 }
