@@ -42,7 +42,7 @@ Tests sit next to the code (`*.test.tsx`).
 
 ## Rules
 
-- Function components and hooks, Tailwind utility classes, dark theme with blue accents. No UI library.
+- Function components and hooks, Tailwind utility classes, night theme with blue and cyan accents (see "Look"). No UI library.
 - `src/index.css` imports Tailwind.
 - Every screen handles loading, error and empty states; semantic accessible HTML.
 - Use `api.ts` for all requests (relative `/api/...` URLs). No `fetch` inside components.
@@ -52,6 +52,16 @@ Tests sit next to the code (`*.test.tsx`).
 - The client calculates `sessionScorePercent` (`Known / (total in Session - Skipped)`, half up; dash and "No answers" when the denominator is 0). `reviewedCount`, `readinessPercent` and statuses come from the API.
 - Saving a status (`PUT /api/progress/...`) failing must show an error in the interface language, but the answer still counts in the Session Result.
 - Guest: no progress requests are made.
+
+## Look (approved by the owner 2026-12-18)
+
+The owner approved a "night, gaming blue" redesign for long, calm study sessions. It replaces the colours of the exported design folder; the layout and behaviour of every screen stay the same.
+
+- Colours live in `src/index.css` (`@theme`). Main action blue `--color-action` (`#2d63e6`, white text), cyan `--color-accent` for focus, selection, rings and progress, solid `--color-panel` for modals only. `surface`, `field`, `line` and `header` are semi-transparent so the background shows through; text `ink` is a soft white (`#e6ebf3`).
+- No brightness filters on hover (they tire the eyes). Blue actions use `primaryHoverClass` (`lib/primaryHoverClass.ts`, the `.action-surface` class in `index.css`): a solid blue with a soft cyan glow that slides in diagonally on hover. Icon buttons use `lib/iconButtonClass.ts`: `deleteIconButtonClass` (round, soft red on hover) and `editIconButtonClass` (round, soft green).
+- Scrollbars are thin and dark with a faint cyan thumb (`index.css`).
+- `components/NightBackground.tsx` draws the animated background on one fixed `<canvas>` behind the app (mounted once in `App.tsx`, `aria-hidden`, no library): drifting stars, a blue haze, a perspective grid and dotted horizon rings. It reacts only to the user: stars near the mouse join into a faint constellation, a click sends a ripple. `lib/backgroundLevel.ts` sets the strength by route: `full` on `/`, `/login`, `/register`; `calm` on other pages; `quiet` on `/session` and `/session/result`, where the constellation and ripples are off so nothing distracts during a test. It draws one still frame with `prefers-reduced-motion` and stops while the tab is hidden.
+- `components/PillChoice.tsx` is the shared pill switch for a small set of radio options (Contact topic, Profile language).
 
 ## Registration steps (decided 2026-12-14)
 

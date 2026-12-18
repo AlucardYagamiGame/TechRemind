@@ -64,8 +64,9 @@ export function LogoutButton({
         }}
         className="
           m-auto w-[calc(100%-2rem)] max-w-sm rounded-card border border-line
-          bg-surface p-6 text-left text-ink
-          backdrop:bg-black/70
+          bg-panel p-6 text-left text-ink
+          shadow-[0_24px_60px_-20px_rgb(0_0_0/0.8)]
+          backdrop:bg-black/70 backdrop:backdrop-blur-sm
         "
       >
         <div className="flex flex-col gap-4">

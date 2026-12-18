@@ -175,7 +175,7 @@ describe('Collections on the Dashboard', () => {
     fireEvent.click(
       await screen.findByRole('checkbox', { name: 'JavaScript Core' }),
     );
-    fireEvent.click(screen.getByRole('checkbox', { name: 'JS notes' }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'JS notes' }));
 
     expect(setup().getByRole('slider')).toHaveAttribute('max', '5');
   });
@@ -186,7 +186,7 @@ describe('Collections on the Dashboard', () => {
     fireEvent.click(
       await screen.findByRole('checkbox', { name: 'JavaScript Core' }),
     );
-    fireEvent.click(screen.getByRole('checkbox', { name: 'JS notes' }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'JS notes' }));
 
     fireEvent.click(setup().getByRole('button', { name: 'Start session' }));
 

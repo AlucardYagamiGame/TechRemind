@@ -43,7 +43,7 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-[28px] leading-8.5 font-bold tracking-[-0.015em]">
+        <h1 className="text-[34px] leading-9 font-semibold tracking-[-0.04em]">
           {t('auth.login.title')}
         </h1>
         <p className="text-[15px] leading-5.5 text-muted">
