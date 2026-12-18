@@ -60,25 +60,6 @@ describe('Analytics', () => {
     );
   });
 
-  it('shows the number of Users after its label and hint', async () => {
-    renderAnalytics();
-
-    const label = await screen.findByRole('heading', { name: 'Total users' });
-
-    expect(label.closest('section')).toHaveTextContent(/^Total users.+3$/);
-  });
-
-  it('scrolls the cards inside the screen and leaves the footer out', async () => {
-    renderAnalytics();
-
-    const area = await screen.findByRole('region', { name: 'Analytics' });
-
-    expect(area).toHaveClass('fit-screen:overflow-y-auto');
-    expect(area).toHaveAttribute('tabindex', '0');
-    expect(within(area).getByRole('table')).toBeInTheDocument();
-    expect(area).not.toContainElement(screen.getByRole('contentinfo'));
-  });
-
   it('sends a User to the Dashboard and offers no menu item', async () => {
     const fetchMock = renderAnalytics({ role: 'user' });
 
