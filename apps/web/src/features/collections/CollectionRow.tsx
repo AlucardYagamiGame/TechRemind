@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import type { CollectionSummaryDto } from '../../../../api/src/collections/service.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
-import { PencilIcon, TrashCanIcon } from '../../components/icons.tsx';
+import { PlusIcon, TrashCanIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey } from '../../i18n/errors.ts';
 import { deleteIconButtonClass } from '../../lib/iconButtonClass.ts';
@@ -150,7 +150,7 @@ export function CollectionRow({
                   hover:bg-success/10 hover:text-success
                 "
               >
-                <PencilIcon className="size-5" />
+                <PlusIcon className="size-5" />
                 {t('collections.addLanguage')}
               </Link>
             )}

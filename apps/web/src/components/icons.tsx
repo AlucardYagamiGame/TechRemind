@@ -228,6 +228,14 @@ export function PencilIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function PlusIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="1.8" {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </Icon>
+  );
+}
+
 export function TrashCanIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon strokeWidth="1.8" strokeLinejoin="round" {...props}>
