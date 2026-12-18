@@ -29,6 +29,7 @@ export function CollectionRow({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure>(null);
   const partial =
+    collection.questionCount === 0 ||
     collection.translated.uk < collection.questionCount ||
     collection.translated.en < collection.questionCount;
 
@@ -142,17 +143,18 @@ export function CollectionRow({
           </div>
           <div className="relative z-10 flex items-center gap-1">
             {partial && (
-              <Link
-                to={`/collections/${collection.id}`}
+              <button
+                type="button"
                 className="
-                  flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm
-                  font-medium text-muted transition-colors duration-200 ease-out
+                  flex min-h-10 cursor-pointer items-center gap-2 rounded-full
+                  px-3.5 text-sm font-medium text-muted transition-colors
+                  duration-200 ease-out
                   hover:bg-success/10 hover:text-success
                 "
               >
                 <PlusIcon className="size-5" />
                 {t('collections.addLanguage')}
-              </Link>
+              </button>
             )}
             <button
               type="button"
