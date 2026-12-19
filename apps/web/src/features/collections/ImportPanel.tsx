@@ -29,6 +29,8 @@ interface ImportPanelProps {
   onImported: () => void;
 }
 
+const maxPastedLength = 30_000;
+
 export function ImportPanel({
   collectionId,
   actionClass,
@@ -86,6 +88,7 @@ export function ImportPanel({
           <textarea
             id={pastedId}
             value={pasted}
+            maxLength={maxPastedLength}
             onChange={(event) => setPasted(event.target.value)}
             aria-describedby={hintId}
             className="
@@ -95,9 +98,20 @@ export function ImportPanel({
               focus:outline-hidden
             "
           />
-          <p id={hintId} className="text-[15px] text-muted">
-            {t('import.hint')}
-          </p>
+          <div className="flex items-start justify-between gap-3 text-muted">
+            <p id={hintId} className="text-[15px]">
+              {t('import.hint')}
+            </p>
+            <span
+              aria-hidden="true"
+              className={classes(
+                'text-[13px] font-medium whitespace-nowrap tabular-nums',
+                pasted.length === maxPastedLength && 'text-warning',
+              )}
+            >
+              {pasted.length} / {maxPastedLength}
+            </span>
+          </div>
           <div
             className="
               flex flex-wrap items-center justify-between gap-2
