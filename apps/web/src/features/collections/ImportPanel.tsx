@@ -82,7 +82,12 @@ export function ImportPanel({
           <p id={hintId} className="text-[15px] text-muted">
             {t('import.hint')}
           </p>
-          <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="
+              flex flex-wrap items-center justify-between gap-2
+              max-[600px]:grid max-[600px]:grid-cols-1 max-[600px]:gap-4
+            "
+          >
             <label
               className={classes(
                 `
@@ -92,6 +97,7 @@ export function ImportPanel({
                   has-focus-visible:outline-2 has-focus-visible:outline-accent
                 `,
                 actionClass,
+                'max-[600px]:justify-self-center',
               )}
             >
               <UploadIcon className="size-5" />
@@ -107,7 +113,13 @@ export function ImportPanel({
               variant="success"
               disabled={pasted.trim() === ''}
               onClick={() => void choosePasted(pasted)}
-              className={classes('ml-auto', actionClass)}
+              className={classes(
+                actionClass,
+                `
+                  max-[600px]:order-first max-[600px]:min-h-14
+                  max-[600px]:w-full max-[600px]:text-lg
+                `,
+              )}
             >
               {t('import.check')}
             </Button>
