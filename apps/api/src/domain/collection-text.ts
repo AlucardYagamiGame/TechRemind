@@ -41,6 +41,8 @@ const LANGUAGE_MARKER = 'lang:';
 const FENCE_OPENER = /^ {0,3}(`{3,}|~{3,})/;
 const FENCE_CLOSER = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
 const QUESTION_HEADING = /^##[ \t]/;
+const BOLD_PROMPT = /^\*\*((?:(?!\*\*).)+)\*\*$/;
+const UNDERSCORE_BOLD_PROMPT = /^__((?:(?!__).)*\s(?:(?!__).)*)__$/;
 
 interface Fence {
   character: string;
@@ -63,6 +65,11 @@ function joinWithoutBlankEdges(lines: readonly string[]): string {
   while (start < end && lines[start]!.trim() === '') start += 1;
   while (end > start && lines[end - 1]!.trim() === '') end -= 1;
   return lines.slice(start, end).join('\n');
+}
+
+function unwrapBold(prompt: string): string {
+  const match = BOLD_PROMPT.exec(prompt) ?? UNDERSCORE_BOLD_PROMPT.exec(prompt);
+  return match ? match[1]!.trim() : prompt;
 }
 
 function readLanguage(value: string): CollectionLanguage | null {
@@ -159,7 +166,7 @@ export function parseCollectionText(
       finishDraft();
       draft = {
         line: lineNumber,
-        prompt: text.slice(2).trim(),
+        prompt: unwrapBold(text.slice(2).trim()),
         answer: [],
         explanation: [],
         inExplanation: false,
@@ -201,4 +208,54 @@ export function parseCollectionText(
 
   finishDraft();
   return { language, items, errors };
+}
+
+function guardLine(text: string, inExplanation: boolean): string {
+  const startsItem = QUESTION_HEADING.test(text);
+  const startsExplanation =
+    !inExplanation && text.toLowerCase().startsWith(EXPLANATION_MARKER);
+  return startsItem || startsExplanation ? ` ${text}` : text;
+}
+
+function guardSection(text: string, inExplanation: boolean): string[] {
+  let fence: Omit<Fence, 'line'> | null = null;
+  return text.split(/\r\n|\r|\n/).map((line) => {
+    if (fence !== null) {
+      const closer = FENCE_CLOSER.exec(line);
+      if (
+        closer !== null &&
+        closer[1]![0] === fence.character &&
+        closer[1]!.length >= fence.length
+      )
+        fence = null;
+      return line;
+    }
+    const opener = FENCE_OPENER.exec(line);
+    if (opener !== null) {
+      fence = { character: opener[1]![0]!, length: opener[1]!.length };
+      return line;
+    }
+    return guardLine(line, inExplanation);
+  });
+}
+
+export interface CollectionTextItem {
+  prompt: string;
+  answer: string;
+  explanation?: string;
+}
+
+export function formatCollectionText(
+  language: CollectionLanguage,
+  items: readonly CollectionTextItem[],
+): string {
+  const blocks = items.map((item) => {
+    const prompt = item.prompt.replace(/\s+/g, ' ').trim();
+    const lines = [`## ${prompt}`, ...guardSection(item.answer, false)];
+    const explanation = item.explanation?.trim() ?? '';
+    if (explanation !== '')
+      lines.push('Explanation:', ...guardSection(explanation, true));
+    return lines.join('\n');
+  });
+  return [`lang: ${language}`, ...blocks].join('\n\n');
 }
