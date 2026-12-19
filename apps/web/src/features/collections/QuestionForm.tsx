@@ -13,6 +13,7 @@ import { PillChoice } from '../../components/PillChoice.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey } from '../../i18n/errors.ts';
 import type { MessageKey } from '../../i18n/en.ts';
+import { normalizeSource, splitSource } from '../../lib/source.ts';
 import type { Failure } from './useCollections.ts';
 
 const languages = ['uk', 'en'] as const;
@@ -117,18 +118,31 @@ function Area({
   );
 }
 
+function initialSource(question: QuestionDto | undefined): string {
+  if (!question) return '';
+  return (
+    splitSource(question.explanation.en).source ??
+    splitSource(question.explanation.uk).source ??
+    ''
+  );
+}
+
+function withSource(text: string, source: string): string {
+  return text.trim() === '' || source === ''
+    ? text
+    : `${text}\nSource: ${source}`;
+}
+
 interface QuestionFormProps {
   question?: QuestionDto;
   onSubmit: (body: QuestionBody) => Promise<Failure>;
   onClose: () => void;
-  onLanguageChange?: (language: Choice) => void;
 }
 
 export function QuestionForm({
   question,
   onSubmit,
   onClose,
-  onLanguageChange,
 }: QuestionFormProps) {
   const { t, language } = useI18n();
   const [body, setBody] = useState<QuestionBody>(
@@ -136,10 +150,17 @@ export function QuestionForm({
       ? {
           prompt: question.prompt,
           answer: question.answer,
-          explanation: question.explanation,
+          explanation: {
+            uk: splitSource(question.explanation.uk).text,
+            en: splitSource(question.explanation.en).text,
+          },
         }
       : blank,
   );
+  const [source, setSource] = useState(initialSource(question));
+  const link = source.trim() === '' ? '' : normalizeSource(source);
+  const sourceValid = link !== null;
+  const sourceId = useId();
   const [choice, setChoice] = useState<Choice | null>(
     initialChoice(question, language),
   );
@@ -160,9 +181,15 @@ export function QuestionForm({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!choice || !isValid(body, choice)) return;
+    if (!choice || !isValid(body, choice) || !sourceValid) return;
     setBusy(true);
-    const result = await onSubmit(body);
+    const result = await onSubmit({
+      ...body,
+      explanation: {
+        uk: withSource(body.explanation?.uk ?? '', link ?? ''),
+        en: withSource(body.explanation?.en ?? '', link ?? ''),
+      },
+    });
     setBusy(false);
     if (result === null) onClose();
     else setFailure(result);
@@ -176,7 +203,7 @@ export function QuestionForm({
         max-[600px]:grid-cols-1
       "
     >
-      <fieldset className="flex flex-col gap-1.5">
+      <fieldset className="flex flex-col gap-1.5 justify-self-start">
         <legend className="mb-1.5 text-sm font-medium">
           {t('editor.form.language')}
         </legend>
@@ -187,10 +214,7 @@ export function QuestionForm({
             value: item,
             label: t(choiceLabels[item]),
           }))}
-          onChange={(item) => {
-            setChoice(item);
-            onLanguageChange?.(item);
-          }}
+          onChange={setChoice}
         />
       </fieldset>
       <div
@@ -201,7 +225,9 @@ export function QuestionForm({
       >
         <Button
           type="submit"
-          disabled={busy || choice === null || !isValid(body, choice)}
+          disabled={
+            busy || choice === null || !isValid(body, choice) || !sourceValid
+          }
           className="min-h-11"
         >
           {t('editor.save')}
@@ -222,6 +248,29 @@ export function QuestionForm({
           ))}
         </div>
       ))}
+      {choice && (
+        <div className="col-span-full flex flex-col gap-1.5">
+          <label htmlFor={sourceId} className="text-sm font-medium">
+            {t('editor.form.source')}
+          </label>
+          <input
+            id={sourceId}
+            type="text"
+            inputMode="url"
+            maxLength={2048}
+            value={source}
+            aria-invalid={!sourceValid}
+            onChange={(event) => setSource(event.target.value)}
+            className="
+              w-full rounded-xl border border-line bg-field px-3.5 py-3
+              text-[15px] text-ink
+              focus:border-accent focus:ring-3 focus:ring-accent/25
+              focus:outline-hidden
+              aria-invalid:border-danger
+            "
+          />
+        </div>
+      )}
       {failure && (
         <div className="col-span-full">
           <Alert tone="error">{t(errorKey(failure))}</Alert>

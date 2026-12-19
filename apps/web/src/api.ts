@@ -331,8 +331,12 @@ export async function previewImport(
 export async function confirmImport(
   collectionId: string,
   content: string,
+  includeDuplicates = false,
 ): Promise<ImportResult> {
   return readJson(
-    await post(`/api/collections/${collectionId}/import/confirm`, { content }),
+    await post(`/api/collections/${collectionId}/import/confirm`, {
+      content,
+      includeDuplicates,
+    }),
   );
 }

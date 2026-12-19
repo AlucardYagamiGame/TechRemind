@@ -293,6 +293,54 @@ describe('adding a Question', () => {
     expect(writes(fetchMock, 'POST')).toHaveLength(0);
   });
 
+  it('saves the Source as the last line of the explanation', async () => {
+    const fetchMock = renderEditor({
+      write: () => json(201, { question: both }),
+    });
+    await open();
+
+    fill('Question (English)', 'Q');
+    fill('Answer (English)', 'A');
+    fill('Explanation (English)', 'E');
+    fill('Source (optional)', ' https://developer.mozilla.org/docs ');
+    save();
+
+    await vi.waitFor(() => expect(writes(fetchMock, 'POST')).toHaveLength(1));
+    expect(
+      JSON.parse(String(writes(fetchMock, 'POST')[0]?.[1]?.body)).explanation,
+    ).toEqual({ uk: '', en: 'E\nSource: https://developer.mozilla.org/docs' });
+  });
+
+  it('saves generated as the Source', async () => {
+    const fetchMock = renderEditor({
+      write: () => json(201, { question: both }),
+    });
+    await open();
+
+    fill('Question (English)', 'Q');
+    fill('Answer (English)', 'A');
+    fill('Explanation (English)', 'E');
+    fill('Source (optional)', 'generated');
+    save();
+
+    await vi.waitFor(() => expect(writes(fetchMock, 'POST')).toHaveLength(1));
+    expect(
+      JSON.parse(String(writes(fetchMock, 'POST')[0]?.[1]?.body)).explanation,
+    ).toEqual({ uk: '', en: 'E\nSource: generated' });
+  });
+
+  it('does not allow saving a Source that is not an http or https link', async () => {
+    renderEditor();
+    await open();
+
+    fill('Question (English)', 'Q');
+    fill('Answer (English)', 'A');
+    fill('Explanation (English)', 'E');
+    fill('Source (optional)', 'javascript:alert(1)');
+
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  });
+
   it.each([
     ['duplicate_question', 'already have a question with this text'],
     ['limit_reached', 'reached the limit'],
@@ -314,6 +362,30 @@ describe('adding a Question', () => {
 });
 
 describe('editing a Question', () => {
+  it('shows the saved Source in its own field, not in the explanation', async () => {
+    renderEditor({
+      questions: [
+        {
+          ...englishOnly,
+          explanation: {
+            uk: '',
+            en: 'Settles once.\nSource: https://example.org/promise',
+          },
+        },
+      ],
+    });
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Edit' }));
+
+    expect(screen.getByLabelText('Explanation (English)')).toHaveValue(
+      'Settles once.',
+    );
+    expect(screen.getByLabelText('Source (optional)')).toHaveValue(
+      'https://example.org/promise',
+    );
+  });
+
   const updated = {
     ...englishOnly,
     prompt: { uk: 'Що таке проміс?', en: 'What is a promise?' },
@@ -403,6 +475,41 @@ describe('deleting a Question', () => {
 
     expect(screen.getByText('What is a promise?')).toBeInTheDocument();
     expect(writes(fetchMock, 'DELETE')).toHaveLength(0);
+  });
+
+  it('selects every Question with All and deletes them together', async () => {
+    renderEditor();
+    const all = await screen.findByRole('button', { name: 'All' });
+
+    fireEvent.click(all);
+
+    expect(all).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('checkbox', { name: 'Select question 1' }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole('checkbox', { name: 'Select question 2' }),
+    ).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete (2)' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      'Questions to delete: 2.',
+    );
+  });
+
+  it('clears the selection when All is pressed again', async () => {
+    renderEditor();
+    const all = await screen.findByRole('button', { name: 'All' });
+
+    fireEvent.click(all);
+    fireEvent.click(all);
+
+    expect(all).toHaveAttribute('aria-pressed', 'false');
+    expect(
+      screen.getByRole('checkbox', { name: 'Select question 1' }),
+    ).not.toBeChecked();
+    expect(
+      screen.queryByRole('button', { name: 'Delete (2)' }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows an error and keeps the Question when deleting fails', async () => {
@@ -501,6 +608,7 @@ describe('importing from a file', () => {
       expect.objectContaining({
         body: JSON.stringify({
           content: 'lang: en\n\n## What is hoisting?\nA\n',
+          includeDuplicates: false,
         }),
       }),
     ]);
@@ -535,7 +643,7 @@ describe('importing from a file', () => {
     ).toBeDisabled();
   });
 
-  it('does not allow adding when nothing is new', async () => {
+  it('offers only Yes when nothing is new', async () => {
     renderEditor({
       write: importWrite(
         previewOf([
@@ -544,9 +652,85 @@ describe('importing from a file', () => {
       ),
     });
     await chooseFile(fileOf('x'));
-    expect(
+    fireEvent.click(
       await screen.findByRole('button', { name: 'Add 0 questions' }),
-    ).toBeDisabled();
+    );
+
+    const dialog = screen.getByRole('dialog', { name: 'Add with duplicates?' });
+    expect(within(dialog).getByRole('button', { name: 'No' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'Yes' })).toBeEnabled();
+  });
+
+  describe('when the file has Duplicates', () => {
+    const withDuplicates = previewOf([
+      { line: 3, prompt: 'What is hoisting?', verdict: 'ok' },
+      { line: 7, prompt: 'What is a closure?', verdict: 'exact' },
+      { line: 11, prompt: 'What is hoisting?', verdict: 'repeated_in_file' },
+    ]);
+    const confirms = (fetchMock: ReturnType<typeof renderEditor>) =>
+      writes(fetchMock, 'POST').filter(([path]) =>
+        String(path).endsWith('/import/confirm'),
+      );
+    const openDialog = async () => {
+      await chooseFile(fileOf('lang: en\n\n## What is hoisting?\nA\n'));
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Add 1 questions' }),
+      );
+      return screen.getByRole('dialog', { name: 'Add with duplicates?' });
+    };
+
+    it('adds the Duplicates too after Yes', async () => {
+      const fetchMock = renderEditor({
+        write: importWrite(withDuplicates, { added: 3, skipped: [] }),
+      });
+      fireEvent.click(
+        within(await openDialog()).getByRole('button', { name: 'Yes' }),
+      );
+
+      expect(
+        await screen.findByText('Added: 3. Skipped: 0.'),
+      ).toBeInTheDocument();
+      expect(confirms(fetchMock)[0]?.[1]).toEqual(
+        expect.objectContaining({
+          body: JSON.stringify({
+            content: 'lang: en\n\n## What is hoisting?\nA\n',
+            includeDuplicates: true,
+          }),
+        }),
+      );
+    });
+
+    it('adds only the new questions after No', async () => {
+      const fetchMock = renderEditor({ write: importWrite(withDuplicates) });
+      fireEvent.click(
+        within(await openDialog()).getByRole('button', { name: 'No' }),
+      );
+
+      expect(await screen.findByText(/Added: 1\./)).toBeInTheDocument();
+      expect(confirms(fetchMock)[0]?.[1]).toEqual(
+        expect.objectContaining({
+          body: JSON.stringify({
+            content: 'lang: en\n\n## What is hoisting?\nA\n',
+            includeDuplicates: false,
+          }),
+        }),
+      );
+    });
+
+    it('adds nothing after Cancel and keeps the preview', async () => {
+      const fetchMock = renderEditor({ write: importWrite(withDuplicates) });
+      fireEvent.click(
+        within(await openDialog()).getByRole('button', { name: 'Cancel' }),
+      );
+
+      expect(
+        screen.queryByRole('dialog', { name: 'Add with duplicates?' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Add 1 questions' }),
+      ).toBeInTheDocument();
+      expect(confirms(fetchMock)).toHaveLength(0);
+    });
   });
 
   it('lets the Admin choose another file', async () => {
@@ -557,7 +741,7 @@ describe('importing from a file', () => {
     });
     await chooseFile(fileOf('x'));
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Start over' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
 
     expect(
       screen.getByLabelText('Upload .md or .txt file'),
@@ -628,6 +812,27 @@ describe('importing from a file', () => {
   });
 });
 
+describe('the prompt for AI', () => {
+  it('follows the interface language, not the language picked in the form', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    renderEditor();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add question' }),
+    );
+    pickLanguage('Ukrainian');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy prompt for AI' }));
+
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const prompt = String((writeText.mock.calls[0] as unknown[])[0]);
+    expect(prompt).toContain('lang: en');
+  });
+});
+
 const pasteText = async (text: string) => {
   fireEvent.click(await screen.findByRole('button', { name: 'Paste' }));
   fireEvent.change(screen.getByLabelText('Paste text questions'), {
@@ -660,7 +865,9 @@ describe('importing pasted text', () => {
       ],
       [
         '/api/collections/c-1/import/confirm',
-        expect.objectContaining({ body: JSON.stringify({ content: text }) }),
+        expect.objectContaining({
+          body: JSON.stringify({ content: text, includeDuplicates: false }),
+        }),
       ],
     ]);
   });

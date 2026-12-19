@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SessionQuestion } from '../../../../api/src/sessions/service.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
+import { SourceLink } from '../../components/SourceLink.tsx';
 import {
   ForReviewIcon,
   KnownIcon,
@@ -14,6 +15,7 @@ import type { AnswerStatus } from './sessionReducer.ts';
 import { useOnPage } from './useOnPage.ts';
 import { useSaveAnswer } from './useSaveAnswer.ts';
 import { pickText } from '../../lib/localized.ts';
+import { splitSource } from '../../lib/source.ts';
 
 const ratings = [
   {
@@ -115,6 +117,13 @@ export function SelfCheck({
           <p className="text-base leading-6.5">
             <InlineText text={pickText(question.answer, language)} />
           </p>
+          <SourceLink
+            source={
+              question.explanation === null
+                ? null
+                : splitSource(pickText(question.explanation, language)).source
+            }
+          />
         </section>
       )}
 

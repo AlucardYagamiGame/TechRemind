@@ -66,3 +66,7 @@ export type QuestionBody = z.output<typeof questionBodySchema>;
 export const importBodySchema = z.strictObject({
   content: z.string().max(importContentMaxLength),
 });
+
+export const importConfirmBodySchema = importBodySchema.extend({
+  includeDuplicates: z.boolean().optional(),
+});
