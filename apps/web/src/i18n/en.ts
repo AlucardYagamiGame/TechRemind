@@ -217,6 +217,12 @@ export const en = {
     'Quiz is still in development for one of the selected topics.',
   'errors.network_error':
     'Cannot reach the server. Check your connection and try again.',
+  'errors.ai_failed':
+    'AI could not fix the text. Fix the lines by hand or try again.',
+  'errors.ai_unavailable':
+    'The AI fix is not available right now, please try again later.',
+  'errors.ai_daily_limit_reached':
+    'The AI fixes for today are used up, please try again tomorrow.',
   'errors.unknown': 'Something went wrong. Please try again.',
   'analytics.title': 'Analytics',
   'analytics.total': 'Total users',
@@ -315,6 +321,19 @@ export const en = {
   'editor.selectAll': 'All',
   'import.done': 'Added: {added}. Skipped: {skipped}.',
   'import.working': 'Working…',
+  'import.placeholder':
+    'Tip: click “Copy prompt for AI” above, send it to your AI and paste the answer here.',
+  'import.notQuestions':
+    'This does not look like questions: it needs at least 2 lines and a question with “?”. Use “Copy prompt for AI” to get them in the right format.',
+  'import.ai.fix': 'Fix the format with AI',
+  'import.ai.note':
+    'The text is sent to Google Gemini. AI only rearranges it: it does not add, answer or translate anything.',
+  'import.ai.working': 'AI is fixing the format… This can take up to a minute.',
+  'import.ai.done':
+    'AI rearranged the text. Check the questions before adding them.',
+  'import.ai.dropped': 'Left out because AI changed them too much: {count}.',
+  'import.ai.nothingFound': 'AI found no questions in this text.',
+  'import.ai.tooLong': 'The AI fix works for texts up to {max} characters.',
   'import.prompt.copy': 'Copy prompt for AI',
   'import.prompt.copied': 'Copied',
   'import.error.missing_language':

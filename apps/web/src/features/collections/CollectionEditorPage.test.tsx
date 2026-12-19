@@ -581,6 +581,9 @@ describe('importing from a file', () => {
     expect(
       screen.getByRole('button', { name: 'Add 1 questions' }),
     ).toBeEnabled();
+    expect(
+      screen.queryByRole('button', { name: 'Fix the format with AI' }),
+    ).not.toBeInTheDocument();
     expect(writes(fetchMock, 'POST')).toHaveLength(1);
     expect(writes(fetchMock, 'POST')[0]?.[0]).toBe(
       '/api/collections/c-1/import/preview',
@@ -902,6 +905,16 @@ describe('importing pasted text', () => {
     ]);
   });
 
+  it('refuses text that does not look like questions without a request', async () => {
+    const fetchMock = renderEditor();
+    await pasteText('sdfdsfewefwf');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This does not look like questions',
+    );
+    expect(writes(fetchMock, 'POST')).toHaveLength(0);
+  });
+
   it('does not allow checking empty or blank text', async () => {
     renderEditor();
     fireEvent.click(await screen.findByRole('button', { name: 'Paste' }));
@@ -934,12 +947,118 @@ describe('importing pasted text', () => {
         previewOf([{ line: 3, prompt: 'One', verdict: 'ok' }]),
       ),
     });
-    await pasteText('lang: en');
+    await pasteText('lang: en\n## One?\nA');
     fireEvent.click(
       await screen.findByRole('button', { name: 'Add 1 questions' }),
     );
     await screen.findByText('Added: 1. Skipped: 0.');
 
     expect(screen.getByLabelText('Paste text questions')).toHaveValue('');
+  });
+});
+
+describe('fixing the format with AI', () => {
+  const messy = '1. What is hoisting?\nAnswer: A';
+  const fixed = 'lang: en\n\n## What is hoisting?\nA';
+  const broken = previewOf([], [{ line: 1, code: 'missing_language' }]);
+  const fixedPreview = previewOf([
+    { line: 3, prompt: 'What is hoisting?', verdict: 'ok' },
+  ]);
+
+  const aiWrite =
+    (clean: () => Response) =>
+    (_method: string, path: string, body: unknown) => {
+      if (path.endsWith('/import/clean')) return clean();
+      if (path.endsWith('/import/preview'))
+        return json(
+          200,
+          (body as { content: string }).content === fixed
+            ? fixedPreview
+            : broken,
+        );
+      return json(200, { added: 1, skipped: [] });
+    };
+
+  it('sends the text to AI only on click and previews the fixed text', async () => {
+    const fetchMock = renderEditor({
+      write: aiWrite(() =>
+        json(200, { content: fixed, itemCount: 1, droppedCount: 2 }),
+      ),
+    });
+    await pasteText(messy);
+
+    const fix = await screen.findByRole('button', {
+      name: 'Fix the format with AI',
+    });
+    expect(
+      screen.getByText(/The text is sent to Google Gemini/),
+    ).toBeInTheDocument();
+    expect(writes(fetchMock, 'POST')).toHaveLength(1);
+
+    fireEvent.click(fix);
+
+    expect(
+      await screen.findByText(
+        'AI rearranged the text. Check the questions before adding them. Left out because AI changed them too much: 2.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Fix the format with AI' }),
+    ).not.toBeInTheDocument();
+    expect(
+      writes(fetchMock, 'POST').map(([path, init]) => [
+        path,
+        (init as RequestInit).body,
+      ]),
+    ).toEqual([
+      [
+        '/api/collections/c-1/import/preview',
+        JSON.stringify({ content: messy }),
+      ],
+      ['/api/collections/c-1/import/clean', JSON.stringify({ content: messy })],
+      [
+        '/api/collections/c-1/import/preview',
+        JSON.stringify({ content: fixed }),
+      ],
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByLabelText('Paste text questions')).toHaveValue(fixed);
+  });
+
+  it.each([
+    [
+      'an AI failure',
+      () => json(502, { error: { code: 'ai_failed', message: 'x' } }),
+      'AI could not fix the text. Fix the lines by hand or try again.',
+    ],
+    [
+      'no questions found',
+      () => json(200, { content: 'lang: en', itemCount: 0, droppedCount: 0 }),
+      'AI found no questions in this text.',
+    ],
+  ])('keeps the pasted text and explains %s', async (_name, clean, message) => {
+    renderEditor({ write: aiWrite(clean) });
+    await pasteText(messy);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Fix the format with AI' }),
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByLabelText('Paste text questions')).toHaveValue(messy);
+  });
+
+  it('does not offer AI for a file over 30000 characters', async () => {
+    renderEditor({ write: aiWrite(() => json(500, {})) });
+    await chooseFile(fileOf(`What is hoisting?\n${'a'.repeat(30_000)}`));
+
+    expect(
+      await screen.findByText(
+        'The AI fix works for texts up to 30000 characters.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Fix the format with AI' }),
+    ).not.toBeInTheDocument();
   });
 });

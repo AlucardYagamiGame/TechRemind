@@ -8,7 +8,7 @@ import { useI18n } from '../../hooks/useI18n.ts';
 import { classes } from '../../lib/classes.ts';
 import type { MessageKey } from '../../i18n/en.ts';
 import { DuplicatesDialog } from './DuplicatesDialog.tsx';
-import { useImport } from './useImport.ts';
+import { looksLikeQuestions, maxAiTextLength, useImport } from './useImport.ts';
 
 const errorKeys: Record<ParseErrorCode, MessageKey> = {
   missing_language: 'import.error.missing_language',
@@ -29,8 +29,6 @@ interface ImportPanelProps {
   onImported: () => void;
 }
 
-const maxPastedLength = 30_000;
-
 export function ImportPanel({
   collectionId,
   actionClass,
@@ -40,13 +38,15 @@ export function ImportPanel({
   const [pasted, setPasted] = useState('');
   const pastedId = useId();
   const hintId = useId();
-  const { state, choose, choosePasted, confirm, reset } = useImport(
-    collectionId,
-    () => {
-      setPasted('');
-      onImported();
-    },
-  );
+  const { state, choose, choosePasted, confirm, cleanWithAi, reset } =
+    useImport(
+      collectionId,
+      () => {
+        setPasted('');
+        onImported();
+      },
+      setPasted,
+    );
 
   function pick(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -88,7 +88,8 @@ export function ImportPanel({
           <textarea
             id={pastedId}
             value={pasted}
-            maxLength={maxPastedLength}
+            maxLength={maxAiTextLength}
+            placeholder={t('import.placeholder')}
             onChange={(event) => setPasted(event.target.value)}
             aria-describedby={hintId}
             className="
@@ -106,10 +107,10 @@ export function ImportPanel({
               aria-hidden="true"
               className={classes(
                 'text-[13px] font-medium whitespace-nowrap tabular-nums',
-                pasted.length === maxPastedLength && 'text-warning',
+                pasted.length === maxAiTextLength && 'text-warning',
               )}
             >
-              {pasted.length} / {maxPastedLength}
+              {pasted.length} / {maxAiTextLength}
             </span>
           </div>
           <div
@@ -179,9 +180,20 @@ export function ImportPanel({
         </p>
       )}
 
+      {state.status === 'cleaning' && (
+        <p role="status" className="text-muted">
+          {t('import.ai.working')}
+        </p>
+      )}
+
       {state.status === 'preview' && (
         <PreviewResult
           preview={state.preview}
+          cleaned={state.cleaned}
+          droppedCount={state.droppedCount}
+          tooLong={state.content.length > maxAiTextLength}
+          canClean={looksLikeQuestions(state.content)}
+          onClean={() => void cleanWithAi()}
           onConfirm={(includeDuplicates) => void confirm(includeDuplicates)}
           onAnother={reset}
         />
@@ -201,10 +213,20 @@ export function ImportPanel({
 
 function PreviewResult({
   preview,
+  cleaned,
+  droppedCount,
+  tooLong,
+  canClean,
+  onClean,
   onConfirm,
   onAnother,
 }: {
   preview: ImportPreview;
+  cleaned: boolean;
+  droppedCount: number;
+  tooLong: boolean;
+  canClean: boolean;
+  onClean: () => void;
   onConfirm: (includeDuplicates: boolean) => void;
   onAnother: () => void;
 }) {
@@ -214,6 +236,7 @@ function PreviewResult({
     preview.items.filter((item) => item.verdict === verdict).length;
   const addable = count('ok');
   const total = preview.items.length;
+  const needsFix = preview.errors.length > 0 || total === 0;
 
   function add() {
     if (addable === total) onConfirm(false);
@@ -249,6 +272,35 @@ function PreviewResult({
             ))}
           </ul>
         </Alert>
+      )}
+
+      {cleaned && (
+        <Alert tone="info">
+          {t('import.ai.done')}
+          {droppedCount > 0 &&
+            ` ${t('import.ai.dropped', { count: droppedCount })}`}
+        </Alert>
+      )}
+
+      {needsFix && !cleaned && canClean && (
+        <div className="flex flex-col items-start gap-2">
+          {!tooLong ? (
+            <>
+              <Button
+                variant="accentOutline"
+                onClick={onClean}
+                className="px-5"
+              >
+                {t('import.ai.fix')}
+              </Button>
+              <p className="text-sm text-muted">{t('import.ai.note')}</p>
+            </>
+          ) : (
+            <p className="text-sm text-muted">
+              {t('import.ai.tooLong', { max: maxAiTextLength })}
+            </p>
+          )}
+        </div>
       )}
 
       <ul className="flex flex-col gap-2">
