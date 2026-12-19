@@ -914,12 +914,18 @@ describe('importing pasted text', () => {
     expect(check).toBeDisabled();
   });
 
-  it('refuses text over 100 kB without a request', async () => {
-    const fetchMock = renderEditor();
-    await pasteText('a'.repeat(100_001));
+  it('takes at most 30000 characters and counts them', async () => {
+    renderEditor();
+    fireEvent.click(await screen.findByRole('button', { name: 'Paste' }));
+    const area = screen.getByLabelText('Paste text questions');
+    expect(area).toHaveAttribute('maxlength', '30000');
+    expect(screen.getByText('0 / 30000')).not.toHaveClass('text-warning');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('too large');
-    expect(writes(fetchMock, 'POST')).toHaveLength(0);
+    fireEvent.change(area, { target: { value: 'lang: en' } });
+    expect(screen.getByText('8 / 30000')).not.toHaveClass('text-warning');
+
+    fireEvent.change(area, { target: { value: 'a'.repeat(30_000) } });
+    expect(screen.getByText('30000 / 30000')).toHaveClass('text-warning');
   });
 
   it('clears the pasted text after a successful import', async () => {
