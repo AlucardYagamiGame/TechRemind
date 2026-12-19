@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../components/Alert.tsx';
 import { AppFooter } from '../../components/AppFooter.tsx';
@@ -26,6 +26,10 @@ const actionClass = `
   font-semibold whitespace-nowrap
 `;
 
+const toolbarClass = `
+  max-[600px]:w-full max-[600px]:min-w-0 max-[600px]:gap-1.5 max-[600px]:px-2
+`;
+
 export function CollectionEditorPage({ id }: { id: string }) {
   const { t, language } = useI18n();
   const { state, retry, add, update, removeMany, rename, reload } =
@@ -37,6 +41,8 @@ export function CollectionEditorPage({ id }: { id: string }) {
   const [pending, setPending] = useState<string[]>([]);
   const [deleting, setDeleting] = useState(false);
   const [deleteFailure, setDeleteFailure] = useState<Failure>(null);
+  const addRef = useRef<HTMLDivElement>(null);
+  const pasteRef = useRef<HTMLDivElement>(null);
   const pasteOpen =
     pasteChoice ?? (state.status === 'ready' && state.questions.length === 0);
   const existing =
@@ -45,6 +51,14 @@ export function CollectionEditorPage({ id }: { id: string }) {
           state.questions.some((question) => question.id === questionId),
         )
       : [];
+
+  useEffect(() => {
+    if (adding) reveal(addRef.current);
+  }, [adding]);
+
+  useEffect(() => {
+    if (pasteChoice) reveal(pasteRef.current);
+  }, [pasteChoice]);
 
   function toggle(questionId: string) {
     setSelected((current) =>
@@ -129,12 +143,22 @@ export function CollectionEditorPage({ id }: { id: string }) {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div
+                className="
+                  flex flex-wrap items-center gap-2
+                  max-[600px]:grid max-[600px]:grid-cols-6 max-[600px]:gap-x-3
+                  max-[600px]:gap-y-4
+                "
+              >
                 <Button
                   variant="accentOutline"
                   aria-expanded={adding}
                   onClick={() => setAdding(!adding)}
-                  className={actionClass}
+                  className={classes(
+                    actionClass,
+                    toolbarClass,
+                    'max-[600px]:order-1 max-[600px]:col-span-3',
+                  )}
                 >
                   {t('editor.add')}
                   <ChevronDownIcon
@@ -146,13 +170,24 @@ export function CollectionEditorPage({ id }: { id: string }) {
                 </Button>
                 <ImportPrompt
                   language={pickedLanguage ?? language}
-                  className={actionClass}
+                  className={classes(
+                    actionClass,
+                    `
+                      max-[600px]:order-3 max-[600px]:col-span-6
+                      max-[600px]:min-h-14 max-[600px]:justify-self-start
+                      max-[600px]:px-6 max-[600px]:text-lg
+                    `,
+                  )}
                 />
                 <Button
                   variant="successOutline"
                   aria-expanded={pasteOpen}
                   onClick={() => setPasteChoice(!pasteOpen)}
-                  className={actionClass}
+                  className={classes(
+                    actionClass,
+                    toolbarClass,
+                    'max-[600px]:order-2 max-[600px]:col-span-3',
+                  )}
                 >
                   <ClipboardIcon className="size-5" />
                   {t('import.open')}
@@ -167,7 +202,15 @@ export function CollectionEditorPage({ id }: { id: string }) {
                   variant="danger"
                   disabled={existing.length === 0}
                   onClick={() => askDelete(existing)}
-                  className="ml-auto flex items-center gap-2"
+                  className={classes(
+                    'ml-auto flex items-center gap-2',
+                    `
+                      max-[600px]:order-4 max-[600px]:col-span-6
+                      max-[600px]:ml-0 max-[600px]:min-h-12
+                      max-[600px]:justify-self-end max-[600px]:px-5
+                      max-[600px]:text-base
+                    `,
+                  )}
                 >
                   <TrashCanIcon className="size-5" />
                   {t('editor.delete')}
@@ -185,7 +228,14 @@ export function CollectionEditorPage({ id }: { id: string }) {
                 "
               >
                 {adding && (
-                  <div className="rounded-2xl border border-line bg-surface p-4">
+                  <div
+                    ref={addRef}
+                    className="
+                      scroll-mt-20 rounded-2xl
+                      fit-screen:scroll-mt-4
+                      border border-line bg-surface p-4
+                    "
+                  >
                     <QuestionForm
                       onSubmit={add}
                       onClose={() => setAdding(false)}
@@ -195,14 +245,22 @@ export function CollectionEditorPage({ id }: { id: string }) {
                 )}
 
                 {pasteOpen && (
-                  <ImportPanel
-                    collectionId={id}
-                    actionClass={actionClass}
-                    onImported={() => {
-                      setPasteChoice(true);
-                      void reload();
-                    }}
-                  />
+                  <div
+                    ref={pasteRef}
+                    className="
+                      scroll-mt-20
+                      fit-screen:scroll-mt-4
+                    "
+                  >
+                    <ImportPanel
+                      collectionId={id}
+                      actionClass={actionClass}
+                      onImported={() => {
+                        setPasteChoice(true);
+                        void reload();
+                      }}
+                    />
+                  </div>
                 )}
 
                 {state.questions.length === 0 ? (
@@ -251,4 +309,8 @@ export function CollectionEditorPage({ id }: { id: string }) {
       <AppFooter />
     </>
   );
+}
+
+function reveal(element: HTMLElement | null) {
+  element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
