@@ -279,4 +279,47 @@ describe('loadConfig', () => {
       },
     );
   });
+
+  describe('Gemini', () => {
+    it('is off without a key, also in production', () => {
+      expect(loadConfig({}).gemini).toBeUndefined();
+      expect(loadConfig({ GEMINI_API_KEY: '' }).gemini).toBeUndefined();
+      expect(
+        loadConfig({
+          ...productionEmailEnv,
+          NODE_ENV: 'production',
+          DATABASE_URL: 'postgresql://x',
+        }).gemini,
+      ).toBeUndefined();
+    });
+
+    it('reads the key and uses the default model', () => {
+      expect(loadConfig({ GEMINI_API_KEY: 'fake-key' }).gemini).toEqual({
+        apiKey: 'fake-key',
+        model: 'gemini-2.5-flash',
+      });
+      expect(
+        loadConfig({ GEMINI_API_KEY: 'fake-key', GEMINI_MODEL: '' }).gemini
+          ?.model,
+      ).toBe('gemini-2.5-flash');
+    });
+
+    it('reads another model', () => {
+      expect(
+        loadConfig({
+          GEMINI_API_KEY: 'fake-key',
+          GEMINI_MODEL: 'gemini-3-flash-preview',
+        }).gemini?.model,
+      ).toBe('gemini-3-flash-preview');
+    });
+
+    it.each(['a/b', 'model?key=x', 'Gemini Flash'])(
+      'rejects a model name that could change the URL: %s',
+      (model) => {
+        expect(() =>
+          loadConfig({ GEMINI_API_KEY: 'fake-key', GEMINI_MODEL: model }),
+        ).toThrow(/GEMINI_MODEL/);
+      },
+    );
+  });
 });

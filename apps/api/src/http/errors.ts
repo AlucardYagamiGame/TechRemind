@@ -17,9 +17,11 @@ export const errorStatusByCode = {
   too_many_requests: 429,
   internal_error: 500,
   email_send_failed: 502,
+  ai_failed: 502,
   email_daily_limit_reached: 503,
   captcha_unavailable: 503,
   avatar_unavailable: 503,
+  ai_unavailable: 503,
 } as const;
 
 export type ErrorCode = keyof typeof errorStatusByCode;

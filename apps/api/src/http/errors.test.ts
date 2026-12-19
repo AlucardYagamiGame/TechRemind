@@ -46,6 +46,8 @@ describe('AppError', () => {
       captcha_failed: 400,
       captcha_unavailable: 503,
       avatar_unavailable: 503,
+      ai_failed: 502,
+      ai_unavailable: 503,
     };
     expect(errorStatusByCode).toEqual(expected);
   });
