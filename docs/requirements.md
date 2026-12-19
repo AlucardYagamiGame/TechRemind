@@ -75,13 +75,14 @@ Details and the planned steps: [docs/features/personal-collections-import.md](fe
 - A Question has a prompt and an answer in Ukrainian, English or both. A Collection may have Questions without a translation (`Missing translation`): the Dashboard card says so, the Session still starts and shows the other language for such a Question.
 - Questions can also be added from an `Import file` (`.md` or `.txt`, one language per file, format in the feature doc). The preview writes nothing and shows format errors and Duplicates; the confirm adds the new items in one transaction. A file can be imported again later into an existing Collection.
 - A `Duplicate` is a Question of the same owner with the same prompt after normalising the text (in any of the owner's Collections, or earlier in the same file). It is not added unless the owner answers Yes in the "Add with duplicates?" dialog of an import (Yes adds all items, No only the new ones, Cancel adds nothing). Other accounts are never compared.
+- AI format cleaning (planned, 2026-12-19): only when the preview of an Import file text shows format errors or finds no Questions, the owner may press "Fix the format with AI". The server sends the text to Google Gemini, which may only rearrange it into the Import file format: it never adds, answers, rephrases or translates. Items whose words are not taken from the text are left out and counted. The result is shown in the normal preview, and nothing is added without the normal confirm. A question line wrapped whole in `**` or `__` is unwrapped by the parser itself, without AI.
 - Limits per role (constants in one file): User 20 Collections, 100 Questions per Collection, 100 items per import; Admin 50, 200, 200; at most 5,000 characters per field; a file body at most 100 kB. Over a limit the API answers `409 limit_reached`.
 - A Collection is trained in `Self-Check` only, next to public Topics; `Quiz` is not available for it. Progress, `Readiness` and statuses work as for public Questions.
 - Collection-only Sessions are not saved in the History.
 
 ### Out of scope
 
-- Similar-text (fuzzy) duplicate detection, choosing a second-language file for existing Questions, moving a Question between Collections, sharing a Collection and AI import: see [docs/features/personal-collections-import.md](features/personal-collections-import.md).
+- Similar-text (fuzzy) duplicate detection, choosing a second-language file for existing Questions, moving a Question between Collections, sharing a Collection and AI translation: see [docs/features/personal-collections-import.md](features/personal-collections-import.md).
 - User requests to add questions to public Topics: see [docs/features/public-question-requests.md](features/public-question-requests.md).
 - Question freshness for public Questions: technology version, primary sources, verified date and revision history: see [docs/features/question-freshness.md](features/question-freshness.md).
 - Admin tools: reviewing User-submitted questions (approve / reject): see [docs/features/public-question-requests.md](features/public-question-requests.md).
