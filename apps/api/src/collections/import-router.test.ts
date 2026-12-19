@@ -4,9 +4,16 @@ import { describe, expect, it } from 'vitest';
 import type { AuthService } from '../auth/service.ts';
 import { collectionLimits } from '../config/collection-limits.ts';
 import { createOptionalUser } from '../http/authentication-middleware.ts';
-import { createCollectionsLimiter } from '../http/rate-limit.ts';
+import {
+  createAiCleanLimiters,
+  createCollectionsLimiter,
+} from '../http/rate-limit.ts';
 import { createApp } from '../server.ts';
-import { createImportRouter } from './import-router.ts';
+import type { ImportCleaner } from './import-cleaner.ts';
+import {
+  createImportRouter,
+  type ImportRouterOptions,
+} from './import-router.ts';
 import { createImportService } from './import-service.ts';
 import type { QuestionRow } from './question-repository.ts';
 
@@ -38,7 +45,15 @@ interface Stored extends QuestionRow {
   collectionId: string;
 }
 
-function setup(limiter = createCollectionsLimiter()) {
+interface SetupExtra {
+  cleaner?: ImportCleaner;
+  aiLimiters?: ImportRouterOptions['aiLimiters'];
+}
+
+function setup(
+  limiter = createCollectionsLimiter(),
+  { cleaner, aiLimiters }: SetupExtra = {},
+) {
   const owners = new Map<string, string>();
   const store: Stored[] = [];
   const calls = { count: 0 };
@@ -78,12 +93,14 @@ function setup(limiter = createCollectionsLimiter()) {
           return Promise.resolve({ status: 'ok', questions: created });
         },
       },
+      cleaner,
     }),
     optionalUser: createOptionalUser({
       service: { findSessionUser },
       isProduction: false,
     }),
     limiter,
+    ...(aiLimiters ? { aiLimiters } : {}),
   });
 
   const addCollection = (ownerId: string) => {
@@ -125,19 +142,21 @@ const A = 'auth=admin-a';
 const B = 'auth=admin-b';
 const preview = (id: string) => `/api/collections/${id}/import/preview`;
 const confirm = (id: string) => `/api/collections/${id}/import/confirm`;
+const cleanPath = (id: string) => `/api/collections/${id}/import/clean`;
+const paths = { preview, confirm, clean: cleanPath };
 
 const file = (...blocks: string[]) => `lang: en\n\n${blocks.join('\n\n')}\n`;
 const block = (prompt: string, answer = 'An answer', explanation = '') =>
   `## ${prompt}\n${answer}${explanation ? `\nExplanation: ${explanation}` : ''}`;
 
 describe('access', () => {
-  const endpoints = ['preview', 'confirm'] as const;
+  const endpoints = ['preview', 'confirm', 'clean'] as const;
 
   it.each(endpoints)('refuses a Guest on %s', async (name) => {
     const { app, calls } = setup();
     const id = randomUUID();
     const response = await request(app)
-      .post(name === 'preview' ? preview(id) : confirm(id))
+      .post(paths[name](id))
       .send({ content: file(block('Q')) });
     expect(response.status).toBe(401);
     expect(calls.count).toBe(0);
@@ -147,7 +166,7 @@ describe('access', () => {
     const { app, calls } = setup();
     const id = randomUUID();
     const response = await request(app)
-      .post(name === 'preview' ? preview(id) : confirm(id))
+      .post(paths[name](id))
       .set('Cookie', 'auth=user')
       .send({ content: file(block('Q')) });
     expect(response.status).toBe(403);
@@ -508,5 +527,138 @@ describe('write limit', () => {
     const limited = await send();
     expect(limited.status).toBe(429);
     expect(limited.body.error.code).toBe('too_many_requests');
+  });
+});
+
+const cleaned = {
+  content: 'lang: en\n\n## What is hoisting?\nAn answer',
+  itemCount: 1,
+  droppedCount: 0,
+};
+
+function fakeCleaner() {
+  const calls: string[] = [];
+  const cleaner: ImportCleaner = {
+    clean: (content) => {
+      calls.push(content);
+      return Promise.resolve(cleaned);
+    },
+  };
+  return { calls, cleaner };
+}
+
+describe('POST /api/collections/:id/import/clean', () => {
+  const messy = '1. **What is hoisting?**\nAnswer: An answer';
+
+  it('returns the cleaned text and writes nothing', async () => {
+    const { calls, cleaner } = fakeCleaner();
+    const { app, store, addCollection } = setup(undefined, { cleaner });
+    const collection = addCollection('owner-a');
+
+    const response = await request(app)
+      .post(cleanPath(collection))
+      .set('Cookie', A)
+      .send({ content: messy });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(cleaned);
+    expect(calls).toEqual([messy]);
+    expect(store).toHaveLength(0);
+  });
+
+  it('answers 503 ai_unavailable when AI is not configured', async () => {
+    const { app, addCollection } = setup();
+    const collection = addCollection('owner-a');
+
+    const response = await request(app)
+      .post(cleanPath(collection))
+      .set('Cookie', A)
+      .send({ content: messy });
+
+    expect(response.status).toBe(503);
+    expect(response.body.error.code).toBe('ai_unavailable');
+  });
+
+  it('gives 404 for the Collection of another account without calling AI', async () => {
+    const { calls, cleaner } = fakeCleaner();
+    const { app, addCollection } = setup(undefined, { cleaner });
+    const collection = addCollection('owner-a');
+
+    const response = await request(app)
+      .post(cleanPath(collection))
+      .set('Cookie', B)
+      .send({ content: messy });
+
+    expect(response.status).toBe(404);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('gives 400 for text over 30000 characters without calling AI', async () => {
+    const { calls, cleaner } = fakeCleaner();
+    const { app, addCollection } = setup(undefined, { cleaner });
+    const collection = addCollection('owner-a');
+
+    const response = await request(app)
+      .post(cleanPath(collection))
+      .set('Cookie', A)
+      .send({ content: 'a'.repeat(30_001) });
+
+    expect(response.status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe('AI limits', () => {
+  const window = { windowMs: 60_000 };
+
+  function limitedSetup(aiLimiters: ImportRouterOptions['aiLimiters']) {
+    const { calls, cleaner } = fakeCleaner();
+    const { app, addCollection } = setup(undefined, { cleaner, aiLimiters });
+    const ids = { A: addCollection('owner-a'), B: addCollection('owner-b') };
+    const send = (cookie: typeof A | typeof B) =>
+      request(app)
+        .post(cleanPath(cookie === A ? ids.A : ids.B))
+        .set('Cookie', cookie)
+        .send({ content: 'text' });
+    return { calls, send };
+  }
+
+  it('answers 429 after too many AI fixes by one account', async () => {
+    const { calls, send } = limitedSetup(
+      createAiCleanLimiters(100, { limit: 1, ...window }),
+    );
+
+    expect((await send(A)).status).toBe(200);
+    const limited = await send(A);
+    expect(limited.status).toBe(429);
+    expect(limited.body.error.code).toBe('too_many_requests');
+    expect((await send(B)).status).toBe(200);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('answers 429 when all accounts together pass the limit per minute', async () => {
+    const { calls, send } = limitedSetup(
+      createAiCleanLimiters(
+        100,
+        { limit: 10, ...window },
+        { limit: 1, ...window },
+      ),
+    );
+
+    expect((await send(A)).status).toBe(200);
+    const limited = await send(B);
+    expect(limited.status).toBe(429);
+    expect(limited.body.error.code).toBe('too_many_requests');
+    expect(calls).toHaveLength(1);
+  });
+
+  it('answers 503 ai_daily_limit_reached when the daily limit is used up', async () => {
+    const { calls, send } = limitedSetup(createAiCleanLimiters(1));
+
+    expect((await send(A)).status).toBe(200);
+    const limited = await send(B);
+    expect(limited.status).toBe(503);
+    expect(limited.body.error.code).toBe('ai_daily_limit_reached');
+    expect(calls).toHaveLength(1);
   });
 });

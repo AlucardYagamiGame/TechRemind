@@ -22,6 +22,7 @@ export const errorStatusByCode = {
   captcha_unavailable: 503,
   avatar_unavailable: 503,
   ai_unavailable: 503,
+  ai_daily_limit_reached: 503,
 } as const;
 
 export type ErrorCode = keyof typeof errorStatusByCode;

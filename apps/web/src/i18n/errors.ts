@@ -17,6 +17,7 @@ const errorKeys: Record<ClientErrorCode, MessageKey> = {
   avatar_unavailable: 'errors.avatar_unavailable',
   ai_failed: 'errors.unknown',
   ai_unavailable: 'errors.unknown',
+  ai_daily_limit_reached: 'errors.unknown',
   network_error: 'errors.network_error',
   unknown: 'errors.unknown',
   quiz_not_enabled: 'errors.quiz_not_enabled',

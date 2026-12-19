@@ -9,6 +9,7 @@ import {
 } from '../domain/collection-text.ts';
 import { createDuplicateIndex } from '../domain/duplicate.ts';
 import { AppError } from '../http/errors.ts';
+import type { ImportCleaner, ImportCleanResult } from './import-cleaner.ts';
 import type {
   QuestionContent,
   QuestionsRepository,
@@ -50,6 +51,11 @@ export interface ImportService {
     content: string,
     includeDuplicates?: boolean,
   ): Promise<ImportResult>;
+  clean(
+    ownerId: string,
+    collectionId: string,
+    content: string,
+  ): Promise<ImportCleanResult>;
 }
 
 export interface ImportServiceOptions {
@@ -58,6 +64,7 @@ export interface ImportServiceOptions {
     QuestionsRepository,
     'listInCollection' | 'listPromptsByOwner' | 'insertMany'
   >;
+  cleaner?: ImportCleaner | undefined;
 }
 
 function toContent(
@@ -79,6 +86,7 @@ function toContent(
 export function createImportService({
   collections,
   questions,
+  cleaner,
 }: ImportServiceOptions): ImportService {
   const analyse = async (
     ownerId: string,
@@ -180,6 +188,14 @@ export function createImportService({
             : [{ line: item.line, reason: item.verdict }],
         ),
       };
+    },
+
+    async clean(ownerId, collectionId, content) {
+      if (!(await collections.findByOwner(ownerId, collectionId)))
+        throw new AppError('not_found', 'Collection not found');
+      if (!cleaner)
+        throw new AppError('ai_unavailable', 'AI is not available right now');
+      return cleaner.clean(content);
     },
   };
 }

@@ -15,6 +15,8 @@ import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
 import { createLimiters } from './auth/limiters.ts';
 import { createTurnstileVerifier } from './auth/turnstile.ts';
+import { createGemini } from './collections/gemini.ts';
+import { createImportCleaner } from './collections/import-cleaner.ts';
 import { createImportRouter } from './collections/import-router.ts';
 import { createImportService } from './collections/import-service.ts';
 import { createQuestionsRouter } from './collections/question-router.ts';
@@ -37,7 +39,10 @@ import { createHistoryService } from './history/service.ts';
 import { createOptionalUser } from './http/authentication-middleware.ts';
 import { apiNotFound, errorMiddleware } from './http/error-middleware.ts';
 import { createOriginCheck } from './http/origin-check.ts';
-import { createGeneralLimiter } from './http/rate-limit.ts';
+import {
+  createAiCleanLimiters,
+  createGeneralLimiter,
+} from './http/rate-limit.ts';
 import { logError } from './http/safe-error-log.ts';
 import { createProgressRepository } from './progress/repository.ts';
 import { createProgressRouter } from './progress/router.ts';
@@ -279,8 +284,14 @@ if (import.meta.main) {
       service: createImportService({
         collections: createCollectionsRepository(db),
         questions: createQuestionsRepository(db),
+        cleaner: config.gemini
+          ? createImportCleaner({
+              gemini: createGemini({ config: config.gemini }),
+            })
+          : undefined,
       }),
       optionalUser,
+      aiLimiters: createAiCleanLimiters(config.aiDailyLimit),
     });
 
     try {

@@ -296,12 +296,12 @@ describe('loadConfig', () => {
     it('reads the key and uses the default model', () => {
       expect(loadConfig({ GEMINI_API_KEY: 'fake-key' }).gemini).toEqual({
         apiKey: 'fake-key',
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
       });
       expect(
         loadConfig({ GEMINI_API_KEY: 'fake-key', GEMINI_MODEL: '' }).gemini
           ?.model,
-      ).toBe('gemini-2.5-flash');
+      ).toBe('gemini-3.8-flash');
     });
 
     it('reads another model', () => {
@@ -311,6 +311,15 @@ describe('loadConfig', () => {
           GEMINI_MODEL: 'gemini-3-flash-preview',
         }).gemini?.model,
       ).toBe('gemini-3-flash-preview');
+    });
+
+    it('reads the daily AI limit and uses 100 by default', () => {
+      expect(loadConfig({}).aiDailyLimit).toBe(100);
+      expect(loadConfig({ AI_DAILY_LIMIT: '' }).aiDailyLimit).toBe(100);
+      expect(loadConfig({ AI_DAILY_LIMIT: '40' }).aiDailyLimit).toBe(40);
+      expect(() => loadConfig({ AI_DAILY_LIMIT: '0' })).toThrow(
+        /AI_DAILY_LIMIT/,
+      );
     });
 
     it.each(['a/b', 'model?key=x', 'Gemini Flash'])(
