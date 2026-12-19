@@ -285,6 +285,7 @@ export const uk: Record<MessageKey, string> = {
   'editor.form.answerEn': 'Відповідь (англійською)',
   'editor.form.explanationUk': 'Пояснення (українською)',
   'editor.form.explanationEn': 'Пояснення (англійською)',
+  'editor.form.source': 'Джерело (необов’язково)',
   'editor.select': 'Вибрати питання {number}',
   'editor.deleteTitle': 'Видалити питання?',
   'editor.deleteCount':
@@ -305,7 +306,12 @@ export const uk: Record<MessageKey, string> = {
   'import.errorsTitle': 'Виправте ці рядки й перевірте знову:',
   'import.line': 'Рядок {line}: {problem}',
   'import.add': 'Додати питань: {count}',
-  'import.another': 'Почати знову',
+  'import.another': 'Скасувати',
+  'import.duplicates.title': 'Додати з дублікатами?',
+  'import.duplicates.text':
+    '{duplicates} з {total} питань уже є або повторюються у файлі. «Так» додасть усі {total}, «Ні» — лише нові ({fresh}).',
+  'import.duplicates.yes': 'Так',
+  'import.duplicates.no': 'Ні',
   'import.done': 'Додано: {added}. Пропущено: {skipped}.',
   'import.working': 'Опрацювання…',
   'import.prompt.copy': 'Скопіювати промпт для ШІ',

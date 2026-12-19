@@ -573,6 +573,7 @@ describe('importing from a file', () => {
       expect.objectContaining({
         body: JSON.stringify({
           content: 'lang: en\n\n## What is hoisting?\nA\n',
+          includeDuplicates: false,
         }),
       }),
     ]);
@@ -607,7 +608,7 @@ describe('importing from a file', () => {
     ).toBeDisabled();
   });
 
-  it('does not allow adding when nothing is new', async () => {
+  it('offers only Yes when nothing is new', async () => {
     renderEditor({
       write: importWrite(
         previewOf([
@@ -616,9 +617,85 @@ describe('importing from a file', () => {
       ),
     });
     await chooseFile(fileOf('x'));
-    expect(
+    fireEvent.click(
       await screen.findByRole('button', { name: 'Add 0 questions' }),
-    ).toBeDisabled();
+    );
+
+    const dialog = screen.getByRole('dialog', { name: 'Add with duplicates?' });
+    expect(within(dialog).getByRole('button', { name: 'No' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'Yes' })).toBeEnabled();
+  });
+
+  describe('when the file has Duplicates', () => {
+    const withDuplicates = previewOf([
+      { line: 3, prompt: 'What is hoisting?', verdict: 'ok' },
+      { line: 7, prompt: 'What is a closure?', verdict: 'exact' },
+      { line: 11, prompt: 'What is hoisting?', verdict: 'repeated_in_file' },
+    ]);
+    const confirms = (fetchMock: ReturnType<typeof renderEditor>) =>
+      writes(fetchMock, 'POST').filter(([path]) =>
+        String(path).endsWith('/import/confirm'),
+      );
+    const openDialog = async () => {
+      await chooseFile(fileOf('lang: en\n\n## What is hoisting?\nA\n'));
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Add 1 questions' }),
+      );
+      return screen.getByRole('dialog', { name: 'Add with duplicates?' });
+    };
+
+    it('adds the Duplicates too after Yes', async () => {
+      const fetchMock = renderEditor({
+        write: importWrite(withDuplicates, { added: 3, skipped: [] }),
+      });
+      fireEvent.click(
+        within(await openDialog()).getByRole('button', { name: 'Yes' }),
+      );
+
+      expect(
+        await screen.findByText('Added: 3. Skipped: 0.'),
+      ).toBeInTheDocument();
+      expect(confirms(fetchMock)[0]?.[1]).toEqual(
+        expect.objectContaining({
+          body: JSON.stringify({
+            content: 'lang: en\n\n## What is hoisting?\nA\n',
+            includeDuplicates: true,
+          }),
+        }),
+      );
+    });
+
+    it('adds only the new questions after No', async () => {
+      const fetchMock = renderEditor({ write: importWrite(withDuplicates) });
+      fireEvent.click(
+        within(await openDialog()).getByRole('button', { name: 'No' }),
+      );
+
+      expect(await screen.findByText(/Added: 1\./)).toBeInTheDocument();
+      expect(confirms(fetchMock)[0]?.[1]).toEqual(
+        expect.objectContaining({
+          body: JSON.stringify({
+            content: 'lang: en\n\n## What is hoisting?\nA\n',
+            includeDuplicates: false,
+          }),
+        }),
+      );
+    });
+
+    it('adds nothing after Cancel and keeps the preview', async () => {
+      const fetchMock = renderEditor({ write: importWrite(withDuplicates) });
+      fireEvent.click(
+        within(await openDialog()).getByRole('button', { name: 'Cancel' }),
+      );
+
+      expect(
+        screen.queryByRole('dialog', { name: 'Add with duplicates?' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Add 1 questions' }),
+      ).toBeInTheDocument();
+      expect(confirms(fetchMock)).toHaveLength(0);
+    });
   });
 
   it('lets the Admin choose another file', async () => {
@@ -629,7 +706,7 @@ describe('importing from a file', () => {
     });
     await chooseFile(fileOf('x'));
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Start over' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
 
     expect(
       screen.getByLabelText('Upload .md or .txt file'),
@@ -753,7 +830,9 @@ describe('importing pasted text', () => {
       ],
       [
         '/api/collections/c-1/import/confirm',
-        expect.objectContaining({ body: JSON.stringify({ content: text }) }),
+        expect.objectContaining({
+          body: JSON.stringify({ content: text, includeDuplicates: false }),
+        }),
       ],
     ]);
   });

@@ -7,6 +7,7 @@ import { UploadIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { classes } from '../../lib/classes.ts';
 import type { MessageKey } from '../../i18n/en.ts';
+import { DuplicatesDialog } from './DuplicatesDialog.tsx';
 import { useImport } from './useImport.ts';
 
 const errorKeys: Record<ParseErrorCode, MessageKey> = {
@@ -138,7 +139,7 @@ export function ImportPanel({
       {state.status === 'preview' && (
         <PreviewResult
           preview={state.preview}
-          onConfirm={() => void confirm()}
+          onConfirm={(includeDuplicates) => void confirm(includeDuplicates)}
           onAnother={reset}
         />
       )}
@@ -161,13 +162,20 @@ function PreviewResult({
   onAnother,
 }: {
   preview: ImportPreview;
-  onConfirm: () => void;
+  onConfirm: (includeDuplicates: boolean) => void;
   onAnother: () => void;
 }) {
   const { t } = useI18n();
+  const [asking, setAsking] = useState(false);
   const count = (verdict: string) =>
     preview.items.filter((item) => item.verdict === verdict).length;
   const addable = count('ok');
+  const total = preview.items.length;
+
+  function add() {
+    if (addable === total) onConfirm(false);
+    else setAsking(true);
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -220,8 +228,8 @@ function PreviewResult({
 
       <div className="flex gap-2">
         <Button
-          disabled={preview.errors.length > 0 || addable === 0}
-          onClick={onConfirm}
+          disabled={preview.errors.length > 0 || total === 0}
+          onClick={add}
           className="min-h-11"
         >
           {t('import.add', { count: addable })}
@@ -230,6 +238,21 @@ function PreviewResult({
           {t('import.another')}
         </Button>
       </div>
+
+      <DuplicatesDialog
+        open={asking}
+        total={total}
+        fresh={addable}
+        onAll={() => {
+          setAsking(false);
+          onConfirm(true);
+        }}
+        onFresh={() => {
+          setAsking(false);
+          onConfirm(false);
+        }}
+        onClose={() => setAsking(false)}
+      />
     </div>
   );
 }

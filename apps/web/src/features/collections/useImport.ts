@@ -44,12 +44,16 @@ export function useImport(collectionId: string, onImported: () => void) {
     return preview(size, () => Promise.resolve(text));
   }
 
-  async function confirm() {
+  async function confirm(includeDuplicates = false) {
     if (state.status !== 'preview') return;
     const { content } = state;
     setState({ status: 'busy' });
     try {
-      const result = await confirmImport(collectionId, content);
+      const result = await confirmImport(
+        collectionId,
+        content,
+        includeDuplicates,
+      );
       setState({ status: 'done', result });
       onImported();
     } catch (error) {
