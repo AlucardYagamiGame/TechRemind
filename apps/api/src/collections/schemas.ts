@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  aiCleanContentMaxLength,
   collectionFieldMaxLength,
   importContentMaxLength,
   collectionTitleMaxLength,
@@ -65,6 +66,10 @@ export type QuestionBody = z.output<typeof questionBodySchema>;
 
 export const importBodySchema = z.strictObject({
   content: z.string().max(importContentMaxLength),
+});
+
+export const importCleanBodySchema = z.strictObject({
+  content: z.string().max(aiCleanContentMaxLength),
 });
 
 export const importConfirmBodySchema = importBodySchema.extend({
