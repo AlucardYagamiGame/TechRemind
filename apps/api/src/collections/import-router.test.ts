@@ -379,6 +379,53 @@ describe('POST /api/collections/:id/import/confirm', () => {
     expect(store.map((row) => row.promptEn)).toEqual(['Known', 'Fresh']);
   });
 
+  it('adds the Duplicates too when the owner asks for them', async () => {
+    const { app, addCollection, addQuestion, store } = setup();
+    const collection = addCollection('owner-a');
+    addQuestion('owner-a', collection, { promptEn: 'Known' });
+
+    const response = await request(app)
+      .post(confirm(collection))
+      .set('Cookie', A)
+      .send({
+        content: file(block('Known'), block('Fresh'), block('fresh')),
+        includeDuplicates: true,
+      });
+
+    expect(response.body).toEqual({ added: 3, skipped: [] });
+    expect(store.map((row) => row.promptEn)).toEqual([
+      'Known',
+      'Known',
+      'Fresh',
+      'fresh',
+    ]);
+  });
+
+  it('refuses Duplicates that would pass the Collection limit', async () => {
+    const { app, addCollection, addQuestion, store } = setup();
+    const collection = addCollection('owner-a');
+    for (
+      let i = 0;
+      i < collectionLimits.admin.questionsPerCollection - 1;
+      i += 1
+    )
+      addQuestion('owner-a', collection, { promptEn: `Old ${i}` });
+
+    const response = await request(app)
+      .post(confirm(collection))
+      .set('Cookie', A)
+      .send({
+        content: file(block('Old 0'), block('New one')),
+        includeDuplicates: true,
+      });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('limit_reached');
+    expect(store).toHaveLength(
+      collectionLimits.admin.questionsPerCollection - 1,
+    );
+  });
+
   it('skips everything when the same file is confirmed twice', async () => {
     const { app, addCollection, store } = setup();
     const collection = addCollection('owner-a');

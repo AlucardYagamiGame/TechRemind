@@ -48,6 +48,7 @@ export interface ImportService {
     role: string,
     collectionId: string,
     content: string,
+    includeDuplicates?: boolean,
   ): Promise<ImportResult>;
 }
 
@@ -119,7 +120,13 @@ export function createImportService({
     if (currentCount + addable > limits.questionsPerCollection)
       throw new AppError('limit_reached', 'Question limit reached');
 
-    return { language, items, errors: parsed.errors, limits };
+    return {
+      language,
+      items,
+      errors: parsed.errors,
+      limits,
+      currentCount,
+    };
   };
 
   return {
@@ -133,8 +140,14 @@ export function createImportService({
       return { language, items, errors };
     },
 
-    async confirm(ownerId, role, collectionId, content) {
-      const { language, items, errors, limits } = await analyse(
+    async confirm(
+      ownerId,
+      role,
+      collectionId,
+      content,
+      includeDuplicates = false,
+    ) {
+      const { language, items, errors, limits, currentCount } = await analyse(
         ownerId,
         role,
         collectionId,
@@ -143,7 +156,11 @@ export function createImportService({
       if (language === null || errors.length > 0)
         throw new AppError('validation_error', 'The file has errors');
 
-      const addable = items.filter((item) => item.verdict === 'ok');
+      const addable = includeDuplicates
+        ? items
+        : items.filter((item) => item.verdict === 'ok');
+      if (currentCount + addable.length > limits.questionsPerCollection)
+        throw new AppError('limit_reached', 'Question limit reached');
       const result = await questions.insertMany(
         ownerId,
         collectionId,
@@ -158,7 +175,7 @@ export function createImportService({
       return {
         added: addable.length,
         skipped: items.flatMap((item) =>
-          item.verdict === 'ok'
+          item.verdict === 'ok' || includeDuplicates
             ? []
             : [{ line: item.line, reason: item.verdict }],
         ),
