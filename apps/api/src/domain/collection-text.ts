@@ -259,3 +259,8 @@ export function formatCollectionText(
   });
   return [`lang: ${language}`, ...blocks].join('\n\n');
 }
+
+export function looksLikeQuestions(text: string): boolean {
+  const lines = text.split(/\r\n|\r|\n/).filter((line) => line.trim() !== '');
+  return lines.length >= 2 && lines.some((line) => line.includes('?'));
+}

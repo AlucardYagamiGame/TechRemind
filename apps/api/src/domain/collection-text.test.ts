@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatCollectionText,
+  looksLikeQuestions,
   maxParseErrors,
   parseCollectionText,
   type CollectionTextItem,
@@ -535,5 +536,18 @@ describe('formatCollectionText', () => {
 
   it('writes only the language line when there are no items', () => {
     expect(formatCollectionText('en', [])).toBe('lang: en');
+  });
+});
+
+describe('looksLikeQuestions', () => {
+  it.each([
+    ['1. What is hoisting?\nDeclarations move up.', true],
+    ['\n  Що таке замикання?  \n\nФункція з оточенням.\n', true],
+    ['sdfdsfewefwf', false],
+    ['What is hoisting?', false],
+    ['Explain closures.\nA function with its scope.', false],
+    ['What is hoisting?\n   \n', false],
+  ])('%j gives %s', (text, expected) => {
+    expect(looksLikeQuestions(text)).toBe(expected);
   });
 });

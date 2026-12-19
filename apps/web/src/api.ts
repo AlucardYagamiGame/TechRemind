@@ -25,6 +25,7 @@ import type {
   ShortcutSessionInput,
 } from '../../api/src/sessions/schemas.ts';
 import type { Shortcuts } from '../../api/src/sessions/service.ts';
+import type { ImportCleanResult } from '../../api/src/collections/import-cleaner.ts';
 import type {
   ImportPreview,
   ImportResult,
@@ -325,6 +326,15 @@ export async function previewImport(
 ): Promise<ImportPreview> {
   return readJson(
     await post(`/api/collections/${collectionId}/import/preview`, { content }),
+  );
+}
+
+export async function cleanImport(
+  collectionId: string,
+  content: string,
+): Promise<ImportCleanResult> {
+  return readJson(
+    await post(`/api/collections/${collectionId}/import/clean`, { content }),
   );
 }
 
