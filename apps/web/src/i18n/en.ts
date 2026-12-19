@@ -310,6 +310,7 @@ export const en = {
     '{duplicates} of {total} questions are already yours or repeated in the file. Yes adds all {total}, No adds only the {fresh} new ones.',
   'import.duplicates.yes': 'Yes',
   'import.duplicates.no': 'No',
+  'editor.selectAll': 'All',
   'import.done': 'Added: {added}. Skipped: {skipped}.',
   'import.working': 'Working…',
   'import.prompt.copy': 'Copy prompt for AI',

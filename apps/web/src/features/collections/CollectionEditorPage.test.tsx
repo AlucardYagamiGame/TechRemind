@@ -477,6 +477,41 @@ describe('deleting a Question', () => {
     expect(writes(fetchMock, 'DELETE')).toHaveLength(0);
   });
 
+  it('selects every Question with All and deletes them together', async () => {
+    renderEditor();
+    const all = await screen.findByRole('button', { name: 'All' });
+
+    fireEvent.click(all);
+
+    expect(all).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('checkbox', { name: 'Select question 1' }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole('checkbox', { name: 'Select question 2' }),
+    ).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete (2)' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      'Questions to delete: 2.',
+    );
+  });
+
+  it('clears the selection when All is pressed again', async () => {
+    renderEditor();
+    const all = await screen.findByRole('button', { name: 'All' });
+
+    fireEvent.click(all);
+    fireEvent.click(all);
+
+    expect(all).toHaveAttribute('aria-pressed', 'false');
+    expect(
+      screen.getByRole('checkbox', { name: 'Select question 1' }),
+    ).not.toBeChecked();
+    expect(
+      screen.queryByRole('button', { name: 'Delete (2)' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('shows an error and keeps the Question when deleting fails', async () => {
     renderEditor({
       write: () =>

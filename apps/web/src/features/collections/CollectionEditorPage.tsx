@@ -49,6 +49,10 @@ export function CollectionEditorPage({ id }: { id: string }) {
           state.questions.some((question) => question.id === questionId),
         )
       : [];
+  const allSelected =
+    state.status === 'ready' &&
+    state.questions.length > 0 &&
+    existing.length === state.questions.length;
 
   useEffect(() => {
     if (adding) reveal(addRef.current);
@@ -63,6 +67,13 @@ export function CollectionEditorPage({ id }: { id: string }) {
       current.includes(questionId)
         ? current.filter((item) => item !== questionId)
         : [...current, questionId],
+    );
+  }
+
+  function selectAll() {
+    if (state.status !== 'ready') return;
+    setSelected(
+      allSelected ? [] : state.questions.map((question) => question.id),
     );
   }
 
@@ -196,24 +207,40 @@ export function CollectionEditorPage({ id }: { id: string }) {
                     )}
                   />
                 </Button>
-                <Button
-                  variant="danger"
-                  disabled={existing.length === 0}
-                  onClick={() => askDelete(existing)}
-                  className={classes(
-                    'ml-auto flex items-center gap-2',
-                    `
-                      max-[600px]:order-4 max-[600px]:col-span-6
-                      max-[600px]:ml-0 max-[600px]:min-h-12
-                      max-[600px]:justify-self-end max-[600px]:px-5
-                      max-[600px]:text-base
-                    `,
-                  )}
+                <div
+                  className="
+                    ml-auto flex items-center gap-2
+                    max-[600px]:order-4 max-[600px]:col-span-6 max-[600px]:ml-0
+                    max-[600px]:justify-self-end
+                  "
                 >
-                  <TrashCanIcon className="size-5" />
-                  {t('editor.delete')}
-                  {existing.length > 0 && ` (${existing.length})`}
-                </Button>
+                  <Button
+                    variant="danger"
+                    disabled={existing.length === 0}
+                    onClick={() => askDelete(existing)}
+                    className="
+                      flex items-center gap-2
+                      max-[600px]:min-h-12 max-[600px]:px-5
+                      max-[600px]:text-base
+                    "
+                  >
+                    <TrashCanIcon className="size-5" />
+                    {t('editor.delete')}
+                    {existing.length > 0 && ` (${existing.length})`}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    aria-pressed={allSelected}
+                    disabled={state.questions.length === 0}
+                    onClick={selectAll}
+                    className="
+                      min-h-11! px-5
+                      max-[600px]:min-h-12! max-[600px]:text-base
+                    "
+                  >
+                    {t('editor.selectAll')}
+                  </Button>
+                </div>
               </div>
 
               <div

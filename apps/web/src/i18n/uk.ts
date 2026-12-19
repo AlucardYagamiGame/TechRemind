@@ -312,6 +312,7 @@ export const uk: Record<MessageKey, string> = {
     '{duplicates} з {total} питань уже є або повторюються у файлі. «Так» додасть усі {total}, «Ні» — лише нові ({fresh}).',
   'import.duplicates.yes': 'Так',
   'import.duplicates.no': 'Ні',
+  'editor.selectAll': 'Все',
   'import.done': 'Додано: {added}. Пропущено: {skipped}.',
   'import.working': 'Опрацювання…',
   'import.prompt.copy': 'Скопіювати промпт для ШІ',
