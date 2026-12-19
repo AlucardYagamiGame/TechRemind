@@ -62,6 +62,7 @@ export function useCollections() {
           title: collection.title,
           questionCount: 0,
           translated: { uk: 0, en: 0 },
+          createdAt: collection.createdAt,
           updatedAt: collection.updatedAt,
         },
         ...list,

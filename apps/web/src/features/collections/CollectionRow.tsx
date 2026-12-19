@@ -24,7 +24,7 @@ export function CollectionRow({
   onRename,
   onDelete,
 }: CollectionRowProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [mode, setMode] = useState<Mode>('view');
   const [title, setTitle] = useState(collection.title);
   const [busy, setBusy] = useState(false);
@@ -53,6 +53,10 @@ export function CollectionRow({
     if ((await run(() => onRename(title.trim()))) === null) setMode('view');
   }
 
+  const created = new Intl.DateTimeFormat(language, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(collection.createdAt));
   const stats = `${t('collections.questions', { count: collection.questionCount })} · ${t('collections.translated', { uk: collection.translated.uk, en: collection.translated.en })}`;
 
   return (
@@ -150,7 +154,13 @@ export function CollectionRow({
                 {collection.title}
               </button>
             </h2>
-            <p className="text-sm text-muted">{stats}</p>
+            <p className="text-sm text-muted">
+              {stats}
+              <span className="max-[600px]:hidden"> · </span>
+              <span className="max-[600px]:block">
+                {t('collections.created', { date: created })}
+              </span>
+            </p>
           </div>
           <div
             className="

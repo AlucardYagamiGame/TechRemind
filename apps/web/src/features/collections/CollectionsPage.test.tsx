@@ -14,6 +14,7 @@ const collection = (id: string, title: string, questionCount = 3) => ({
   title,
   questionCount,
   translated: { uk: questionCount, en: 1 },
+  createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-02T10:00:00.000Z',
 });
 

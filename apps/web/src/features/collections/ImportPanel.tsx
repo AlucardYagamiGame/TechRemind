@@ -65,9 +65,24 @@ export function ImportPanel({
     >
       {showPicker && (
         <>
-          <label htmlFor={pastedId} className="text-[17px] font-semibold">
-            {t('import.paste')}
-          </label>
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor={pastedId} className="text-[17px] font-semibold">
+              {t('import.paste')}
+            </label>
+            <button
+              type="button"
+              disabled={pasted === ''}
+              onClick={() => setPasted('')}
+              className="
+                hidden cursor-pointer text-[15px] font-semibold text-accent
+                hover:underline
+                disabled:cursor-not-allowed disabled:opacity-50
+                max-[600px]:inline
+              "
+            >
+              {t('import.clear')}
+            </button>
+          </div>
           <textarea
             id={pastedId}
             value={pasted}
@@ -110,6 +125,20 @@ export function ImportPanel({
                 className="sr-only"
               />
             </label>
+            <Button
+              variant="secondary"
+              disabled={pasted === ''}
+              onClick={() => setPasted('')}
+              className={classes(
+                actionClass,
+                `
+                  mr-auto min-w-0! px-6
+                  max-[600px]:hidden
+                `,
+              )}
+            >
+              {t('import.clear')}
+            </Button>
             <Button
               variant="success"
               disabled={pasted.trim() === ''}

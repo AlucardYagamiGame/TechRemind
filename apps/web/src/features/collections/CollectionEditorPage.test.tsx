@@ -831,6 +831,24 @@ describe('the prompt for AI', () => {
     const prompt = String((writeText.mock.calls[0] as unknown[])[0]);
     expect(prompt).toContain('lang: en');
   });
+
+  it('names the topic and the difficulty', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    renderEditor();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Copy prompt for AI' }),
+    );
+
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const prompt = String((writeText.mock.calls[0] as unknown[])[0]);
+    expect(prompt).toContain(
+      '* Topic: [JS notes]\n* Difficulty: [Strong Junior / Middle]\n* Number of questions',
+    );
+  });
 });
 
 const pasteText = async (text: string) => {
@@ -842,6 +860,18 @@ const pasteText = async (text: string) => {
 };
 
 describe('importing pasted text', () => {
+  it('clears the pasted text with Clear', async () => {
+    renderEditor();
+    fireEvent.click(await screen.findByRole('button', { name: 'Paste' }));
+    const area = screen.getByLabelText('Paste text questions');
+    fireEvent.change(area, { target: { value: 'lang: en' } });
+    const clear = screen.getAllByRole('button', { name: 'Clear' });
+    expect(clear).toHaveLength(2);
+    fireEvent.click(clear[0] as HTMLElement);
+    expect(area).toHaveValue('');
+    for (const button of clear) expect(button).toBeDisabled();
+  });
+
   it('previews the pasted text and adds it after confirming', async () => {
     const fetchMock = renderEditor({
       write: importWrite(

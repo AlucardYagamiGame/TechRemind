@@ -168,6 +168,7 @@ describe('GET /api/collections', () => {
         title: 'JS notes',
         questionCount: 3,
         translated: { uk: 3, en: 1 },
+        createdAt: '2026-12-01T10:00:00.000Z',
         updatedAt: '2026-12-02T10:00:00.000Z',
       },
     ]);
