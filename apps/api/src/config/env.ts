@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { CloudinaryConfig } from '../auth/cloudinary.ts';
+import type { GeminiConfig } from '../collections/gemini.ts';
 
 const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);
 
@@ -30,6 +31,17 @@ const cloudinaryName = z.preprocess(
     .string()
     .regex(/^[A-Za-z0-9_-]+$/, 'must contain only letters, digits, - and _')
     .optional(),
+);
+
+const geminiModel = z.preprocess(
+  emptyToUndefined,
+  z
+    .string()
+    .regex(
+      /^[a-z0-9.-]+$/,
+      'must contain only lowercase letters, digits, . and -',
+    )
+    .default('gemini-2.5-flash'),
 );
 
 const cloudinaryVariables = [
@@ -100,6 +112,8 @@ const envSchema = z
     CLOUDINARY_API_KEY: optionalText,
     CLOUDINARY_API_SECRET: optionalText,
     CLOUDINARY_UPLOAD_PRESET: cloudinaryName,
+    GEMINI_API_KEY: optionalText,
+    GEMINI_MODEL: geminiModel,
     EMAIL_DAILY_LIMIT: z.preprocess(
       emptyToUndefined,
       z.coerce.number().int().positive().default(250),
@@ -189,6 +203,7 @@ export interface AppConfig {
   authSecret: string;
   turnstileSecretKey: string;
   cloudinary: CloudinaryConfig | undefined;
+  gemini: GeminiConfig | undefined;
 }
 
 export function loadConfig(
@@ -226,5 +241,8 @@ export function loadConfig(
             uploadPreset: env.CLOUDINARY_UPLOAD_PRESET,
           }
         : undefined,
+    gemini: env.GEMINI_API_KEY
+      ? { apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL }
+      : undefined,
   };
 }

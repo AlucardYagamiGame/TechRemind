@@ -44,5 +44,7 @@ services:
         sync: false
       - key: CLOUDINARY_UPLOAD_PRESET
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
       - key: EMAIL_DAILY_LIMIT
         value: "250"
