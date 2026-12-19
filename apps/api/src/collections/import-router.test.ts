@@ -593,6 +593,20 @@ describe('POST /api/collections/:id/import/clean', () => {
     expect(calls).toHaveLength(0);
   });
 
+  it('gives 400 for text that does not look like questions without calling AI', async () => {
+    const { calls, cleaner } = fakeCleaner();
+    const { app, addCollection } = setup(undefined, { cleaner });
+    const collection = addCollection('owner-a');
+
+    const response = await request(app)
+      .post(cleanPath(collection))
+      .set('Cookie', A)
+      .send({ content: 'sdfdsfewefwf' });
+
+    expect(response.status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+
   it('gives 400 for text over 30000 characters without calling AI', async () => {
     const { calls, cleaner } = fakeCleaner();
     const { app, addCollection } = setup(undefined, { cleaner });
@@ -619,7 +633,7 @@ describe('AI limits', () => {
       request(app)
         .post(cleanPath(cookie === A ? ids.A : ids.B))
         .set('Cookie', cookie)
-        .send({ content: 'text' });
+        .send({ content: 'What is hoisting?\nAn answer' });
     return { calls, send };
   }
 

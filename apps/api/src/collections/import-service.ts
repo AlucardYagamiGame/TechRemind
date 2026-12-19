@@ -3,6 +3,7 @@ import {
   getCollectionLimits,
 } from '../config/collection-limits.ts';
 import {
+  looksLikeQuestions,
   parseCollectionText,
   type CollectionLanguage,
   type ParseError,
@@ -193,6 +194,11 @@ export function createImportService({
     async clean(ownerId, collectionId, content) {
       if (!(await collections.findByOwner(ownerId, collectionId)))
         throw new AppError('not_found', 'Collection not found');
+      if (!looksLikeQuestions(content))
+        throw new AppError(
+          'validation_error',
+          'The text does not look like questions',
+        );
       if (!cleaner)
         throw new AppError('ai_unavailable', 'AI is not available right now');
       return cleaner.clean(content);
