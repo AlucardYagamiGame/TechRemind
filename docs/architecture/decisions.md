@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-19 — Import AI cleaning with Gemini as a fallback
+
+- **Context:** Text pasted from an AI chat comes in unpredictable formats (numbering, `Q:` labels, bold questions), and the strict parser rejects it or keeps the markdown in the question.
+- **Decision (owner):** The deterministic parser always runs first and unwraps a question line wrapped whole in `**` or `__`. Only when the preview has format errors or no items, the owner may press "Fix the format with AI": the server calls Gemini Flash with plain `fetch` (no SDK, no new dependency), gets JSON in a fixed schema, drops items whose words are not taken from the source text, and returns canonical Import file text. Preview and confirm stay as they are, so the client still never sends parsed items and the AI never writes to the database. `GEMINI_API_KEY` is optional; without it the endpoint answers `503 ai_unavailable`. AI translation ("Add language") is a separate feature.
+- **Alternatives:** AI on every import — slower, uses quota and sends every text to Google. A more tolerant parser only — free, but never covers every format.
+- **Consequences:** The text of a cleaned import is sent to Google; on the free tier Google may use it, so the UI says so next to the button, and opening the feature to Users needs a paid key or explicit consent. The AI calls need their own rate limit.
+
 ### 2026-12-18 — The Collection editor fits the screen like History
 
 - **Context:** On desktop the footer followed the page content of the Collection editor and moved when the paste area opened or closed.

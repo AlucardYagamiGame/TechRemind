@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { maxParseErrors, parseCollectionText } from './collection-text.ts';
+import {
+  formatCollectionText,
+  maxParseErrors,
+  parseCollectionText,
+  type CollectionTextItem,
+} from './collection-text.ts';
 
 const MAX = 5000;
 
@@ -398,5 +403,137 @@ describe('parseCollectionText: size', () => {
       200_000,
     );
     expect(spaces.items).toHaveLength(1);
+  });
+});
+
+describe('parseCollectionText: bold questions', () => {
+  it.each([
+    ['**What is hoisting?**', 'What is hoisting?'],
+    ['** What is hoisting? **', 'What is hoisting?'],
+    ['__What is hoisting?__', 'What is hoisting?'],
+    ['**Closures**', 'Closures'],
+  ])('unwraps %s', (heading, prompt) => {
+    expect(parse(['lang: en', `## ${heading}`, 'A']).items[0]?.prompt).toBe(
+      prompt,
+    );
+  });
+
+  it.each([
+    ['**var** or **let**?'],
+    ['What does **kwargs do?'],
+    ['__init__'],
+    ['__proto__'],
+    ['****'],
+  ])('keeps %s as it is', (heading) => {
+    expect(parse(['lang: en', `## ${heading}`, 'A']).items[0]?.prompt).toBe(
+      heading,
+    );
+  });
+
+  it('keeps bold text in the answer', () => {
+    expect(parse(['lang: en', '## Q', '**2 ** 3**']).items[0]?.answer).toBe(
+      '**2 ** 3**',
+    );
+  });
+});
+
+describe('formatCollectionText', () => {
+  const reparse = (items: CollectionTextItem[]) =>
+    parseCollectionText(formatCollectionText('en', items), {
+      maxFieldLength: MAX,
+    });
+
+  it('writes the language line and one block per item', () => {
+    expect(
+      formatCollectionText('uk', [
+        {
+          prompt: 'Що таке замикання?',
+          answer: 'Функція.',
+          explanation: 'Так.',
+        },
+        { prompt: 'Q2', answer: 'A2' },
+      ]),
+    ).toBe(
+      [
+        'lang: uk',
+        '',
+        '## Що таке замикання?',
+        'Функція.',
+        'Explanation:',
+        'Так.',
+        '',
+        '## Q2',
+        'A2',
+      ].join('\n'),
+    );
+  });
+
+  it('gives back the same items when parsed', () => {
+    const items = [
+      { prompt: 'Q1', answer: 'Line 1\n\nLine 2', explanation: 'E1\nE2' },
+      {
+        prompt: 'Q2',
+        answer: '```js\n## not a question\nExplanation: code\n```',
+        explanation: '',
+      },
+      {
+        prompt: 'Q3',
+        answer: 'A3',
+        explanation: '~~~\n## inside\n~~~',
+      },
+    ];
+    expect(reparse(items)).toEqual({
+      language: 'en',
+      errors: [],
+      items: items.map((item, index) => ({
+        line: expect.any(Number) as number,
+        ...item,
+        explanation: index === 1 ? '' : item.explanation,
+      })),
+    });
+  });
+
+  it('puts a multi-line prompt on one line', () => {
+    expect(
+      reparse([{ prompt: ' What is\n  a closure? ', answer: 'A' }]).items[0]
+        ?.prompt,
+    ).toBe('What is a closure?');
+  });
+
+  it('does not let answer or explanation lines start a question or an explanation', () => {
+    const result = reparse([
+      {
+        prompt: 'Q',
+        answer: 'First\n## Heading\nexplanation: not yet',
+        explanation: 'Why\n## Heading\nExplanation: again',
+      },
+    ]);
+    expect(result.errors).toEqual([]);
+    expect(result.items).toEqual([
+      {
+        line: 3,
+        prompt: 'Q',
+        answer: 'First\n ## Heading\n explanation: not yet',
+        explanation: 'Why\n ## Heading\nExplanation: again',
+      },
+    ]);
+  });
+
+  it('leaves out an empty explanation', () => {
+    expect(
+      formatCollectionText('en', [
+        { prompt: 'Q', answer: 'A', explanation: '  ' },
+      ]),
+    ).toBe('lang: en\n\n## Q\nA');
+  });
+
+  it('lets the parser report a missing answer', () => {
+    expect(reparse([{ prompt: 'Q', answer: '' }]).errors).toEqual([
+      { line: 3, code: 'empty_answer' },
+    ]);
+  });
+
+  it('writes only the language line when there are no items', () => {
+    expect(formatCollectionText('en', [])).toBe('lang: en');
   });
 });
