@@ -169,40 +169,49 @@ export function QuestionForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-medium">
-            {t('editor.form.language')}
-          </legend>
-          <PillChoice
-            name={formId}
-            value={choice}
-            options={languages.map((item) => ({
-              value: item,
-              label: t(choiceLabels[item]),
-            }))}
-            onChange={(item) => {
-              setChoice(item);
-              onLanguageChange?.(item);
-            }}
-          />
-        </fieldset>
-        <div className="flex gap-2">
-          <Button
-            type="submit"
-            disabled={busy || choice === null || !isValid(body, choice)}
-            className="min-h-11 min-w-32"
-          >
-            {t('editor.save')}
-          </Button>
-          <Button variant="secondary" onClick={onClose} className="min-h-11">
-            {t('editor.cancel')}
-          </Button>
-        </div>
+    <form
+      onSubmit={submit}
+      className="
+        grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3
+        max-[600px]:grid-cols-1
+      "
+    >
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="mb-1.5 text-sm font-medium">
+          {t('editor.form.language')}
+        </legend>
+        <PillChoice
+          name={formId}
+          value={choice}
+          options={languages.map((item) => ({
+            value: item,
+            label: t(choiceLabels[item]),
+          }))}
+          onChange={(item) => {
+            setChoice(item);
+            onLanguageChange?.(item);
+          }}
+        />
+      </fieldset>
+      <div
+        className="
+          grid w-72 grid-cols-2 gap-2
+          max-[600px]:order-last max-[600px]:w-full
+        "
+      >
+        <Button
+          type="submit"
+          disabled={busy || choice === null || !isValid(body, choice)}
+          className="min-h-11"
+        >
+          {t('editor.save')}
+        </Button>
+        <Button variant="cancel" onClick={onClose}>
+          {t('editor.cancel')}
+        </Button>
       </div>
       {(choice ? [choice] : []).map((language) => (
-        <div key={language} className="flex flex-col gap-3">
+        <div key={language} className="col-span-full flex flex-col gap-3">
           {(['prompt', 'answer', 'explanation'] as const).map((kind) => (
             <Area
               key={kind}
@@ -213,7 +222,11 @@ export function QuestionForm({
           ))}
         </div>
       ))}
-      {failure && <Alert tone="error">{t(errorKey(failure))}</Alert>}
+      {failure && (
+        <div className="col-span-full">
+          <Alert tone="error">{t(errorKey(failure))}</Alert>
+        </div>
+      )}
     </form>
   );
 }
