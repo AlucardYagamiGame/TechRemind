@@ -264,6 +264,9 @@ export const en = {
   'editor.emptyText': 'Questions you add will appear here.',
   'editor.answer': 'Answer',
   'editor.explanation': 'Explanation',
+  'source.label': 'Source',
+  'source.generated': 'generated',
+  'source.newTab': '(opens in a new tab)',
   'editor.onlyIn': 'Only in {language}',
   'errors.duplicate_question':
     'You already have a question with this text in one of your topics.',

@@ -9,7 +9,6 @@ import {
   TrashCanIcon,
 } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
-import type { Language } from '../../lib/language.ts';
 import { classes } from '../../lib/classes.ts';
 import { pageColumnClass } from '../../lib/pageColumnClass.ts';
 import { DeleteQuestionsDialog } from './DeleteQuestionsDialog.tsx';
@@ -35,7 +34,6 @@ export function CollectionEditorPage({ id }: { id: string }) {
   const { state, retry, add, update, removeMany, rename, reload } =
     useCollectionEditor(id);
   const [adding, setAdding] = useState(false);
-  const [pickedLanguage, setPickedLanguage] = useState<Language | null>(null);
   const [pasteChoice, setPasteChoice] = useState<boolean | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [pending, setPending] = useState<string[]>([]);
@@ -169,7 +167,7 @@ export function CollectionEditorPage({ id }: { id: string }) {
                   />
                 </Button>
                 <ImportPrompt
-                  language={pickedLanguage ?? language}
+                  language={language}
                   className={classes(
                     actionClass,
                     `
@@ -239,7 +237,6 @@ export function CollectionEditorPage({ id }: { id: string }) {
                     <QuestionForm
                       onSubmit={add}
                       onClose={() => setAdding(false)}
-                      onLanguageChange={setPickedLanguage}
                     />
                   </div>
                 )}

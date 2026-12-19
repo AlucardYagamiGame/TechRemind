@@ -302,6 +302,43 @@ describe('Self-Check', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('shows the Source link under the revealed answer', async () => {
+    stubBackend(() =>
+      json(200, {
+        questions: [
+          {
+            ...question('one'),
+            explanation: {
+              uk: '',
+              en: 'Scope\nSource: https://developer.mozilla.org/docs',
+            },
+          },
+          question('two'),
+        ],
+      }),
+    );
+    await openSession();
+    expect(screen.queryByText(/Source/)).not.toBeInTheDocument();
+
+    click('Show answer');
+
+    const answer = screen.getByRole('region', { name: 'Reference answer' });
+    expect(
+      within(answer).getByRole('link', { name: /developer\.mozilla\.org/ }),
+    ).toHaveAttribute('href', 'https://developer.mozilla.org/docs');
+  });
+
+  it('says the Source is generated when the Question has none', async () => {
+    stubBackend();
+    await openSession();
+
+    click('Show answer');
+
+    expect(
+      screen.getByRole('region', { name: 'Reference answer' }),
+    ).toHaveTextContent('Source: generated');
+  });
+
   it('can be rated without showing the answer', async () => {
     const fetchMock = stubBackend(queue, { user: member });
     await openSession(true);

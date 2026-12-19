@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { QuestionDto } from '../../../../api/src/collections/question-service.ts';
 import type { QuestionBody } from '../../../../api/src/collections/schemas.ts';
 import { PencilIcon, TrashCanIcon } from '../../components/icons.tsx';
+import { SourceLink } from '../../components/SourceLink.tsx';
 import { classes } from '../../lib/classes.ts';
 import {
   deleteIconButtonClass,
@@ -9,6 +10,7 @@ import {
 } from '../../lib/iconButtonClass.ts';
 import { useI18n } from '../../hooks/useI18n.ts';
 import type { Language } from '../../lib/language.ts';
+import { splitSource } from '../../lib/source.ts';
 import { QuestionForm } from './QuestionForm.tsx';
 import type { Failure } from './useCollections.ts';
 
@@ -40,6 +42,9 @@ export function QuestionItem({
   const [mode, setMode] = useState<Mode>('view');
   const other: Language = language === 'uk' ? 'en' : 'uk';
   const shown = question.prompt[language] !== '' ? language : other;
+  const { text: explanation, source } = splitSource(
+    question.explanation[shown],
+  );
   const onlyOne =
     question.prompt[language] === '' || question.prompt[other] === '';
 
@@ -108,14 +113,15 @@ export function QuestionItem({
                 <span className="font-medium">{t('editor.answer')}: </span>
                 {question.answer[shown]}
               </p>
-              {question.explanation[shown] !== '' && (
+              {explanation !== '' && (
                 <p className="text-sm text-muted">
                   <span className="font-medium">
                     {t('editor.explanation')}:{' '}
                   </span>
-                  {question.explanation[shown]}
+                  {explanation}
                 </p>
               )}
+              <SourceLink source={source} />
               {onlyOne && (
                 <p className="text-[13px] text-muted">
                   {t('editor.onlyIn', { language: languageNames[shown] })}

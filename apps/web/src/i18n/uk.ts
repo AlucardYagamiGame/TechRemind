@@ -265,6 +265,9 @@ export const uk: Record<MessageKey, string> = {
   'editor.emptyText': 'Питання, які ви додасте, з’являться тут.',
   'editor.answer': 'Відповідь',
   'editor.explanation': 'Пояснення',
+  'source.label': 'Джерело',
+  'source.generated': 'згенеровано',
+  'source.newTab': '(відкривається в новій вкладці)',
   'editor.onlyIn': 'Лише мовою: {language}',
   'errors.duplicate_question':
     'У вас уже є питання з таким текстом в одній із тем.',

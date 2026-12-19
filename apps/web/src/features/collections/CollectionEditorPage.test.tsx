@@ -293,6 +293,54 @@ describe('adding a Question', () => {
     expect(writes(fetchMock, 'POST')).toHaveLength(0);
   });
 
+  it('saves the Source as the last line of the explanation', async () => {
+    const fetchMock = renderEditor({
+      write: () => json(201, { question: both }),
+    });
+    await open();
+
+    fill('Question (English)', 'Q');
+    fill('Answer (English)', 'A');
+    fill('Explanation (English)', 'E');
+    fill('Source (optional)', ' https://developer.mozilla.org/docs ');
+    save();
+
+    await vi.waitFor(() => expect(writes(fetchMock, 'POST')).toHaveLength(1));
+    expect(
+      JSON.parse(String(writes(fetchMock, 'POST')[0]?.[1]?.body)).explanation,
+    ).toEqual({ uk: '', en: 'E\nSource: https://developer.mozilla.org/docs' });
+  });
+
+  it('saves generated as the Source', async () => {
+    const fetchMock = renderEditor({
+      write: () => json(201, { question: both }),
+    });
+    await open();
+
+    fill('Question (English)', 'Q');
+    fill('Answer (English)', 'A');
+    fill('Explanation (English)', 'E');
+    fill('Source (optional)', 'generated');
+    save();
+
+    await vi.waitFor(() => expect(writes(fetchMock, 'POST')).toHaveLength(1));
+    expect(
+      JSON.parse(String(writes(fetchMock, 'POST')[0]?.[1]?.body)).explanation,
+    ).toEqual({ uk: '', en: 'E\nSource: generated' });
+  });
+
+  it('does not allow saving a Source that is not an http or https link', async () => {
+    renderEditor();
+    await open();
+
+    fill('Question (English)', 'Q');
+    fill('Answer (English)', 'A');
+    fill('Explanation (English)', 'E');
+    fill('Source (optional)', 'javascript:alert(1)');
+
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  });
+
   it.each([
     ['duplicate_question', 'already have a question with this text'],
     ['limit_reached', 'reached the limit'],
@@ -314,6 +362,30 @@ describe('adding a Question', () => {
 });
 
 describe('editing a Question', () => {
+  it('shows the saved Source in its own field, not in the explanation', async () => {
+    renderEditor({
+      questions: [
+        {
+          ...englishOnly,
+          explanation: {
+            uk: '',
+            en: 'Settles once.\nSource: https://example.org/promise',
+          },
+        },
+      ],
+    });
+    const item = await itemOf('What is a promise?');
+
+    fireEvent.click(within(item).getByRole('button', { name: 'Edit' }));
+
+    expect(screen.getByLabelText('Explanation (English)')).toHaveValue(
+      'Settles once.',
+    );
+    expect(screen.getByLabelText('Source (optional)')).toHaveValue(
+      'https://example.org/promise',
+    );
+  });
+
   const updated = {
     ...englishOnly,
     prompt: { uk: 'Що таке проміс?', en: 'What is a promise?' },
@@ -625,6 +697,27 @@ describe('importing from a file', () => {
     expect(
       screen.getByRole('button', { name: 'Copy prompt for AI' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('the prompt for AI', () => {
+  it('follows the interface language, not the language picked in the form', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    renderEditor();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add question' }),
+    );
+    pickLanguage('Ukrainian');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy prompt for AI' }));
+
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const prompt = String((writeText.mock.calls[0] as unknown[])[0]);
+    expect(prompt).toContain('lang: en');
   });
 });
 
