@@ -179,6 +179,7 @@ export function CollectionEditorPage({ id }: { id: string }) {
                 </Button>
                 <ImportPrompt
                   language={language}
+                  topic={state.collection.title}
                   className={classes(
                     actionClass,
                     `

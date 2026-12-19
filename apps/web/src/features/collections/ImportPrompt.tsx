@@ -6,17 +6,23 @@ import type { Language } from '../../lib/language.ts';
 
 interface ImportPromptProps {
   language: Language;
+  topic: string;
   className: string;
 }
 
-export function ImportPrompt({ language, className }: ImportPromptProps) {
+export function ImportPrompt({
+  language,
+  topic,
+  className,
+}: ImportPromptProps) {
   const { t } = useI18n();
   const languageName = language === 'uk' ? 'Ukrainian' : 'English';
   const [copied, setCopied] = useState(false);
   const prompt = `You are a study question generator for a spaced repetition app.
 Input:
 
-* Topic: [JavaScript]
+* Topic: [${topic}]
+* Difficulty: [Strong Junior / Middle]
 * Number of questions: [20]
 * Language: [${languageName}]
 * Output file: Create an actual downloadable Markdown (.md) file by default. If Markdown file creation is unavailable, create a .txt file. If file creation is unavailable entirely, output the complete content in one Markdown code block.

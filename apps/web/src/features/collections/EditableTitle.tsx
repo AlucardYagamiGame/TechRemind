@@ -67,14 +67,14 @@ export function EditableTitle({ title, onRename }: EditableTitleProps) {
         <Button
           type="submit"
           disabled={busy || value.trim() === ''}
-          className="flex-none"
+          className="min-w-32 flex-none"
         >
           {t('collections.save')}
         </Button>
         <Button
           variant="secondary"
           onClick={() => setEditing(false)}
-          className="flex-none"
+          className="min-w-32 flex-none"
         >
           {t('collections.cancel')}
         </Button>
