@@ -55,6 +55,8 @@ export function ProfilePage() {
           <section
             className={`
               flex items-start gap-4
+              max-[600px]:grid max-[600px]:grid-cols-[auto_minmax(0,1fr)]
+              max-[600px]:items-center max-[600px]:gap-y-3
               ${card}
             `}
           >
@@ -132,6 +134,7 @@ export function ProfilePage() {
                   not-disabled:hover:border-danger/50
                   not-disabled:hover:text-danger
                   disabled:cursor-wait
+                  max-[600px]:col-start-2 max-[600px]:justify-self-start
                 "
               >
                 {t('profile.removePhoto')}

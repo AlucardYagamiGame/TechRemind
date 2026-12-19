@@ -67,7 +67,7 @@ function ContactRoute() {
   if (!user) return checking ? null : <Navigate to="/" replace />;
 
   return (
-    <AccountShell>
+    <AccountShell fitScreen>
       <ContactPage />
     </AccountShell>
   );

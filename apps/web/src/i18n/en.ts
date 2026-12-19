@@ -32,6 +32,9 @@ export const en = {
   'contact.retryIn': 'Too many messages. Try again in {time}.',
   'contact.sentTitle': 'Message sent',
   'contact.sendAnother': 'Send another message?',
+  'contact.info.title': 'How percentages work',
+  'contact.info.text':
+    'Your progress is the share of learned questions in a topic. If you don’t revise what you’ve covered within 14 days, the percentage starts to drop. Skipped questions aren’t counted in the statistics, but they count as reviewed.',
   'profile.avatarHint':
     'Defaults to your email initial — or upload your own photo.',
   'profile.changePhoto': 'Change profile photo',

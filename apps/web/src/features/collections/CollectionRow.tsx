@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { Link } from 'react-router';
 import type { CollectionSummaryDto } from '../../../../api/src/collections/service.ts';
 import { Alert } from '../../components/Alert.tsx';
@@ -6,6 +6,7 @@ import { Button } from '../../components/Button.tsx';
 import { PlusIcon, TrashCanIcon } from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey } from '../../i18n/errors.ts';
+import { classes } from '../../lib/classes.ts';
 import { deleteIconButtonClass } from '../../lib/iconButtonClass.ts';
 import { TitleField } from './TitleField.tsx';
 import type { Failure } from './useCollections.ts';
@@ -47,7 +48,7 @@ export function CollectionRow({
     return result;
   }
 
-  async function submitRename(event: FormEvent) {
+  async function submitRename(event: SubmitEvent) {
     event.preventDefault();
     if ((await run(() => onRename(title.trim()))) === null) setMode('view');
   }
@@ -70,16 +71,21 @@ export function CollectionRow({
             autoFocus
             onChange={setTitle}
           />
-          <div className="flex justify-end gap-2">
+          <div
+            className="
+              grid grid-cols-[9rem_9rem] justify-between gap-2
+              max-[600px]:grid-cols-2
+            "
+          >
+            <Button variant="cancel" onClick={() => open('view')}>
+              {t('collections.cancel')}
+            </Button>
             <Button
               type="submit"
               disabled={busy || title.trim() === ''}
               className="min-h-11"
             >
               {t('collections.save')}
-            </Button>
-            <Button variant="secondary" onClick={() => open('view')}>
-              {t('collections.cancel')}
             </Button>
           </div>
         </form>
@@ -99,21 +105,26 @@ export function CollectionRow({
           </p>
           <div
             className="
-              col-start-2 row-span-2 row-start-2 flex gap-2 self-end
+              col-start-2 row-span-2 row-start-2 grid w-72 grid-cols-2 gap-2
+              self-end
               max-[599px]:col-start-1 max-[599px]:row-span-1
-              max-[599px]:row-start-auto max-[599px]:mt-3
-              max-[599px]:justify-end
+              max-[599px]:row-start-auto max-[599px]:mt-3 max-[599px]:w-full
             "
           >
             <Button
+              variant="secondary"
+              className="min-h-11"
+              onClick={() => open('view')}
+            >
+              {t('collections.cancel')}
+            </Button>
+            <Button
               variant="destructive"
+              className="rounded-full!"
               disabled={busy}
               onClick={() => void run(onDelete)}
             >
               {t('collections.deleteYes')}
-            </Button>
-            <Button variant="secondary" onClick={() => open('view')}>
-              {t('collections.cancel')}
             </Button>
           </div>
         </div>
@@ -141,7 +152,12 @@ export function CollectionRow({
             </h2>
             <p className="text-sm text-muted">{stats}</p>
           </div>
-          <div className="relative z-10 flex items-center gap-1">
+          <div
+            className="
+              relative z-10 flex items-center gap-1
+              max-[600px]:w-full
+            "
+          >
             {partial && (
               <button
                 type="button"
@@ -150,6 +166,7 @@ export function CollectionRow({
                   px-3.5 text-sm font-medium text-muted transition-colors
                   duration-200 ease-out
                   hover:bg-success/10 hover:text-success
+                  max-[600px]:-ml-3.5
                 "
               >
                 <PlusIcon className="size-5" />
@@ -161,7 +178,10 @@ export function CollectionRow({
               aria-label={t('collections.delete')}
               title={t('collections.delete')}
               onClick={() => open('delete')}
-              className={deleteIconButtonClass}
+              className={classes(
+                deleteIconButtonClass,
+                'max-[600px]:-mr-2 max-[600px]:ml-auto',
+              )}
             >
               <TrashCanIcon className="size-5.5" />
             </button>

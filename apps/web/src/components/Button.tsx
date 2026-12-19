@@ -39,6 +39,11 @@ const variants = {
     not-disabled:hover:border-danger/50 not-disabled:hover:bg-danger/10
     not-disabled:hover:text-danger
   `,
+  cancel: `
+    min-h-11 rounded-full border-danger/50 bg-transparent text-[15px]
+    font-medium text-danger
+    not-disabled:hover:bg-danger/10
+  `,
 };
 
 type ButtonProps = ComponentProps<'button'> & {

@@ -584,6 +584,20 @@ describe('importing from a file', () => {
     ).toBeInTheDocument();
   });
 
+  it.each([['Add question'], ['Paste']])(
+    'moves to the form opened by %s',
+    async (name) => {
+      const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+      renderEditor();
+      fireEvent.click(await screen.findByRole('button', { name }));
+
+      expect(scroll).toHaveBeenCalledWith({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    },
+  );
+
   it('closes the panel with the Paste button', async () => {
     renderEditor();
     const paste = await screen.findByRole('button', { name: 'Paste' });

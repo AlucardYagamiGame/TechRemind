@@ -16,7 +16,7 @@ export const uk: Record<MessageKey, string> = {
   'account.subtitle': 'Акаунт TechRemind',
   'account.admin': 'Admin',
   'account.nav': 'Головна навігація',
-  'account.dashboard': 'Dashboard',
+  'account.dashboard': 'Головна',
   'account.profile': 'Профіль',
   'account.history': 'Історія',
   'account.analytics': 'Аналітика',
@@ -24,7 +24,7 @@ export const uk: Record<MessageKey, string> = {
   'contact.intro':
     'Напишіть у підтримку або залиште відгук. Відповімо на email вашого акаунта.',
   'contact.topic': 'Тема',
-  'contact.topic.support': 'Підтримка',
+  'contact.topic.support': 'Техпідтримка',
   'contact.topic.feedback': 'Відгук',
   'contact.message': 'Повідомлення',
   'contact.minHint': 'Щонайменше {min} символів.',
@@ -34,6 +34,9 @@ export const uk: Record<MessageKey, string> = {
   'contact.retryIn': 'Забагато листів. Спробуйте ще раз через {time}.',
   'contact.sentTitle': 'Лист надіслано',
   'contact.sendAnother': 'Надіслати інший лист?',
+  'contact.info.title': 'Як рахуються відсотки',
+  'contact.info.text':
+    'Ваш прогрес — це частка вивчених питань у темі. Якщо не повторювати пройдений матеріал протягом 14 днів, відсоток почне знижуватися. Пропущені питання в статистиці не враховуються, але зараховуються як переглянуті.',
   'profile.avatarHint':
     'За замовчуванням це перша літера вашого email, або завантажте своє фото.',
   'profile.changePhoto': 'Змінити фото профілю',
@@ -125,8 +128,8 @@ export const uk: Record<MessageKey, string> = {
   'dashboard.emptyTitle': 'Тем ще немає',
   'dashboard.emptyText': 'Теми з’являться тут, щойно їх додадуть.',
   'dashboard.mode.label': 'Режим',
-  'dashboard.mode.selfCheck': 'Self-Check',
-  'dashboard.mode.quiz': 'Quiz',
+  'dashboard.mode.selfCheck': 'Самоперевірка',
+  'dashboard.mode.quiz': 'Квіз',
   'dashboard.mode.quotedName': '«{name}»',
   'dashboard.mode.unselectedOne':
     'Тему {names} знято з вибору: квіз до неї ще в розробці.',
@@ -177,7 +180,7 @@ export const uk: Record<MessageKey, string> = {
   'session.result.noAnswers': 'Немає відповідей',
   'session.result.skipped': 'Пропущено',
   'session.result.note': 'Пропущені питання не враховуються у відсотку.',
-  'session.result.back': 'Повернутися на Dashboard',
+  'session.result.back': 'Повернутися на головну',
   'session.saveError':
     'Не вдалося зберегти відповідь. Вона врахована в результаті сесії, але збережений статус не змінився.',
   'dashboard.setup.back': 'Назад',
@@ -194,7 +197,7 @@ export const uk: Record<MessageKey, string> = {
   'dashboard.topic.questions': 'Питань: {count}',
   'dashboard.topic.quizReady': 'Квіз доступний',
   'dashboard.topic.quizInDevelopment': 'Квіз ще в розробці',
-  'dashboard.collection.badge': 'Моя тема · лише Self-Check',
+  'dashboard.collection.badge': 'Моя тема · лише Самоперевірка',
   'dashboard.collection.partial': 'Частина питань лише однією мовою',
   'dashboard.topic.readiness': 'Готовність {percent}%',
   'dashboard.topic.reviewed': 'Переглянуто {reviewed} з {total}',
