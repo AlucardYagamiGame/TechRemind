@@ -204,6 +204,7 @@ test('an Admin builds a Collection, imports a file and practises it', async ({
   });
   await expect(page.getByText('Already yours', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Add 1 questions' }).click();
+  await page.getByRole('button', { name: 'No', exact: true }).click();
   await expect(page.getByText('Added: 1. Skipped: 1.')).toBeVisible();
   await expect(page.getByText('Questions: 2')).toBeVisible();
   await expect(
