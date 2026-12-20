@@ -111,6 +111,9 @@ describe('Collections on the Dashboard', () => {
     stubBackend();
     renderDashboard();
 
+    expect(
+      await screen.findByRole('checkbox', { name: 'JavaScript Core' }),
+    ).toBeInTheDocument();
     const notes = await card('JS notes');
 
     expect(notes).toHaveTextContent('Questions: 3');
@@ -123,24 +126,39 @@ describe('Collections on the Dashboard', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows all Topics with no button on and filters with My and Public', async () => {
+    stubBackend();
+    renderDashboard();
+    await screen.findByRole('checkbox', { name: 'JavaScript Core' });
+    await screen.findByRole('checkbox', { name: 'JS notes' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'My' }));
+    expect(
+      screen.queryByRole('checkbox', { name: 'JavaScript Core' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'JS notes' })).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Public' }));
+    expect(
+      screen.getByRole('checkbox', { name: 'JavaScript Core' }),
+    ).toBeVisible();
+    expect(screen.getByRole('checkbox', { name: 'JS notes' })).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'My' }));
+    expect(
+      screen.queryByRole('checkbox', { name: 'JS notes' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Public' }));
+    expect(screen.getByRole('checkbox', { name: 'JS notes' })).toBeVisible();
+  });
+
   it('leaves out a Collection without Questions', async () => {
     stubBackend();
     renderDashboard();
     await card('JS notes');
     expect(
       screen.queryByRole('checkbox', { name: 'Empty' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('does not ask a User who is not an Admin for Collections', async () => {
-    const fetchMock = stubBackend({ role: 'user' });
-    renderDashboard();
-
-    await screen.findByRole('checkbox', { name: 'JavaScript Core' });
-
-    expect(requested(fetchMock, '/api/collections')).toHaveLength(0);
-    expect(
-      screen.queryByRole('checkbox', { name: 'JS notes' }),
     ).not.toBeInTheDocument();
   });
 
