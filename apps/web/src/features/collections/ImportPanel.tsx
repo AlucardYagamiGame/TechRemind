@@ -25,19 +25,21 @@ const errorKeys: Record<ParseErrorCode, MessageKey> = {
 
 interface ImportPanelProps {
   collectionId: string;
+  initialText?: string;
   actionClass: string;
   onImported: () => void;
 }
 
 export function ImportPanel({
   collectionId,
+  initialText = '',
   actionClass,
   onImported,
 }: ImportPanelProps) {
-  const { t } = useI18n();
-  const [pasted, setPasted] = useState('');
+  const { t, language } = useI18n();
+  const ukrainian = language === 'uk';
+  const [pasted, setPasted] = useState(initialText);
   const pastedId = useId();
-  const hintId = useId();
   const { state, choose, choosePasted, confirm, cleanWithAi, reset } =
     useImport(
       collectionId,
@@ -52,6 +54,15 @@ export function ImportPanel({
     const file = event.target.files?.[0];
     event.target.value = '';
     if (file) void choose(file);
+  }
+
+  async function pasteFromClipboard() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text.trim() !== '') setPasted(text.slice(0, maxAiTextLength));
+    } catch {
+      return;
+    }
   }
 
   const showPicker =
@@ -71,6 +82,19 @@ export function ImportPanel({
             <label htmlFor={pastedId} className="text-[17px] font-semibold">
               {t('import.paste')}
             </label>
+            <span
+              aria-hidden="true"
+              className={classes(
+                `
+                  hidden text-[13px] font-medium whitespace-nowrap text-muted
+                  tabular-nums
+                  min-[601px]:inline
+                `,
+                pasted.length === maxAiTextLength && 'text-warning',
+              )}
+            >
+              {pasted.length} / {maxAiTextLength}
+            </span>
             <button
               type="button"
               disabled={pasted === ''}
@@ -91,7 +115,6 @@ export function ImportPanel({
             maxLength={maxAiTextLength}
             placeholder={t('import.placeholder')}
             onChange={(event) => setPasted(event.target.value)}
-            aria-describedby={hintId}
             className="
               h-45 w-full resize-y rounded-xl border border-line bg-field p-4
               text-base text-ink
@@ -99,10 +122,12 @@ export function ImportPanel({
               focus:outline-hidden
             "
           />
-          <div className="flex items-start justify-between gap-3 text-muted">
-            <p id={hintId} className="text-[15px]">
-              {t('import.hint')}
-            </p>
+          <div
+            className="
+              flex justify-end text-muted
+              min-[601px]:hidden
+            "
+          >
             <span
               aria-hidden="true"
               className={classes(
@@ -116,7 +141,7 @@ export function ImportPanel({
           <div
             className="
               flex flex-wrap items-center justify-between gap-2
-              max-[600px]:grid max-[600px]:grid-cols-1 max-[600px]:gap-4
+              max-[600px]:gap-x-2 max-[600px]:gap-y-4
             "
           >
             <label
@@ -128,7 +153,8 @@ export function ImportPanel({
                   has-focus-visible:outline-2 has-focus-visible:outline-accent
                 `,
                 actionClass,
-                'max-[600px]:justify-self-center',
+                'max-[600px]:shrink-0',
+                ukrainian && 'max-[600px]:mx-auto',
               )}
             >
               <UploadIcon className="size-5" />
@@ -147,12 +173,27 @@ export function ImportPanel({
               className={classes(
                 actionClass,
                 `
-                  mr-auto min-w-0! px-6
+                  min-w-0! px-6
                   max-[600px]:hidden
                 `,
               )}
             >
               {t('import.clear')}
+            </Button>
+            <Button
+              variant="successOutline"
+              onClick={() => void pasteFromClipboard()}
+              className={classes(
+                actionClass,
+                `
+                  mr-auto min-w-0! px-6
+                  max-[600px]:mr-0 max-[600px]:ml-auto max-[600px]:shrink-0
+                  max-[600px]:px-5
+                  ${ukrainian ? 'max-[600px]:hidden' : ''}
+                `,
+              )}
+            >
+              {t('import.pasteClipboard')}
             </Button>
             <Button
               variant="success"

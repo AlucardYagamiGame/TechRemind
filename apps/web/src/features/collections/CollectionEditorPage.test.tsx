@@ -554,6 +554,21 @@ const importWrite =
     path.endsWith('/import/preview') ? json(200, preview) : json(200, result);
 
 describe('importing from a file', () => {
+  it('fills the text box from the clipboard', async () => {
+    renderEditor();
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      clipboard: { readText: () => Promise.resolve('## What is a promise?') },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Paste' }));
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Paste' })[1]);
+
+    expect(await screen.findByLabelText('Paste text questions')).toHaveValue(
+      '## What is a promise?',
+    );
+  });
+
   it('shows what the file contains before anything is saved', async () => {
     const fetchMock = renderEditor({
       write: importWrite(
@@ -805,10 +820,9 @@ describe('importing from a file', () => {
     expect(
       await screen.findByLabelText('Paste text questions'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Paste' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
+    expect(
+      screen.getByRole('button', { name: 'Paste', expanded: true }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Copy prompt for AI' }),
     ).toBeInTheDocument();
@@ -932,13 +946,13 @@ describe('importing pasted text', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Paste' }));
     const area = screen.getByLabelText('Paste text questions');
     expect(area).toHaveAttribute('maxlength', '30000');
-    expect(screen.getByText('0 / 30000')).not.toHaveClass('text-warning');
+    expect(screen.getAllByText('0 / 30000')[0]).not.toHaveClass('text-warning');
 
     fireEvent.change(area, { target: { value: 'lang: en' } });
-    expect(screen.getByText('8 / 30000')).not.toHaveClass('text-warning');
+    expect(screen.getAllByText('8 / 30000')[0]).not.toHaveClass('text-warning');
 
     fireEvent.change(area, { target: { value: 'a'.repeat(30_000) } });
-    expect(screen.getByText('30000 / 30000')).toHaveClass('text-warning');
+    expect(screen.getAllByText('30000 / 30000')[0]).toHaveClass('text-warning');
   });
 
   it('clears the pasted text after a successful import', async () => {
