@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-20 — Generate translations with DeepL and Azure Translator
+
+- **Context:** Many Collection Questions have one language only. The owner wants one button that adds the missing language, without generating new content. AI question generation was tried on the free plans and dropped: free chat models were overloaded or out of quota after a few uses.
+- **Decision (owner):** "Generate translations" on a Collection row translates only what is missing, per Question: the whole other language, or only a missing explanation. Machine translation services, not chat models: DeepL API Free first (500,000 characters a month), Microsoft Azure Translator free tier as the backup (its limit is to be checked on sign-up), plain `fetch`, no new dependency. Code blocks and Source lines are not translated. Existing text is never overwritten. Duplicates are saved and reported after the whole translation is saved (same language only). Admin only for now, like all of My topics.
+- **Alternatives:** AI chat models (rejected, see above); a preview before saving (rejected: nothing new is invented and every translation can be edited); skipping duplicates (rejected by the owner: save them and report).
+- **Consequences:** The texts of the translated Questions are sent to DeepL or Microsoft. Monthly free limits cap the volume; a request over 100,000 characters is refused.
+
 ### 2026-12-19 — Import AI cleaning with Gemini as a fallback
 
 - **Context:** Text pasted from an AI chat comes in unpredictable formats (numbering, `Q:` labels, bold questions), and the strict parser rejects it or keeps the markdown in the question.
