@@ -106,6 +106,11 @@ export const uk: Record<MessageKey, string> = {
   'auth.login.submit': 'Увійти',
   'auth.login.noAccount': 'Ще немає акаунта?',
   'auth.login.logout': 'Вийти',
+  'auth.perks.label': 'Навіщо створювати акаунт',
+  'auth.perks.save': 'Збереження прогресу',
+  'auth.perks.review': 'Повторення знань',
+  'auth.perks.topics': 'Створення власних тем',
+  'auth.perks.history': 'Доступ до історії',
   'auth.logout.title': 'Вийти з акаунта?',
   'auth.logout.cancel': 'Скасувати',
 
