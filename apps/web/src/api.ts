@@ -38,6 +38,7 @@ import type {
 } from '../../api/src/collections/service.ts';
 import type { TopicsResponse } from '../../api/src/topics/router.ts';
 import type { ClientErrorCode } from './i18n/errors.ts';
+import type { TranslateResult } from '../../api/src/collections/translation-service.ts';
 
 export class ApiError extends Error {
   readonly code: ClientErrorCode;
@@ -266,6 +267,12 @@ export async function renameCollection(
   title: string,
 ): Promise<{ collection: CollectionDto }> {
   return readJson(await sendJson('PUT', `/api/collections/${id}`, { title }));
+}
+
+export async function translateCollection(
+  id: string,
+): Promise<TranslateResult> {
+  return readJson(await post(`/api/collections/${id}/translate`, {}));
 }
 
 export async function deleteCollection(id: string): Promise<void> {

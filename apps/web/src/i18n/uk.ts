@@ -250,6 +250,12 @@ export const uk: Record<MessageKey, string> = {
   'collections.name': 'Назва теми',
   'collections.create': 'Створити мою тему',
   'collections.addLanguage': 'Згенерувати переклади',
+  'collections.translation.working': 'Перекладаємо…',
+  'collections.translation.done':
+    'Перекладено: {translated}. Пропущено: {skipped}.',
+  'collections.translation.duplicates':
+    'Після перекладу питань із таким самим текстом, як в іншого питання: {count}. {list}',
+  'collections.translation.more': 'і ще {count}',
   'collections.rename': 'Перейменувати',
   'collections.renameLabel': 'Нова назва для {title}',
   'collections.save': 'Зберегти',

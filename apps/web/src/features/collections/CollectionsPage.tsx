@@ -14,7 +14,7 @@ import { useCollections, type Failure } from './useCollections.ts';
 export function CollectionsPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const { state, retry, create, rename, remove } = useCollections();
+  const { state, retry, create, rename, remove, translate } = useCollections();
   const [title, setTitle] = useState('');
   const [creating, setCreating] = useState(false);
   const [failure, setFailure] = useState<Failure>(null);
@@ -126,6 +126,7 @@ export function CollectionsPage() {
                   collection={collection}
                   onRename={(next) => rename(collection.id, next)}
                   onDelete={() => remove(collection.id)}
+                  onTranslate={() => translate(collection.id)}
                 />
               ))}
             </ul>

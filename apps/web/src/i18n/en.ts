@@ -250,6 +250,12 @@ export const en = {
   'collections.name': 'Topic name',
   'collections.create': 'Create my topic',
   'collections.addLanguage': 'Generate translations',
+  'collections.translation.working': 'Translating…',
+  'collections.translation.done':
+    'Translated: {translated}. Skipped: {skipped}.',
+  'collections.translation.duplicates':
+    'After translation, {count} questions have the same text as another question: {list}',
+  'collections.translation.more': 'and {count} more',
   'collections.rename': 'Rename',
   'collections.renameLabel': 'New name for {title}',
   'collections.save': 'Save',
