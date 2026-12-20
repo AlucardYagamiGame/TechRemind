@@ -131,17 +131,17 @@ describe('Collections page', () => {
     expect(screen.queryByText('Generate translations')).not.toBeInTheDocument();
   });
 
-  it.each([
-    ['a User', 'user' as const],
-    ['a Guest', null],
-  ])('sends %s away without asking for Collections', async (_name, role) => {
-    const fetchMock = renderCollections({ role });
+  it.each([['a Guest', null]])(
+    'sends %s away without asking for Collections',
+    async (_name, role) => {
+      const fetchMock = renderCollections({ role });
 
-    expect(
-      await screen.findByRole('heading', { level: 1 }),
-    ).not.toHaveTextContent('My topics');
-    expect(calls(fetchMock, 'GET')).toHaveLength(0);
-  });
+      expect(
+        await screen.findByRole('heading', { level: 1 }),
+      ).not.toHaveTextContent('My topics');
+      expect(calls(fetchMock, 'GET')).toHaveLength(0);
+    },
+  );
 
   it('shows the empty state', async () => {
     renderCollections({ list: [] });

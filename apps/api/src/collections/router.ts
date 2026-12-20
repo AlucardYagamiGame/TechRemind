@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from 'express';
 import type { UserLocals } from '../http/authentication-middleware.ts';
-import { requireAdmin, requireUser } from '../http/authorization-middleware.ts';
+import { requireUser } from '../http/authorization-middleware.ts';
 import { createCollectionsLimiter } from '../http/rate-limit.ts';
 import { parseInput } from '../http/validate.ts';
 import { collectionParamsSchema, collectionTitleSchema } from './schemas.ts';
@@ -18,7 +18,7 @@ export function createCollectionsRouter({
   limiter = createCollectionsLimiter(),
 }: CollectionsRouterOptions): Router {
   const router = Router();
-  router.use(optionalUser, requireUser, requireAdmin);
+  router.use(optionalUser, requireUser);
 
   const caller = (locals: object) => locals as Required<UserLocals>;
 

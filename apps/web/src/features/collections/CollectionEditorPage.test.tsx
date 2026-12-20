@@ -168,17 +168,17 @@ describe('Collection editor', () => {
     expect(asked(fetchMock)).toHaveLength(4);
   });
 
-  it.each([
-    ['a User', 'user' as const],
-    ['a Guest', null],
-  ])('sends %s away without asking for the Collection', async (_name, role) => {
-    const fetchMock = renderEditor({ role });
+  it.each([['a Guest', null]])(
+    'sends %s away without asking for the Collection',
+    async (_name, role) => {
+      const fetchMock = renderEditor({ role });
 
-    expect(
-      await screen.findByRole('heading', { level: 1 }),
-    ).not.toHaveTextContent('JS notes');
-    expect(asked(fetchMock)).toHaveLength(0);
-  });
+      expect(
+        await screen.findByRole('heading', { level: 1 }),
+      ).not.toHaveTextContent('JS notes');
+      expect(asked(fetchMock)).toHaveLength(0);
+    },
+  );
 });
 
 const created = {
