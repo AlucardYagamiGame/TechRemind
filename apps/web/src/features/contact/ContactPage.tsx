@@ -84,14 +84,20 @@ export function ContactPage() {
             w-full flex-1 px-4 pt-5 pb-8
             min-[600px]:px-6 min-[600px]:pt-7
             min-[1024px]:px-8
-            fit-screen:min-h-0 fit-screen:overflow-y-auto
+            fit-screen:flex fit-screen:min-h-0 fit-screen:flex-col
+            fit-screen:overflow-y-auto
             fit-screen:[scrollbar-color:var(--color-line)_transparent]
             fit-screen:[scrollbar-width:thin]
           `,
           pageColumnClass,
         )}
       >
-        <div className="flex flex-col gap-7">
+        <div
+          className="
+            flex flex-col gap-7
+            fit-screen:min-h-0 fit-screen:flex-1 fit-screen:gap-5
+          "
+        >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex max-w-120 flex-col gap-2">
               <h1
@@ -161,6 +167,7 @@ export function ContactPage() {
                 flex flex-col gap-4 rounded-2xl border border-line bg-surface
                 p-5 backdrop-blur-xl
                 min-[600px]:p-6
+                fit-screen:min-h-0 fit-screen:flex-1
               "
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -196,6 +203,7 @@ export function ContactPage() {
                   focus:border-accent/60
                   focus:shadow-[0_0_0_4px_rgb(63_216_255/0.08)]
                   focus:outline-hidden
+                  fit-screen:min-h-24 fit-screen:flex-1 fit-screen:resize-none
                 "
               />
 
