@@ -19,6 +19,7 @@ import { QuestionForm } from './QuestionForm.tsx';
 import { QuestionItem } from './QuestionItem.tsx';
 import type { Failure } from './useCollections.ts';
 import { useCollectionEditor } from './useCollectionEditor.ts';
+import { maxAiTextLength } from './useImport.ts';
 
 const actionClass = `
   flex min-h-12 min-w-40 items-center justify-center gap-2 px-5 text-base
@@ -35,6 +36,7 @@ export function CollectionEditorPage({ id }: { id: string }) {
     useCollectionEditor(id);
   const [adding, setAdding] = useState(false);
   const [pasteChoice, setPasteChoice] = useState<boolean | null>(null);
+  const [incoming, setIncoming] = useState({ text: '', id: 0 });
   const [selected, setSelected] = useState<string[]>([]);
   const [pending, setPending] = useState<string[]>([]);
   const [deleting, setDeleting] = useState(false);
@@ -61,6 +63,20 @@ export function CollectionEditorPage({ id }: { id: string }) {
   useEffect(() => {
     if (pasteChoice) reveal(pasteRef.current);
   }, [pasteChoice]);
+
+  async function pasteFromClipboard() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text.trim() === '') return;
+      setIncoming((current) => ({
+        text: text.slice(0, maxAiTextLength),
+        id: current.id + 1,
+      }));
+      setPasteChoice(true);
+    } catch {
+      return;
+    }
+  }
 
   function toggle(questionId: string) {
     setSelected((current) =>
@@ -209,12 +225,27 @@ export function CollectionEditorPage({ id }: { id: string }) {
                   />
                 </Button>
                 <div
-                  className="
-                    ml-auto flex items-center gap-2
-                    max-[600px]:order-4 max-[600px]:col-span-6 max-[600px]:ml-0
-                    max-[600px]:justify-self-end
-                  "
+                  className={classes(
+                    `
+                      ml-auto flex items-center gap-2
+                      max-[600px]:order-4 max-[600px]:col-span-6
+                      max-[600px]:ml-0 max-[600px]:justify-self-end
+                    `,
+                    language === 'uk' && 'max-[600px]:w-full',
+                  )}
                 >
+                  {language === 'uk' && pasteOpen && (
+                    <Button
+                      variant="successOutline"
+                      onClick={() => void pasteFromClipboard()}
+                      className="
+                        mr-auto hidden min-h-12 px-6
+                        max-[600px]:inline-flex max-[600px]:items-center
+                      "
+                    >
+                      {t('import.pasteClipboard')}
+                    </Button>
+                  )}
                   <Button
                     variant="danger"
                     disabled={existing.length === 0}
@@ -278,7 +309,9 @@ export function CollectionEditorPage({ id }: { id: string }) {
                     "
                   >
                     <ImportPanel
+                      key={incoming.id}
                       collectionId={id}
+                      initialText={incoming.text}
                       actionClass={actionClass}
                       onImported={() => {
                         setPasteChoice(true);
