@@ -219,6 +219,22 @@ export function FolderIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function FolderPlusIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="1.8" strokeLinejoin="round" {...props}>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10.5v5M9.5 13h5" />
+    </Icon>
+  );
+}
+
+export function SaveIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="1.8" strokeLinejoin="round" {...props}>
+      <path d="M5 4h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 4v5h7V4M8 20v-6h8v6" />
+    </Icon>
+  );
+}
+
 export function PencilIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon strokeWidth="1.8" strokeLinejoin="round" {...props}>

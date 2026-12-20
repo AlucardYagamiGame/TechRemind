@@ -103,6 +103,11 @@ export const en = {
   'auth.login.submit': 'Log in',
   'auth.login.noAccount': 'No account yet?',
   'auth.login.logout': 'Log out',
+  'auth.perks.label': 'Why create an account',
+  'auth.perks.save': 'Save progress',
+  'auth.perks.review': 'Review knowledge',
+  'auth.perks.topics': 'Create own topics',
+  'auth.perks.history': 'History access',
   'auth.logout.title': 'Log out?',
   'auth.logout.cancel': 'Cancel',
 

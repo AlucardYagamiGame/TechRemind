@@ -6,6 +6,7 @@ import { useAuth } from './AuthContext.ts';
 import { AuthLayout } from './AuthLayout.tsx';
 import { CodeStep } from './CodeStep.tsx';
 import { EmailStep } from './EmailStep.tsx';
+import { GuestPerks } from './GuestPerks.tsx';
 import { PasswordStep } from './PasswordStep.tsx';
 
 type Step =
@@ -29,7 +30,7 @@ export function RegisterPage() {
     );
 
   return (
-    <AuthLayout>
+    <AuthLayout aside={<GuestPerks />}>
       {step.kind === 'email' && (
         <EmailStep
           initialEmail={step.email}
