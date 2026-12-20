@@ -24,6 +24,9 @@ import { createQuestionsService } from './collections/question-service.ts';
 import { createQuestionsRepository } from './collections/question-repository.ts';
 import { createCollectionsRepository } from './collections/repository.ts';
 import { createCollectionsRouter } from './collections/router.ts';
+import { createTranslateRouter } from './collections/translate-router.ts';
+import { createTranslationService } from './collections/translation-service.ts';
+import { createDeepl } from './collections/deepl.ts';
 import { createCollectionsService } from './collections/service.ts';
 import { loadConfig } from './config/env.ts';
 import { createContactRouter } from './contact/router.ts';
@@ -76,6 +79,7 @@ export interface AppOptions {
   collectionsRouter?: Router;
   questionsRouter?: Router;
   importRouter?: Router;
+  translateRouter?: Router;
   webDist?: string;
   generalLimit?: LimitValue;
 }
@@ -116,6 +120,8 @@ export function createApp(options: AppOptions = {}): Express {
     instance.use('/api/contact', options.contactRouter);
   if (options.importRouter)
     instance.use('/api/collections/:id/import', options.importRouter);
+  if (options.translateRouter)
+    instance.use('/api/collections/:id/translate', options.translateRouter);
   if (options.questionsRouter)
     instance.use('/api/collections/:id/questions', options.questionsRouter);
   if (options.collectionsRouter)
@@ -176,6 +182,7 @@ if (import.meta.main) {
   let collectionsRouter: Router | undefined;
   let questionsRouter: Router | undefined;
   let importRouter: Router | undefined;
+  let translateRouter: Router | undefined;
   if (config.databaseUrl) {
     const { pool, db } = createDb(config.databaseUrl);
     try {
@@ -294,6 +301,15 @@ if (import.meta.main) {
       aiLimiters: createAiCleanLimiters(config.aiDailyLimit),
     });
 
+    translateRouter = createTranslateRouter({
+      service: createTranslationService({
+        collections: createCollectionsRepository(db),
+        questions: createQuestionsRepository(db),
+        translator: config.deepl ? createDeepl(config.deepl) : undefined,
+      }),
+      optionalUser,
+    });
+
     try {
       await registration.cleanupOldCodes();
       await authService.cleanupExpiredSessions();
@@ -319,6 +335,7 @@ if (import.meta.main) {
     ...(collectionsRouter ? { collectionsRouter } : {}),
     ...(questionsRouter ? { questionsRouter } : {}),
     ...(importRouter ? { importRouter } : {}),
+    ...(translateRouter ? { translateRouter } : {}),
     ...(serveBuiltFrontend ? { webDist } : {}),
   });
   server.listen(port, (error) => {

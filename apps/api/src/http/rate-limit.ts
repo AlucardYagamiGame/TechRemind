@@ -11,6 +11,7 @@ import {
   contactRateLimit,
   generalRateLimit,
   sessionsRateLimit,
+  translateRateLimit,
   type LimitValue,
 } from '../config/rate-limits.ts';
 import type { UserLocals } from './authentication-middleware.ts';
@@ -98,6 +99,12 @@ export function createContactLimiter(
 
 export function createAvatarLimiter(
   value: LimitValue = avatarRateLimit,
+): RateLimitRequestHandler {
+  return createUserLimiter(value);
+}
+
+export function createTranslateLimiter(
+  value: LimitValue = translateRateLimit,
 ): RateLimitRequestHandler {
   return createUserLimiter(value);
 }

@@ -99,6 +99,7 @@ function setup(limiter = createCollectionsLimiter()) {
       Object.assign(row, content);
       return Promise.resolve(row);
     },
+    fillTranslations: () => Promise.resolve(0),
     delete: (ownerId, collectionId, id) => {
       const row = store.get(id);
       if (row?.ownerId !== ownerId || row.collectionId !== collectionId)

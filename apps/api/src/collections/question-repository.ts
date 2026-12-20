@@ -23,6 +23,14 @@ export interface QuestionContent {
   explanationEn: string | null;
 }
 
+export interface TranslationFill {
+  questionId: string;
+  language: 'uk' | 'en';
+  prompt?: string;
+  answer?: string;
+  explanation?: string;
+}
+
 export interface PromptRow {
   id: string;
   promptUk: string;
@@ -62,6 +70,11 @@ export interface QuestionsRepository {
     collectionId: string,
     questionId: string,
   ): Promise<boolean>;
+  fillTranslations(
+    ownerId: string,
+    collectionId: string,
+    fills: readonly TranslationFill[],
+  ): Promise<number>;
 }
 
 const questionColumns = {
@@ -179,6 +192,45 @@ export function createQuestionsRepository(db: Db): QuestionsRepository {
         )
         .returning(questionColumns);
       return row ?? null;
+    },
+
+    async fillTranslations(ownerId, collectionId, fills) {
+      if (fills.length === 0) return 0;
+      return db.transaction(async (tx) => {
+        let filled = 0;
+        for (const fill of fills) {
+          const uk = fill.language === 'uk';
+          const prompt = uk ? questions.promptUk : questions.promptEn;
+          const explanation = uk
+            ? questions.explanationUk
+            : questions.explanationEn;
+          const whole = fill.prompt !== undefined;
+          const rows = await tx
+            .update(questions)
+            .set(
+              whole
+                ? {
+                    [uk ? 'promptUk' : 'promptEn']: fill.prompt,
+                    [uk ? 'answerUk' : 'answerEn']: fill.answer ?? '',
+                    [uk ? 'explanationUk' : 'explanationEn']:
+                      fill.explanation ?? null,
+                  }
+                : {
+                    [uk ? 'explanationUk' : 'explanationEn']: fill.explanation,
+                  },
+            )
+            .where(
+              and(
+                eq(questions.id, fill.questionId),
+                inCollectionOf(ownerId, collectionId),
+                whole ? eq(prompt, '') : sql`coalesce(${explanation}, '') = ''`,
+              ),
+            )
+            .returning({ id: questions.id });
+          filled += rows.length;
+        }
+        return filled;
+      });
     },
 
     async delete(ownerId, collectionId, questionId) {

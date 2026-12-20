@@ -31,6 +31,8 @@ export const avatarRateLimit: LimitValue = { limit: 20, windowMs: HOUR_MS };
 
 export const sessionsRateLimit: LimitValue = { limit: 60, windowMs: MINUTE_MS };
 
+export const translateRateLimit: LimitValue = { limit: 10, windowMs: HOUR_MS };
+
 export const collectionsRateLimit: LimitValue = {
   limit: 60,
   windowMs: MINUTE_MS,
