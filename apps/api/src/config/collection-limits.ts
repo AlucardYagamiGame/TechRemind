@@ -19,6 +19,8 @@ export const importContentMaxLength = 100_000;
 
 export const aiCleanContentMaxLength = 30_000;
 
+export const translateMaxCharacters = 100_000;
+
 export function getCollectionLimits(role: string): CollectionLimits {
   return role === 'admin' ? collectionLimits.admin : collectionLimits.user;
 }

@@ -221,6 +221,10 @@ export const en = {
     'AI could not fix the text. Fix the lines by hand or try again.',
   'errors.ai_unavailable':
     'The AI fix is not available right now, please try again later.',
+  'errors.translation_failed':
+    'The translation did not work. Please try again.',
+  'errors.translation_unavailable':
+    'Translation is not available right now, please try again later.',
   'errors.ai_daily_limit_reached':
     'The AI fixes for today are used up, please try again tomorrow.',
   'errors.unknown': 'Something went wrong. Please try again.',
@@ -245,7 +249,13 @@ export const en = {
   'collections.subtitle': 'Your private question sets. Only you can see them.',
   'collections.name': 'Topic name',
   'collections.create': 'Create my topic',
-  'collections.addLanguage': 'Add language',
+  'collections.addLanguage': 'Generate translations',
+  'collections.translation.working': 'Translating…',
+  'collections.translation.done':
+    'Translated: {translated}. Skipped: {skipped}.',
+  'collections.translation.duplicates':
+    'After translation, {count} questions have the same text as another question: {list}',
+  'collections.translation.more': 'and {count} more',
   'collections.rename': 'Rename',
   'collections.renameLabel': 'New name for {title}',
   'collections.save': 'Save',

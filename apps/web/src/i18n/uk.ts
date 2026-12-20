@@ -223,6 +223,9 @@ export const uk: Record<MessageKey, string> = {
     'ШІ не зміг виправити текст. Виправте рядки вручну або спробуйте ще раз.',
   'errors.ai_unavailable':
     'Виправлення через ШІ зараз недоступне, спробуйте пізніше.',
+  'errors.translation_failed': 'Переклад не вдався. Спробуйте ще раз.',
+  'errors.translation_unavailable':
+    'Переклад зараз недоступний, спробуйте пізніше.',
   'errors.ai_daily_limit_reached':
     'Виправлення через ШІ на сьогодні вичерпано, спробуйте завтра.',
   'errors.unknown': 'Щось пішло не так. Спробуйте ще раз.',
@@ -246,7 +249,13 @@ export const uk: Record<MessageKey, string> = {
   'collections.subtitle': 'Ваші приватні набори питань. Їх бачите лише ви.',
   'collections.name': 'Назва теми',
   'collections.create': 'Створити мою тему',
-  'collections.addLanguage': 'Додати мову',
+  'collections.addLanguage': 'Згенерувати переклади',
+  'collections.translation.working': 'Перекладаємо…',
+  'collections.translation.done':
+    'Перекладено: {translated}. Пропущено: {skipped}.',
+  'collections.translation.duplicates':
+    'Після перекладу питань із таким самим текстом, як в іншого питання: {count}. {list}',
+  'collections.translation.more': 'і ще {count}',
   'collections.rename': 'Перейменувати',
   'collections.renameLabel': 'Нова назва для {title}',
   'collections.save': 'Зберегти',

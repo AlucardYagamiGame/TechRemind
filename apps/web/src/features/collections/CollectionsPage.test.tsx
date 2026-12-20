@@ -90,12 +90,45 @@ describe('Collections page', () => {
     const first = (await screen.findByText('JS notes')).closest('li');
     expect(first).toHaveTextContent('Questions: 3');
     expect(first).toHaveTextContent('UK: 3 · EN: 1');
+    expect(first).toHaveTextContent('Generate translations');
     expect(screen.getByText('SQL')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
     expect(screen.getByRole('link', { name: 'My topics' })).toHaveAttribute(
       'aria-current',
       'page',
     );
+  });
+
+  it('translates a topic and reports the duplicates found after it', async () => {
+    const fetchMock = renderCollections({
+      write: () =>
+        json(200, {
+          translated: 3,
+          skipped: 0,
+          duplicates: [{ prompt: 'Що таке замикання?', language: 'uk' }],
+        }),
+    });
+
+    fireEvent.click((await screen.findAllByText('Generate translations'))[0]!);
+
+    expect(
+      await screen.findByText('Translated: 3. Skipped: 0.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'After translation, 1 questions have the same text as another question: “Що таке замикання?”',
+      ),
+    ).toBeInTheDocument();
+    expect(calls(fetchMock, 'POST')[0]![0]).toBe(
+      '/api/collections/c-1/translate',
+    );
+  });
+
+  it('hides Generate translations for a topic without questions', async () => {
+    renderCollections({ list: [collection('c-1', 'Empty', 0)] });
+
+    expect(await screen.findByText('Empty')).toBeInTheDocument();
+    expect(screen.queryByText('Generate translations')).not.toBeInTheDocument();
   });
 
   it.each([

@@ -18,6 +18,8 @@ const errorKeys: Record<ClientErrorCode, MessageKey> = {
   ai_failed: 'errors.ai_failed',
   ai_unavailable: 'errors.ai_unavailable',
   ai_daily_limit_reached: 'errors.ai_daily_limit_reached',
+  translation_failed: 'errors.translation_failed',
+  translation_unavailable: 'errors.translation_unavailable',
   network_error: 'errors.network_error',
   unknown: 'errors.unknown',
   quiz_not_enabled: 'errors.quiz_not_enabled',
