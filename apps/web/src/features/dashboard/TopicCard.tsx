@@ -168,7 +168,11 @@ export function TopicCard({
         )}
       </div>
       {reviewedCount !== undefined && (
-        <p className="border-t border-line-subtle pt-2.5 text-xs text-muted">
+        <p
+          className="
+            mt-auto border-t border-line-subtle pt-2.5 text-xs text-muted
+          "
+        >
           {t('dashboard.topic.reviewed', {
             reviewed: reviewedCount,
             total: questionCount,

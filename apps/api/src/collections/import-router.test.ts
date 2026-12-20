@@ -161,17 +161,6 @@ describe('access', () => {
     expect(response.status).toBe(401);
     expect(calls.count).toBe(0);
   });
-
-  it.each(endpoints)('refuses a User on %s', async (name) => {
-    const { app, calls } = setup();
-    const id = randomUUID();
-    const response = await request(app)
-      .post(paths[name](id))
-      .set('Cookie', 'auth=user')
-      .send({ content: file(block('Q')) });
-    expect(response.status).toBe(403);
-    expect(calls.count).toBe(0);
-  });
 });
 
 describe('POST /api/collections/:id/import/preview', () => {

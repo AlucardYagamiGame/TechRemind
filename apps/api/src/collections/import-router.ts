@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from 'express';
 import type { UserLocals } from '../http/authentication-middleware.ts';
-import { requireAdmin, requireUser } from '../http/authorization-middleware.ts';
+import { requireUser } from '../http/authorization-middleware.ts';
 import { aiCleanDefaultDailyLimit } from '../config/rate-limits.ts';
 import {
   createAiCleanLimiters,
@@ -29,7 +29,7 @@ export function createImportRouter({
   aiLimiters = createAiCleanLimiters(aiCleanDefaultDailyLimit),
 }: ImportRouterOptions): Router {
   const router = Router({ mergeParams: true });
-  router.use(optionalUser, requireUser, requireAdmin);
+  router.use(optionalUser, requireUser);
 
   const caller = (locals: object) => locals as Required<UserLocals>;
 

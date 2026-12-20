@@ -192,16 +192,6 @@ describe('access', () => {
     expect(response.status).toBe(401);
     expect(calls.count).toBe(0);
   });
-
-  it.each(endpoints)('refuses a User on %s %s', async (method, path) => {
-    const { app, calls } = setup();
-    const pending = request(app)[method](path);
-    const response = await pending
-      .set('Cookie', 'auth=user')
-      .send(english('Q'));
-    expect(response.status).toBe(403);
-    expect(calls.count).toBe(0);
-  });
 });
 
 describe('GET /api/collections/:id/questions', () => {

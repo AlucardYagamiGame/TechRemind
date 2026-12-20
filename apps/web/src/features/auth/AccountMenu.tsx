@@ -170,7 +170,7 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
               {t('account.history')}
             </NavLink>
           )}
-          {user?.role === 'admin' && (
+          {user && (
             <NavLink
               to="/collections"
               onClick={onNavigate}
