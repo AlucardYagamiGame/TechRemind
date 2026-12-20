@@ -32,6 +32,9 @@ export const en = {
   'contact.retryIn': 'Too many messages. Try again in {time}.',
   'contact.sentTitle': 'Message sent',
   'contact.sendAnother': 'Send another message?',
+  'contact.info.title': 'How percentages work',
+  'contact.info.text':
+    'Your progress is the share of learned questions in a topic. If you don’t revise what you’ve covered within 14 days, the percentage starts to drop. Skipped questions aren’t counted in the statistics, but they count as reviewed.',
   'profile.avatarHint':
     'Defaults to your email initial — or upload your own photo.',
   'profile.changePhoto': 'Change profile photo',
@@ -100,6 +103,11 @@ export const en = {
   'auth.login.submit': 'Log in',
   'auth.login.noAccount': 'No account yet?',
   'auth.login.logout': 'Log out',
+  'auth.perks.label': 'Why create an account',
+  'auth.perks.save': 'Save progress',
+  'auth.perks.review': 'Review knowledge',
+  'auth.perks.topics': 'Create own topics',
+  'auth.perks.history': 'History access',
   'auth.logout.title': 'Log out?',
   'auth.logout.cancel': 'Cancel',
 
@@ -109,6 +117,10 @@ export const en = {
   'dashboard.title': 'Learned it? Keep it!',
   'dashboard.subtitle': 'Pick topics, choose a mode and start a session.',
   'dashboard.allTopics': 'All topics',
+  'dashboard.myTopics': 'My topics',
+  'dashboard.publicTopics': 'Public topics',
+  'dashboard.sourceOwn': 'My',
+  'dashboard.sourcePublic': 'Public',
   'dashboard.shortcuts.label': 'Quick start',
   'dashboard.shortcuts.warmup.label': '5-minute warm-up',
   'dashboard.shortcuts.warmup.title': 'Questions picked for you: {count}',
@@ -214,6 +226,16 @@ export const en = {
     'Quiz is still in development for one of the selected topics.',
   'errors.network_error':
     'Cannot reach the server. Check your connection and try again.',
+  'errors.ai_failed':
+    'AI could not fix the text. Fix the lines by hand or try again.',
+  'errors.ai_unavailable':
+    'The AI fix is not available right now, please try again later.',
+  'errors.translation_failed':
+    'The translation did not work. Please try again.',
+  'errors.translation_unavailable':
+    'Translation is not available right now, please try again later.',
+  'errors.ai_daily_limit_reached':
+    'The AI fixes for today are used up, please try again tomorrow.',
   'errors.unknown': 'Something went wrong. Please try again.',
   'analytics.title': 'Analytics',
   'analytics.total': 'Total users',
@@ -236,7 +258,13 @@ export const en = {
   'collections.subtitle': 'Your private question sets. Only you can see them.',
   'collections.name': 'Topic name',
   'collections.create': 'Create my topic',
-  'collections.addLanguage': 'Add language',
+  'collections.addLanguage': 'Generate translations',
+  'collections.translation.working': 'Translating…',
+  'collections.translation.done':
+    'Translated: {translated}. Skipped: {skipped}.',
+  'collections.translation.duplicates':
+    'After translation, {count} questions have the same text as another question: {list}',
+  'collections.translation.more': 'and {count} more',
   'collections.rename': 'Rename',
   'collections.renameLabel': 'New name for {title}',
   'collections.save': 'Save',
@@ -246,6 +274,7 @@ export const en = {
     'Delete this topic and all its questions? This cannot be undone.',
   'collections.deleteYes': 'Yes, delete',
   'collections.questions': 'Questions: {count}',
+  'collections.created': 'Created: {date}',
   'collections.translated': 'UK: {uk} · EN: {en}',
   'collections.empty': 'No topics yet',
   'collections.emptyText': 'Create your first topic above.',
@@ -261,6 +290,9 @@ export const en = {
   'editor.emptyText': 'Questions you add will appear here.',
   'editor.answer': 'Answer',
   'editor.explanation': 'Explanation',
+  'source.label': 'Source',
+  'source.generated': 'generated',
+  'source.newTab': '(opens in a new tab)',
   'editor.onlyIn': 'Only in {language}',
   'errors.duplicate_question':
     'You already have a question with this text in one of your topics.',
@@ -278,30 +310,49 @@ export const en = {
   'editor.form.answerEn': 'Answer (English)',
   'editor.form.explanationUk': 'Explanation (Ukrainian)',
   'editor.form.explanationEn': 'Explanation (English)',
-  'editor.form.invalid': 'Fill in the question and the answer.',
+  'editor.form.source': 'Source (optional)',
   'editor.select': 'Select question {number}',
   'editor.deleteTitle': 'Delete questions?',
   'editor.deleteCount': 'Questions to delete: {count}. This cannot be undone.',
   'editor.deleteYes': 'Yes, delete',
-  'import.open': 'Import from file',
-  'import.title': 'Import questions',
-  'import.hint':
-    'Choose a .md or .txt file. Its first line must be “lang: uk” or “lang: en”.',
-  'import.file': 'File',
-  'import.tooBig': 'The file is too large. The limit is 100 kB.',
+  'import.open': 'Paste',
+  'import.file': 'Upload .md or .txt file',
+  'import.paste': 'Paste text questions',
+  'import.clear': 'Clear',
+  'import.pasteClipboard': 'Paste',
+  'import.check': 'Load questions',
+  'import.tooBig': 'The text is too large. The limit is 100 kB.',
   'import.language': 'Language of the file: {language}',
   'import.summary':
     'New: {ok} · Already yours: {exact} · Repeated in the file: {repeated}',
   'import.verdict.ok': 'New',
   'import.verdict.exact': 'Already yours',
   'import.verdict.repeated_in_file': 'Repeated in the file',
-  'import.errorsTitle': 'Fix these lines in the file and choose it again:',
+  'import.errorsTitle': 'Fix these lines and check again:',
   'import.line': 'Line {line}: {problem}',
   'import.add': 'Add {count} questions',
-  'import.another': 'Choose another file',
-  'import.close': 'Close',
+  'import.another': 'Cancel',
+  'import.duplicates.title': 'Add with duplicates?',
+  'import.duplicates.text':
+    '{duplicates} of {total} questions are already yours or repeated in the file. Yes adds all {total}, No adds only the {fresh} new ones.',
+  'import.duplicates.yes': 'Yes',
+  'import.duplicates.no': 'No',
+  'editor.selectAll': 'All',
   'import.done': 'Added: {added}. Skipped: {skipped}.',
   'import.working': 'Working…',
+  'import.placeholder':
+    'Tip: click “Copy prompt for AI” above, send it to your AI and paste the answer here.',
+  'import.notQuestions':
+    'This does not look like questions: it needs at least 2 lines and a question with “?”. Use “Copy prompt for AI” to get them in the right format.',
+  'import.ai.fix': 'Fix the format with AI',
+  'import.ai.note':
+    'The text is sent to Google Gemini. AI only rearranges it: it does not add, answer or translate anything.',
+  'import.ai.working': 'AI is fixing the format… This can take up to a minute.',
+  'import.ai.done':
+    'AI rearranged the text. Check the questions before adding them.',
+  'import.ai.dropped': 'Left out because AI changed them too much: {count}.',
+  'import.ai.nothingFound': 'AI found no questions in this text.',
+  'import.ai.tooLong': 'The AI fix works for texts up to {max} characters.',
   'import.prompt.copy': 'Copy prompt for AI',
   'import.prompt.copied': 'Copied',
   'import.error.missing_language':

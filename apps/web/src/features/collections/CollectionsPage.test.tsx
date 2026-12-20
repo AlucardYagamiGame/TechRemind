@@ -14,6 +14,7 @@ const collection = (id: string, title: string, questionCount = 3) => ({
   title,
   questionCount,
   translated: { uk: questionCount, en: 1 },
+  createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-02T10:00:00.000Z',
 });
 
@@ -53,6 +54,8 @@ function renderCollections({
           ? json(200, { collections: list })
           : json(listStatus, { error: { code: 'internal_error' } }),
       );
+    if (path.endsWith('/questions') && method === 'GET')
+      return Promise.resolve(json(200, { questions: [] }));
     const body = init?.body ? JSON.parse(init.body as string) : undefined;
     return Promise.resolve(write(method, body));
   });
@@ -87,6 +90,7 @@ describe('Collections page', () => {
     const first = (await screen.findByText('JS notes')).closest('li');
     expect(first).toHaveTextContent('Questions: 3');
     expect(first).toHaveTextContent('UK: 3 · EN: 1');
+    expect(first).toHaveTextContent('Generate translations');
     expect(screen.getByText('SQL')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
     expect(screen.getByRole('link', { name: 'My topics' })).toHaveAttribute(
@@ -95,17 +99,49 @@ describe('Collections page', () => {
     );
   });
 
-  it.each([
-    ['a User', 'user' as const],
-    ['a Guest', null],
-  ])('sends %s away without asking for Collections', async (_name, role) => {
-    const fetchMock = renderCollections({ role });
+  it('translates a topic and reports the duplicates found after it', async () => {
+    const fetchMock = renderCollections({
+      write: () =>
+        json(200, {
+          translated: 3,
+          skipped: 0,
+          duplicates: [{ prompt: 'Що таке замикання?', language: 'uk' }],
+        }),
+    });
+
+    fireEvent.click((await screen.findAllByText('Generate translations'))[0]!);
 
     expect(
-      await screen.findByRole('heading', { level: 1 }),
-    ).not.toHaveTextContent('My topics');
-    expect(calls(fetchMock, 'GET')).toHaveLength(0);
+      await screen.findByText('Translated: 3. Skipped: 0.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'After translation, 1 questions have the same text as another question: “Що таке замикання?”',
+      ),
+    ).toBeInTheDocument();
+    expect(calls(fetchMock, 'POST')[0]![0]).toBe(
+      '/api/collections/c-1/translate',
+    );
   });
+
+  it('hides Generate translations for a topic without questions', async () => {
+    renderCollections({ list: [collection('c-1', 'Empty', 0)] });
+
+    expect(await screen.findByText('Empty')).toBeInTheDocument();
+    expect(screen.queryByText('Generate translations')).not.toBeInTheDocument();
+  });
+
+  it.each([['a Guest', null]])(
+    'sends %s away without asking for Collections',
+    async (_name, role) => {
+      const fetchMock = renderCollections({ role });
+
+      expect(
+        await screen.findByRole('heading', { level: 1 }),
+      ).not.toHaveTextContent('My topics');
+      expect(calls(fetchMock, 'GET')).toHaveLength(0);
+    },
+  );
 
   it('shows the empty state', async () => {
     renderCollections({ list: [] });

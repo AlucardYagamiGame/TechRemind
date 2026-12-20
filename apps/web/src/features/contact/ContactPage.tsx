@@ -3,7 +3,7 @@ import { ApiError, sendContactMessage } from '../../api.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { AppFooter } from '../../components/AppFooter.tsx';
 import { Button } from '../../components/Button.tsx';
-import { ArrowRightIcon, MailIcon } from '../../components/icons.tsx';
+import { ArrowRightIcon, InfoIcon, MailIcon } from '../../components/icons.tsx';
 import { PillChoice } from '../../components/PillChoice.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey, type ClientErrorCode } from '../../i18n/errors.ts';
@@ -46,6 +46,7 @@ export function ContactPage() {
   const [retryAfterSeconds, setRetryAfterSeconds] = useState<number>();
   const messageId = useId();
   const hintId = useId();
+  const infoId = useId();
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -83,11 +84,20 @@ export function ContactPage() {
             w-full flex-1 px-4 pt-5 pb-8
             min-[600px]:px-6 min-[600px]:pt-7
             min-[1024px]:px-8
+            fit-screen:flex fit-screen:min-h-0 fit-screen:flex-col
+            fit-screen:overflow-y-auto
+            fit-screen:[scrollbar-color:var(--color-line)_transparent]
+            fit-screen:[scrollbar-width:thin]
           `,
           pageColumnClass,
         )}
       >
-        <div className="flex flex-col gap-7">
+        <div
+          className="
+            flex flex-col gap-7
+            fit-screen:min-h-0 fit-screen:flex-1 fit-screen:gap-5
+          "
+        >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex max-w-120 flex-col gap-2">
               <h1
@@ -157,6 +167,7 @@ export function ContactPage() {
                 flex flex-col gap-4 rounded-2xl border border-line bg-surface
                 p-5 backdrop-blur-xl
                 min-[600px]:p-6
+                fit-screen:min-h-0 fit-screen:flex-1
               "
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -192,6 +203,7 @@ export function ContactPage() {
                   focus:border-accent/60
                   focus:shadow-[0_0_0_4px_rgb(63_216_255/0.08)]
                   focus:outline-hidden
+                  fit-screen:min-h-24 fit-screen:flex-1 fit-screen:resize-none
                 "
               />
 
@@ -237,6 +249,26 @@ export function ContactPage() {
               </div>
             </form>
           )}
+
+          <section
+            aria-labelledby={infoId}
+            className="
+              flex flex-col gap-2 rounded-2xl border border-line bg-surface p-5
+              backdrop-blur-xl
+              min-[600px]:p-6
+            "
+          >
+            <h2
+              id={infoId}
+              className="flex items-center gap-2.5 text-[15px] font-semibold"
+            >
+              <InfoIcon className="size-5 flex-none text-accent" />
+              {t('contact.info.title')}
+            </h2>
+            <p className="text-sm leading-5.5 text-muted">
+              {t('contact.info.text')}
+            </p>
+          </section>
         </div>
       </main>
       <AppFooter />

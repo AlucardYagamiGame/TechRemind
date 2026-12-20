@@ -1,42 +1,95 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert } from '../../components/Alert.tsx';
 import { AppFooter } from '../../components/AppFooter.tsx';
 import { Button } from '../../components/Button.tsx';
-import { TrashCanIcon } from '../../components/icons.tsx';
+import {
+  ChevronDownIcon,
+  ClipboardIcon,
+  TrashCanIcon,
+} from '../../components/icons.tsx';
 import { useI18n } from '../../hooks/useI18n.ts';
 import { classes } from '../../lib/classes.ts';
 import { pageColumnClass } from '../../lib/pageColumnClass.ts';
 import { DeleteQuestionsDialog } from './DeleteQuestionsDialog.tsx';
 import { EditableTitle } from './EditableTitle.tsx';
 import { ImportPanel } from './ImportPanel.tsx';
+import { ImportPrompt } from './ImportPrompt.tsx';
 import { QuestionForm } from './QuestionForm.tsx';
 import { QuestionItem } from './QuestionItem.tsx';
 import type { Failure } from './useCollections.ts';
 import { useCollectionEditor } from './useCollectionEditor.ts';
+import { maxAiTextLength } from './useImport.ts';
+
+const actionClass = `
+  flex min-h-12 min-w-40 items-center justify-center gap-2 px-5 text-base
+  font-semibold whitespace-nowrap
+`;
+
+const toolbarClass = `
+  max-[600px]:w-full max-[600px]:min-w-0 max-[600px]:gap-1.5 max-[600px]:px-2
+`;
 
 export function CollectionEditorPage({ id }: { id: string }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { state, retry, add, update, removeMany, rename, reload } =
     useCollectionEditor(id);
   const [adding, setAdding] = useState(false);
-  const [importing, setImporting] = useState(false);
+  const [pasteChoice, setPasteChoice] = useState<boolean | null>(null);
+  const [incoming, setIncoming] = useState({ text: '', id: 0 });
   const [selected, setSelected] = useState<string[]>([]);
   const [pending, setPending] = useState<string[]>([]);
   const [deleting, setDeleting] = useState(false);
   const [deleteFailure, setDeleteFailure] = useState<Failure>(null);
+  const addRef = useRef<HTMLDivElement>(null);
+  const pasteRef = useRef<HTMLDivElement>(null);
+  const pasteOpen =
+    pasteChoice ?? (state.status === 'ready' && state.questions.length === 0);
   const existing =
     state.status === 'ready'
       ? selected.filter((questionId) =>
           state.questions.some((question) => question.id === questionId),
         )
       : [];
+  const allSelected =
+    state.status === 'ready' &&
+    state.questions.length > 0 &&
+    existing.length === state.questions.length;
+
+  useEffect(() => {
+    if (adding) reveal(addRef.current);
+  }, [adding]);
+
+  useEffect(() => {
+    if (pasteChoice) reveal(pasteRef.current);
+  }, [pasteChoice]);
+
+  async function pasteFromClipboard() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text.trim() === '') return;
+      setIncoming((current) => ({
+        text: text.slice(0, maxAiTextLength),
+        id: current.id + 1,
+      }));
+      setPasteChoice(true);
+    } catch {
+      return;
+    }
+  }
 
   function toggle(questionId: string) {
     setSelected((current) =>
       current.includes(questionId)
         ? current.filter((item) => item !== questionId)
         : [...current, questionId],
+    );
+  }
+
+  function selectAll() {
+    if (state.status !== 'ready') return;
+    setSelected(
+      allSelected ? [] : state.questions.map((question) => question.id),
     );
   }
 
@@ -63,6 +116,7 @@ export function CollectionEditorPage({ id }: { id: string }) {
             w-full flex-1 px-4 pt-5 pb-8
             min-[600px]:px-6 min-[600px]:pt-7
             min-[1024px]:px-8
+            fit-screen:flex fit-screen:min-h-0 fit-screen:flex-col
           `,
           pageColumnClass,
         )}
@@ -71,6 +125,7 @@ export function CollectionEditorPage({ id }: { id: string }) {
           className="
             flex max-w-180 flex-col gap-5
             min-[1024px]:max-w-none
+            fit-screen:min-h-0 fit-screen:flex-1
           "
         >
           <Link
@@ -113,76 +168,191 @@ export function CollectionEditorPage({ id }: { id: string }) {
                 </p>
               </div>
 
-              {adding ? (
-                <div className="rounded-2xl border border-line bg-surface p-4">
-                  <QuestionForm
-                    onSubmit={add}
-                    onClose={() => setAdding(false)}
+              <div
+                className="
+                  flex flex-wrap items-center gap-2
+                  max-[600px]:grid max-[600px]:grid-cols-6 max-[600px]:gap-x-3
+                  max-[600px]:gap-y-4
+                "
+              >
+                <Button
+                  variant="accentOutline"
+                  aria-expanded={adding}
+                  onClick={() => setAdding(!adding)}
+                  className={classes(
+                    actionClass,
+                    toolbarClass,
+                    'max-[600px]:order-1 max-[600px]:col-span-3',
+                  )}
+                >
+                  {t('editor.add')}
+                  <ChevronDownIcon
+                    className={classes(
+                      'size-5 transition-transform duration-200',
+                      adding && 'rotate-180',
+                    )}
                   />
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button onClick={() => setAdding(true)}>
-                    {t('editor.add')}
-                  </Button>
-                  {!importing && (
+                </Button>
+                <ImportPrompt
+                  language={language}
+                  topic={state.collection.title}
+                  className={classes(
+                    actionClass,
+                    `
+                      max-[600px]:order-3 max-[600px]:col-span-6
+                      max-[600px]:min-h-14 max-[600px]:justify-self-start
+                      max-[600px]:px-6 max-[600px]:text-lg
+                    `,
+                  )}
+                />
+                <Button
+                  variant="successOutline"
+                  aria-expanded={pasteOpen}
+                  onClick={() => setPasteChoice(!pasteOpen)}
+                  className={classes(
+                    actionClass,
+                    toolbarClass,
+                    'max-[600px]:order-2 max-[600px]:col-span-3',
+                  )}
+                >
+                  <ClipboardIcon className="size-5" />
+                  {t('import.open')}
+                  <ChevronDownIcon
+                    className={classes(
+                      'size-5 transition-transform duration-200',
+                      pasteOpen && 'rotate-180',
+                    )}
+                  />
+                </Button>
+                <div
+                  className={classes(
+                    `
+                      ml-auto flex items-center gap-2
+                      max-[600px]:order-4 max-[600px]:col-span-6
+                      max-[600px]:ml-0 max-[600px]:justify-self-end
+                    `,
+                    language === 'uk' && 'max-[600px]:w-full',
+                  )}
+                >
+                  {language === 'uk' && pasteOpen && (
                     <Button
-                      variant="secondary"
-                      onClick={() => setImporting(true)}
+                      variant="successOutline"
+                      onClick={() => void pasteFromClipboard()}
+                      className="
+                        mr-auto hidden min-h-12 px-6
+                        max-[600px]:inline-flex max-[600px]:items-center
+                      "
                     >
-                      {t('import.open')}
+                      {t('import.pasteClipboard')}
                     </Button>
                   )}
                   <Button
                     variant="danger"
                     disabled={existing.length === 0}
                     onClick={() => askDelete(existing)}
-                    className="ml-auto flex items-center gap-2"
+                    className="
+                      flex items-center gap-2
+                      max-[600px]:min-h-12 max-[600px]:px-5
+                      max-[600px]:text-base
+                    "
                   >
                     <TrashCanIcon className="size-5" />
                     {t('editor.delete')}
                     {existing.length > 0 && ` (${existing.length})`}
                   </Button>
+                  <Button
+                    variant="secondary"
+                    aria-pressed={allSelected}
+                    disabled={state.questions.length === 0}
+                    onClick={selectAll}
+                    className="
+                      min-h-11! px-5
+                      max-[600px]:min-h-12! max-[600px]:text-base
+                    "
+                  >
+                    {t('editor.selectAll')}
+                  </Button>
                 </div>
-              )}
+              </div>
 
-              {importing && (
-                <ImportPanel
-                  collectionId={id}
-                  onImported={() => void reload()}
-                  onClose={() => setImporting(false)}
-                />
-              )}
+              <div
+                className="
+                  flex flex-col gap-5
+                  fit-screen:-mr-8 fit-screen:min-h-0 fit-screen:overflow-y-auto
+                  fit-screen:py-0.5 fit-screen:pr-8 fit-screen:pl-0.5
+                  fit-screen:[scrollbar-color:var(--color-line)_transparent]
+                  fit-screen:[scrollbar-width:thin]
+                "
+              >
+                {adding && (
+                  <div
+                    ref={addRef}
+                    className="
+                      scroll-mt-20 rounded-2xl
+                      fit-screen:scroll-mt-4
+                      border border-line bg-surface p-4
+                    "
+                  >
+                    <QuestionForm
+                      onSubmit={add}
+                      onClose={() => setAdding(false)}
+                    />
+                  </div>
+                )}
 
-              {state.questions.length === 0 ? (
-                <div
-                  className="
-                    flex flex-col items-start gap-2 rounded-2xl border
-                    border-dashed border-line p-6
-                  "
-                >
-                  <span className="text-[17px] font-semibold">
-                    {t('editor.empty')}
-                  </span>
-                  <p className="text-sm text-muted">{t('editor.emptyText')}</p>
-                </div>
-              ) : (
-                <>
-                  <ul className="flex flex-col gap-3">
-                    {state.questions.map((question, index) => (
-                      <QuestionItem
-                        key={question.id}
-                        question={question}
-                        number={index + 1}
-                        selected={selected.includes(question.id)}
-                        onSelect={() => toggle(question.id)}
-                        onUpdate={(body) => update(question.id, body)}
-                        onDelete={() => askDelete([question.id])}
-                      />
-                    ))}
-                  </ul>
-                </>
-              )}
+                {pasteOpen && (
+                  <div
+                    ref={pasteRef}
+                    className="
+                      scroll-mt-20
+                      fit-screen:scroll-mt-4
+                    "
+                  >
+                    <ImportPanel
+                      key={incoming.id}
+                      collectionId={id}
+                      initialText={incoming.text}
+                      actionClass={actionClass}
+                      onImported={() => {
+                        setPasteChoice(true);
+                        void reload();
+                      }}
+                    />
+                  </div>
+                )}
+
+                {state.questions.length === 0 ? (
+                  <div
+                    className="
+                      flex flex-col items-start gap-2 rounded-2xl border
+                      border-dashed border-line p-6
+                    "
+                  >
+                    <span className="text-[17px] font-semibold">
+                      {t('editor.empty')}
+                    </span>
+                    <p className="text-sm text-muted">
+                      {t('editor.emptyText')}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <ul className="flex flex-col gap-3">
+                      {state.questions.map((question, index) => (
+                        <QuestionItem
+                          key={question.id}
+                          question={question}
+                          number={index + 1}
+                          selected={selected.includes(question.id)}
+                          onSelect={() => toggle(question.id)}
+                          onUpdate={(body) => update(question.id, body)}
+                          onDelete={() => askDelete([question.id])}
+                        />
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
             </>
           )}
         </div>
@@ -197,4 +367,8 @@ export function CollectionEditorPage({ id }: { id: string }) {
       <AppFooter />
     </>
   );
+}
+
+function reveal(element: HTMLElement | null) {
+  element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

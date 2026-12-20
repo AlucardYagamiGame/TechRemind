@@ -138,17 +138,6 @@ describe('access', () => {
     expect(response.body.error.code).toBe('unauthorized');
     expect(calls.count).toBe(0);
   });
-
-  it.each(endpoints)('refuses a User on %s %s', async (method, path) => {
-    const { app, calls } = appWith();
-    const pending = request(app)[method](path);
-    const response = await pending
-      .set('Cookie', 'auth=user')
-      .send({ title: 'x' });
-    expect(response.status).toBe(403);
-    expect(response.body.error.code).toBe('forbidden');
-    expect(calls.count).toBe(0);
-  });
 });
 
 describe('GET /api/collections', () => {
@@ -168,6 +157,7 @@ describe('GET /api/collections', () => {
         title: 'JS notes',
         questionCount: 3,
         translated: { uk: 3, en: 1 },
+        createdAt: '2026-12-01T10:00:00.000Z',
         updatedAt: '2026-12-02T10:00:00.000Z',
       },
     ]);

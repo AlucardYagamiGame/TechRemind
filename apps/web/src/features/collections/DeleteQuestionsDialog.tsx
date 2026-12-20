@@ -61,7 +61,12 @@ export function DeleteQuestionsDialog({
           <Button variant="secondary" disabled={busy} onClick={onClose}>
             {t('editor.cancel')}
           </Button>
-          <Button variant="destructive" disabled={busy} onClick={onConfirm}>
+          <Button
+            variant="destructive"
+            className="rounded-full!"
+            disabled={busy}
+            onClick={onConfirm}
+          >
             {t('editor.deleteYes')}
           </Button>
         </div>

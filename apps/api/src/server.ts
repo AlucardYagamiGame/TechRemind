@@ -15,6 +15,8 @@ import { createAuthRouter } from './auth/router.ts';
 import { createAuthService } from './auth/service.ts';
 import { createLimiters } from './auth/limiters.ts';
 import { createTurnstileVerifier } from './auth/turnstile.ts';
+import { createGemini } from './collections/gemini.ts';
+import { createImportCleaner } from './collections/import-cleaner.ts';
 import { createImportRouter } from './collections/import-router.ts';
 import { createImportService } from './collections/import-service.ts';
 import { createQuestionsRouter } from './collections/question-router.ts';
@@ -22,6 +24,9 @@ import { createQuestionsService } from './collections/question-service.ts';
 import { createQuestionsRepository } from './collections/question-repository.ts';
 import { createCollectionsRepository } from './collections/repository.ts';
 import { createCollectionsRouter } from './collections/router.ts';
+import { createTranslateRouter } from './collections/translate-router.ts';
+import { createTranslationService } from './collections/translation-service.ts';
+import { createDeepl } from './collections/deepl.ts';
 import { createCollectionsService } from './collections/service.ts';
 import { loadConfig } from './config/env.ts';
 import { createContactRouter } from './contact/router.ts';
@@ -37,7 +42,10 @@ import { createHistoryService } from './history/service.ts';
 import { createOptionalUser } from './http/authentication-middleware.ts';
 import { apiNotFound, errorMiddleware } from './http/error-middleware.ts';
 import { createOriginCheck } from './http/origin-check.ts';
-import { createGeneralLimiter } from './http/rate-limit.ts';
+import {
+  createAiCleanLimiters,
+  createGeneralLimiter,
+} from './http/rate-limit.ts';
 import { logError } from './http/safe-error-log.ts';
 import { createProgressRepository } from './progress/repository.ts';
 import { createProgressRouter } from './progress/router.ts';
@@ -71,6 +79,7 @@ export interface AppOptions {
   collectionsRouter?: Router;
   questionsRouter?: Router;
   importRouter?: Router;
+  translateRouter?: Router;
   webDist?: string;
   generalLimit?: LimitValue;
 }
@@ -111,6 +120,8 @@ export function createApp(options: AppOptions = {}): Express {
     instance.use('/api/contact', options.contactRouter);
   if (options.importRouter)
     instance.use('/api/collections/:id/import', options.importRouter);
+  if (options.translateRouter)
+    instance.use('/api/collections/:id/translate', options.translateRouter);
   if (options.questionsRouter)
     instance.use('/api/collections/:id/questions', options.questionsRouter);
   if (options.collectionsRouter)
@@ -171,6 +182,7 @@ if (import.meta.main) {
   let collectionsRouter: Router | undefined;
   let questionsRouter: Router | undefined;
   let importRouter: Router | undefined;
+  let translateRouter: Router | undefined;
   if (config.databaseUrl) {
     const { pool, db } = createDb(config.databaseUrl);
     try {
@@ -279,6 +291,21 @@ if (import.meta.main) {
       service: createImportService({
         collections: createCollectionsRepository(db),
         questions: createQuestionsRepository(db),
+        cleaner: config.gemini
+          ? createImportCleaner({
+              gemini: createGemini({ config: config.gemini }),
+            })
+          : undefined,
+      }),
+      optionalUser,
+      aiLimiters: createAiCleanLimiters(config.aiDailyLimit),
+    });
+
+    translateRouter = createTranslateRouter({
+      service: createTranslationService({
+        collections: createCollectionsRepository(db),
+        questions: createQuestionsRepository(db),
+        translator: config.deepl ? createDeepl(config.deepl) : undefined,
       }),
       optionalUser,
     });
@@ -308,6 +335,7 @@ if (import.meta.main) {
     ...(collectionsRouter ? { collectionsRouter } : {}),
     ...(questionsRouter ? { questionsRouter } : {}),
     ...(importRouter ? { importRouter } : {}),
+    ...(translateRouter ? { translateRouter } : {}),
     ...(serveBuiltFrontend ? { webDist } : {}),
   });
   server.listen(port, (error) => {

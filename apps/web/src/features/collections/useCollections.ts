@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { CollectionSummaryDto } from '../../../../api/src/collections/service.ts';
+import type { TranslateResult } from '../../../../api/src/collections/translation-service.ts';
 import {
   ApiError,
   createCollection,
   deleteCollection,
   fetchCollections,
   renameCollection,
+  translateCollection,
 } from '../../api.ts';
 import type { ClientErrorCode } from '../../i18n/errors.ts';
 
@@ -62,6 +64,7 @@ export function useCollections() {
           title: collection.title,
           questionCount: 0,
           translated: { uk: 0, en: 0 },
+          createdAt: collection.createdAt,
           updatedAt: collection.updatedAt,
         },
         ...list,
@@ -102,5 +105,20 @@ export function useCollections() {
     }
   }
 
-  return { state, retry, create, rename, remove };
+  async function translate(
+    id: string,
+  ): Promise<{ result: TranslateResult | null; failure: Failure }> {
+    try {
+      const result = await translateCollection(id);
+      fetchCollections().then(
+        ({ collections }) => setState({ status: 'ready', collections }),
+        () => undefined,
+      );
+      return { result, failure: null };
+    } catch (error) {
+      return { result: null, failure: toFailure(error) };
+    }
+  }
+
+  return { state, retry, create, rename, remove, translate };
 }

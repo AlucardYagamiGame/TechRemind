@@ -41,7 +41,7 @@ function HomeRoute() {
     <AccountShell fitScreen>
       <DashboardPage
         isGuest={!user}
-        showCollections={user?.role === 'admin'}
+        showCollections={Boolean(user)}
         onStart={startSession}
         onStartShortcut={startShortcut}
       />
@@ -67,7 +67,7 @@ function ContactRoute() {
   if (!user) return checking ? null : <Navigate to="/" replace />;
 
   return (
-    <AccountShell>
+    <AccountShell fitScreen>
       <ContactPage />
     </AccountShell>
   );
@@ -90,7 +90,7 @@ function CollectionsRoute() {
   const { user, checking } = useAuth();
 
   if (!user && checking) return null;
-  if (user?.role !== 'admin') return <Navigate to="/" replace />;
+  if (!user) return <Navigate to="/" replace />;
 
   return (
     <AccountShell fitScreen>
@@ -104,10 +104,10 @@ function CollectionEditorRoute() {
   const { id = '' } = useParams();
 
   if (!user && checking) return null;
-  if (user?.role !== 'admin') return <Navigate to="/" replace />;
+  if (!user) return <Navigate to="/" replace />;
 
   return (
-    <AccountShell>
+    <AccountShell fitScreen>
       <CollectionEditorPage key={id} id={id} />
     </AccountShell>
   );

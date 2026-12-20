@@ -25,6 +25,7 @@ import type {
   ShortcutSessionInput,
 } from '../../api/src/sessions/schemas.ts';
 import type { Shortcuts } from '../../api/src/sessions/service.ts';
+import type { ImportCleanResult } from '../../api/src/collections/import-cleaner.ts';
 import type {
   ImportPreview,
   ImportResult,
@@ -37,6 +38,7 @@ import type {
 } from '../../api/src/collections/service.ts';
 import type { TopicsResponse } from '../../api/src/topics/router.ts';
 import type { ClientErrorCode } from './i18n/errors.ts';
+import type { TranslateResult } from '../../api/src/collections/translation-service.ts';
 
 export class ApiError extends Error {
   readonly code: ClientErrorCode;
@@ -267,6 +269,12 @@ export async function renameCollection(
   return readJson(await sendJson('PUT', `/api/collections/${id}`, { title }));
 }
 
+export async function translateCollection(
+  id: string,
+): Promise<TranslateResult> {
+  return readJson(await post(`/api/collections/${id}/translate`, {}));
+}
+
 export async function deleteCollection(id: string): Promise<void> {
   await request(`/api/collections/${id}`, { method: 'DELETE' });
 }
@@ -328,11 +336,24 @@ export async function previewImport(
   );
 }
 
+export async function cleanImport(
+  collectionId: string,
+  content: string,
+): Promise<ImportCleanResult> {
+  return readJson(
+    await post(`/api/collections/${collectionId}/import/clean`, { content }),
+  );
+}
+
 export async function confirmImport(
   collectionId: string,
   content: string,
+  includeDuplicates = false,
 ): Promise<ImportResult> {
   return readJson(
-    await post(`/api/collections/${collectionId}/import/confirm`, { content }),
+    await post(`/api/collections/${collectionId}/import/confirm`, {
+      content,
+      includeDuplicates,
+    }),
   );
 }

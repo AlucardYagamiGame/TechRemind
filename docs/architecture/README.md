@@ -43,6 +43,7 @@ Browser ──► Vite dev server (localhost:5173) ──/api/*──► Express
 | Validation | Zod (requests, env, seed) |
 | Authentication | Own email + password, Argon2id, sessions in Neon, HTTP-only cookie. Registration is email, then a 6-digit `Verification code`, then the password; the account is created at the last step. A request for a code needs a Cloudflare Turnstile `Human check`, with no new npm dependency (see [decisions.md](decisions.md)) |
 | Email | Brevo transactional email over its HTTP API (plain `fetch`, no dependency), sender `tech-remind@ukr.net`; in development without a key the message is only logged. Variables `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `EMAIL_DAILY_LIMIT` ([backend.md](backend.md)) |
+| AI fix of the Import | Google Gemini (default `gemini-3.8-flash`) over its HTTP API (plain `fetch`, no dependency), only as a fallback when the normal parser fails and the Admin presses the button. Variables `GEMINI_API_KEY` (optional), `GEMINI_MODEL`, `AI_DAILY_LIMIT` ([backend.md](backend.md)) |
 | API | JSON under `/api`; errors `{ error: { code, message, fields? } }`; endpoints in [backend.md](backend.md) |
 | Backend | By feature: router -> service -> repository; pure rules in `domain/` |
 | Frontend | `react-router`, plain `fetch` in `api.ts`, own i18n dictionaries (uk/en), Tailwind only |
@@ -73,3 +74,4 @@ The seed rules, the rate limit of `POST /api/sessions`, the cookie and Origin ch
 4. `helmet` (security headers) is still not decided.
 5. **Not done yet:** integration tests on the Neon test branch, and the migration that drops `email_verification_tokens` (one release after the new registration is in production).
 6. **Deploy checklist** ("Deploy checklist" in [backend.md](backend.md)): check once after the first deploy that `req.ip` is the real client address behind Render's proxy (the per-IP limits depend on it); the deliverability test; the Brevo daily limit and the API key IP restriction; run the Neon integration tests once.
+7. **Gemini:** one real AI fix with `gemini-3.8-flash` (all tests use a fake Gemini), the real free limit of the key (the defaults 5 per minute and 100 per day are guesses), and `GEMINI_API_KEY` in the Render dashboard.

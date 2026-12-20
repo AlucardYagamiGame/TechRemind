@@ -9,6 +9,7 @@ import { useI18n } from '../../hooks/useI18n.ts';
 import { errorKey, type ClientErrorCode } from '../../i18n/errors.ts';
 import { useAuth } from './AuthContext.ts';
 import { AuthLayout } from './AuthLayout.tsx';
+import { GuestPerks } from './GuestPerks.tsx';
 import { linkClass } from './linkClass.ts';
 
 export function LoginPage() {
@@ -41,7 +42,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout aside={<GuestPerks />}>
       <div className="flex flex-col gap-1.5">
         <h1 className="text-[34px] leading-9 font-semibold tracking-[-0.04em]">
           {t('auth.login.title')}

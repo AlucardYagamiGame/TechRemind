@@ -28,3 +28,7 @@ if (!HTMLDialogElement.prototype.showModal) {
     this.open = false;
   };
 }
+
+if (!Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = function () {};
+}

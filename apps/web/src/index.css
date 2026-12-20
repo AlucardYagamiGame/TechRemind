@@ -38,6 +38,7 @@
   --color-danger-line: #5c2a2e;
 
   --color-success: #04d492;
+  --color-success-strong: #1f9d63;
   --color-success-surface: #0a2228;
   --color-success-line: #124a3e;
 
@@ -46,6 +47,34 @@
   --radius-card: 20px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --animate-bob: bob 5s ease-in-out infinite;
+  --animate-blink: blink 4.5s ease-in-out infinite;
+  --animate-hop: hop 0.5s var(--ease-out);
+
+  @keyframes bob {
+    50% {
+      translate: 0 -8px;
+    }
+  }
+
+  @keyframes blink {
+    0%,
+    92%,
+    100% {
+      scale: 1 1;
+    }
+    96% {
+      scale: 1 0.1;
+    }
+  }
+
+  @keyframes hop {
+    40% {
+      translate: 0 -18px;
+      scale: 1.06 0.94;
+    }
+  }
 }
 
 @layer base {

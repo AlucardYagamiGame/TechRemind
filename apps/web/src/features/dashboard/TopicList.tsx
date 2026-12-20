@@ -37,6 +37,34 @@ function TopicSkeletons({ label }: { label: string }) {
   );
 }
 
+interface SourceButtonProps {
+  active: boolean;
+  onClick: () => void;
+  children: string;
+}
+
+function SourceButton({ active, onClick, children }: SourceButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`
+        min-h-9 cursor-pointer rounded-[10px] border px-3.5 text-[13px]
+        transition-[scale] duration-200 ease-out
+        active:scale-[0.97]
+        ${
+          active
+            ? 'border-accent bg-accent-tint font-medium text-accent'
+            : 'border-line text-muted'
+        }
+      `}
+    >
+      {children}
+    </button>
+  );
+}
+
 interface TopicListProps {
   state: TopicsState;
   selection: TopicSelection;
@@ -46,6 +74,11 @@ interface TopicListProps {
 export function TopicList({ state, selection, onRetry }: TopicListProps) {
   const { t } = useI18n();
   const hasTopics = state.status === 'ready' && state.topics.length > 0;
+  const { sources } = selection;
+  const visible = selection.visibleTopics;
+  const selectedVisible = visible.filter((topic) =>
+    selection.selected.includes(topic.slug),
+  ).length;
 
   return (
     <section
@@ -58,36 +91,61 @@ export function TopicList({ state, selection, onRetry }: TopicListProps) {
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex items-baseline gap-2">
           <h2 id="topics-title" className="text-lg font-semibold">
-            {t('dashboard.allTopics')}
+            {t(
+              sources.own === sources.public
+                ? 'dashboard.allTopics'
+                : sources.own
+                  ? 'dashboard.myTopics'
+                  : 'dashboard.publicTopics',
+            )}
           </h2>
           {hasTopics && (
             <span className="text-[13px] text-muted">
               {t('dashboard.selectedCount', {
-                selected: selection.selected.length,
-                total: state.topics.length,
+                selected: selectedVisible,
+                total: visible.length,
               })}
             </span>
           )}
         </div>
         {hasTopics && (
-          <button
-            type="button"
-            disabled={!selection.canSelect}
-            onClick={selection.toggleAll}
-            className="
-              min-h-9 cursor-pointer rounded-[10px] border border-success-line
-              bg-success-surface px-3.5 text-[13px] font-medium text-success
-              transition-[scale] duration-200 ease-out
-              not-disabled:active:scale-[0.97]
-              disabled:cursor-not-allowed disabled:opacity-50
-            "
-          >
-            {t(
-              selection.allSelected
-                ? 'dashboard.clearSelection'
-                : 'dashboard.selectAll',
+          <div className="flex flex-wrap items-center gap-2">
+            {selection.hasOwn && (
+              <>
+                <SourceButton
+                  active={sources.own}
+                  onClick={() => selection.toggleSource('own')}
+                >
+                  {t('dashboard.sourceOwn')}
+                </SourceButton>
+                <SourceButton
+                  active={sources.public}
+                  onClick={() => selection.toggleSource('public')}
+                >
+                  {t('dashboard.sourcePublic')}
+                </SourceButton>
+              </>
             )}
-          </button>
+            <button
+              type="button"
+              disabled={!selection.canSelect}
+              onClick={selection.toggleAll}
+              className={`
+                min-h-9 cursor-pointer rounded-[10px] border border-success-line
+                bg-success-surface px-3.5 text-[13px] font-medium text-success
+                transition-[scale] duration-200 ease-out
+                not-disabled:active:scale-[0.97]
+                disabled:cursor-not-allowed disabled:opacity-50
+                ${selection.hasOwn ? 'ml-2' : ''}
+              `}
+            >
+              {t(
+                selection.allSelected
+                  ? 'dashboard.clearSelection'
+                  : 'dashboard.selectAll',
+              )}
+            </button>
+          </div>
         )}
       </div>
 
@@ -135,7 +193,7 @@ export function TopicList({ state, selection, onRetry }: TopicListProps) {
 
       {hasTopics && (
         <ul className={classes(grid, scrollArea)}>
-          {state.topics.map((topic) => (
+          {visible.map((topic) => (
             <TopicCard
               key={topic.slug}
               topic={topic}

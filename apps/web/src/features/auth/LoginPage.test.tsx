@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App.tsx';
@@ -124,5 +124,25 @@ describe('LoginPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Too many attempts. Please try again later.',
     );
+  });
+
+  it('shows a Guest what an account gives', async () => {
+    stubBackend();
+    renderLogin();
+
+    const perks = await screen.findByRole('complementary', {
+      name: 'Why create an account',
+    });
+
+    expect(
+      within(perks)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([
+      'Save progress',
+      'Review knowledge',
+      'Create own topics',
+      'History access',
+    ]);
   });
 });

@@ -1,18 +1,36 @@
 import { useState } from 'react';
 import type { TopicSummary } from '../../../../api/src/topics/service.ts';
+import { collectionIdOf } from '../../lib/collectionTopic.ts';
 
 export type Mode = 'self_check' | 'quiz';
+export type Source = 'own' | 'public';
 
 export function useTopicSelection(topics: TopicSummary[]) {
   const [mode, setMode] = useState<Mode>('self_check');
   const [selected, setSelected] = useState<string[]>([]);
   const [unselectedByMode, setUnselectedByMode] = useState<string[]>([]);
+  const [sources, setSources] = useState<Record<Source, boolean>>({
+    own: false,
+    public: false,
+  });
+
+  const isOwn = (topic: TopicSummary) => collectionIdOf(topic.slug) !== null;
+  const hasOwn = topics.some(isOwn);
+  const filtered = hasOwn && sources.own !== sources.public;
+  const visibleTopics = filtered
+    ? topics.filter((topic) => sources[isOwn(topic) ? 'own' : 'public'])
+    : topics;
+
+  function toggleSource(source: Source) {
+    setSources((current) => ({ ...current, [source]: !current[source] }));
+  }
 
   const isDisabled = (topic: TopicSummary) =>
     mode === 'quiz' && !topic.quizEnabled;
-  const selectable = topics.filter((topic) => !isDisabled(topic));
+  const selectable = visibleTopics.filter((topic) => !isDisabled(topic));
   const allSelected =
-    selectable.length > 0 && selected.length >= selectable.length;
+    selectable.length > 0 &&
+    selectable.every((topic) => selected.includes(topic.slug));
 
   function changeMode(next: Mode) {
     if (next === mode) return;
@@ -39,7 +57,12 @@ export function useTopicSelection(topics: TopicSummary[]) {
   }
 
   function toggleAll() {
-    setSelected(allSelected ? [] : selectable.map((topic) => topic.slug));
+    const slugs = selectable.map((topic) => topic.slug);
+    setSelected((current) =>
+      allSelected
+        ? current.filter((slug) => !slugs.includes(slug))
+        : [...current, ...slugs.filter((slug) => !current.includes(slug))],
+    );
   }
 
   function clear() {
@@ -53,6 +76,10 @@ export function useTopicSelection(topics: TopicSummary[]) {
   return {
     mode,
     selected,
+    sources,
+    hasOwn,
+    visibleTopics,
+    toggleSource,
     unselectedByMode,
     allSelected,
     canSelect: selectable.length > 0,

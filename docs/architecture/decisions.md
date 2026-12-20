@@ -17,6 +17,27 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-20 — Generate translations with DeepL
+
+- **Context:** Many Collection Questions have one language only. The owner wants one button that adds the missing language, without generating new content. AI question generation was tried on the free plans and dropped: free chat models were overloaded or out of quota after a few uses.
+- **Decision (owner):** "Generate translations" on a Collection row translates only what is missing, per Question: the whole other language, or only a missing explanation. Machine translation services, not chat models: DeepL API Free only (500,000 characters a month; the owner does not want Microsoft Azure Translator as a backup), plain `fetch`, no new dependency. Code blocks and Source lines are not translated. Existing text is never overwritten. Duplicates are saved and reported after the whole translation is saved (same language only). Admin only for now, like all of My topics.
+- **Alternatives:** AI chat models (rejected, see above); a preview before saving (rejected: nothing new is invented and every translation can be edited); skipping duplicates (rejected by the owner: save them and report).
+- **Consequences:** The texts of the translated Questions are sent to DeepL. When its monthly limit is used up, translation is not available until the next month. Monthly free limits cap the volume; a request over 100,000 characters is refused.
+
+### 2026-12-19 — Import AI cleaning with Gemini as a fallback
+
+- **Context:** Text pasted from an AI chat comes in unpredictable formats (numbering, `Q:` labels, bold questions), and the strict parser rejects it or keeps the markdown in the question.
+- **Decision (owner):** The deterministic parser always runs first and unwraps a question line wrapped whole in `**` or `__`. Only when the preview has format errors or no items, the owner may press "Fix the format with AI": the server calls Gemini Flash with plain `fetch` (no SDK, no new dependency), gets JSON in a fixed schema, drops items whose words are not taken from the source text, and returns canonical Import file text. Preview and confirm stay as they are, so the client still never sends parsed items and the AI never writes to the database. `GEMINI_API_KEY` is optional; without it the endpoint answers `503 ai_unavailable`. AI translation ("Add language") is a separate feature.
+- **Alternatives:** AI on every import — slower, uses quota and sends every text to Google. A more tolerant parser only — free, but never covers every format.
+- **Consequences:** The text of a cleaned import is sent to Google; on the free tier Google may use it, so the UI says so next to the button, and opening the feature to Users needs a paid key or explicit consent. The AI calls need their own rate limit.
+
+### 2026-12-18 — The Collection editor fits the screen like History
+
+- **Context:** On desktop the footer followed the page content of the Collection editor and moved when the paste area opened or closed.
+- **Decision (owner):** The editor route uses `AccountShell fitScreen`, like History: the title and the button row stay in place and the add form, the paste area and the Question list scroll in their own area, so the footer stays at the bottom. The footer itself does not change (sticky only below 1024px, no background on desktop).
+- **Alternatives:** A sticky footer on every screen with a solid or blurred background: rejected by the owner, it hid the page and changed the look of the footer.
+- **Consequences:** Below the `fit-screen` size (1024 × 700) the whole page scrolls as before.
+
 ### 2026-12-18 — CI runs the checks as parallel jobs
 
 - **Context:** One CI job ran `npm run verify`, so every check waited for the one before it, and the whole run took about 1.5 minutes.
@@ -30,7 +51,7 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 - **Decision (owner):**
   - New table `collections` (`ownerId`, `title`) and `questions.collectionId` (cascade on delete). Private Questions have `ownerId` and `collectionId` and no `topicId`; public ones have no `collectionId`. A Collection delete removes its Questions, their `quiz_options` and `question_progress`.
   - A missing language is stored as `''` (columns stay `NOT NULL`), so public queries and types do not change. A database check requires, for a private Question, a non-empty prompt and answer in at least one language. The API keeps `{ uk, en }`; the client shows the interface language and falls back to the other (`lib/localized.ts`).
-  - Access: `requireUser` and `requireAdmin` on every `/api/collections` route (no environment variable). Opening it to Users later removes `requireAdmin`.
+  - Access: `requireUser` and `requireAdmin` on every `/api/collections` route (no environment variable). Opening it to Users later removes `requireAdmin`. Done on 2026-12-20: all `/api/collections` routes use `requireUser` only, and the web shows My topics to every signed-in User.
   - Limits per role are constants in `config/collection-limits.ts`: User 20 Collections, 100 Questions per Collection, 100 items per import; Admin 50, 200, 200; 5,000 characters per field. There is no separate total limit. A write limiter (60 per minute per account) goes in `config/rate-limits.ts`.
   - Every repository function takes the owner id and puts it in `WHERE`; a question-level query filters on the Question id, the Collection id and the owner. A foreign id is `404`, never `403`.
   - Import: the browser reads the file and sends JSON `{ content }` (the 100 kB `express.json()` limit applies, no `multer`). A pure parser in `domain/` (line based, fenced code is plain text). The preview writes nothing; the confirm sends the same content, the server parses and checks again and writes in one transaction. The client never sends parsed items.

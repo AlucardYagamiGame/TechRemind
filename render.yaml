@@ -44,5 +44,11 @@ services:
         sync: false
       - key: CLOUDINARY_UPLOAD_PRESET
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DEEPL_API_KEY
+        sync: false
+      - key: AI_DAILY_LIMIT
+        value: "100"
       - key: EMAIL_DAILY_LIMIT
         value: "250"

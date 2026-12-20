@@ -99,6 +99,7 @@ function setup(limiter = createCollectionsLimiter()) {
       Object.assign(row, content);
       return Promise.resolve(row);
     },
+    fillTranslations: () => Promise.resolve(0),
     delete: (ownerId, collectionId, id) => {
       const row = store.get(id);
       if (row?.ownerId !== ownerId || row.collectionId !== collectionId)
@@ -189,16 +190,6 @@ describe('access', () => {
     const { app, calls } = setup();
     const response = await request(app)[method](path).send(english('Q'));
     expect(response.status).toBe(401);
-    expect(calls.count).toBe(0);
-  });
-
-  it.each(endpoints)('refuses a User on %s %s', async (method, path) => {
-    const { app, calls } = setup();
-    const pending = request(app)[method](path);
-    const response = await pending
-      .set('Cookie', 'auth=user')
-      .send(english('Q'));
-    expect(response.status).toBe(403);
     expect(calls.count).toBe(0);
   });
 });

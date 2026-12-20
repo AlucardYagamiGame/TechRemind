@@ -11,6 +11,23 @@ const variants = {
     min-h-12 rounded-full border-line bg-field text-[15px] font-medium text-ink
     not-disabled:hover:border-control not-disabled:hover:bg-raised
   `,
+  success: `
+    min-h-12 rounded-full border-transparent bg-success-strong text-base
+    font-semibold text-white
+    not-disabled:hover:bg-success-strong/85
+    disabled:border-transparent! disabled:bg-success-strong/45!
+    disabled:text-white/70!
+  `,
+  successOutline: `
+    min-h-12 rounded-full border-success bg-success/8 text-base font-semibold
+    text-success
+    not-disabled:hover:bg-success/15
+  `,
+  accentOutline: `
+    min-h-12 rounded-full border-accent-strong bg-accent-strong/15 text-base
+    font-semibold text-accent
+    not-disabled:hover:bg-accent-strong/25
+  `,
   destructive: `
     min-h-11 rounded-[10px] border-transparent bg-danger-strong text-[15px]
     font-semibold text-white
@@ -21,6 +38,11 @@ const variants = {
     text-ink
     not-disabled:hover:border-danger/50 not-disabled:hover:bg-danger/10
     not-disabled:hover:text-danger
+  `,
+  cancel: `
+    min-h-11 rounded-full border-danger/50 bg-transparent text-[15px]
+    font-medium text-danger
+    not-disabled:hover:bg-danger/10
   `,
 };
 

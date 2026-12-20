@@ -14,6 +14,7 @@ export interface CollectionSummaryDto {
   title: string;
   questionCount: number;
   translated: { uk: number; en: number };
+  createdAt: string;
   updatedAt: string;
 }
 
@@ -53,6 +54,7 @@ export function createCollectionsService({
         title: row.title,
         questionCount: row.questionCount,
         translated: { uk: row.ukCount, en: row.enCount },
+        createdAt: row.createdAt.toISOString(),
         updatedAt: row.updatedAt.toISOString(),
       }));
     },

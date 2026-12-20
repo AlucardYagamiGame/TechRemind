@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App.tsx';
@@ -84,6 +84,17 @@ beforeEach(() => {
 });
 
 describe('RegisterPage', () => {
+  it('shows what an account gives next to the form', async () => {
+    stubBackend();
+    renderRegister();
+
+    const perks = await screen.findByRole('complementary', {
+      name: 'Why create an account',
+    });
+
+    expect(within(perks).getAllByRole('listitem')).toHaveLength(4);
+  });
+
   it('asks for the email only and does not send a wrong one', async () => {
     const fetchMock = stubBackend();
     renderRegister();
