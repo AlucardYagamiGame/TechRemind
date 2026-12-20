@@ -245,7 +245,7 @@ export const en = {
   'collections.subtitle': 'Your private question sets. Only you can see them.',
   'collections.name': 'Topic name',
   'collections.create': 'Create my topic',
-  'collections.addLanguage': 'Add language',
+  'collections.addLanguage': 'Generate translations',
   'collections.rename': 'Rename',
   'collections.renameLabel': 'New name for {title}',
   'collections.save': 'Save',

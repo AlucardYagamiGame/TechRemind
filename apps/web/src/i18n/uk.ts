@@ -246,7 +246,7 @@ export const uk: Record<MessageKey, string> = {
   'collections.subtitle': 'Ваші приватні набори питань. Їх бачите лише ви.',
   'collections.name': 'Назва теми',
   'collections.create': 'Створити мою тему',
-  'collections.addLanguage': 'Додати мову',
+  'collections.addLanguage': 'Згенерувати переклади',
   'collections.rename': 'Перейменувати',
   'collections.renameLabel': 'Нова назва для {title}',
   'collections.save': 'Зберегти',

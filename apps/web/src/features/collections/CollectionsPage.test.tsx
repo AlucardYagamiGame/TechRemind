@@ -90,12 +90,20 @@ describe('Collections page', () => {
     const first = (await screen.findByText('JS notes')).closest('li');
     expect(first).toHaveTextContent('Questions: 3');
     expect(first).toHaveTextContent('UK: 3 · EN: 1');
+    expect(first).toHaveTextContent('Generate translations');
     expect(screen.getByText('SQL')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
     expect(screen.getByRole('link', { name: 'My topics' })).toHaveAttribute(
       'aria-current',
       'page',
     );
+  });
+
+  it('hides Generate translations for a topic without questions', async () => {
+    renderCollections({ list: [collection('c-1', 'Empty', 0)] });
+
+    expect(await screen.findByText('Empty')).toBeInTheDocument();
+    expect(screen.queryByText('Generate translations')).not.toBeInTheDocument();
   });
 
   it.each([

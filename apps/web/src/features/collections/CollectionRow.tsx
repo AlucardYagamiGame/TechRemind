@@ -30,7 +30,6 @@ export function CollectionRow({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure>(null);
   const partial =
-    collection.questionCount === 0 ||
     collection.translated.uk < collection.questionCount ||
     collection.translated.en < collection.questionCount;
 
