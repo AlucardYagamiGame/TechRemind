@@ -17,12 +17,12 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
-### 2026-12-20 — Generate translations with DeepL and Azure Translator
+### 2026-12-20 — Generate translations with DeepL
 
 - **Context:** Many Collection Questions have one language only. The owner wants one button that adds the missing language, without generating new content. AI question generation was tried on the free plans and dropped: free chat models were overloaded or out of quota after a few uses.
-- **Decision (owner):** "Generate translations" on a Collection row translates only what is missing, per Question: the whole other language, or only a missing explanation. Machine translation services, not chat models: DeepL API Free first (500,000 characters a month), Microsoft Azure Translator free tier as the backup (its limit is to be checked on sign-up), plain `fetch`, no new dependency. Code blocks and Source lines are not translated. Existing text is never overwritten. Duplicates are saved and reported after the whole translation is saved (same language only). Admin only for now, like all of My topics.
+- **Decision (owner):** "Generate translations" on a Collection row translates only what is missing, per Question: the whole other language, or only a missing explanation. Machine translation services, not chat models: DeepL API Free only (500,000 characters a month; the owner does not want Microsoft Azure Translator as a backup), plain `fetch`, no new dependency. Code blocks and Source lines are not translated. Existing text is never overwritten. Duplicates are saved and reported after the whole translation is saved (same language only). Admin only for now, like all of My topics.
 - **Alternatives:** AI chat models (rejected, see above); a preview before saving (rejected: nothing new is invented and every translation can be edited); skipping duplicates (rejected by the owner: save them and report).
-- **Consequences:** The texts of the translated Questions are sent to DeepL or Microsoft. Monthly free limits cap the volume; a request over 100,000 characters is refused.
+- **Consequences:** The texts of the translated Questions are sent to DeepL. When its monthly limit is used up, translation is not available until the next month. Monthly free limits cap the volume; a request over 100,000 characters is refused.
 
 ### 2026-12-19 — Import AI cleaning with Gemini as a fallback
 

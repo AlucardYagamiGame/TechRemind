@@ -221,6 +221,10 @@ export const en = {
     'AI could not fix the text. Fix the lines by hand or try again.',
   'errors.ai_unavailable':
     'The AI fix is not available right now, please try again later.',
+  'errors.translation_failed':
+    'The translation did not work. Please try again.',
+  'errors.translation_unavailable':
+    'Translation is not available right now, please try again later.',
   'errors.ai_daily_limit_reached':
     'The AI fixes for today are used up, please try again tomorrow.',
   'errors.unknown': 'Something went wrong. Please try again.',

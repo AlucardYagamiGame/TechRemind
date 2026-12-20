@@ -49,6 +49,8 @@ describe('AppError', () => {
       ai_failed: 502,
       ai_unavailable: 503,
       ai_daily_limit_reached: 503,
+      translation_failed: 502,
+      translation_unavailable: 503,
     };
     expect(errorStatusByCode).toEqual(expected);
   });

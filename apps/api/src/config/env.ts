@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { CloudinaryConfig } from '../auth/cloudinary.ts';
+import type { DeeplConfig } from '../collections/deepl.ts';
 import type { GeminiConfig } from '../collections/gemini.ts';
 import { aiCleanDefaultDailyLimit } from './rate-limits.ts';
 
@@ -115,6 +116,7 @@ const envSchema = z
     CLOUDINARY_UPLOAD_PRESET: cloudinaryName,
     GEMINI_API_KEY: optionalText,
     GEMINI_MODEL: geminiModel,
+    DEEPL_API_KEY: optionalText,
     AI_DAILY_LIMIT: z.preprocess(
       emptyToUndefined,
       z.coerce.number().int().positive().default(aiCleanDefaultDailyLimit),
@@ -209,6 +211,7 @@ export interface AppConfig {
   turnstileSecretKey: string;
   cloudinary: CloudinaryConfig | undefined;
   gemini: GeminiConfig | undefined;
+  deepl: DeeplConfig | undefined;
   aiDailyLimit: number;
 }
 
@@ -250,6 +253,7 @@ export function loadConfig(
     gemini: env.GEMINI_API_KEY
       ? { apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL }
       : undefined,
+    deepl: env.DEEPL_API_KEY ? { apiKey: env.DEEPL_API_KEY } : undefined,
     aiDailyLimit: env.AI_DAILY_LIMIT,
   };
 }
