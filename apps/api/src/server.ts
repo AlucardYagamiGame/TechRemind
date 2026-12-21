@@ -276,6 +276,7 @@ if (import.meta.main) {
     collectionsRouter = createCollectionsRouter({
       service: createCollectionsService({
         repository: createCollectionsRepository(db),
+        ttls,
       }),
       optionalUser,
     });

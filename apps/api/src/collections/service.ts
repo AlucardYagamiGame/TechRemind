@@ -1,4 +1,6 @@
 import { getCollectionLimits } from '../config/collection-limits.ts';
+import type { DecayTtls } from '../domain/decay.ts';
+import { readinessPercent } from '../domain/readiness.ts';
 import { AppError } from '../http/errors.ts';
 import type { CollectionRow, CollectionsRepository } from './repository.ts';
 
@@ -14,6 +16,8 @@ export interface CollectionSummaryDto {
   title: string;
   questionCount: number;
   translated: { uk: number; en: number };
+  reviewedCount: number;
+  readinessPercent: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -28,6 +32,8 @@ export interface CollectionsService {
 
 export interface CollectionsServiceOptions {
   repository: CollectionsRepository;
+  ttls: DecayTtls;
+  now?: () => Date;
 }
 
 function toDto(row: CollectionRow): CollectionDto {
@@ -45,18 +51,36 @@ const titleTaken = () =>
 
 export function createCollectionsService({
   repository,
+  ttls,
+  now = () => new Date(),
 }: CollectionsServiceOptions): CollectionsService {
   return {
     async list(ownerId) {
-      const rows = await repository.listByOwner(ownerId);
-      return rows.map((row) => ({
-        id: row.id,
-        title: row.title,
-        questionCount: row.questionCount,
-        translated: { uk: row.ukCount, en: row.enCount },
-        createdAt: row.createdAt.toISOString(),
-        updatedAt: row.updatedAt.toISOString(),
-      }));
+      const [rows, progress] = await Promise.all([
+        repository.listByOwner(ownerId),
+        repository.listProgress(ownerId),
+      ]);
+      const current = now();
+      return rows.map((row) => {
+        const reviewed = progress.filter(
+          (item) => item.collectionId === row.id,
+        );
+        return {
+          id: row.id,
+          title: row.title,
+          questionCount: row.questionCount,
+          translated: { uk: row.ukCount, en: row.enCount },
+          reviewedCount: reviewed.length,
+          readinessPercent: readinessPercent(
+            reviewed,
+            row.questionCount,
+            current,
+            ttls,
+          ),
+          createdAt: row.createdAt.toISOString(),
+          updatedAt: row.updatedAt.toISOString(),
+        };
+      });
     },
 
     async create(ownerId, role, title) {
