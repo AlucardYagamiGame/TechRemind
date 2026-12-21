@@ -105,6 +105,45 @@ export function createAuthRouter(options: AuthRouterOptions): Router {
   );
 
   router.post(
+    '/password-reset/request-code',
+    validateBody(requestCodeSchema),
+    requireHuman,
+    ...limiters.emailLimiters,
+    async (request, response) => {
+      const { email, language, attemptId } = request.body as RequestCodeInput;
+      const body: RequestCodeResponse = await registration.requestResetCode({
+        email,
+        language,
+        attemptId,
+      });
+      response.json(body);
+    },
+  );
+
+  router.post(
+    '/password-reset/check-code',
+    validateBody(checkCodeSchema),
+    async (request, response) => {
+      await registration.checkResetCode(request.body as CheckCodeInput);
+      response.status(204).end();
+    },
+  );
+
+  router.post(
+    '/password-reset/complete',
+    validateBody(completeRegistrationSchema),
+    async (request, response) => {
+      const { user, sessionToken } = await registration.completeReset(
+        request.body as CompleteRegistrationInput,
+      );
+      setSessionCookie(response, sessionToken);
+      await limiters.resetLoginCounters(request.ip, user.email);
+      const body: UserResponse = { user };
+      response.json(body);
+    },
+  );
+
+  router.post(
     '/login',
     validateBody(loginSchema),
     limiters.loginFailed,

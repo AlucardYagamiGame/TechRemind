@@ -81,6 +81,10 @@ export const registrationCodes = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     attemptId: uuid('attempt_id').notNull(),
     email: text('email').notNull(),
+    purpose: text('purpose')
+      .$type<'registration' | 'reset'>()
+      .notNull()
+      .default('registration'),
     codeHash: text('code_hash').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
@@ -98,6 +102,10 @@ export const registrationCodes = pgTable(
     check(
       'registration_codes_email_lowercase_check',
       sql`${table.email} = lower(${table.email})`,
+    ),
+    check(
+      'registration_codes_purpose_check',
+      sql`${table.purpose} in ('registration', 'reset')`,
     ),
   ],
 );

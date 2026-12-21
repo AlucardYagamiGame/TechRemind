@@ -163,6 +163,27 @@ export function createTestEnv(options: TestEnvOptions = {}) {
         avatarUrl: user.avatarUrl,
       };
     },
+    async resetPassword(input) {
+      const user = users.find(
+        (row) => row.email === input.email && row.emailVerifiedAt,
+      );
+      await input.claimCode(noExecutor);
+      if (!user)
+        throw new AppError(
+          'invalid_or_expired_code',
+          'The code is invalid or has expired',
+        );
+      user.passwordHash = input.passwordHash;
+      for (const [id, session] of sessions) {
+        if (session.userId === user.id) sessions.delete(id);
+      }
+      sessions.set(input.session.id, { ...input.session, userId: user.id });
+      return {
+        email: user.email,
+        role: user.role,
+        avatarUrl: user.avatarUrl,
+      };
+    },
     findUserByEmail(email) {
       return Promise.resolve(users.find((user) => user.email === email));
     },

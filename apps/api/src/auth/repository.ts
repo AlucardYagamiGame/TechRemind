@@ -1,4 +1,4 @@
-import { eq, isNull, lt } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull, lt } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import { authSessions, users } from '../db/schema.ts';
 import { AppError } from '../http/errors.ts';
@@ -34,9 +34,19 @@ export interface CompleteRegistrationInput {
   claimCode: (executor: UpdateExecutor) => Promise<void>;
 }
 
+export interface ResetPasswordInput {
+  email: string;
+  passwordHash: string;
+  session: Omit<NewAuthSession, 'userId'>;
+  claimCode: (executor: UpdateExecutor) => Promise<void>;
+}
+
 export interface AuthRepository {
   completeRegistration(
     input: CompleteRegistrationInput,
+  ): Promise<{ email: string; role: string; avatarUrl: string | null }>;
+  resetPassword(
+    input: ResetPasswordInput,
   ): Promise<{ email: string; role: string; avatarUrl: string | null }>;
   findUserByEmail(email: string): Promise<UserRecord | undefined>;
   insertSession(session: NewAuthSession): Promise<void>;
@@ -87,6 +97,38 @@ export function createAuthRepository(db: Db): AuthRepository {
           });
         if (!user)
           throw new AppError('email_taken', 'This email is already registered');
+        await tx
+          .insert(authSessions)
+          .values({ ...input.session, userId: user.id });
+        return {
+          email: user.email,
+          role: user.role,
+          avatarUrl: user.avatarUrl,
+        };
+      });
+    },
+
+    async resetPassword(input) {
+      return db.transaction(async (tx) => {
+        await input.claimCode(tx);
+        const [user] = await tx
+          .update(users)
+          .set({ passwordHash: input.passwordHash })
+          .where(
+            and(eq(users.email, input.email), isNotNull(users.emailVerifiedAt)),
+          )
+          .returning({
+            id: users.id,
+            email: users.email,
+            role: users.role,
+            avatarUrl: users.avatarUrl,
+          });
+        if (!user)
+          throw new AppError(
+            'invalid_or_expired_code',
+            'The code is invalid or has expired',
+          );
+        await tx.delete(authSessions).where(eq(authSessions.userId, user.id));
         await tx
           .insert(authSessions)
           .values({ ...input.session, userId: user.id });

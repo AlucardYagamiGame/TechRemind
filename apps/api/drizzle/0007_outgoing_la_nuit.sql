@@ -1,0 +1,2 @@
+ALTER TABLE "registration_codes" ADD COLUMN "purpose" text DEFAULT 'registration' NOT NULL;--> statement-breakpoint
+ALTER TABLE "registration_codes" ADD CONSTRAINT "registration_codes_purpose_check" CHECK ("registration_codes"."purpose" in ('registration', 'reset'));

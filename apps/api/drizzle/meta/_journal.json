@@ -50,6 +50,13 @@
       "when": 1797497532367,
       "tag": "0006_violet_cerebro",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797841498685,
+      "tag": "0007_outgoing_la_nuit",
+      "breakpoints": true
     }
   ]
 }
