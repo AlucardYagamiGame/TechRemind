@@ -8,10 +8,17 @@ import {
   verificationCodeExpiresAt,
 } from '../domain/verification-code.ts';
 import type { EmailSender } from '../email/send-email.ts';
-import { registrationCodeEmail, type Language } from '../email/templates.ts';
+import {
+  passwordResetCodeEmail,
+  registrationCodeEmail,
+  type Language,
+} from '../email/templates.ts';
 import { sessionExpiresAt } from '../domain/auth-session.ts';
 import { AppError } from '../http/errors.ts';
-import type { RegistrationCodeRepository } from './registration-code-repository.ts';
+import type {
+  CodePurpose,
+  RegistrationCodeRepository,
+} from './registration-code-repository.ts';
 import type { AuthRepository } from './repository.ts';
 import type { PasswordHasher, PublicUser } from './service.ts';
 import { hashPassword } from './password.ts';
@@ -28,7 +35,10 @@ const codeRetentionMs = 48 * HOUR_MS;
 
 export interface RegistrationServiceOptions {
   repository: RegistrationCodeRepository;
-  users: Pick<AuthRepository, 'findUserByEmail' | 'completeRegistration'>;
+  users: Pick<
+    AuthRepository,
+    'findUserByEmail' | 'completeRegistration' | 'resetPassword'
+  >;
   passwords?: Pick<PasswordHasher, 'hash'>;
   sendEmail: EmailSender;
   dailyLimit: number;
@@ -72,6 +82,55 @@ export function createRegistrationService(options: RegistrationServiceOptions) {
     return randomUUID();
   }
 
+  async function storeCode(
+    purpose: CodePurpose,
+    email: string,
+    attemptId: string,
+  ): Promise<{ id: string; code: string }> {
+    try {
+      await cleanupOldCodes();
+    } catch {
+      console.error('Cleaning up old registration codes failed');
+    }
+
+    const code = newCode();
+    const createdAt = now();
+    const id = await repository.insertCode({
+      attemptId,
+      email,
+      purpose,
+      codeHash: hashVerificationCode(codeSecret, attemptId, code),
+      createdAt,
+      expiresAt: verificationCodeExpiresAt(
+        createdAt,
+        verificationCodeTtlMinutes,
+      ),
+    });
+    return { id, code };
+  }
+
+  async function requestResetCode(input: {
+    email: string;
+    language: Language;
+    attemptId?: string | undefined;
+  }): Promise<{ attemptId: string }> {
+    await assertDailyLimitNotReached();
+
+    const user = await users.findUserByEmail(input.email);
+    const attemptId = await attemptIdFor(input.email, input.attemptId);
+    const { code } = await storeCode('reset', input.email, attemptId);
+
+    if (user?.emailVerifiedAt) {
+      sendEmail({
+        to: input.email,
+        ...passwordResetCodeEmail(input.language, code),
+      }).catch(() => {
+        console.error('Sending the password reset email failed');
+      });
+    }
+    return { attemptId };
+  }
+
   async function requestCode(input: {
     email: string;
     language: Language;
@@ -84,24 +143,11 @@ export function createRegistrationService(options: RegistrationServiceOptions) {
       throw new AppError('email_taken', 'This email is already registered');
 
     const attemptId = await attemptIdFor(input.email, input.attemptId);
-    try {
-      await cleanupOldCodes();
-    } catch {
-      console.error('Cleaning up old registration codes failed');
-    }
-
-    const code = newCode();
-    const createdAt = now();
-    const id = await repository.insertCode({
+    const { id, code } = await storeCode(
+      'registration',
+      input.email,
       attemptId,
-      email: input.email,
-      codeHash: hashVerificationCode(codeSecret, attemptId, code),
-      createdAt,
-      expiresAt: verificationCodeExpiresAt(
-        createdAt,
-        verificationCodeTtlMinutes,
-      ),
-    });
+    );
 
     try {
       await sendEmail({
@@ -130,13 +176,14 @@ export function createRegistrationService(options: RegistrationServiceOptions) {
       'The code is invalid or has expired',
     );
 
-  async function matchCode(input: {
-    attemptId: string;
-    code: string;
-  }): Promise<{ id: string; email: string }> {
+  async function matchCode(
+    input: { attemptId: string; code: string },
+    purpose: CodePurpose,
+  ): Promise<{ id: string; email: string }> {
     const latest = await repository.findLatestCode(input.attemptId);
     const matched =
       latest &&
+      latest.purpose === purpose &&
       isVerificationCodeUsable(
         latest,
         now(),
@@ -155,7 +202,45 @@ export function createRegistrationService(options: RegistrationServiceOptions) {
     attemptId: string;
     code: string;
   }): Promise<void> {
-    await matchCode(input);
+    await matchCode(input, 'registration');
+  }
+
+  async function checkResetCode(input: {
+    attemptId: string;
+    code: string;
+  }): Promise<void> {
+    await matchCode(input, 'reset');
+  }
+
+  async function completeReset(input: {
+    attemptId: string;
+    code: string;
+    password: string;
+  }): Promise<{ user: PublicUser; sessionToken: string }> {
+    const matched = await matchCode(input, 'reset');
+    const passwordHash = await passwords.hash(input.password);
+    const sessionToken = generateToken();
+    const completedAt = now();
+    const user = await users.resetPassword({
+      email: matched.email,
+      passwordHash,
+      session: {
+        id: hashToken(sessionToken),
+        expiresAt: sessionExpiresAt(completedAt),
+      },
+      claimCode: async (executor) => {
+        if (!(await repository.claimCode(matched.id, completedAt, executor)))
+          throw invalidCode();
+      },
+    });
+    return {
+      user: {
+        email: user.email,
+        role: user.role === 'admin' ? 'admin' : 'user',
+        avatarUrl: user.avatarUrl,
+      },
+      sessionToken,
+    };
   }
 
   async function complete(input: {
@@ -163,7 +248,7 @@ export function createRegistrationService(options: RegistrationServiceOptions) {
     code: string;
     password: string;
   }): Promise<{ user: PublicUser; sessionToken: string }> {
-    const matched = await matchCode(input);
+    const matched = await matchCode(input, 'registration');
     const passwordHash = await passwords.hash(input.password);
     const sessionToken = generateToken();
     const completedAt = now();
@@ -190,5 +275,13 @@ export function createRegistrationService(options: RegistrationServiceOptions) {
     };
   }
 
-  return { requestCode, checkCode, complete, cleanupOldCodes };
+  return {
+    requestCode,
+    checkCode,
+    complete,
+    requestResetCode,
+    checkResetCode,
+    completeReset,
+    cleanupOldCodes,
+  };
 }

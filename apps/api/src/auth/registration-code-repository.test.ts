@@ -7,6 +7,7 @@ const expiresAt = new Date('2026-12-14T10:15:00.000Z');
 const newCode = {
   attemptId: 'attempt-1',
   email: 'user@example.com',
+  purpose: 'registration' as const,
   codeHash: 'hash',
   createdAt,
   expiresAt,

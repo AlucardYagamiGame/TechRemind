@@ -86,15 +86,8 @@ describe('turnstileSiteKey', () => {
     expect(turnstileSiteKey()).toBe('my-site-key');
   });
 
-  it('falls back to the public Cloudflare test key outside production', async () => {
+  it('has no key when none is configured', async () => {
     vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
-    const { turnstileSiteKey } = await freshModule();
-    expect(turnstileSiteKey()).toBe('1x00000000000000000000AA');
-  });
-
-  it('has no key in production when none is configured', async () => {
-    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', '');
-    vi.stubEnv('PROD', true);
     const { turnstileSiteKey } = await freshModule();
     expect(turnstileSiteKey()).toBeUndefined();
   });

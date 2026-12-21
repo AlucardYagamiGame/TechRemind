@@ -51,7 +51,7 @@ describe('TurnstileWidget', () => {
 
     await waitFor(() => expect(renderMock).toHaveBeenCalledTimes(1));
     expect(screen.getByRole('group', { name: 'Human check' })).toBeVisible();
-    expect(options[0]?.sitekey).toBe('1x00000000000000000000AA');
+    expect(options[0]?.sitekey).toBe('unit-test-site-key');
     expect(options[0]?.language).toBe('en');
 
     options[0]?.callback('token-1');

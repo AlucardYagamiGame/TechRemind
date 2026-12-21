@@ -80,7 +80,7 @@ Both reload automatically when you save a file. Stop them with `Ctrl+C`.
 
 Run only one app: `npm run dev -w apps/api` or `npm run dev -w apps/web`.
 
-The registration form shows the Cloudflare Turnstile Human check. In development no key is needed: the web app uses the public Cloudflare test site key and the API its public test secret, which always pass (they still need internet access to reach `challenges.cloudflare.com`). To try real keys, put `TURNSTILE_SECRET_KEY` in the root `.env` and `VITE_TURNSTILE_SITE_KEY` in `apps/web/.env.local` (Vite reads it from there, not from the root `.env`).
+The registration form shows the Cloudflare Turnstile Human check. There are no fallback keys: put `TURNSTILE_SECRET_KEY` and the site key of the same Cloudflare widget as `VITE_TURNSTILE_SITE_KEY` in the root `.env` (Vite reads the root env files too, through `envDir` in `apps/web/vite.config.ts`, and exposes only `VITE_` variables to the browser). Restart `npm run dev` after changing them. Without the site key the form shows "not set up"; without the secret the API answers `503 captcha_unavailable`. The e2e run (`playwright.config.ts`) sets Cloudflare's public test keys for its own servers only.
 
 The "Fix the format with AI" button of the Import needs `GEMINI_API_KEY` (a free Google AI Studio key) in the root `.env`. Without it the button answers that AI is not available. The pasted text is sent to Google.
 

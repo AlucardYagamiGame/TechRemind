@@ -40,6 +40,7 @@ export const uk: Record<MessageKey, string> = {
   'profile.avatarHint':
     'За замовчуванням це перша літера вашого email, або завантажте своє фото.',
   'profile.changePhoto': 'Змінити фото профілю',
+  'profile.addPhoto': 'Додати фото',
   'profile.removePhoto': 'Прибрати фото',
   'profile.avatarBadType': 'Оберіть зображення PNG, JPEG або WebP.',
   'profile.avatarTooLarge': 'Зображення має бути не більше 15 МБ.',
@@ -71,6 +72,11 @@ export const uk: Record<MessageKey, string> = {
 
   'auth.link.login': 'Увійти',
   'auth.link.createAccount': 'Створити акаунт',
+  'auth.link.forgotPassword': 'Забули пароль?',
+  'profile.passwordTitle': 'Пароль',
+  'profile.passwordText':
+    'Ми надішлемо код на пошту, щоб ви встановили новий пароль.',
+  'profile.passwordButton': 'Змінити пароль',
   'auth.link.practice': 'Хочете просто потренуватися?',
   'auth.link.continueAsGuest': 'Продовжити без акаунта',
 
@@ -100,6 +106,12 @@ export const uk: Record<MessageKey, string> = {
   'auth.password.title': 'Придумайте пароль',
   'auth.password.text': 'Адресу {email} підтверджено.',
   'auth.password.submit': 'Створити акаунт',
+
+  'auth.reset.title': 'Скидання пароля',
+  'auth.reset.subtitle': 'Введіть email, і ми надішлемо вам код.',
+  'auth.reset.remembered': 'Згадали пароль?',
+  'auth.reset.passwordTitle': 'Новий пароль',
+  'auth.reset.passwordSubmit': 'Зберегти пароль',
 
   'auth.login.title': 'Вхід',
   'auth.login.subtitle': 'Продовжуйте з того місця, де зупинилися.',

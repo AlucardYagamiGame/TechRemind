@@ -4,9 +4,12 @@ import { registrationCodes } from '../db/schema.ts';
 
 export type UpdateExecutor = Pick<Db, 'update'>;
 
+export type CodePurpose = 'registration' | 'reset';
+
 export interface NewRegistrationCode {
   attemptId: string;
   email: string;
+  purpose: CodePurpose;
   codeHash: string;
   createdAt: Date;
   expiresAt: Date;

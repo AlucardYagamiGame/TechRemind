@@ -1,6 +1,6 @@
 # Feature: Password reset
 
-> **Status:** planned — do not implement as part of the MVP
+> **Status:** built (2026-12-21). See the decision "Password reset with the registration code system" in [decisions.md](../architecture/decisions.md).
 
 ## Idea
 

@@ -38,6 +38,7 @@ export const en = {
   'profile.avatarHint':
     'Defaults to your email initial — or upload your own photo.',
   'profile.changePhoto': 'Change profile photo',
+  'profile.addPhoto': 'Add photo',
   'profile.removePhoto': 'Remove photo',
   'profile.avatarBadType': 'Choose a PNG, JPEG or WebP image.',
   'profile.avatarTooLarge': 'The image must be 15 MB or smaller.',
@@ -68,6 +69,10 @@ export const en = {
 
   'auth.link.login': 'Log in',
   'auth.link.createAccount': 'Create account',
+  'auth.link.forgotPassword': 'Forgot the password?',
+  'profile.passwordTitle': 'Password',
+  'profile.passwordText': 'We will email you a code to set a new password.',
+  'profile.passwordButton': 'Change password',
   'auth.link.practice': 'Just want to practice?',
   'auth.link.continueAsGuest': 'Continue without an account',
 
@@ -97,6 +102,12 @@ export const en = {
   'auth.password.title': 'Choose a password',
   'auth.password.text': 'The address {email} is confirmed.',
   'auth.password.submit': 'Create account',
+
+  'auth.reset.title': 'Reset password',
+  'auth.reset.subtitle': 'Enter your email and we will send you a code.',
+  'auth.reset.remembered': 'Remembered your password?',
+  'auth.reset.passwordTitle': 'Set a new password',
+  'auth.reset.passwordSubmit': 'Save password',
 
   'auth.login.title': 'Log in',
   'auth.login.subtitle': 'Continue where you left off.',

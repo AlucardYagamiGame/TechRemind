@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { AppFooter } from '../../components/AppFooter.tsx';
 import { ImageIcon, SpinnerIcon } from '../../components/icons.tsx';
 import { PillChoice } from '../../components/PillChoice.tsx';
@@ -122,7 +122,7 @@ export function ProfilePage() {
                 </p>
               )}
             </div>
-            {user.avatarUrl && (
+            {user.avatarUrl ? (
               <button
                 type="button"
                 disabled={busy}
@@ -139,35 +139,86 @@ export function ProfilePage() {
               >
                 {t('profile.removePhoto')}
               </button>
+            ) : (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => fileInput.current?.click()}
+                className="
+                  flex min-h-9 flex-none cursor-pointer items-center
+                  rounded-full border border-line px-3.5 text-[13px] font-medium
+                  text-muted transition-colors duration-200 ease-out
+                  not-disabled:hover:border-success/50
+                  not-disabled:hover:text-success
+                  disabled:cursor-wait
+                  max-[600px]:col-start-2 max-[600px]:justify-self-start
+                "
+              >
+                {t('profile.addPhoto')}
+              </button>
             )}
           </section>
 
-          <section
-            className={`
-              flex flex-col gap-4
-              ${card}
-            `}
+          <div
+            className="
+              grid gap-5
+              min-[900px]:grid-cols-2
+            "
           >
-            <div className="flex flex-col gap-1">
-              <h2 className="text-xl font-semibold">
-                {t('profile.languageTitle')}
-              </h2>
-              <p className="text-sm leading-5.25 text-muted">
-                {t('profile.languageText')}
-              </p>
-            </div>
-            <div role="radiogroup" aria-label={t('profile.languageTitle')}>
-              <PillChoice
-                name="language"
-                value={language}
-                options={languages.map((option) => ({
-                  value: option,
-                  label: t(`language.name.${option}`),
-                }))}
-                onChange={setLanguage}
-              />
-            </div>
-          </section>
+            <section
+              className={`
+                flex flex-col gap-4
+                ${card}
+              `}
+            >
+              <div className="flex flex-col gap-1">
+                <h2 className="text-xl font-semibold">
+                  {t('profile.languageTitle')}
+                </h2>
+                <p className="text-sm leading-5.25 text-muted">
+                  {t('profile.languageText')}
+                </p>
+              </div>
+              <div role="radiogroup" aria-label={t('profile.languageTitle')}>
+                <PillChoice
+                  name="language"
+                  value={language}
+                  options={languages.map((option) => ({
+                    value: option,
+                    label: t(`language.name.${option}`),
+                  }))}
+                  onChange={setLanguage}
+                />
+              </div>
+            </section>
+
+            <section
+              className={`
+                flex flex-col gap-4
+                ${card}
+              `}
+            >
+              <div className="flex flex-col gap-1">
+                <h2 className="text-xl font-semibold">
+                  {t('profile.passwordTitle')}
+                </h2>
+                <p className="text-sm leading-5.25 text-muted">
+                  {t('profile.passwordText')}
+                </p>
+              </div>
+              <Link
+                to="/forgot-password"
+                className="
+                  inline-flex min-h-11 items-center self-start rounded-full
+                  border border-line bg-field px-4.5 font-medium
+                  transition-colors duration-200 ease-out
+                  hover:border-accent hover:text-accent
+                "
+              >
+                {t('profile.passwordButton')}
+              </Link>
+            </section>
+          </div>
 
           <section
             className={`

@@ -20,11 +20,13 @@ export default defineConfig({
     {
       command: 'npm run dev -w apps/api',
       url: `http://localhost:${apiPort}/api/version`,
+      env: { TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA' },
       reuseExistingServer: !isCI,
     },
     {
       command: 'npm run dev -w apps/web',
       url: `http://localhost:${webPort}`,
+      env: { VITE_TURNSTILE_SITE_KEY: '1x00000000000000000000AA' },
       reuseExistingServer: !isCI,
     },
   ],
