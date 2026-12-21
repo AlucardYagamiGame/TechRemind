@@ -28,6 +28,7 @@ const features = [
   'collections',
   'dashboard',
   'history',
+  'progress',
   'session',
 ];
 
