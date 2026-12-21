@@ -54,6 +54,14 @@ describe('createTurnstileVerifier', () => {
     expect(init?.signal).toBeInstanceOf(AbortSignal);
   });
 
+  it('is unavailable without a secret and does not call Cloudflare', async () => {
+    const fetchFn = vi.fn<typeof fetch>(() => answer(200, { success: true }));
+    const verify = createTurnstileVerifier({ secret: undefined, fetchFn });
+
+    expect(await codeOf(verify(token, undefined))).toBe('captcha_unavailable');
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
   it('leaves out remoteip when the IP is unknown', async () => {
     const fetchFn = vi.fn<typeof fetch>(() => answer(200, { success: true }));
     await verifierWith(fetchFn)(token, undefined);

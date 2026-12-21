@@ -180,13 +180,11 @@ describe('loadConfig', () => {
       );
     });
 
-    it('uses the public Cloudflare test secret outside production when none is set', () => {
-      expect(loadConfig({}).turnstileSecretKey).toBe(
-        '1x0000000000000000000000000000000AA',
-      );
-      expect(loadConfig({ TURNSTILE_SECRET_KEY: '' }).turnstileSecretKey).toBe(
-        '1x0000000000000000000000000000000AA',
-      );
+    it('has no Turnstile secret outside production when none is set', () => {
+      expect(loadConfig({}).turnstileSecretKey).toBeUndefined();
+      expect(
+        loadConfig({ TURNSTILE_SECRET_KEY: '' }).turnstileSecretKey,
+      ).toBeUndefined();
       expect(
         loadConfig({ TURNSTILE_SECRET_KEY: 'my-own-secret' })
           .turnstileSecretKey,
