@@ -155,8 +155,8 @@ Training history (`src/history/`, Users only, 401 `unauthorized` otherwise). Row
 
 | Method | Path | Body | Success | Errors |
 | --- | --- | --- | --- | --- |
-| POST | `/api/training-sessions` | `{ mode, topicSlugs, knownCount, unknownCount, forReviewCount, skippedCount }` of a finished Session | 204 | 400, 404 `not_found` (unknown Topic) |
-| GET | `/api/training-sessions` | | `200 { sessions }`, newest first, each with `id`, `mode`, `topics: [{ slug, name }]`, the four counts, `finishedAt` | |
+| POST | `/api/training-sessions` | `{ mode, topicSlugs, collectionIds, knownCount, unknownCount, forReviewCount, skippedCount }` of a finished Session; `topicSlugs` and `collectionIds` may each be empty but not both | 204 | 400, 404 `not_found` (unknown Topic, or a Collection that is not the caller's) |
+| GET | `/api/training-sessions` | | `200 { sessions }`, newest first, each with `id`, `mode`, `topics: [{ slug, name }]`, `collections: [{ id, title }]` (current titles; a deleted Collection is left out), the four counts, `finishedAt` | |
 | DELETE | `/api/training-sessions` | | 204, the whole history of the User | |
 | DELETE | `/api/training-sessions/:id` | | 204 | 400, 404 `not_found` (also another User's row) |
 

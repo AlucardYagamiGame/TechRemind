@@ -13,6 +13,7 @@ const entry = (id: string, name: string) => ({
   id,
   mode: 'quiz',
   topics: [{ slug: name, name: { uk: name, en: name } }],
+  collections: [],
   knownCount: 1,
   unknownCount: 1,
   forReviewCount: 0,

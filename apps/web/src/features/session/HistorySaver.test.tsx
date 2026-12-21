@@ -44,6 +44,7 @@ describe('HistorySaver', () => {
         body: JSON.stringify({
           mode: 'quiz',
           topicSlugs: ['react'],
+          collectionIds: [],
           knownCount: 1,
           unknownCount: 0,
           forReviewCount: 0,
@@ -57,23 +58,16 @@ describe('HistorySaver', () => {
     expect(finishSession(null)).not.toHaveBeenCalled();
   });
 
-  it('leaves Collections out of the saved Topics', () => {
-    const fetchMock = finishSession('a@example.com', [
-      'react',
-      'collection:c-1',
-    ]);
+  it('sends Collections apart from Topics, also when there are no Topics', () => {
+    const fetchMock = finishSession('a@example.com', ['collection:c-1']);
 
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
       '/api/training-sessions',
       expect.objectContaining({
-        body: expect.stringContaining('"topicSlugs":["react"]'),
+        body: expect.stringContaining(
+          '"topicSlugs":[],"collectionIds":["c-1"]',
+        ),
       }),
     );
-  });
-
-  it('saves nothing for a Session made only of Collections', () => {
-    expect(
-      finishSession('a@example.com', ['collection:c-1']),
-    ).not.toHaveBeenCalled();
   });
 });

@@ -256,6 +256,10 @@ export const trainingSessions = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     mode: text('mode').notNull(),
     topicIds: uuid('topic_ids').array().notNull(),
+    collectionIds: uuid('collection_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
     knownCount: integer('known_count').notNull(),
     unknownCount: integer('unknown_count').notNull(),
     forReviewCount: integer('for_review_count').notNull(),

@@ -17,6 +17,9 @@ const topic = {
   nameEn: 'React',
 };
 
+const collectionId = '7b0f6c1e-2d3a-4f5b-8c9d-0e1f2a3b4c5d';
+const collection = { id: collectionId, title: 'My notes' };
+
 const body = {
   mode: 'quiz',
   topicSlugs: ['react', 'react'],
@@ -43,11 +46,13 @@ function appWith({ known = true, deleted = true } = {}) {
     id: entryId,
     userId: 'user-1',
     topicIds: ['topic-1'],
+    collectionIds: [collectionId],
     finishedAt: now,
   };
   const repository = {
     findTopicsBySlugs: vi.fn(() => Promise.resolve(known ? [topic] : [])),
     findTopicsByIds: vi.fn(() => Promise.resolve([topic])),
+    findCollections: vi.fn(() => Promise.resolve([collection])),
     insert: vi.fn(() => Promise.resolve()),
     list: vi.fn(() =>
       Promise.resolve([record as typeof record & { mode: 'quiz' }]),
@@ -104,8 +109,26 @@ describe('training sessions', () => {
       skippedCount: 1,
       userId: 'user-1',
       topicIds: ['topic-1'],
+      collectionIds: [],
       finishedAt: now,
     });
+  });
+
+  it('saves a Session of My topics only and lists the Collection title', async () => {
+    const { app, repository } = appWith();
+
+    const response = await request(app)
+      .post(path)
+      .set('Cookie', 'auth=valid')
+      .send({ ...body, topicSlugs: [], collectionIds: [collectionId] });
+
+    expect(response.status).toBe(204);
+    expect(repository.findCollections).toHaveBeenCalledWith('user-1', [
+      collectionId,
+    ]);
+    expect(repository.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ topicIds: [], collectionIds: [collectionId] }),
+    );
   });
 
   it.each([
@@ -152,6 +175,7 @@ describe('training sessions', () => {
         id: entryId,
         mode: 'quiz',
         topics: [{ slug: 'react', name: { uk: 'React', en: 'React' } }],
+        collections: [collection],
         knownCount: 2,
         unknownCount: 1,
         forReviewCount: 0,

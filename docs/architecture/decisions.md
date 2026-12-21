@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-21 — My topics count in the History
+
+- **Context:** A Session of Collections (My topics) was not saved in the History, and in a mixed Session the Collection part was lost.
+- **Decision (owner):** This replaces the sentence "A Session of Collections only is not saved in the History" of the 2026-12-20 decision "My topics". `training_sessions` gets `collectionIds` (uuid array, default empty, migration `0008`). `POST /api/training-sessions` accepts `collectionIds` next to `topicSlugs` (at least one of the two); the Collections must belong to the caller, otherwise `404`. `GET` returns `collections: [{ id, title }]` with the current title. The web app sends the ids (`HistorySaver.tsx`) and `HistoryItem.tsx` shows Topic names and Collection titles together.
+- **Alternatives:** Saving a title snapshot (rejected by the owner: more code, and the name would never update).
+- **Consequences:** A Collection that was deleted disappears from the line, as retired Topics do; a line with nothing left shows an empty heading. Earlier Collection-only Sessions were never saved and cannot be recovered.
+
 ### 2026-12-21 — Password reset with the registration code system
 
 - **Context:** A User who forgot the password could not get back into the account. The planned feature is in [password-reset.md](../features/password-reset.md).

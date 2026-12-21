@@ -57,6 +57,13 @@
       "when": 1797841498685,
       "tag": "0007_outgoing_la_nuit",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797843977031,
+      "tag": "0008_known_carnage",
+      "breakpoints": true
     }
   ]
 }
