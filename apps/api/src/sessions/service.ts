@@ -38,7 +38,6 @@ export interface SessionsService {
   createSession(
     input: CreateSessionInput,
     userId?: string,
-    role?: string,
   ): Promise<SessionQuestion[]>;
   getShortcuts(userId?: string): Promise<Shortcuts>;
   createShortcutSession(
@@ -120,17 +119,9 @@ export function createSessionsService(
   }
 
   return {
-    async createSession(
-      { mode, topicSlugs, collectionIds, count },
-      userId,
-      role,
-    ) {
-      if (collectionIds.length > 0) {
-        if (!userId)
-          throw new AppError('unauthorized', 'Sign in to use Collections');
-        if (role !== 'admin')
-          throw new AppError('forbidden', 'Collections are not available');
-      }
+    async createSession({ mode, topicSlugs, collectionIds, count }, userId) {
+      if (collectionIds.length > 0 && !userId)
+        throw new AppError('unauthorized', 'Sign in to use Collections');
 
       const topics =
         topicSlugs.length > 0 ? await repository.findTopics(topicSlugs) : [];
