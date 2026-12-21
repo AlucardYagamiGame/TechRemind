@@ -245,8 +245,7 @@ export const uk: Record<MessageKey, string> = {
   'dashboard.topic.questions': 'Питань: {count}',
   'dashboard.topic.quizReady': 'Квіз доступний',
   'dashboard.topic.quizInDevelopment': 'Квіз ще в розробці',
-  'dashboard.collection.badge': 'Моя тема · лише Самоперевірка',
-  'dashboard.collection.partial': 'Частина питань лише однією мовою',
+  'dashboard.collection.partial': 'UK {uk} · EN {en}',
   'dashboard.topic.readiness': 'Готовність {percent}%',
   'dashboard.topic.reviewed': 'Переглянуто {reviewed} з {total}',
 
