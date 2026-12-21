@@ -1,13 +1,14 @@
 import { and, desc, eq, inArray, lt } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
-import { topics, trainingSessions } from '../db/schema.ts';
+import { collections, topics, trainingSessions } from '../db/schema.ts';
 import type { SaveHistoryInput } from './schemas.ts';
 
-type Counts = Omit<SaveHistoryInput, 'topicSlugs'>;
+type Counts = Omit<SaveHistoryInput, 'topicSlugs' | 'collectionIds'>;
 
 export interface NewHistoryRecord extends Counts {
   userId: string;
   topicIds: string[];
+  collectionIds: string[];
   finishedAt: Date;
 }
 
@@ -22,6 +23,11 @@ export interface TopicRecord {
   nameEn: string;
 }
 
+export interface CollectionRecord {
+  id: string;
+  title: string;
+}
+
 const topicColumns = {
   id: topics.id,
   slug: topics.slug,
@@ -32,6 +38,7 @@ const topicColumns = {
 export interface HistoryRepository {
   findTopicsBySlugs(slugs: string[]): Promise<TopicRecord[]>;
   findTopicsByIds(ids: string[]): Promise<TopicRecord[]>;
+  findCollections(userId: string, ids: string[]): Promise<CollectionRecord[]>;
   insert(record: NewHistoryRecord): Promise<void>;
   list(userId: string): Promise<HistoryRecord[]>;
   deleteOlderThan(userId: string, date: Date): Promise<void>;
@@ -53,6 +60,15 @@ export function createHistoryRepository(db: Db): HistoryRepository {
         .select(topicColumns)
         .from(topics)
         .where(inArray(topics.id, ids));
+    },
+
+    async findCollections(userId, ids) {
+      return db
+        .select({ id: collections.id, title: collections.title })
+        .from(collections)
+        .where(
+          and(eq(collections.ownerId, userId), inArray(collections.id, ids)),
+        );
     },
 
     async insert(record) {
