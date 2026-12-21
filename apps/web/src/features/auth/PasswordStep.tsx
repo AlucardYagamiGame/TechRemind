@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import type { PublicUser } from '../../../../api/src/auth/service.ts';
-import { ApiError, completeRegistration } from '../../api.ts';
+import { ApiError, completeRegistration, type CodeFlow } from '../../api.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
 import { PasswordField } from '../../components/PasswordField.tsx';
@@ -18,6 +18,7 @@ interface PasswordStepProps {
   email: string;
   attemptId: string;
   code: string;
+  flow?: CodeFlow;
   onCodeRejected: () => void;
   onDone: (user: PublicUser) => void;
 }
@@ -32,10 +33,12 @@ export function PasswordStep({
   email,
   attemptId,
   code,
+  flow = 'register',
   onCodeRejected,
   onDone,
 }: PasswordStepProps) {
   const { t } = useI18n();
+  const reset = flow === 'reset';
   const [password, setPassword] = useState('');
   const [pending, setPending] = useState(false);
   const [fieldError, setFieldError] = useState<string>();
@@ -50,11 +53,10 @@ export function PasswordStep({
 
     setPending(true);
     try {
-      const { user } = await completeRegistration({
-        attemptId,
-        code,
-        password,
-      });
+      const { user } = await completeRegistration(
+        { attemptId, code, password },
+        flow,
+      );
       onDone(user);
     } catch (error) {
       const apiError = error instanceof ApiError ? error : undefined;
@@ -69,7 +71,9 @@ export function PasswordStep({
 
   return (
     <>
-      <StepHeading title={t('auth.password.title')}>
+      <StepHeading
+        title={t(reset ? 'auth.reset.passwordTitle' : 'auth.password.title')}
+      >
         <p className="text-[15px] leading-5.75 wrap-break-word text-muted">
           {beforeEmail}
           <b
@@ -116,7 +120,7 @@ export function PasswordStep({
           error={fieldError && t(fieldErrorKey('password', fieldError))}
         />
         <Button type="submit" disabled={pending} aria-busy={pending}>
-          {t('auth.password.submit')}
+          {t(reset ? 'auth.reset.passwordSubmit' : 'auth.password.submit')}
         </Button>
       </form>
     </>

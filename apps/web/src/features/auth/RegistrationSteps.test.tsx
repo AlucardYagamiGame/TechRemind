@@ -238,6 +238,23 @@ describe('PasswordStep', () => {
     await vi.waitFor(() => expect(props.onDone).toHaveBeenCalledWith(user));
   });
 
+  it('saves a new password through the reset endpoint in the reset flow', async () => {
+    const user = { email: 'a@b.co', role: 'user' };
+    const fetchMock = stubFetch(json(200, { user }));
+    const props = passwordProps();
+    renderStep(<PasswordStep {...props} flow="reset" />);
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'secret123' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
+
+    await vi.waitFor(() => expect(props.onDone).toHaveBeenCalledWith(user));
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/auth/password-reset/complete',
+      expect.anything(),
+    );
+  });
+
   it('goes back when the code stopped working', async () => {
     stubFetch(refusal(400, 'invalid_or_expired_code'));
     const props = passwordProps();

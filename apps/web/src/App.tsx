@@ -7,6 +7,7 @@ import { useAuth } from './features/auth/AuthContext.ts';
 import { AuthProvider } from './features/auth/AuthProvider.tsx';
 import { LoginPage } from './features/auth/LoginPage.tsx';
 import { ProfilePage } from './features/auth/ProfilePage.tsx';
+import { PasswordResetPage } from './features/auth/PasswordResetPage.tsx';
 import { RegisterPage } from './features/auth/RegisterPage.tsx';
 import { CollectionEditorPage } from './features/collections/CollectionEditorPage.tsx';
 import { CollectionsPage } from './features/collections/CollectionsPage.tsx';
@@ -134,6 +135,7 @@ export default function App() {
             />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<PasswordResetPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </SessionRoot>

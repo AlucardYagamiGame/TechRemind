@@ -142,20 +142,32 @@ export async function logout(): Promise<void> {
   await request('/api/auth/logout', { method: 'POST' });
 }
 
+export type CodeFlow = 'register' | 'reset';
+
+const flowPath = (flow: CodeFlow) =>
+  flow === 'reset' ? 'password-reset' : 'register';
+
 export async function requestCode(
   input: RequestCodeInput,
+  flow: CodeFlow = 'register',
 ): Promise<RequestCodeResponse> {
-  return readJson(await post('/api/auth/register/request-code', input));
+  return readJson(
+    await post(`/api/auth/${flowPath(flow)}/request-code`, input),
+  );
 }
 
-export async function checkCode(input: CheckCodeInput): Promise<void> {
-  await post('/api/auth/register/check-code', input);
+export async function checkCode(
+  input: CheckCodeInput,
+  flow: CodeFlow = 'register',
+): Promise<void> {
+  await post(`/api/auth/${flowPath(flow)}/check-code`, input);
 }
 
 export async function completeRegistration(
   input: CompleteRegistrationInput,
+  flow: CodeFlow = 'register',
 ): Promise<UserResponse> {
-  return readJson(await post('/api/auth/register/complete', input));
+  return readJson(await post(`/api/auth/${flowPath(flow)}/complete`, input));
 }
 
 export async function createSession(

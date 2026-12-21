@@ -101,6 +101,12 @@ export const uk: Record<MessageKey, string> = {
   'auth.password.text': 'Адресу {email} підтверджено.',
   'auth.password.submit': 'Створити акаунт',
 
+  'auth.reset.title': 'Скидання пароля',
+  'auth.reset.subtitle': 'Введіть email, і ми надішлемо вам код.',
+  'auth.reset.remembered': 'Згадали пароль?',
+  'auth.reset.passwordTitle': 'Новий пароль',
+  'auth.reset.passwordSubmit': 'Зберегти пароль',
+
   'auth.login.title': 'Вхід',
   'auth.login.subtitle': 'Продовжуйте з того місця, де зупинилися.',
   'auth.login.submit': 'Увійти',

@@ -98,6 +98,12 @@ export const en = {
   'auth.password.text': 'The address {email} is confirmed.',
   'auth.password.submit': 'Create account',
 
+  'auth.reset.title': 'Reset password',
+  'auth.reset.subtitle': 'Enter your email and we will send you a code.',
+  'auth.reset.remembered': 'Remembered your password?',
+  'auth.reset.passwordTitle': 'Set a new password',
+  'auth.reset.passwordSubmit': 'Save password',
+
   'auth.login.title': 'Log in',
   'auth.login.subtitle': 'Continue where you left off.',
   'auth.login.submit': 'Log in',
