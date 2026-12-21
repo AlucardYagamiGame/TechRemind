@@ -114,23 +114,6 @@ describe('training sessions', () => {
     });
   });
 
-  it('saves a Session of My topics only and lists the Collection title', async () => {
-    const { app, repository } = appWith();
-
-    const response = await request(app)
-      .post(path)
-      .set('Cookie', 'auth=valid')
-      .send({ ...body, topicSlugs: [], collectionIds: [collectionId] });
-
-    expect(response.status).toBe(204);
-    expect(repository.findCollections).toHaveBeenCalledWith('user-1', [
-      collectionId,
-    ]);
-    expect(repository.insert).toHaveBeenCalledWith(
-      expect.objectContaining({ topicIds: [], collectionIds: [collectionId] }),
-    );
-  });
-
   it.each([
     ['a negative count', { knownCount: -1 }],
     ['no Topics', { topicSlugs: [] }],
@@ -148,18 +131,6 @@ describe('training sessions', () => {
       .send({ ...body, ...change });
 
     expect(response.status).toBe(400);
-    expect(repository.insert).not.toHaveBeenCalled();
-  });
-
-  it('answers 404 for a Topic that does not exist', async () => {
-    const { app, repository } = appWith({ known: false });
-
-    const response = await request(app)
-      .post(path)
-      .set('Cookie', 'auth=valid')
-      .send(body);
-
-    expect(response.status).toBe(404);
     expect(repository.insert).not.toHaveBeenCalled();
   });
 

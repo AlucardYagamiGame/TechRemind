@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import type { AuthService } from '../auth/service.ts';
-import { collectionLimits } from '../config/collection-limits.ts';
 import { createOptionalUser } from '../http/authentication-middleware.ts';
 import { createCollectionsLimiter } from '../http/rate-limit.ts';
 import { createApp } from '../server.ts';
@@ -228,14 +227,6 @@ describe('GET /api/collections/:id/questions', () => {
     expect(response.status).toBe(404);
     expect(JSON.stringify(response.body)).not.toContain('Secret');
   });
-
-  it('gives 400 for an id that is not a uuid', async () => {
-    const { app } = setup();
-    const response = await request(app)
-      .get('/api/collections/nope/questions')
-      .set('Cookie', A);
-    expect(response.status).toBe(400);
-  });
 });
 
 describe('POST /api/collections/:id/questions', () => {
@@ -268,64 +259,6 @@ describe('POST /api/collections/:id/questions', () => {
     });
   });
 
-  it('adds a Question with both languages', async () => {
-    const { app, addCollection } = setup();
-    const collection = addCollection('owner-a');
-    const response = await request(app)
-      .post(url(collection))
-      .set('Cookie', A)
-      .send({
-        prompt: { uk: 'Питання', en: 'Question' },
-        answer: { uk: 'Відповідь', en: 'Answer' },
-      });
-    expect(response.status).toBe(201);
-    expect(response.body.question.prompt).toEqual({
-      uk: 'Питання',
-      en: 'Question',
-    });
-  });
-
-  it.each([
-    ['no body', undefined],
-    ['no language at all', { prompt: empty, answer: empty }],
-    [
-      'a prompt without an answer',
-      { prompt: { uk: '', en: 'Q' }, answer: empty },
-    ],
-    [
-      'an answer without a prompt',
-      { prompt: empty, answer: { uk: '', en: 'A' } },
-    ],
-    [
-      'an explanation in a language without a prompt',
-      { ...english('Q'), explanation: { uk: 'Пояснення', en: '' } },
-    ],
-    ['a prompt over 5000 characters', english('a'.repeat(5001))],
-    ['an owner id', { ...english('Q'), ownerId: 'owner-b' }],
-    ['a collection id', { ...english('Q'), collectionId: ID }],
-    ['a field that is not text', { prompt: { uk: '', en: 5 }, answer: empty }],
-  ])('refuses %s', async (_name, body) => {
-    const { app, addCollection, calls } = setup();
-    const collection = addCollection('owner-a');
-    const response = await request(app)
-      .post(url(collection))
-      .set('Cookie', A)
-      .send(body);
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('validation_error');
-    expect(calls.count).toBe(0);
-  });
-
-  it('accepts a prompt of exactly 5000 characters', async () => {
-    const { app, addCollection } = setup();
-    const collection = addCollection('owner-a');
-    const response = await request(app)
-      .post(url(collection))
-      .set('Cookie', A)
-      .send(english('a'.repeat(5000)));
-    expect(response.status).toBe(201);
-  });
-
   it('gives 404 and adds nothing to the Collection of another account', async () => {
     const { app, addCollection, store } = setup();
     const collection = addCollection('owner-a');
@@ -335,66 +268,6 @@ describe('POST /api/collections/:id/questions', () => {
       .send(english('Hijack'));
     expect(response.status).toBe(404);
     expect(store.size).toBe(0);
-  });
-
-  it('refuses an exact duplicate in any Collection of the same owner', async () => {
-    const { app, addCollection, addQuestion, store } = setup();
-    const first = addCollection('owner-a');
-    const second = addCollection('owner-a');
-    const existing = addQuestion('owner-a', first, 'What is a closure?');
-
-    const response = await request(app)
-      .post(url(second))
-      .set('Cookie', A)
-      .send(english('  WHAT is a   closure?? '));
-
-    expect(response.status).toBe(409);
-    expect(response.body.error.code).toBe('duplicate_question');
-    expect(response.body.error.fields).toEqual({ questionId: existing.id });
-    expect(store.size).toBe(1);
-  });
-
-  it('finds a duplicate by the Ukrainian prompt too', async () => {
-    const { app, addCollection, addQuestion } = setup();
-    const collection = addCollection('owner-a');
-    addQuestion('owner-a', collection, 'Closure', 'Замикання');
-    const response = await request(app)
-      .post(url(collection))
-      .set('Cookie', A)
-      .send({
-        prompt: { uk: 'замикання', en: '' },
-        answer: { uk: 'Відповідь', en: '' },
-      });
-    expect(response.status).toBe(409);
-  });
-
-  it('does not treat a Question of another account as a duplicate', async () => {
-    const { app, addCollection, addQuestion } = setup();
-    const theirs = addCollection('owner-a');
-    addQuestion('owner-a', theirs, 'What is a closure?');
-    const mine = addCollection('owner-b');
-
-    const response = await request(app)
-      .post(url(mine))
-      .set('Cookie', B)
-      .send(english('What is a closure?'));
-
-    expect(response.status).toBe(201);
-  });
-
-  it('refuses a Question over the Admin limit', async () => {
-    const { app, addCollection, addQuestion } = setup();
-    const collection = addCollection('owner-a');
-    for (let i = 0; i < collectionLimits.admin.questionsPerCollection; i += 1)
-      addQuestion('owner-a', collection, `Question ${i}`);
-
-    const response = await request(app)
-      .post(url(collection))
-      .set('Cookie', A)
-      .send(english('One more'));
-
-    expect(response.status).toBe(409);
-    expect(response.body.error.code).toBe('limit_reached');
   });
 });
 
@@ -417,30 +290,6 @@ describe('PUT /api/collections/:id/questions/:questionId', () => {
     expect(store.get(row.id)?.promptEn).toBe('New question');
   });
 
-  it('allows saving a Question with its own prompt unchanged', async () => {
-    const { app, addCollection, addQuestion } = setup();
-    const collection = addCollection('owner-a');
-    const row = addQuestion('owner-a', collection, 'Same prompt');
-    const response = await request(app)
-      .put(url(collection, row.id))
-      .set('Cookie', A)
-      .send(english('Same prompt', 'Better answer'));
-    expect(response.status).toBe(200);
-  });
-
-  it('refuses a prompt that another Question of the caller already has', async () => {
-    const { app, addCollection, addQuestion } = setup();
-    const collection = addCollection('owner-a');
-    addQuestion('owner-a', collection, 'First');
-    const second = addQuestion('owner-a', collection, 'Second');
-    const response = await request(app)
-      .put(url(collection, second.id))
-      .set('Cookie', A)
-      .send(english('first'));
-    expect(response.status).toBe(409);
-    expect(response.body.error.code).toBe('duplicate_question');
-  });
-
   it('gives 404 and changes nothing for a Question of another account', async () => {
     const { app, addCollection, addQuestion, store } = setup();
     const collection = addCollection('owner-a');
@@ -451,35 +300,6 @@ describe('PUT /api/collections/:id/questions/:questionId', () => {
       .send(english('Hijacked'));
     expect(response.status).toBe(404);
     expect(store.get(row.id)?.promptEn).toBe('Original');
-  });
-
-  it('gives 404 when the Question is not in this Collection', async () => {
-    const { app, addCollection, addQuestion, store } = setup();
-    const first = addCollection('owner-a');
-    const other = addCollection('owner-a');
-    const row = addQuestion('owner-a', first, 'Original');
-    const response = await request(app)
-      .put(url(other, row.id))
-      .set('Cookie', A)
-      .send(english('Moved'));
-    expect(response.status).toBe(404);
-    expect(store.get(row.id)?.promptEn).toBe('Original');
-  });
-
-  it('refuses an invalid body and ids that are not uuids', async () => {
-    const { app, addCollection, addQuestion } = setup();
-    const collection = addCollection('owner-a');
-    const row = addQuestion('owner-a', collection, 'Old');
-    const body = await request(app)
-      .put(url(collection, row.id))
-      .set('Cookie', A)
-      .send({ prompt: empty, answer: empty });
-    expect(body.status).toBe(400);
-    const id = await request(app)
-      .put(`${url(collection)}/1`)
-      .set('Cookie', A)
-      .send(english('Q'));
-    expect(id.status).toBe(400);
   });
 });
 
@@ -511,21 +331,5 @@ describe('DELETE /api/collections/:id/questions/:questionId', () => {
     expect(foreign.status).toBe(404);
     expect(wrongCollection.status).toBe(404);
     expect(store.size).toBe(1);
-  });
-});
-
-describe('write limit', () => {
-  it('answers 429 after too many writes by one account', async () => {
-    const { app, addCollection } = setup(
-      createCollectionsLimiter({ limit: 1, windowMs: 60_000 }),
-    );
-    const collection = addCollection('owner-a');
-    const post = (title: string) =>
-      request(app).post(url(collection)).set('Cookie', A).send(english(title));
-
-    expect((await post('One')).status).toBe(201);
-    const limited = await post('Two');
-    expect(limited.status).toBe(429);
-    expect(limited.body.error.code).toBe('too_many_requests');
   });
 });

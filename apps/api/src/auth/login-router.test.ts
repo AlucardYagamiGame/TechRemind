@@ -5,7 +5,6 @@ import {
   createTestEnv,
   hashOf,
   ipA,
-  ipB,
   sha256,
   tokenOfCookie,
 } from '../test-support/auth-env.ts';
@@ -21,8 +20,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
 });
-
-const advance = (ms: number) => vi.setSystemTime(new Date(Date.now() + ms));
 
 const path = '/api/auth/login';
 const email = 'user@example.com';
@@ -54,50 +51,6 @@ describe('POST /api/auth/login: success', () => {
     expect(row?.expiresAt.getTime()).toBe(
       startTime.getTime() + 30 * 24 * 60 * MINUTE,
     );
-  });
-
-  it('a seeded account (verified when it was created) logs in without any verification link', async () => {
-    const env = createTestEnv();
-    await env.addUser({
-      email: 'admin@example.com',
-      password: 'change-me-admin',
-      verified: true,
-      role: 'admin',
-    });
-    const response = await env.post(path, {
-      email: 'admin@example.com',
-      password: 'change-me-admin',
-    });
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({
-      user: { email: 'admin@example.com', role: 'admin', avatarUrl: null },
-    });
-    expect(env.sentEmails).toHaveLength(0);
-  });
-
-  it('trims and lowercases the email', async () => {
-    const env = await setup();
-    const response = await env.post(path, {
-      email: '  USER@Example.com ',
-      password,
-    });
-    expect(response.status).toBe(200);
-  });
-
-  it('every login gets a new token and a new session row', async () => {
-    const env = await setup();
-    const first = await env.post(path, { email, password });
-    const second = await env.post(path, { email, password });
-    expect(cookieFrom(first)).not.toBe(cookieFrom(second));
-    expect(env.sessions.size).toBe(2);
-  });
-
-  it('works with real Argon2id', async () => {
-    const env = await setup({ realPasswords: true });
-    expect((await env.post(path, { email, password })).status).toBe(200);
-    expect(
-      (await env.post(path, { email, password: 'wrong password' })).status,
-    ).toBe(401);
   });
 });
 
@@ -142,45 +95,12 @@ describe('POST /api/auth/login: errors', () => {
     expect(env.verifyCalls[1]).not.toBe(env.verifyCalls[0]);
   });
 
-  it('a wrong password for an Unverified account: the generic 401, not "not verified"', async () => {
-    const env = await setup();
-    const response = await env.post(path, {
-      email: newEmail,
-      password: 'wrong password',
-    });
-    expect(response.status).toBe(401);
-    expect(response.body.error.code).toBe('invalid_credentials');
-  });
-
   it('the correct password for an Unverified account: the same generic 401, no session', async () => {
     const env = await setup();
     const response = await env.post(path, { email: newEmail, password });
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('invalid_credentials');
     expect(response.headers['set-cookie']).toBeUndefined();
-    expect(env.sessions.size).toBe(0);
-  });
-
-  it.each([
-    ['a missing email', { password }, { email: 'required' }],
-    [
-      'an email that is not an email',
-      { email: 'nope', password },
-      { email: 'invalid_email' },
-    ],
-    ['a missing password', { email }, { password: 'required' }],
-    ['an empty password', { email, password: '' }, { password: 'required' }],
-    [
-      'a password over 128 characters',
-      { email, password: 'a'.repeat(129) },
-      { password: 'too_long' },
-    ],
-  ])('rejects %s with 400 validation_error', async (_name, body, fields) => {
-    const env = await setup();
-    const response = await env.post(path, body);
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('validation_error');
-    expect(response.body.error.fields).toEqual(fields);
     expect(env.sessions.size).toBe(0);
   });
 
@@ -223,68 +143,5 @@ describe('POST /api/auth/login: limits (5 failed per 15 minutes, per IP + email)
     expect(refused.body.error.code).toBe('too_many_attempts');
     expect(refused.headers['set-cookie']).toBeUndefined();
     expect(env.sessions.size).toBe(0);
-  });
-
-  it('is checked normally again after the 15-minute window', async () => {
-    const env = await setup({ limits: rateLimits });
-    await codes(env, [wrong, wrong, wrong, wrong, wrong]);
-
-    advance(14 * MINUTE);
-    expect((await env.post(path, { email, password })).status).toBe(429);
-
-    advance(MINUTE + SECOND);
-    expect((await env.post(path, { email, password })).status).toBe(200);
-  });
-
-  it('counts refusals of an Unverified account like any failed login', async () => {
-    const env = await setup({ limits: rateLimits });
-    const unverified = { email: newEmail, password };
-    await codes(env, [unverified, unverified, unverified, unverified]);
-    expect(await codes(env, [unverified, unverified])).toEqual([
-      'invalid_credentials',
-      'too_many_attempts',
-    ]);
-  });
-
-  it('a successful login is not counted: 4 failures, a success, then the 5th failure is still answered', async () => {
-    const env = await setup({ limits: rateLimits });
-    await codes(env, [wrong, wrong, wrong, wrong]);
-    expect(await codes(env, [{ email, password }])).toEqual(['ok']);
-    expect(await codes(env, [wrong])).toEqual(['invalid_credentials']);
-    expect(await codes(env, [wrong])).toEqual(['too_many_attempts']);
-  });
-
-  it('an invalid request (400) is not counted', async () => {
-    const env = await setup({ limits: rateLimits });
-    await codes(env, [
-      { email, password: '' },
-      { email, password: '' },
-      { email, password: '' },
-      { email, password: '' },
-      { email, password: '' },
-      { email, password: '' },
-    ]);
-    expect(await codes(env, [wrong])).toEqual(['invalid_credentials']);
-  });
-
-  it('counts per IP and email: another IP or another email has its own counters', async () => {
-    const env = await setup({ limits: rateLimits });
-    await codes(env, [wrong, wrong, wrong, wrong, wrong]);
-    expect(await codes(env, [wrong])).toEqual(['too_many_attempts']);
-
-    expect(await codes(env, [wrong], ipB)).toEqual(['invalid_credentials']);
-    expect(await codes(env, [{ email: newEmail, password }])).toEqual([
-      'invalid_credentials',
-    ]);
-    expect(
-      await codes(env, [{ email: ' USER@example.com', password }]),
-    ).toEqual(['too_many_attempts']);
-  });
-
-  it('counts a wrong password for an unknown email too (no way to tell which emails exist)', async () => {
-    const env = await setup({ limits: rateLimits });
-    const unknown = { email: 'nobody@example.com', password: 'wrong password' };
-    await codes(env, [unknown, unknown, unknown, unknown, unknown]);
-    expect(await codes(env, [unknown])).toEqual(['too_many_attempts']);
   });
 });

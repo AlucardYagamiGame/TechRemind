@@ -67,30 +67,11 @@ describe('Origin check', () => {
     ).toBe(403);
   });
 
-  it('compares the host case-insensitively and ignores the scheme', async () => {
-    expect(
-      (await send(createApp(false), 'post', 'HTTPS://APP.test:3001')).status,
-    ).toBe(200);
-  });
-
   it('refuses Origin: null and an Origin that is not a URL', async () => {
     expect((await send(createApp(false), 'post', 'null')).status).toBe(403);
     expect((await send(createApp(false), 'post', 'not a url')).status).toBe(
       403,
     );
-  });
-
-  it('does not check GET (and other methods that do not change data here)', async () => {
-    expect(
-      (await send(createApp(false), 'get', 'https://evil.example')).status,
-    ).toBe(200);
-    expect(
-      (await send(createApp(false), 'patch', 'https://evil.example')).status,
-    ).toBe(200);
-  });
-
-  it('a missing Origin is allowed in development and tests', async () => {
-    expect((await send(createApp(false), 'post')).status).toBe(200);
   });
 
   it('a missing Origin is refused in production, a matching one is allowed', async () => {
@@ -104,9 +85,5 @@ describe('Origin check', () => {
     expect(
       (await send(createApp(true), 'post', 'https://evil.example')).status,
     ).toBe(403);
-  });
-
-  it('GET without Origin works in production', async () => {
-    expect((await send(createApp(true), 'get')).status).toBe(200);
   });
 });

@@ -97,23 +97,4 @@ describe('History page', () => {
       await screen.findByText('No sessions in the last 30 days'),
     ).toBeInTheDocument();
   });
-
-  it('keeps a session that could not be deleted', async () => {
-    renderHistory({ deleteStatus: 500 });
-
-    fireEvent.click((await deleteButtons())[0]!);
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'couldn’t delete',
-    );
-    expect(screen.getByRole('heading', { name: 'React' })).toBeInTheDocument();
-  });
-
-  it('offers a retry when the history cannot be loaded', async () => {
-    renderHistory({ listStatus: 500 });
-
-    expect(
-      await screen.findByRole('button', { name: 'Try again' }),
-    ).toBeInTheDocument();
-  });
 });

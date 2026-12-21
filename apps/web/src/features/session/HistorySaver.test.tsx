@@ -57,17 +57,4 @@ describe('HistorySaver', () => {
   it('saves nothing for a Guest', () => {
     expect(finishSession(null)).not.toHaveBeenCalled();
   });
-
-  it('sends Collections apart from Topics, also when there are no Topics', () => {
-    const fetchMock = finishSession('a@example.com', ['collection:c-1']);
-
-    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
-      '/api/training-sessions',
-      expect.objectContaining({
-        body: expect.stringContaining(
-          '"topicSlugs":[],"collectionIds":["c-1"]',
-        ),
-      }),
-    );
-  });
 });

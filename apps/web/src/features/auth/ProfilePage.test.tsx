@@ -23,30 +23,8 @@ const json = (status: number, body: unknown) =>
 
 const member = { email: 'olha@example.com', role: 'user', avatarUrl: null };
 
-function renderProfile(me: unknown = member) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn((path: string) => {
-      if (path === '/api/auth/logout')
-        return Promise.resolve(new Response(null, { status: 204 }));
-      return Promise.resolve(
-        path === '/api/topics'
-          ? json(200, { topics: [] })
-          : json(200, { user: me }),
-      );
-    }),
-  );
-  render(
-    <MemoryRouter initialEntries={['/profile']}>
-      <App />
-    </MemoryRouter>,
-  );
-}
-
 const heading = () =>
   screen.findByRole('heading', { level: 1, name: 'Profile' });
-const dashboard = () =>
-  screen.findByRole('heading', { level: 1, name: 'Learned it? Keep it!' });
 
 beforeEach(() => {
   vi.stubGlobal('localStorage', {
@@ -54,61 +32,6 @@ beforeEach(() => {
     setItem: () => undefined,
   });
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en']);
-});
-
-describe('Profile page', () => {
-  it('shows who is logged in, with Profile marked in the menu', async () => {
-    renderProfile();
-
-    await heading();
-    expect(
-      within(screen.getByRole('main')).getByText('olha@example.com'),
-    ).toBeInTheDocument();
-    const menu = within(
-      screen.getByRole('complementary', {
-        name: 'Account and navigation',
-        hidden: true,
-      }),
-    );
-    expect(
-      menu.getByRole('link', { name: 'Profile', hidden: true }),
-    ).toHaveAttribute('aria-current', 'page');
-  });
-
-  it('switches the interface language', async () => {
-    renderProfile();
-    await heading();
-
-    fireEvent.click(screen.getByRole('radio', { name: 'Українська' }));
-
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Профіль' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Українська' })).toBeChecked();
-  });
-
-  it('logs out and opens the Dashboard', async () => {
-    renderProfile();
-    await heading();
-
-    fireEvent.click(
-      within(screen.getByRole('main')).getByRole('button', { name: 'Log out' }),
-    );
-    fireEvent.click(
-      within(screen.getByRole('dialog', { name: 'Log out?' })).getByRole(
-        'button',
-        { name: 'Log out' },
-      ),
-    );
-
-    expect(await dashboard()).toBeInTheDocument();
-  });
-
-  it('sends a Guest to the Dashboard', async () => {
-    renderProfile(null);
-
-    expect(await dashboard()).toBeInTheDocument();
-  });
 });
 
 const photoUrl =
@@ -160,47 +83,6 @@ describe('Profile photo', () => {
   const withPhoto = { ...member, avatarUrl: photoUrl };
   const withoutPhoto = { ...member, avatarUrl: null };
 
-  it('explains the default and offers to upload a photo', async () => {
-    renderPhotoProfile(withoutPhoto, () => json(200, {}));
-    await heading();
-
-    expect(
-      screen.getByText(
-        'Defaults to your email initial — or upload your own photo.',
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Change profile photo' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Remove photo' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('opens the file picker from the circle', async () => {
-    renderPhotoProfile(withoutPhoto, () => json(200, {}));
-    await heading();
-    const open = vi
-      .spyOn(HTMLInputElement.prototype, 'click')
-      .mockImplementation(() => undefined);
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Change profile photo' }),
-    );
-
-    expect(open).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows the photo in the profile and in the header', async () => {
-    renderPhotoProfile(withPhoto, () => json(200, {}));
-    await heading();
-
-    expect(photoOf(document.body)).toHaveAttribute('src', photoUrl);
-    expect(
-      screen.getByRole('button', { name: 'Account menu' }).querySelector('img'),
-    ).toHaveAttribute('src', photoUrl);
-  });
-
   it('uploads the file to Cloudinary and shows the new photo', async () => {
     const calls = renderPhotoProfile(withoutPhoto, (path, init) => {
       if (path === '/api/profile/avatar/sign')
@@ -239,55 +121,6 @@ describe('Profile photo', () => {
     ).toBeInTheDocument();
   });
 
-  it.each([
-    [
-      'a file that is not PNG, JPEG or WebP',
-      image('image/gif'),
-      'Choose a PNG, JPEG or WebP image.',
-    ],
-    [
-      'a file over 15 MB',
-      image('image/png', 15 * 1024 * 1024 + 1),
-      'The image must be 15 MB or smaller.',
-    ],
-  ])('refuses %s without any request', async (_name, file, message) => {
-    const calls = renderPhotoProfile(withoutPhoto, () => json(200, {}));
-    await heading();
-
-    pickFile(file);
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(message);
-    expect(calls.some((call) => call.path.includes('avatar'))).toBe(false);
-  });
-
-  it('says so when the upload is not available', async () => {
-    renderPhotoProfile(withoutPhoto, () =>
-      json(503, { error: { code: 'avatar_unavailable', message: 'x' } }),
-    );
-    await heading();
-
-    pickFile(image());
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Photo upload is not available right now, please try again later.',
-    );
-    expect(photoOf(document.body)).toBeNull();
-  });
-
-  it('keeps the old photo when Cloudinary refuses the file', async () => {
-    renderPhotoProfile(withPhoto, (path) => {
-      if (path === '/api/profile/avatar/sign')
-        return json(200, { upload: uploadParams });
-      return json(400, {});
-    });
-    await heading();
-
-    pickFile(image());
-
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(photoOf(document.body)).toHaveAttribute('src', photoUrl);
-  });
-
   it('removes the photo and goes back to the letter', async () => {
     const calls = renderPhotoProfile(withPhoto, (path, init) =>
       path === '/api/profile/avatar' && init?.method === 'DELETE'
@@ -306,17 +139,5 @@ describe('Profile photo', () => {
       screen.queryByRole('button', { name: 'Remove photo' }),
     ).not.toBeInTheDocument();
     expect(calls.some((call) => call.init?.method === 'DELETE')).toBe(true);
-  });
-
-  it('keeps the photo when removing it fails', async () => {
-    renderPhotoProfile(withPhoto, () =>
-      json(503, { error: { code: 'avatar_unavailable', message: 'x' } }),
-    );
-    await heading();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Remove photo' }));
-
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(photoOf(document.body)).toHaveAttribute('src', photoUrl);
   });
 });

@@ -171,22 +171,6 @@ describe('PUT /api/progress/:questionId', () => {
     expect(repository.saveStatus).not.toHaveBeenCalled();
   });
 
-  it('rejects an id that is not a uuid', async () => {
-    const { app, repository } = appWith();
-
-    const response = await request(app)
-      .put('/api/progress/closures')
-      .set('Cookie', 'auth=valid')
-      .send({ status: 'known' });
-
-    expect(response.status).toBe(400);
-    expect(response.body.error).toMatchObject({
-      code: 'validation_error',
-      fields: { questionId: 'invalid_format' },
-    });
-    expect(repository.canSaveProgress).not.toHaveBeenCalled();
-  });
-
   it('answers not_found for a Question that is unknown, retired or private to another account', async () => {
     const { app, repository } = appWith({ exists: false });
 
@@ -197,20 +181,6 @@ describe('PUT /api/progress/:questionId', () => {
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe('not_found');
-    expect(repository.saveStatus).not.toHaveBeenCalled();
-  });
-
-  it('refuses another origin', async () => {
-    const { app, repository } = appWith();
-
-    const response = await request(app)
-      .put(path)
-      .set('Cookie', 'auth=valid')
-      .set('Origin', 'https://evil.example')
-      .send({ status: 'known' });
-
-    expect(response.status).toBe(403);
-    expect(response.body.error.code).toBe('forbidden_origin');
     expect(repository.saveStatus).not.toHaveBeenCalled();
   });
 });

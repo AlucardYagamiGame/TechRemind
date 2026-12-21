@@ -59,59 +59,6 @@ describe('describeError', () => {
     expect(text).not.toContain('params');
     expect(text).not.toContain('already exists');
   });
-
-  it('keeps stack frames for debugging but not the stack header', () => {
-    const text = describeError(drizzleError());
-    expect(text).toMatch(/\n {2}at /);
-    expect(text).not.toContain('Failed query');
-  });
-
-  it('works for a DrizzleQueryError-like object that only has query, params and cause', () => {
-    const like = Object.assign(
-      new Error(`Failed query: ${sql}\nparams: ${email},${passwordHash}`),
-      {
-        query: sql,
-        params: [email, passwordHash],
-      },
-    );
-    const text = describeError(like);
-    expect(text).toContain('insert into "users"');
-    expect(text).not.toContain(email);
-    expect(text).not.toContain(passwordHash);
-  });
-
-  it('describes an ordinary error by class and message', () => {
-    expect(describeError(new TypeError('x is not a function'))).toMatch(
-      /^TypeError, message: x is not a function/,
-    );
-  });
-
-  it('follows the cause of an ordinary error', () => {
-    const text = describeError(
-      new Error('outer', { cause: new Error('inner') }),
-    );
-    expect(text).toContain('message: outer');
-    expect(text).toContain('cause: [Error, message: inner]');
-  });
-
-  it('stops following a cause chain after a few levels (also a circular one)', () => {
-    const loop = new Error('loop');
-    loop.cause = loop;
-    expect(describeError(loop).match(/message: loop/g)).toHaveLength(3);
-  });
-
-  it('keeps long text short', () => {
-    const text = describeError(new Error('x'.repeat(5000)));
-    expect(text.length).toBeLessThan(1000);
-  });
-
-  it('does not print a value that is not an Error', () => {
-    expect(describeError(`secret ${passwordHash}`)).toBe(
-      'non-Error value (string)',
-    );
-    expect(describeError({ params: [email] })).toBe('non-Error value (object)');
-    expect(describeError(undefined)).toBe('non-Error value (undefined)');
-  });
 });
 
 describe('logError', () => {

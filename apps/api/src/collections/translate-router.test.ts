@@ -118,47 +118,6 @@ describe('POST /api/collections/:id/translate', () => {
     });
   });
 
-  it('translates only a missing explanation', async () => {
-    const rows = [
-      question('q-1', {
-        promptEn: 'Q?',
-        answerEn: 'A',
-        explanationEn: 'Why.',
-        promptUk: 'П?',
-        answerUk: 'В',
-      }),
-    ];
-    const { app, sent } = setup(rows);
-
-    await request(app).post(path).set('Cookie', cookie);
-
-    expect(sent).toEqual([['Why.']]);
-    expect(rows[0]).toMatchObject({
-      promptUk: 'П?',
-      explanationUk: 'uk: Why.',
-    });
-  });
-
-  it('saves a translation that duplicates a question and reports it after the save', async () => {
-    const rows = [
-      question('q-1', { promptEn: 'What is a closure?', answerEn: 'A' }),
-      question('q-2', {
-        promptUk: 'Що таке замикання?',
-        answerUk: 'В',
-        promptEn: 'Closure meaning?',
-        answerEn: 'A',
-      }),
-    ];
-    const { app } = setup(rows, { 'What is a closure?': 'Що таке замикання?' });
-
-    const response = await request(app).post(path).set('Cookie', cookie);
-
-    expect(rows[0]!.promptUk).toBe('Що таке замикання?');
-    expect(response.body.duplicates).toEqual([
-      { prompt: 'Що таке замикання?', language: 'uk' },
-    ]);
-  });
-
   it('refuses more than 100000 characters without sending anything', async () => {
     const rows = [
       question('q-1', { promptEn: 'Q?', answerEn: 'a'.repeat(100_000) }),

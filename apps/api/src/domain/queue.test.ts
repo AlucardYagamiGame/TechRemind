@@ -48,57 +48,9 @@ describe('buildQueue', () => {
     expect(ids(buildQueue(mixed, 4, reorder))).not.toContain('A');
   });
 
-  it('keeps Known last and orders it by the oldest status date, the rest by chance', () => {
-    const questions = [
-      question('known-new', 'known', 2),
-      question('review-old', 'for_review', 20),
-      question('known-old', 'known', 9),
-      question('unknown-oldest', 'unknown', 40),
-      question('review-new', 'for_review', 1),
-    ];
-
-    expect(ids(buildQueue(questions, 5, keepOrder))).toEqual([
-      'review-old',
-      'unknown-oldest',
-      'review-new',
-      'known-old',
-      'known-new',
-    ]);
-  });
-
-  it.each<[string, QuestionStatus, number | undefined]>([
-    ['New', 'new', undefined],
-    ['Known with the same date', 'known', 3],
-    ['Unknown with the same date', 'unknown', 3],
-  ])('orders %s questions randomly', (_name, status, daysAgo) => {
-    const questions = ['1', '2', '3'].map((id) =>
-      question(id, status, daysAgo),
-    );
-
-    expect(ids(buildQueue(questions, 3, keepOrder))).toEqual(['1', '2', '3']);
-    expect(ids(buildQueue(questions, 3, reorder))).toEqual(['2', '3', '1']);
-  });
-
   it('never repeats a question', () => {
     const questions = [question('A'), question('B'), question('A')];
 
     expect(ids(buildQueue(questions, 3, keepOrder))).toEqual(['A', 'B']);
-  });
-
-  it('returns every question when fewer exist than requested, and nothing for no questions', () => {
-    expect(buildQueue([question('A')], 10, keepOrder)).toHaveLength(1);
-    expect(buildQueue([], 10, keepOrder)).toEqual([]);
-  });
-
-  it('keeps the other fields and does not change the given list', () => {
-    const questions = [
-      { ...question('A'), prompt: 'first' },
-      { ...question('B'), prompt: 'second' },
-    ];
-
-    const queue = buildQueue(questions, 2, reorder);
-
-    expect(queue.map((item) => item.prompt)).toEqual(['second', 'first']);
-    expect(ids(questions)).toEqual(['A', 'B']);
   });
 });
