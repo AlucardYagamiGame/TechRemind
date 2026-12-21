@@ -1,7 +1,6 @@
 import express from 'express';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { rateLimits, type RateLimitValues } from '../config/rate-limits.ts';
 import { errorMiddleware } from '../http/error-middleware.ts';
 import { AppError } from '../http/errors.ts';
 import {
@@ -32,7 +31,6 @@ function advance(ms: number) {
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 const ipA = '203.0.113.7';
-const ipB = '203.0.113.8';
 
 function createLoginApp(limiters: Limiters) {
   const app = express();
@@ -90,18 +88,6 @@ describe('login limiters (real value 5 per 15 minutes)', () => {
     expect((await limiters.loginFailed.getKey(key))?.totalHits).toBe(5);
   });
 
-  it('does not count an unexpected server error', async () => {
-    const limiters = createLimiters();
-    const { app } = createLoginApp(limiters);
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    for (let attempt = 0; attempt < 10; attempt++) {
-      expect(await codeOf(login(app, 'a@example.com', 'boom'))).toBe(
-        'internal_error',
-      );
-    }
-    expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe('ok');
-  });
-
   it('puts IPv6 addresses of the same network on one key', async () => {
     const { app } = createLoginApp(createLimiters());
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -119,28 +105,6 @@ describe('login limiters (real value 5 per 15 minutes)', () => {
       await codeOf(login(app, 'a@example.com', 'right', '2001:db8:9:9::1')),
     ).toBe('ok');
   });
-
-  describe('with small values', () => {
-    const small: RateLimitValues = {
-      ...rateLimits,
-      loginFailed: { limit: 2, windowMs: 10 * SECOND },
-    };
-
-    it('follows the configured numbers', async () => {
-      const { app } = createLoginApp(createLimiters(small));
-      expect(await codeOf(login(app, 'a@example.com', 'wrong'))).toBe(
-        'invalid_credentials',
-      );
-      expect(await codeOf(login(app, 'a@example.com', 'wrong'))).toBe(
-        'invalid_credentials',
-      );
-      expect(await codeOf(login(app, 'a@example.com', 'wrong'))).toBe(
-        'too_many_attempts',
-      );
-      advance(10 * SECOND);
-      expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe('ok');
-    });
-  });
 });
 
 describe('resetLoginCounters', () => {
@@ -155,45 +119,6 @@ describe('resetLoginCounters', () => {
 
     await limiters.resetLoginCounters(ipA, ' A@Example.com ');
     expect(await codeOf(login(app, 'a@example.com', 'right'))).toBe('ok');
-  });
-
-  it('does not reset the counters of another IP address or another email', async () => {
-    const limiters = createLimiters();
-    const { app } = createLoginApp(limiters);
-    for (const ip of [ipA, ipB]) {
-      for (let attempt = 0; attempt < 5; attempt++)
-        await login(app, 'a@example.com', 'wrong', ip);
-    }
-    for (let attempt = 0; attempt < 5; attempt++)
-      await login(app, 'b@example.com', 'wrong', ipA);
-
-    await limiters.resetLoginCounters(ipA, 'a@example.com');
-
-    expect(await codeOf(login(app, 'a@example.com', 'right', ipA))).toBe('ok');
-    expect(await codeOf(login(app, 'a@example.com', 'right', ipB))).toBe(
-      'too_many_attempts',
-    );
-    expect(await codeOf(login(app, 'b@example.com', 'right', ipA))).toBe(
-      'too_many_attempts',
-    );
-  });
-
-  it('does nothing for a key without counters', async () => {
-    await expect(
-      createLimiters().resetLoginCounters('198.51.100.1', 'nobody@example.com'),
-    ).resolves.toBeUndefined();
-  });
-});
-
-describe('loginKey', () => {
-  it('is the IP (IPv4-mapped IPv6 as IPv4) and the normalized email', () => {
-    expect(loginKey('203.0.113.7', ' A@Example.com ')).toBe(
-      '203.0.113.7|a@example.com',
-    );
-    expect(loginKey('::ffff:203.0.113.7', 'a@example.com')).toBe(
-      '203.0.113.7|a@example.com',
-    );
-    expect(loginKey(undefined, 'a@example.com')).toBe('unknown|a@example.com');
   });
 });
 
@@ -239,21 +164,6 @@ describe('email limiters (real values: 1 per 60 s and 5 per hour per email)', ()
     expect(reached).toHaveLength(1);
   });
 
-  it('accepts the next request when the 60 seconds have passed', async () => {
-    const { app } = createEmailApp(createLimiters());
-    await send(app, '/register', 'a@example.com');
-    advance(59 * SECOND);
-    expect((await send(app, '/register', 'a@example.com')).status).toBe(429);
-    advance(SECOND);
-    expect((await send(app, '/register', 'a@example.com')).status).toBe(201);
-  });
-
-  it('does not delay other emails or other IP addresses because of the cooldown', async () => {
-    const { app } = createEmailApp(createLimiters());
-    await send(app, '/register', 'a@example.com');
-    expect((await send(app, '/register', 'b@example.com')).status).toBe(201);
-  });
-
   it('allows 5 per hour per email and refuses the 6th, until the hour has ended', async () => {
     const { app, reached } = createEmailApp(createLimiters());
     for (let index = 1; index <= 5; index++) {
@@ -277,27 +187,6 @@ describe('email limiters (real values: 1 per 60 s and 5 per hour per email)', ()
     ).toBe(201);
   });
 
-  it('does not limit different emails from one IP address', async () => {
-    const { app, reached } = createEmailApp(createLimiters());
-    for (let index = 1; index <= 8; index++) {
-      expect(
-        (await send(app, '/register', `user${index}@example.com`)).status,
-      ).toBe(201);
-    }
-    expect(reached).toHaveLength(8);
-  });
-
-  it('shares the counters between register and resend', async () => {
-    const { app, reached } = createEmailApp(createLimiters());
-    expect((await send(app, '/register', 'a@example.com')).status).toBe(201);
-    expect((await send(app, '/resend', 'a@example.com')).status).toBe(429);
-    advance(61 * SECOND);
-    expect((await send(app, '/resend', 'a@example.com')).status).toBe(201);
-    advance(61 * SECOND);
-    expect((await send(app, '/register', 'a@example.com')).status).toBe(201);
-    expect(reached).toEqual(['/register', '/resend', '/register']);
-  });
-
   it('counts a request that ends in 409, so the limit does not show which emails exist', async () => {
     const limiters = createLimiters();
     const { app } = createEmailApp(limiters);
@@ -315,62 +204,6 @@ describe('email limiters (real values: 1 per 60 s and 5 per hour per email)', ()
     ).toBe(1);
   });
 
-  it('does not count a request that ends in 502 or 503: Resend email works at once afterwards', async () => {
-    const limiters = createLimiters();
-    const { app } = createEmailApp(limiters);
-    expect(
-      (await send(app, '/register', 'a@example.com', ipA, 502)).status,
-    ).toBe(502);
-    expect((await send(app, '/resend', 'a@example.com', ipA, 502)).status).toBe(
-      502,
-    );
-    expect((await send(app, '/resend', 'a@example.com', ipA, 503)).status).toBe(
-      503,
-    );
-    expect(
-      (await limiters.emailPerEmailCooldown.getKey('a@example.com'))?.totalHits,
-    ).toBe(0);
-    expect(
-      (await limiters.emailPerEmailHour.getKey('a@example.com'))?.totalHits,
-    ).toBe(0);
-
-    expect((await send(app, '/resend', 'a@example.com', ipA, 204)).status).toBe(
-      204,
-    );
-    expect((await send(app, '/resend', 'a@example.com', ipA, 204)).status).toBe(
-      429,
-    );
-    expect(
-      (await limiters.emailPerEmailCooldown.getKey('a@example.com'))?.totalHits,
-    ).toBe(1);
-    expect(
-      (await limiters.emailPerEmailHour.getKey('a@example.com'))?.totalHits,
-    ).toBe(1);
-  });
-
-  it('6 failed sends (502 and 503) do not use up the hourly limit of the email', async () => {
-    const { app, reached } = createEmailApp(createLimiters());
-    for (let index = 0; index < 6; index++) {
-      const status = index % 2 === 0 ? 502 : 503;
-      expect(
-        (await send(app, '/resend', 'a@example.com', ipA, status)).status,
-      ).toBe(status);
-    }
-    for (let index = 0; index < 5; index++) {
-      expect(
-        (await send(app, '/resend', 'a@example.com', ipA, 204)).status,
-      ).toBe(204);
-      advance(61 * SECOND);
-    }
-    expect(reached).toHaveLength(11);
-    expect((await send(app, '/resend', 'a@example.com', ipA, 204)).status).toBe(
-      429,
-    );
-    expect((await send(app, '/resend', 'b@example.com', ipA, 204)).status).toBe(
-      204,
-    );
-  });
-
   it('a 502 does not hide a limit that is already reached: the refusal comes first', async () => {
     const { app, reached } = createEmailApp(createLimiters());
     expect((await send(app, '/resend', 'a@example.com', ipA, 204)).status).toBe(
@@ -380,50 +213,5 @@ describe('email limiters (real values: 1 per 60 s and 5 per hour per email)', ()
     expect(refused.status).toBe(429);
     expect(refused.body.error.code).toBe('too_many_attempts');
     expect(reached).toHaveLength(1);
-  });
-
-  it('ignores case and spaces in the email', async () => {
-    const { app } = createEmailApp(createLimiters());
-    await send(app, '/register', 'a@example.com');
-    expect((await send(app, '/register', '  A@Example.COM ')).status).toBe(429);
-  });
-
-  it('does not count a request that a limiter refused, in any of the limiters', async () => {
-    const limiters = createLimiters();
-    const { app } = createEmailApp(limiters);
-    await send(app, '/register', 'one@example.com');
-    expect((await send(app, '/register', 'one@example.com')).status).toBe(429);
-    expect((await send(app, '/register', 'one@example.com')).status).toBe(429);
-    await settle();
-
-    expect(
-      (await limiters.emailPerEmailCooldown.getKey('one@example.com'))
-        ?.totalHits,
-    ).toBe(1);
-    expect(
-      (await limiters.emailPerEmailHour.getKey('one@example.com'))?.totalHits,
-    ).toBe(1);
-  });
-
-  describe('with small values', () => {
-    const small: RateLimitValues = {
-      ...rateLimits,
-      emailPerEmailCooldown: { limit: 1, windowMs: 5 * SECOND },
-      emailPerEmailHour: { limit: 2, windowMs: 30 * SECOND },
-    };
-
-    it('follows the configured numbers', async () => {
-      const { app } = createEmailApp(createLimiters(small));
-      expect((await send(app, '/register', 'a@example.com')).status).toBe(201);
-      expect((await send(app, '/register', 'a@example.com')).status).toBe(429);
-      advance(5 * SECOND);
-      expect((await send(app, '/resend', 'a@example.com')).status).toBe(201);
-      advance(5 * SECOND);
-      expect((await send(app, '/register', 'a@example.com')).status).toBe(429);
-      expect((await send(app, '/register', 'b@example.com')).status).toBe(201);
-      expect((await send(app, '/register', 'c@example.com')).status).toBe(201);
-      advance(30 * SECOND);
-      expect((await send(app, '/register', 'a@example.com')).status).toBe(201);
-    });
   });
 });

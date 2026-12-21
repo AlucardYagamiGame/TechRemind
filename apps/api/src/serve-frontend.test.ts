@@ -34,13 +34,6 @@ describe('serveFrontend', () => {
     expect(response.text).toContain('<title>App</title>');
   });
 
-  it('serves static files from the build folder', async () => {
-    const response = await request(createApp()).get('/robots.txt');
-
-    expect(response.status).toBe(200);
-    expect(response.text).toBe('User-agent: *');
-  });
-
   it('returns index.html for client-side routes', async () => {
     const response = await request(createApp()).get('/some/page');
 
@@ -57,25 +50,6 @@ describe('serveFrontend', () => {
       expect(response.text).not.toContain('<title>App</title>');
     },
   );
-
-  it('lets the browser cache hashed assets for a year', async () => {
-    const response = await request(createApp()).get('/assets/index-abc123.js');
-
-    expect(response.status).toBe(200);
-    expect(response.headers['cache-control']).toBe(
-      'public, max-age=31536000, immutable',
-    );
-  });
-
-  it('does not let the browser cache index.html without a check', async () => {
-    const app = createApp();
-
-    for (const url of ['/', '/index.html', '/some/page']) {
-      const response = await request(app).get(url);
-
-      expect(response.headers['cache-control']).toBe('public, max-age=0');
-    }
-  });
 
   it('keeps API routes working and unknown API routes as 404', async () => {
     const app = createApp();

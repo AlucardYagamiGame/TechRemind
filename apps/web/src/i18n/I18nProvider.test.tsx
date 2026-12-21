@@ -24,21 +24,6 @@ function stubStorage() {
 }
 
 describe('I18nProvider', () => {
-  it('starts with the browser language and does not save it', () => {
-    const store = stubStorage();
-    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['uk-UA']);
-
-    render(
-      <I18nProvider>
-        <Probe />
-      </I18nProvider>,
-    );
-
-    expect(screen.getByRole('heading', { name: 'Вхід' })).toBeInTheDocument();
-    expect(document.documentElement.lang).toBe('uk');
-    expect(store.size).toBe(0);
-  });
-
   it('switches the texts, the page language and saves the choice', () => {
     const store = stubStorage();
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['uk']);

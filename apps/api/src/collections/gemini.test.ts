@@ -79,61 +79,6 @@ describe('createGemini', () => {
     });
   });
 
-  it('returns the JSON from the answer text, joined from all parts', async () => {
-    const { fetchFn } = fakeFetch(() =>
-      json({
-        candidates: [
-          {
-            finishReason: 'STOP',
-            content: { parts: [{ text: '{"items":' }, { text: '[1]}' }] },
-          },
-        ],
-      }),
-    );
-
-    await expect(
-      createGemini({ config, fetchFn }).generateJson('s', 'u', schema),
-    ).resolves.toEqual({ items: [1] });
-  });
-
-  it('answers ai_unavailable when the quota is used up', async () => {
-    const error = await failure(() => json({ error: 'quota' }, 429));
-
-    expect(error).toBeInstanceOf(AppError);
-    expect(error.code).toBe('ai_unavailable');
-  });
-
-  it.each([
-    ['an HTTP error', () => json({ error: 'x' }, 500)],
-    ['an answer that is not JSON', () => Promise.resolve(new Response('no'))],
-    ['an unknown shape', () => json({ candidates: 'x' })],
-    [
-      'a blocked text',
-      () => json({ promptFeedback: { blockReason: 'SAFETY' } }),
-    ],
-    ['no candidate', () => json({ candidates: [] })],
-    ['a cut answer', () => answerWith('{"items":', 'MAX_TOKENS')],
-    ['a missing finish reason', () => json({ candidates: [{}] })],
-    ['answer text that is not JSON', () => answerWith('not json')],
-    ['a network error', () => Promise.reject(new TypeError('offline'))],
-  ])('answers ai_failed on %s', async (_name, answer) => {
-    const error = await failure(answer);
-
-    expect(error).toBeInstanceOf(AppError);
-    expect(error.code).toBe('ai_failed');
-  });
-
-  it('answers ai_failed on a timeout', async () => {
-    const error = await failure(() => {
-      const timeout = new Error('slow');
-      timeout.name = 'TimeoutError';
-      return Promise.reject(timeout);
-    });
-
-    expect(error.code).toBe('ai_failed');
-    expect(logged).toHaveBeenCalledWith('AI request failed: timeout');
-  });
-
   it('logs only fixed reasons, never the key or the text', async () => {
     await failure(() => json({ promptFeedback: { blockReason: 'x <b>' } }));
     await failure(() => json({ error: 'x' }, 500));

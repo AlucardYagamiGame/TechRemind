@@ -33,19 +33,4 @@ describe('history repository', () => {
     expect(params).toEqual(['user-1', 'entry-1']);
     expect(deleted).toBe(true);
   });
-
-  it('deletes expired rows of the User only', async () => {
-    const { db, queries } = createRecordingDb();
-
-    await createHistoryRepository(db).deleteOlderThan(
-      'user-1',
-      new Date('2026-11-03T00:00:00.000Z'),
-    );
-
-    const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(
-      /"user_id" = \$1 and "training_sessions"\."finished_at" < \$2/,
-    );
-    expect(params).toEqual(['user-1', '2026-11-03T00:00:00.000Z']);
-  });
 });

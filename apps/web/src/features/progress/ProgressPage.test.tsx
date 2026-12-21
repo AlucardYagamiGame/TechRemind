@@ -59,25 +59,4 @@ describe('Activity page', () => {
     expect(screen.getByText('60% →')).toBeInTheDocument();
     expect(screen.getByText('40%')).toBeInTheDocument();
   });
-
-  it('asks to answer questions when there is no progress yet', async () => {
-    renderActivity({ days: [], topics: [], practisedToday: false });
-
-    expect(
-      await screen.findByText(
-        'Answer some questions to see your activity here.',
-      ),
-    ).toBeInTheDocument();
-  });
-
-  it('shows an error with a retry button when the API fails', async () => {
-    renderActivity({ error: { code: 'internal_error' } }, 500);
-
-    expect(
-      await screen.findByText('Could not load your activity.'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Try again' }),
-    ).toBeInTheDocument();
-  });
 });

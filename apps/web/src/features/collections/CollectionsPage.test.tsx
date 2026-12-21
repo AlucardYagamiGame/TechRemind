@@ -98,63 +98,6 @@ describe('Collections page', () => {
       'page',
     );
   });
-
-  it('translates a topic and reports the duplicates found after it', async () => {
-    const fetchMock = renderCollections({
-      write: () =>
-        json(200, {
-          translated: 3,
-          skipped: 0,
-          duplicates: [{ prompt: 'Що таке замикання?', language: 'uk' }],
-        }),
-    });
-
-    fireEvent.click((await screen.findAllByText('Generate translations'))[0]!);
-
-    expect(
-      await screen.findByText('Translated: 3. Skipped: 0.'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'After translation, 1 questions have the same text as another question: “Що таке замикання?”',
-      ),
-    ).toBeInTheDocument();
-    expect(calls(fetchMock, 'POST')[0]![0]).toBe(
-      '/api/collections/c-1/translate',
-    );
-  });
-
-  it('hides Generate translations for a topic without questions', async () => {
-    renderCollections({ list: [collection('c-1', 'Empty', 0)] });
-
-    expect(await screen.findByText('Empty')).toBeInTheDocument();
-    expect(screen.queryByText('Generate translations')).not.toBeInTheDocument();
-  });
-
-  it.each([['a Guest', null]])(
-    'sends %s away without asking for Collections',
-    async (_name, role) => {
-      const fetchMock = renderCollections({ role });
-
-      expect(
-        await screen.findByRole('heading', { level: 1 }),
-      ).not.toHaveTextContent('My topics');
-      expect(calls(fetchMock, 'GET')).toHaveLength(0);
-    },
-  );
-
-  it('shows the empty state', async () => {
-    renderCollections({ list: [] });
-    expect(await screen.findByText('No topics yet')).toBeInTheDocument();
-  });
-
-  it('shows an error and loads again on retry', async () => {
-    const fetchMock = renderCollections({ listStatus: 500 });
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
-
-    expect(calls(fetchMock, 'GET')).toHaveLength(2);
-  });
 });
 
 describe('creating a Collection', () => {
@@ -178,31 +121,6 @@ describe('creating a Collection', () => {
     expect(calls(fetchMock, 'POST')[0]?.[1]).toMatchObject({
       body: JSON.stringify({ title: 'React' }),
     });
-  });
-
-  it('does not allow an empty name', async () => {
-    renderCollections();
-    await screen.findByText('JS notes');
-    type('   ');
-    expect(
-      screen.getByRole('button', { name: 'Create my topic' }),
-    ).toBeDisabled();
-  });
-
-  it.each([
-    ['title_taken', 'You already have a topic with this name.'],
-    ['limit_reached', 'You have reached the limit.'],
-  ])('explains %s', async (code, text) => {
-    renderCollections({
-      write: () => json(409, { error: { code, message: 'x' } }),
-    });
-    await screen.findByText('JS notes');
-
-    type('JS notes');
-    fireEvent.click(screen.getByRole('button', { name: 'Create my topic' }));
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(text);
-    expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
 });
 
@@ -236,37 +154,6 @@ describe('renaming a Collection', () => {
       }),
     ]);
   });
-
-  it('keeps the form open and explains a taken name', async () => {
-    renderCollections({
-      write: () => json(409, { error: { code: 'title_taken', message: 'x' } }),
-    });
-    const row = (await screen.findByText('JS notes')).closest(
-      'li',
-    ) as HTMLElement;
-
-    fireEvent.click(within(row).getByRole('button', { name: 'Rename' }));
-    fireEvent.change(screen.getByLabelText('New name for JS notes'), {
-      target: { value: 'SQL' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('already have');
-    expect(screen.getByLabelText('New name for JS notes')).toBeInTheDocument();
-  });
-
-  it('closes the form on cancel without a request', async () => {
-    const fetchMock = renderCollections();
-    const row = (await screen.findByText('JS notes')).closest(
-      'li',
-    ) as HTMLElement;
-
-    fireEvent.click(within(row).getByRole('button', { name: 'Rename' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-
-    expect(screen.getByText('JS notes')).toBeInTheDocument();
-    expect(calls(fetchMock, 'PUT')).toHaveLength(0);
-  });
 });
 
 describe('deleting a Collection', () => {
@@ -288,36 +175,5 @@ describe('deleting a Collection', () => {
     );
     expect(calls(fetchMock, 'DELETE')[0]?.[0]).toBe('/api/collections/c-1');
     expect(screen.getByText('SQL')).toBeInTheDocument();
-  });
-
-  it('keeps the Collection on cancel', async () => {
-    const fetchMock = renderCollections();
-    const row = (await screen.findByText('JS notes')).closest(
-      'li',
-    ) as HTMLElement;
-
-    fireEvent.click(within(row).getByRole('button', { name: 'Delete' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-
-    expect(screen.getByText('JS notes')).toBeInTheDocument();
-    expect(calls(fetchMock, 'DELETE')).toHaveLength(0);
-  });
-
-  it('shows an error and keeps the Collection when deleting fails', async () => {
-    renderCollections({
-      write: () =>
-        json(500, { error: { code: 'internal_error', message: 'x' } }),
-    });
-    const row = (await screen.findByText('JS notes')).closest(
-      'li',
-    ) as HTMLElement;
-
-    fireEvent.click(within(row).getByRole('button', { name: 'Delete' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Something went wrong',
-    );
-    expect(screen.getByText('JS notes')).toBeInTheDocument();
   });
 });

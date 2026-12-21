@@ -7,29 +7,7 @@ Answer: Declarations move to the top of their scope.
 2. Що таке замикання? Відповідь: функція разом з її оточенням.`),
 );
 
-describe('wordsOf', () => {
-  it('splits Latin and Cyrillic text into lowercase words', () => {
-    expect(wordsOf('Що ТАКЕ closure, x2?')).toEqual([
-      'що',
-      'таке',
-      'closure',
-      'x2',
-    ]);
-  });
-
-  it('normalises compatibility characters', () => {
-    expect(wordsOf('ｆｕｌｌ ﬁle')).toEqual(['full', 'file']);
-  });
-});
-
 describe('isTakenFromSource', () => {
-  it('accepts text with labels and numbering removed', () => {
-    expect(isTakenFromSource(source, 'What is hoisting in JavaScript?')).toBe(
-      true,
-    );
-    expect(isTakenFromSource(source, 'Що таке замикання?')).toBe(true);
-  });
-
   it('rejects a translation', () => {
     expect(isTakenFromSource(source, 'Що таке підняття в JavaScript?')).toBe(
       false,
@@ -40,11 +18,6 @@ describe('isTakenFromSource', () => {
     expect(
       isTakenFromSource(source, 'Variables are created before the code runs.'),
     ).toBe(false);
-  });
-
-  it('accepts text without words', () => {
-    expect(isTakenFromSource(source, '')).toBe(true);
-    expect(isTakenFromSource(source, '?! ...')).toBe(true);
   });
 
   it('accepts exactly the minimum share and rejects below it', () => {

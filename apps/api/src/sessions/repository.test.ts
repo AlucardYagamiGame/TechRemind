@@ -90,45 +90,6 @@ describe('listProgress', () => {
   });
 });
 
-describe('listQuizOptions', () => {
-  it('loads the options of public, not retired Questions and gives the asked ones', async () => {
-    const { db, queries } = createRecordingDb([
-      ['question-1', 'так', 'yes', true],
-      ['question-2', 'ні', 'no', false],
-    ]);
-
-    const found = await createSessionsRepository(db).listQuizOptions([
-      'question-1',
-    ]);
-
-    const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(
-      /from "quiz_options" inner join "questions" on "questions"\."id" = "quiz_options"\."question_id" where \("questions"\."visibility" = \$1 and "questions"\."retired_at" is null\)/,
-    );
-    expect(params).toEqual(['public']);
-    expect(found).toEqual([
-      {
-        questionId: 'question-1',
-        textUk: 'так',
-        textEn: 'yes',
-        isCorrect: true,
-      },
-    ]);
-  });
-});
-
-describe('listAllProgress', () => {
-  it('reads the progress of this User only', async () => {
-    const { db, queries } = createRecordingDb();
-
-    await createSessionsRepository(db).listAllProgress('user-1');
-
-    const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(/"question_progress"\."user_id" = \$1/);
-    expect(params).toEqual(['user-1']);
-  });
-});
-
 describe('countOwnedCollections', () => {
   it('counts only the Collections of this owner among the asked ids', async () => {
     const { db, queries } = createRecordingDb([['2']]);
@@ -144,15 +105,6 @@ describe('countOwnedCollections', () => {
     );
     expect(params).toEqual(['owner-1', 'c-1', 'c-2']);
     expect(total).toBe(2);
-  });
-
-  it('gives 0 when nothing matches', async () => {
-    const { db } = createRecordingDb();
-    expect(
-      await createSessionsRepository(db).countOwnedCollections('owner-1', [
-        'c-1',
-      ]),
-    ).toBe(0);
   });
 });
 

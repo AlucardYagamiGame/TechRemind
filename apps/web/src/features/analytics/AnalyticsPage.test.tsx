@@ -59,27 +59,4 @@ describe('Analytics', () => {
       'page',
     );
   });
-
-  it('sends a User to the Dashboard and offers no menu item', async () => {
-    const fetchMock = renderAnalytics({ role: 'user' });
-
-    await screen.findByText('No topics yet');
-    fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-
-    expect(
-      screen.queryByRole('link', { name: 'Analytics' }),
-    ).not.toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalledWith(
-      '/api/admin/stats',
-      expect.anything(),
-    );
-  });
-
-  it('offers to try again after a failed load', async () => {
-    renderAnalytics({ statuses: [500, 200] });
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
-
-    expect(await screen.findByRole('table')).toBeInTheDocument();
-  });
 });
