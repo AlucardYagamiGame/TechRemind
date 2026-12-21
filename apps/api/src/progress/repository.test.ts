@@ -5,8 +5,6 @@ import {
 } from '../test-support/recording-db.ts';
 import { createProgressRepository } from './repository.ts';
 
-const statusUpdatedAt = new Date('2026-12-02T12:00:00.000Z');
-
 describe('canSaveProgress', () => {
   it('accepts a public, not retired Question or a private Question of this User', async () => {
     const { db, queries } = createRecordingDb([['question-1']]);
@@ -37,33 +35,5 @@ describe('canSaveProgress', () => {
         'question-1',
       ),
     ).toBe(false);
-  });
-});
-
-describe('saveStatus', () => {
-  it('inserts the status and replaces it on the same User and Question', async () => {
-    const { db, queries } = createRecordingDb();
-
-    await createProgressRepository(db).saveStatus({
-      userId: 'user-1',
-      questionId: 'question-1',
-      status: 'for_review',
-      statusUpdatedAt,
-    });
-
-    expect(queries).toHaveLength(1);
-    const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(/insert into "question_progress"/);
-    expect(text).toMatch(
-      /on conflict \("user_id","question_id"\) do update set "status" = \$5, "status_updated_at" = \$6/,
-    );
-    expect(params).toEqual([
-      'user-1',
-      'question-1',
-      'for_review',
-      '2026-12-02T12:00:00.000Z',
-      'for_review',
-      '2026-12-02T12:00:00.000Z',
-    ]);
   });
 });

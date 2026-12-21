@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ApiError, checkCode, requestCode } from '../../api.ts';
+import { ApiError, checkCode, requestCode, type CodeFlow } from '../../api.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
 import { TextField } from '../../components/TextField.tsx';
@@ -14,6 +14,7 @@ interface CodeStepProps {
   email: string;
   attemptId: string;
   initialError?: ClientErrorCode;
+  flow?: CodeFlow;
   onAttemptChange: (attemptId: string) => void;
   onVerified: (code: string) => void;
   onChangeEmail: () => void;
@@ -23,6 +24,7 @@ export function CodeStep({
   email,
   attemptId,
   initialError,
+  flow = 'register',
   onAttemptChange,
   onVerified,
   onChangeEmail,
@@ -47,7 +49,7 @@ export function CodeStep({
 
     setPending(true);
     try {
-      await checkCode({ attemptId, code: entered });
+      await checkCode({ attemptId, code: entered }, flow);
       onVerified(entered);
     } catch (error) {
       setResult(error instanceof ApiError ? error.code : 'unknown');
@@ -58,12 +60,10 @@ export function CodeStep({
 
   async function resend() {
     try {
-      const next = await requestCode({
-        email,
-        language,
-        attemptId,
-        turnstileToken: token,
-      });
+      const next = await requestCode(
+        { email, language, attemptId, turnstileToken: token },
+        flow,
+      );
       onAttemptChange(next.attemptId);
       setCode('');
     } finally {

@@ -7,6 +7,7 @@ const webPort = Number(process.env.WEB_PORT) || 5173;
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  envDir: '../..',
   server: {
     port: webPort,
     strictPort: true,
@@ -16,7 +17,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    env: { VITE_TURNSTILE_SITE_KEY: '' },
+    env: { VITE_TURNSTILE_SITE_KEY: 'unit-test-site-key' },
     setupFiles: ['./src/test/setup.ts'],
   },
 });

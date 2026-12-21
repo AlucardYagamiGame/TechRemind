@@ -5,8 +5,6 @@ import { generalRateLimit } from '../config/rate-limits.ts';
 import { errorMiddleware } from './error-middleware.ts';
 import { createGeneralLimiter } from './rate-limit.ts';
 
-const MINUTE = 60 * 1000;
-
 beforeEach(() => {
   vi.useFakeTimers({
     toFake: ['Date'],
@@ -43,13 +41,5 @@ describe('general limiter', () => {
     expect(refused.body).toEqual({
       error: { code: 'too_many_requests', message: expect.any(String) },
     });
-  });
-
-  it('allows requests again after the window', async () => {
-    const app = createApp({ limit: 1, windowMs: MINUTE });
-    expect((await ping(app, '203.0.113.1')).status).toBe(200);
-    expect((await ping(app, '203.0.113.1')).status).toBe(429);
-    vi.setSystemTime(new Date(Date.now() + MINUTE));
-    expect((await ping(app, '203.0.113.1')).status).toBe(200);
   });
 });

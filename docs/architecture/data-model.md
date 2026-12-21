@@ -233,7 +233,11 @@ Primary key: `(userId, questionId)` (so "answer again" is an upsert that resets 
 
 ### `training_sessions`
 
-One finished Session of a User, for the History page. Columns: `id` (uuid, key), `userId` (cascade on delete), `mode` (`self_check` or `quiz`), `topicIds` (uuid array, no foreign key: Topics are retired, never deleted), `knownCount`, `unknownCount`, `forReviewCount`, `skippedCount`, `finishedAt`. Index on (`userId`, `finishedAt`). Rows older than 30 days are deleted when the User saves or reads the history. The name differs from `auth_sessions`, the login table.
+One finished Session of a User, for the History page. Columns: `id` (uuid, key), `userId` (cascade on delete), `mode` (`self_check` or `quiz`), `topicIds` (uuid array, no foreign key: Topics are retired, never deleted), `collectionIds` (uuid array, default empty, no foreign key; added by migration `0008`), `knownCount`, `unknownCount`, `forReviewCount`, `skippedCount`, `finishedAt`. Index on (`userId`, `finishedAt`). Rows older than 30 days are deleted when the User saves or reads the history. The name differs from `auth_sessions`, the login table.
+
+### `activity_days`
+
+Answers per User and day for the Activity page. Columns: `userId` (uuid, cascade on delete), `day` (date, the UTC day of the answer), `answerCount` (integer). Primary key `(userId, day)`. Added by migration `0009`; filled from release on, never backfilled.
 
 ## Calculated, not stored
 
@@ -263,6 +267,7 @@ One row per sent code. No foreign key: the User does not exist yet.
 | `id` | uuid | Primary key |
 | `attemptId` | uuid | The `Registration attempt`; "Resend code" adds a row with the same value |
 | `email` | text | Lowercase |
+| `purpose` | text | `registration` (default) or `reset` (check constraint, migration `0007`); a code works only for its own purpose |
 | `codeHash` | text | HMAC-SHA-256 of `attemptId:code` with `AUTH_SECRET`; the code is never stored |
 | `createdAt`, `expiresAt` | timestamptz | `expiresAt` = `createdAt` + 15 minutes |
 | `usedAt` | timestamptz | Nullable |

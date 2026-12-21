@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   pgTable,
@@ -81,6 +82,10 @@ export const registrationCodes = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     attemptId: uuid('attempt_id').notNull(),
     email: text('email').notNull(),
+    purpose: text('purpose')
+      .$type<'registration' | 'reset'>()
+      .notNull()
+      .default('registration'),
     codeHash: text('code_hash').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
@@ -98,6 +103,10 @@ export const registrationCodes = pgTable(
     check(
       'registration_codes_email_lowercase_check',
       sql`${table.email} = lower(${table.email})`,
+    ),
+    check(
+      'registration_codes_purpose_check',
+      sql`${table.purpose} in ('registration', 'reset')`,
     ),
   ],
 );
@@ -239,6 +248,18 @@ export const questionProgress = pgTable(
   ],
 );
 
+export const activityDays = pgTable(
+  'activity_days',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    day: date('day', { mode: 'string' }).notNull(),
+    answerCount: integer('answer_count').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.day] })],
+);
+
 export const trainingSessions = pgTable(
   'training_sessions',
   {
@@ -248,6 +269,10 @@ export const trainingSessions = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     mode: text('mode').notNull(),
     topicIds: uuid('topic_ids').array().notNull(),
+    collectionIds: uuid('collection_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
     knownCount: integer('known_count').notNull(),
     unknownCount: integer('unknown_count').notNull(),
     forReviewCount: integer('for_review_count').notNull(),

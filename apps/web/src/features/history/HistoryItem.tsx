@@ -50,7 +50,10 @@ export function HistoryItem({ session, disabled, onDelete }: HistoryItemProps) {
             </span>
           </div>
           <h2 className="text-lg font-semibold wrap-break-word">
-            {session.topics.map((topic) => topic.name[language]).join(', ')}
+            {[
+              ...session.topics.map((topic) => topic.name[language]),
+              ...session.collections.map((collection) => collection.title),
+            ].join(', ')}
           </h2>
         </div>
         <dl className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">

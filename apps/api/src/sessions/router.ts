@@ -35,12 +35,11 @@ export function createSessionsRouter({
   ];
 
   router.post('/', ...guards, async (request, response) => {
-    const { userId, userRole } = response.locals as UserLocals;
+    const { userId } = response.locals as UserLocals;
     const body: SessionsResponse = {
       questions: await service.createSession(
         request.body as CreateSessionInput,
         userId,
-        userRole,
       ),
     };
     response.json(body);

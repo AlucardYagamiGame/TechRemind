@@ -195,6 +195,14 @@ export function ChartIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function ActivityIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon strokeWidth="1.8" strokeLinejoin="round" {...props}>
+      <path d="M3 12h4l3-8 4 16 3-8h4" />
+    </Icon>
+  );
+}
+
 export function BoltIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon strokeLinejoin="round" {...props}>

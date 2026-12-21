@@ -17,6 +17,9 @@ const topic = {
   nameEn: 'React',
 };
 
+const collectionId = '7b0f6c1e-2d3a-4f5b-8c9d-0e1f2a3b4c5d';
+const collection = { id: collectionId, title: 'My notes' };
+
 const body = {
   mode: 'quiz',
   topicSlugs: ['react', 'react'],
@@ -43,11 +46,13 @@ function appWith({ known = true, deleted = true } = {}) {
     id: entryId,
     userId: 'user-1',
     topicIds: ['topic-1'],
+    collectionIds: [collectionId],
     finishedAt: now,
   };
   const repository = {
     findTopicsBySlugs: vi.fn(() => Promise.resolve(known ? [topic] : [])),
     findTopicsByIds: vi.fn(() => Promise.resolve([topic])),
+    findCollections: vi.fn(() => Promise.resolve([collection])),
     insert: vi.fn(() => Promise.resolve()),
     list: vi.fn(() =>
       Promise.resolve([record as typeof record & { mode: 'quiz' }]),
@@ -104,6 +109,7 @@ describe('training sessions', () => {
       skippedCount: 1,
       userId: 'user-1',
       topicIds: ['topic-1'],
+      collectionIds: [],
       finishedAt: now,
     });
   });
@@ -128,18 +134,6 @@ describe('training sessions', () => {
     expect(repository.insert).not.toHaveBeenCalled();
   });
 
-  it('answers 404 for a Topic that does not exist', async () => {
-    const { app, repository } = appWith({ known: false });
-
-    const response = await request(app)
-      .post(path)
-      .set('Cookie', 'auth=valid')
-      .send(body);
-
-    expect(response.status).toBe(404);
-    expect(repository.insert).not.toHaveBeenCalled();
-  });
-
   it('lists the Sessions of the last 30 days with Topic names', async () => {
     const { app, repository } = appWith();
 
@@ -152,6 +146,7 @@ describe('training sessions', () => {
         id: entryId,
         mode: 'quiz',
         topics: [{ slug: 'react', name: { uk: 'React', en: 'React' } }],
+        collections: [collection],
         knownCount: 2,
         unknownCount: 1,
         forReviewCount: 0,

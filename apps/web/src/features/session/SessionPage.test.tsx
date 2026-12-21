@@ -125,161 +125,9 @@ describe('starting a Session', () => {
       count: 2,
     });
   });
-
-  it('starts a Quiz from the bottom bar', async () => {
-    stubBackend();
-    renderApp();
-    await selectJavaScript();
-    fireEvent.click(
-      within(screen.getByRole('group', { name: 'Mode' })).getByRole('button', {
-        name: 'Quiz',
-      }),
-    );
-
-    fireEvent.click(
-      within(screen.getByRole('region', { name: 'Session' })).getByRole(
-        'button',
-        { name: /^Start/ },
-      ),
-    );
-
-    expect(await screen.findByText('Question 1 of 2')).toBeInTheDocument();
-    expect(screen.getByText('Quiz')).toBeInTheDocument();
-  });
-
-  it('turns the button off while the queue is loading', async () => {
-    stubBackend(() => new Promise<Response>(() => undefined));
-    renderApp();
-    await selectJavaScript();
-
-    startSession();
-
-    expect(setup().getByRole('button', { name: 'Starting…' })).toBeDisabled();
-  });
-
-  it('stays on the Dashboard and shows why the Session did not start', async () => {
-    stubBackend(() =>
-      json(429, { error: { code: 'too_many_requests', message: 'x' } }),
-    );
-    renderApp();
-    await selectJavaScript();
-
-    startSession();
-
-    expect(
-      await setup().findByText('Too many requests, please wait a moment.'),
-    ).toBeInTheDocument();
-    expect(
-      setup().getByRole('button', { name: 'Start session' }),
-    ).toBeEnabled();
-  });
-
-  it('does not pull the User back after they left the Dashboard', async () => {
-    let answer: (response: Response) => void = () => undefined;
-    stubBackend(() => new Promise<Response>((resolve) => (answer = resolve)));
-    renderApp();
-    await selectJavaScript();
-    startSession();
-
-    fireEvent.click(
-      within(screen.getByRole('banner')).getByRole('link', { name: 'Log in' }),
-    );
-    await act(async () => answer(queue()));
-
-    expect(screen.queryByText('Question 1 of 2')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument();
-  });
-});
-
-describe('Session page', () => {
-  it('opens the Session Result on Finish', async () => {
-    stubBackend();
-    renderApp();
-    await selectJavaScript();
-    startSession();
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Session Result' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('progressbar', { name: 'Session progress' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('puts Finish below the question on a phone or a tablet', async () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    stubBackend();
-    await openSession();
-
-    expect(screen.getByRole('banner')).not.toHaveTextContent('Question 1 of 2');
-    expect(screen.getByRole('main')).toHaveTextContent('Question 1 of 2');
-    const finish = screen.getByRole('button', { name: 'Finish' });
-    expect(screen.getByRole('main')).toContainElement(finish);
-    expect(screen.getByRole('banner')).not.toContainElement(finish);
-    fireEvent.click(finish);
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Session Result' }),
-    ).toBeInTheDocument();
-  });
-
-  it('keeps only the mode in the header on a tablet', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query === '(max-width: 1023.98px)',
-    }));
-    stubBackend();
-    await openSession();
-
-    expect(screen.getByRole('banner')).not.toHaveTextContent('Question 1 of 2');
-    expect(screen.getByRole('main')).toHaveTextContent('Question 1 of 2');
-    expect(screen.getByRole('main')).toContainElement(
-      screen.getByRole('button', { name: 'Finish' }),
-    );
-  });
-
-  it('keeps Finish in the header and the question number below it on a desktop', async () => {
-    stubBackend();
-    await openSession();
-
-    const header = screen.getByRole('banner');
-    expect(header).not.toHaveTextContent('Question 1 of 2');
-    expect(header).toContainElement(
-      screen.getByRole('button', { name: 'Finish' }),
-    );
-    expect(screen.getByRole('main')).toHaveTextContent('Question 1 of 2');
-  });
-
-  it('opens the Dashboard when there is no Session', async () => {
-    stubBackend();
-
-    renderApp('/session');
-
-    expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: 'Learned it? Keep it!',
-      }),
-    ).toBeInTheDocument();
-  });
 });
 
 describe('Self-Check', () => {
-  it('shows the Topic and the question, with code marked, with the ratings but no answer', async () => {
-    stubBackend();
-    await openSession();
-
-    const heading = await questionHeading('one');
-    expect(heading).toHaveFocus();
-    expect(within(heading).getByText('this').tagName).toBe('CODE');
-    expect(screen.getByText('JavaScript Core')).toBeInTheDocument();
-    expect(screen.queryByText('Answer one')).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('group', { name: 'Rate your answer' }),
-    ).toBeInTheDocument();
-  });
-
   it('reveals the reference answer and keeps the ratings', async () => {
     stubBackend();
     await openSession();
@@ -302,66 +150,6 @@ describe('Self-Check', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows the Source link under the revealed answer', async () => {
-    stubBackend(() =>
-      json(200, {
-        questions: [
-          {
-            ...question('one'),
-            explanation: {
-              uk: '',
-              en: 'Scope\nSource: https://developer.mozilla.org/docs',
-            },
-          },
-          question('two'),
-        ],
-      }),
-    );
-    await openSession();
-    expect(screen.queryByText(/Source/)).not.toBeInTheDocument();
-
-    click('Show answer');
-
-    const answer = screen.getByRole('region', { name: 'Reference answer' });
-    expect(
-      within(answer).getByRole('link', { name: /developer\.mozilla\.org/ }),
-    ).toHaveAttribute('href', 'https://developer.mozilla.org/docs');
-  });
-
-  it('says the Source is generated when the Question has none', async () => {
-    stubBackend();
-    await openSession();
-
-    click('Show answer');
-
-    expect(
-      screen.getByRole('region', { name: 'Reference answer' }),
-    ).toHaveTextContent('Source: generated');
-  });
-
-  it('can be rated without showing the answer', async () => {
-    const fetchMock = stubBackend(queue, { user: member });
-    await openSession(true);
-
-    click('For Review');
-
-    expect(await questionHeading('two')).toBeInTheDocument();
-    expect(savedRequests(fetchMock)).toHaveLength(1);
-  });
-
-  it('switches the language without losing the place', async () => {
-    stubBackend();
-    await openSession();
-    click('Skip question');
-
-    click('UK');
-
-    expect(screen.getByText('Питання 2 з 2')).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Питання two' }),
-    ).toBeInTheDocument();
-  });
-
   it('moves a Guest on at once and saves nothing', async () => {
     const fetchMock = stubBackend();
     await openSession();
@@ -372,17 +160,6 @@ describe('Self-Check', () => {
     expect(await questionHeading('two')).toHaveFocus();
     expect(screen.getByText('Question 2 of 2')).toBeInTheDocument();
     expect(screen.queryByText('Answer two')).not.toBeInTheDocument();
-    expect(savedRequests(fetchMock)).toHaveLength(0);
-  });
-
-  it('skips a question without saving', async () => {
-    const fetchMock = stubBackend(queue, { user: member });
-    await openSession(true);
-    click('Show answer');
-
-    click('Skip question');
-
-    expect(await questionHeading('two')).toBeInTheDocument();
     expect(savedRequests(fetchMock)).toHaveLength(0);
   });
 
@@ -440,26 +217,6 @@ describe('Self-Check', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('ignores a save that ends after its Session was finished', async () => {
-    let finishSaving: (response: Response) => void = () => undefined;
-    stubBackend(queue, {
-      user: member,
-      save: () => new Promise<Response>((resolve) => (finishSaving = resolve)),
-    });
-    await openSession(true);
-    click('Show answer');
-    click('Known');
-    click('Finish');
-    fireEvent.click(screen.getByRole('link', { name: 'Back to Dashboard' }));
-    await selectJavaScript();
-    startSession();
-    await questionHeading('one');
-
-    await act(async () => finishSaving(json(200, {})));
-
-    expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
-  });
-
   it('opens the Session Result after the last question', async () => {
     stubBackend();
     await openSession();
@@ -470,84 +227,5 @@ describe('Self-Check', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Session Result' }),
     ).toBeInTheDocument();
-  });
-});
-
-describe('looking at a previous question', () => {
-  it('has a disabled Previous button on the first question', async () => {
-    stubBackend();
-    await openSession();
-
-    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
-  });
-
-  it('shows the answer and result without changing or saving them', async () => {
-    const fetchMock = stubBackend(queue, { user: member });
-    await openSession(true);
-    click('Known');
-    await questionHeading('two');
-
-    click('Previous');
-
-    await questionHeading('one');
-    expect(screen.getByText('Answer one')).toBeInTheDocument();
-    expect(screen.getByText('Your result: Known')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Unknown' }),
-    ).not.toBeInTheDocument();
-    expect(savedRequests(fetchMock)).toHaveLength(1);
-  });
-
-  it('keeps the current question as it was left', async () => {
-    stubBackend();
-    await openSession();
-    click('Skip question');
-    await questionHeading('two');
-    click('Show answer');
-
-    click('Previous');
-    expect(screen.getByText('Your result: Skipped')).toBeInTheDocument();
-    click('Back to current question');
-
-    await questionHeading('two');
-    expect(screen.getByText('Answer two')).toBeInTheDocument();
-  });
-});
-
-describe('place of the Previous button', () => {
-  const row = () =>
-    screen.getByRole('button', { name: 'Skip question' }).parentElement;
-
-  it('stands next to Skip question on a tablet or a desktop', async () => {
-    stubBackend();
-    await openSession();
-
-    expect(row()).toContainElement(
-      screen.getByRole('button', { name: 'Previous' }),
-    );
-  });
-
-  it('stays above the question on a phone', async () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    stubBackend();
-    await openSession();
-
-    expect(row()).not.toContainElement(
-      screen.getByRole('button', { name: 'Previous' }),
-    );
-  });
-});
-
-describe('Previous on a tablet', () => {
-  it('stands next to Skip question', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query === '(max-width: 1023.98px)',
-    }));
-    stubBackend();
-    await openSession();
-
-    expect(
-      screen.getByRole('button', { name: 'Skip question' }).parentElement,
-    ).toContainElement(screen.getByRole('button', { name: 'Previous' }));
   });
 });

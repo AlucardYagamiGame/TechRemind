@@ -7,12 +7,14 @@ import { useAuth } from './features/auth/AuthContext.ts';
 import { AuthProvider } from './features/auth/AuthProvider.tsx';
 import { LoginPage } from './features/auth/LoginPage.tsx';
 import { ProfilePage } from './features/auth/ProfilePage.tsx';
+import { PasswordResetPage } from './features/auth/PasswordResetPage.tsx';
 import { RegisterPage } from './features/auth/RegisterPage.tsx';
 import { CollectionEditorPage } from './features/collections/CollectionEditorPage.tsx';
 import { CollectionsPage } from './features/collections/CollectionsPage.tsx';
 import { ContactPage } from './features/contact/ContactPage.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
 import { HistoryPage } from './features/history/HistoryPage.tsx';
+import { ProgressPage } from './features/progress/ProgressPage.tsx';
 import { HistorySaver } from './features/session/HistorySaver.tsx';
 import { SessionPage } from './features/session/SessionPage.tsx';
 import { SessionProvider } from './features/session/SessionProvider.tsx';
@@ -57,6 +59,18 @@ function HistoryRoute() {
   return (
     <AccountShell fitScreen>
       <HistoryPage />
+    </AccountShell>
+  );
+}
+
+function ActivityRoute() {
+  const { user, checking } = useAuth();
+
+  if (!user) return checking ? null : <Navigate to="/" replace />;
+
+  return (
+    <AccountShell fitScreen>
+      <ProgressPage />
     </AccountShell>
   );
 }
@@ -124,6 +138,7 @@ export default function App() {
             <Route path="/session" element={<SessionPage />} />
             <Route path="/session/result" element={<SessionResultPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/activity" element={<ActivityRoute />} />
             <Route path="/history" element={<HistoryRoute />} />
             <Route path="/contact" element={<ContactRoute />} />
             <Route path="/analytics" element={<AnalyticsRoute />} />
@@ -134,6 +149,7 @@ export default function App() {
             />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<PasswordResetPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </SessionRoot>

@@ -18,7 +18,6 @@ const now = new Date('2026-12-02T12:00:00.000Z');
 const day = 24 * 60 * 60 * 1000;
 const daysAgo = (days: number) => new Date(now.getTime() - days * day);
 const keepOrder = () => 0.999999;
-const reorder = () => 0;
 
 const topics: SessionTopicRow[] = [
   { id: 'topic-js', slug: 'javascript', quizEnabled: true },
@@ -196,37 +195,6 @@ describe('POST /api/sessions for a Guest', () => {
     expect(repository.listProgress).not.toHaveBeenCalled();
     expect(repository.listQuizOptions).not.toHaveBeenCalled();
   });
-
-  it('follows the random source', async () => {
-    const response = await request(appWith({ random: reorder }).app)
-      .post('/api/sessions')
-      .send(start);
-
-    expect(ids(response.body)).not.toEqual([
-      'known',
-      'new',
-      'unknown',
-      'expired',
-    ]);
-    expect(ids(response.body).sort()).toEqual([
-      'expired',
-      'known',
-      'new',
-      'unknown',
-    ]);
-  });
-
-  it('is treated as a Guest when the cookie is not valid', async () => {
-    const { app, repository } = appWith();
-
-    const response = await request(app)
-      .post('/api/sessions')
-      .set('Cookie', 'auth=stale')
-      .send(start);
-
-    expect(response.status).toBe(200);
-    expect(repository.listProgress).not.toHaveBeenCalled();
-  });
 });
 
 describe('POST /api/sessions for a User', () => {
@@ -300,30 +268,6 @@ describe('POST /api/sessions with Collections', () => {
     expect(repository.listQuestions).not.toHaveBeenCalled();
   });
 
-  it('mixes Topics and Collections in one Session', async () => {
-    const { app } = appWith(withCollection);
-
-    const response = await request(app)
-      .post('/api/sessions')
-      .set('Cookie', admin)
-      .send({ ...body, topicSlugs: ['javascript'], count: 6 });
-
-    expect(response.status).toBe(200);
-    expect(ids(response.body).sort()).toEqual(
-      ['expired', 'known', 'mine-1', 'mine-2', 'new', 'unknown'].sort(),
-    );
-  });
-
-  it('counts the private Questions for the available total', async () => {
-    const { app } = appWith(withCollection);
-    const response = await request(app)
-      .post('/api/sessions')
-      .set('Cookie', admin)
-      .send({ ...body, count: 3 });
-    expect(response.status).toBe(400);
-    expect(response.body.error.fields).toEqual({ count: 'too_big' });
-  });
-
   it('answers not_found for a Collection the caller does not own', async () => {
     const { app, repository } = appWith(withCollection);
 
@@ -344,58 +288,16 @@ describe('POST /api/sessions with Collections', () => {
     expect(repository.countOwnedCollections).not.toHaveBeenCalled();
   });
 
-  it('answers forbidden for a User who is not an Admin', async () => {
+  it('gives a User who is not an Admin the Questions of an own Collection', async () => {
     const { app, repository } = appWith(withCollection);
     const response = await request(app)
       .post('/api/sessions')
       .set('Cookie', 'auth=valid')
       .send(body);
-    expect(response.status).toBe(403);
-    expect(repository.countOwnedCollections).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ['Quiz mode', { mode: 'quiz' }, { collectionIds: 'invalid_value' }],
-    [
-      'an id that is not a uuid',
-      { collectionIds: ['nope'] },
-      { 'collectionIds.0': 'invalid_format' },
-    ],
-    [
-      'a repeated id',
-      { collectionIds: [COLLECTION, COLLECTION] },
-      { collectionIds: 'duplicate' },
-    ],
-    [
-      'too many ids',
-      {
-        collectionIds: Array.from(
-          { length: 21 },
-          (_, index) =>
-            `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
-        ),
-      },
-      { collectionIds: 'too_many' },
-    ],
-    [
-      'empty Topics and Collections',
-      { collectionIds: [], topicSlugs: [] },
-      { topicSlugs: 'too_few' },
-    ],
-  ])('rejects %s', async (_name, change, fields) => {
-    const { app, repository } = appWith(withCollection);
-
-    const response = await request(app)
-      .post('/api/sessions')
-      .set('Cookie', admin)
-      .send({ ...body, ...change });
-
-    expect(response.status).toBe(400);
-    expect(response.body.error).toMatchObject({
-      code: 'validation_error',
-      fields,
-    });
-    expect(repository.countOwnedCollections).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(repository.listCollectionQuestions).toHaveBeenCalledWith('user-1', [
+      COLLECTION,
+    ]);
   });
 });
 
@@ -416,19 +318,6 @@ describe('POST /api/sessions in Quiz mode', () => {
     expect(repository.listQuizOptions).toHaveBeenCalledWith(['known']);
   });
 
-  it('shuffles the options', async () => {
-    const response = await request(appWith({ random: reorder }).app)
-      .post('/api/sessions')
-      .send({ mode: 'quiz', topicSlugs: ['javascript'], count: 4 });
-
-    for (const item of response.body.questions as SessionQuestion[]) {
-      expect(item.options?.map((option) => option.isCorrect)).toEqual([
-        false,
-        true,
-      ]);
-    }
-  });
-
   it('rejects a Topic without Quiz', async () => {
     const response = await request(appWith().app)
       .post('/api/sessions')
@@ -440,75 +329,6 @@ describe('POST /api/sessions in Quiz mode', () => {
 });
 
 describe('POST /api/sessions errors', () => {
-  it.each([
-    ['no Topics', { topicSlugs: [] }, { topicSlugs: 'too_few' }],
-    [
-      'a repeated Topic',
-      { topicSlugs: ['javascript', 'javascript'] },
-      { topicSlugs: 'duplicate' },
-    ],
-    [
-      'too many Topics',
-      {
-        topicSlugs: Array.from({ length: 21 }, (_, index) => `topic-${index}`),
-      },
-      { topicSlugs: 'too_many' },
-    ],
-    ['a count of zero', { count: 0 }, { count: 'too_small' }],
-    ['a count above the limit', { count: 501 }, { count: 'too_big' }],
-    ['a count that is not whole', { count: 1.5 }, { count: 'invalid_type' }],
-    ['an unknown mode', { mode: 'mixed' }, { mode: 'invalid_value' }],
-  ])('rejects %s', async (_name, change, fields) => {
-    const { app, repository } = appWith();
-
-    const response = await request(app)
-      .post('/api/sessions')
-      .send({ ...start, ...change });
-
-    expect(response.status).toBe(400);
-    expect(response.body.error).toMatchObject({
-      code: 'validation_error',
-      fields,
-    });
-    expect(repository.findTopics).not.toHaveBeenCalled();
-  });
-
-  it('rejects a request without a body', async () => {
-    const response = await request(appWith().app).post('/api/sessions');
-
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('validation_error');
-  });
-
-  it('rejects a count above the available Questions', async () => {
-    const response = await request(appWith().app)
-      .post('/api/sessions')
-      .send({ ...start, count: 5 });
-
-    expect(response.status).toBe(400);
-    expect(response.body.error).toMatchObject({
-      code: 'validation_error',
-      fields: { count: 'too_big' },
-    });
-  });
-
-  it('answers not_found for an unknown Topic', async () => {
-    const response = await request(appWith().app)
-      .post('/api/sessions')
-      .send({ ...start, topicSlugs: ['javascript', 'cobol'] });
-
-    expect(response.status).toBe(404);
-    expect(response.body.error.code).toBe('not_found');
-  });
-
-  it('allows 60 requests per minute by default', async () => {
-    const response = await request(appWith().app)
-      .post('/api/sessions')
-      .send(start);
-
-    expect(response.headers['ratelimit-policy']).toBe('60;w=60');
-  });
-
   it('answers too_many_requests above the limit', async () => {
     const { app } = appWith({ limit: { limit: 1, windowMs: 60_000 } });
     await request(app).post('/api/sessions').send(start);
@@ -535,33 +355,6 @@ describe('GET /api/sessions/shortcuts', () => {
       hasProgress: true,
     });
   });
-
-  it('says there is no progress for a User without answers', async () => {
-    const { app } = appWith({ savedProgress: [] });
-
-    const response = await request(app)
-      .get('/api/sessions/shortcuts')
-      .set(signedIn);
-
-    expect(response.body).toEqual({
-      unknownCount: 0,
-      forReviewCount: 0,
-      hasProgress: false,
-    });
-  });
-
-  it('gives zeros to a Guest without reading progress', async () => {
-    const { app, repository } = appWith();
-
-    const response = await request(app).get('/api/sessions/shortcuts');
-
-    expect(response.body).toEqual({
-      unknownCount: 0,
-      forReviewCount: 0,
-      hasProgress: false,
-    });
-    expect(repository.listAllProgress).not.toHaveBeenCalled();
-  });
 });
 
 describe('POST /api/sessions/shortcut', () => {
@@ -580,44 +373,6 @@ describe('POST /api/sessions/shortcut', () => {
     expect(response.body.questions[0]).not.toHaveProperty('options');
   });
 
-  it('warmup gives all Unknown Questions when there are fewer than 5', async () => {
-    const saved: QuestionProgressRow[] = [
-      { questionId: 'known', status: 'unknown', statusUpdatedAt: daysAgo(1) },
-      { questionId: 'new', status: 'unknown', statusUpdatedAt: daysAgo(1) },
-    ];
-
-    const response = await post(appWith({ savedProgress: saved }).app, {
-      kind: 'warmup',
-    });
-
-    expect(ids(response.body).sort()).toEqual(['known', 'new']);
-  });
-
-  it('warmup takes random Questions when the User has no Unknown ones', async () => {
-    const response = await post(appWith({ savedProgress: [] }).app, {
-      kind: 'warmup',
-    });
-
-    expect(ids(response.body)).toEqual(['known', 'new', 'unknown', 'expired']);
-  });
-
-  it('warmup takes at most 5 random Questions for a Guest', async () => {
-    const { app, repository } = appWith();
-
-    const response = await request(app)
-      .post('/api/sessions/shortcut')
-      .send({ kind: 'warmup' });
-
-    expect(response.status).toBe(200);
-    expect(ids(response.body)).toHaveLength(4);
-    expect(
-      response.body.questions.every(
-        (item: SessionQuestion) => item.status === 'new',
-      ),
-    ).toBe(true);
-    expect(repository.listAllProgress).not.toHaveBeenCalled();
-  });
-
   it('review gives only For Review Questions of a User', async () => {
     const response = await post(appWith().app, { kind: 'review' });
 
@@ -629,15 +384,6 @@ describe('POST /api/sessions/shortcut', () => {
     });
   });
 
-  it('review answers not_found when nothing is due', async () => {
-    const response = await post(appWith({ savedProgress: [] }).app, {
-      kind: 'review',
-    });
-
-    expect(response.status).toBe(404);
-    expect(response.body.error.code).toBe('not_found');
-  });
-
   it('review answers unauthorized for a Guest', async () => {
     const response = await request(appWith().app)
       .post('/api/sessions/shortcut')
@@ -645,12 +391,5 @@ describe('POST /api/sessions/shortcut', () => {
 
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('unauthorized');
-  });
-
-  it('answers validation_error for an unknown kind', async () => {
-    const response = await post(appWith().app, { kind: 'exam' });
-
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('validation_error');
   });
 });

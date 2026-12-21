@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { ApiError, requestCode } from '../../api.ts';
+import { ApiError, requestCode, type CodeFlow } from '../../api.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
 import { TextField } from '../../components/TextField.tsx';
@@ -15,11 +15,17 @@ import { TurnstileWidget } from './TurnstileWidget.tsx';
 
 interface EmailStepProps {
   initialEmail: string;
+  flow?: CodeFlow;
   onSent: (email: string, attemptId: string) => void;
 }
 
-export function EmailStep({ initialEmail, onSent }: EmailStepProps) {
+export function EmailStep({
+  initialEmail,
+  flow = 'register',
+  onSent,
+}: EmailStepProps) {
   const { t, language } = useI18n();
+  const reset = flow === 'reset';
   const [email, setEmail] = useState(initialEmail);
   const [pending, setPending] = useState(false);
   const [fieldError, setFieldError] = useState<string>();
@@ -36,11 +42,10 @@ export function EmailStep({ initialEmail, onSent }: EmailStepProps) {
 
     setPending(true);
     try {
-      const { attemptId } = await requestCode({
-        email: address,
-        language,
-        turnstileToken: token,
-      });
+      const { attemptId } = await requestCode(
+        { email: address, language, turnstileToken: token },
+        flow,
+      );
       onSent(address, attemptId);
     } catch (error) {
       const apiError = error instanceof ApiError ? error : undefined;
@@ -74,10 +79,10 @@ export function EmailStep({ initialEmail, onSent }: EmailStepProps) {
     <>
       <div className="flex flex-col gap-1.5">
         <h1 className="text-[28px] leading-8.5 font-bold tracking-[-0.015em]">
-          {t('auth.register.title')}
+          {t(reset ? 'auth.reset.title' : 'auth.register.title')}
         </h1>
         <p className="text-[15px] leading-5.5 text-muted">
-          {t('auth.register.subtitle')}
+          {t(reset ? 'auth.reset.subtitle' : 'auth.register.subtitle')}
         </p>
       </div>
 
@@ -118,17 +123,19 @@ export function EmailStep({ initialEmail, onSent }: EmailStepProps) {
         "
       >
         <span>
-          {t('auth.register.haveAccount')}{' '}
+          {t(reset ? 'auth.reset.remembered' : 'auth.register.haveAccount')}{' '}
           <Link to="/login" className={linkClass}>
             {t('auth.link.login')}
           </Link>
         </span>
-        <span>
-          {t('auth.link.practice')}{' '}
-          <Link to="/" className={linkClass}>
-            {t('auth.link.continueAsGuest')}
-          </Link>
-        </span>
+        {!reset && (
+          <span>
+            {t('auth.link.practice')}{' '}
+            <Link to="/" className={linkClass}>
+              {t('auth.link.continueAsGuest')}
+            </Link>
+          </span>
+        )}
       </div>
     </>
   );

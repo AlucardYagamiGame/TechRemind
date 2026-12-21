@@ -19,6 +19,7 @@ import type { SaveHistoryInput } from '../../api/src/history/schemas.ts';
 import type { HistoryList } from '../../api/src/history/service.ts';
 import type { ErrorBody, ErrorFields } from '../../api/src/http/errors.ts';
 import type { SaveProgressInput } from '../../api/src/progress/schemas.ts';
+import type { Activity } from '../../api/src/progress/service.ts';
 import type { SessionsResponse } from '../../api/src/sessions/router.ts';
 import type {
   CreateSessionRequest,
@@ -142,20 +143,32 @@ export async function logout(): Promise<void> {
   await request('/api/auth/logout', { method: 'POST' });
 }
 
+export type CodeFlow = 'register' | 'reset';
+
+const flowPath = (flow: CodeFlow) =>
+  flow === 'reset' ? 'password-reset' : 'register';
+
 export async function requestCode(
   input: RequestCodeInput,
+  flow: CodeFlow = 'register',
 ): Promise<RequestCodeResponse> {
-  return readJson(await post('/api/auth/register/request-code', input));
+  return readJson(
+    await post(`/api/auth/${flowPath(flow)}/request-code`, input),
+  );
 }
 
-export async function checkCode(input: CheckCodeInput): Promise<void> {
-  await post('/api/auth/register/check-code', input);
+export async function checkCode(
+  input: CheckCodeInput,
+  flow: CodeFlow = 'register',
+): Promise<void> {
+  await post(`/api/auth/${flowPath(flow)}/check-code`, input);
 }
 
 export async function completeRegistration(
   input: CompleteRegistrationInput,
+  flow: CodeFlow = 'register',
 ): Promise<UserResponse> {
-  return readJson(await post('/api/auth/register/complete', input));
+  return readJson(await post(`/api/auth/${flowPath(flow)}/complete`, input));
 }
 
 export async function createSession(
@@ -193,6 +206,10 @@ export async function fetchHistory(signal?: AbortSignal): Promise<HistoryList> {
 export async function deleteHistory(id?: string): Promise<void> {
   const path = id ? `/api/training-sessions/${id}` : '/api/training-sessions';
   await request(path, { method: 'DELETE' });
+}
+
+export async function fetchActivity(signal?: AbortSignal): Promise<Activity> {
+  return readJson(await request('/api/progress/activity', { signal }));
 }
 
 export async function fetchAdminStats(

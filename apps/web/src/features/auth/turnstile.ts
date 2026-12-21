@@ -1,6 +1,5 @@
 const scriptUrl =
   'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-const testSiteKey = '1x00000000000000000000AA';
 
 export interface TurnstileRenderOptions {
   sitekey: string;
@@ -26,8 +25,7 @@ let loading: Promise<TurnstileApi> | undefined;
 export function turnstileSiteKey(): string | undefined {
   const configured = import.meta.env.VITE_TURNSTILE_SITE_KEY as
     string | undefined;
-  if (configured) return configured;
-  return import.meta.env.PROD ? undefined : testSiteKey;
+  return configured || undefined;
 }
 
 export function loadTurnstile(): Promise<TurnstileApi> {

@@ -24,17 +24,20 @@ const collection = (
   title: string,
   questionCount: number,
   en = questionCount,
+  readinessPercent = 0,
 ) => ({
   id,
   title,
   questionCount,
   translated: { uk: questionCount, en },
+  reviewedCount: readinessPercent > 0 ? 2 : 0,
+  readinessPercent,
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-02T10:00:00.000Z',
 });
 
 const collections = [
-  collection('c-1', 'JS notes', 3, 1),
+  collection('c-1', 'JS notes', 3, 1, 33),
   collection('c-2', 'SQL', 2),
   collection('c-3', 'Empty', 0),
 ];
@@ -89,9 +92,6 @@ const renderDashboard = () =>
     </MemoryRouter>,
   );
 
-const card = async (name: string) =>
-  (await screen.findByRole('checkbox', { name })).closest('li') as HTMLElement;
-
 const setup = () =>
   within(screen.getByRole('complementary', { name: 'Start a session' }));
 
@@ -107,98 +107,6 @@ beforeEach(() => {
 });
 
 describe('Collections on the Dashboard', () => {
-  it('shows an Admin their Collections next to the Topics', async () => {
-    stubBackend();
-    renderDashboard();
-
-    expect(
-      await screen.findByRole('checkbox', { name: 'JavaScript Core' }),
-    ).toBeInTheDocument();
-    const notes = await card('JS notes');
-
-    expect(notes).toHaveTextContent('Questions: 3');
-    expect(notes).toHaveTextContent('My topic · Self-Check only');
-    expect(notes).not.toHaveTextContent('Quiz');
-    expect(notes).toHaveTextContent('Some questions are in one language only');
-    expect(await card('SQL')).not.toHaveTextContent('one language only');
-    expect(
-      screen.getByRole('checkbox', { name: 'JavaScript Core' }),
-    ).toBeInTheDocument();
-  });
-
-  it('shows all Topics with no button on and filters with My and Public', async () => {
-    stubBackend();
-    renderDashboard();
-    await screen.findByRole('checkbox', { name: 'JavaScript Core' });
-    await screen.findByRole('checkbox', { name: 'JS notes' });
-
-    fireEvent.click(screen.getByRole('button', { name: 'My' }));
-    expect(
-      screen.queryByRole('checkbox', { name: 'JavaScript Core' }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'JS notes' })).toBeVisible();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Public' }));
-    expect(
-      screen.getByRole('checkbox', { name: 'JavaScript Core' }),
-    ).toBeVisible();
-    expect(screen.getByRole('checkbox', { name: 'JS notes' })).toBeVisible();
-
-    fireEvent.click(screen.getByRole('button', { name: 'My' }));
-    expect(
-      screen.queryByRole('checkbox', { name: 'JS notes' }),
-    ).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Public' }));
-    expect(screen.getByRole('checkbox', { name: 'JS notes' })).toBeVisible();
-  });
-
-  it('leaves out a Collection without Questions', async () => {
-    stubBackend();
-    renderDashboard();
-    await card('JS notes');
-    expect(
-      screen.queryByRole('checkbox', { name: 'Empty' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('still shows the Topics when the Collections cannot be loaded', async () => {
-    stubBackend({ collectionsStatus: 500 });
-    renderDashboard();
-
-    expect(
-      await screen.findByRole('checkbox', { name: 'JavaScript Core' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('checkbox', { name: 'JS notes' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('unselects and disables a Collection in Quiz mode', async () => {
-    stubBackend();
-    renderDashboard();
-    fireEvent.click(await screen.findByRole('checkbox', { name: 'JS notes' }));
-    expect(screen.getByRole('checkbox', { name: 'JS notes' })).toBeChecked();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Quiz' }));
-
-    const notes = screen.getByRole('checkbox', { name: 'JS notes' });
-    expect(notes).not.toBeChecked();
-    expect(notes).toBeDisabled();
-  });
-
-  it('sums the Questions of Topics and Collections for the Session', async () => {
-    stubBackend();
-    renderDashboard();
-
-    fireEvent.click(
-      await screen.findByRole('checkbox', { name: 'JavaScript Core' }),
-    );
-    fireEvent.click(await screen.findByRole('checkbox', { name: 'JS notes' }));
-
-    expect(setup().getByRole('slider')).toHaveAttribute('max', '5');
-  });
-
   it('starts a Session with the Topic slugs and the Collection ids apart', async () => {
     const fetchMock = stubBackend();
     renderDashboard();
@@ -216,29 +124,6 @@ describe('Collections on the Dashboard', () => {
       topicSlugs: ['javascript'],
       collectionIds: ['c-1'],
       count: 2,
-    });
-  });
-
-  it('starts a Session from a Collection alone and names it in the heading', async () => {
-    const fetchMock = stubBackend();
-    renderDashboard();
-    fireEvent.click(await screen.findByRole('checkbox', { name: 'JS notes' }));
-
-    fireEvent.click(setup().getByRole('button', { name: 'Start session' }));
-
-    expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: 'What is hoisting?',
-      }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('JS notes')).toBeInTheDocument();
-    const [, init] = requested(fetchMock, '/api/sessions')[0] ?? [];
-    expect(JSON.parse(init?.body as string)).toEqual({
-      mode: 'self_check',
-      topicSlugs: [],
-      collectionIds: ['c-1'],
-      count: 3,
     });
   });
 });

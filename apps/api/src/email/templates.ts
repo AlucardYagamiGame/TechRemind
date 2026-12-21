@@ -37,6 +37,24 @@ const dictionaries: Record<Language, Dictionary> = {
   },
 };
 
+const resetDictionaries: Record<
+  Language,
+  Pick<Dictionary, 'subject' | 'intro' | 'ignore'>
+> = {
+  en: {
+    subject: 'Your TechRemind password reset code',
+    intro: 'Enter this code to set a new TechRemind password:',
+    ignore:
+      'If you did not ask to reset your password, ignore this email. Your password stays the same.',
+  },
+  uk: {
+    subject: 'Код для скидання пароля TechRemind',
+    intro: 'Введіть цей код, щоб встановити новий пароль у TechRemind:',
+    ignore:
+      'Якщо ви не просили скинути пароль, проігноруйте цей лист. Ваш пароль не зміниться.',
+  },
+};
+
 function escapeHtml(value: string): string {
   return value
     .replaceAll('&', '&amp;')
@@ -50,7 +68,20 @@ export function registrationCodeEmail(
   language: Language,
   code: string,
 ): EmailContent {
-  const texts = dictionaries[language];
+  return codeEmail(dictionaries[language], code);
+}
+
+export function passwordResetCodeEmail(
+  language: Language,
+  code: string,
+): EmailContent {
+  return codeEmail(
+    { ...dictionaries[language], ...resetDictionaries[language] },
+    code,
+  );
+}
+
+function codeEmail(texts: Dictionary, code: string): EmailContent {
   const text = [
     texts.greeting,
     '',

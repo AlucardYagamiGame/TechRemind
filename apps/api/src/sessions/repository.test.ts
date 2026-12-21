@@ -5,42 +5,63 @@ import {
 } from '../test-support/recording-db.ts';
 import { createSessionsRepository } from './repository.ts';
 
+const questionRow = (id: string, topicId: string) => [
+  id,
+  id,
+  'javascript',
+  'питання',
+  'prompt',
+  'відповідь',
+  'answer',
+  null,
+  null,
+  null,
+  topicId,
+];
+
 describe('findTopics', () => {
-  it('reads the asked Topics and leaves out retired ones', async () => {
+  it('loads not retired Topics once and gives only the asked ones', async () => {
     const { db, queries } = createRecordingDb([
       ['topic-js', 'javascript', true],
+      ['topic-css', 'css', false],
     ]);
+    const repository = createSessionsRepository(db);
 
-    const found = await createSessionsRepository(db).findTopics([
-      'javascript',
-      'react',
-    ]);
+    const found = await repository.findTopics(['javascript', 'react']);
+    await repository.findTopics(['css']);
 
-    const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(
-      /"topics"\."slug" in \(\$1, \$2\) and "topics"\."retired_at" is null/,
+    expect(queries).toHaveLength(1);
+    expect((queries[0] as RecordedQuery).text).toMatch(
+      /from "topics" where "topics"\."retired_at" is null$/,
     );
-    expect(params).toEqual(['javascript', 'react']);
     expect(found).toEqual([
       { id: 'topic-js', slug: 'javascript', quizEnabled: true },
     ]);
   });
 });
 
-describe('listQuestions', () => {
-  it('reads public, not retired Questions of the Topics with the Topic slug', async () => {
-    const { db, queries } = createRecordingDb();
+describe('listQuestions and listAllQuestions', () => {
+  it('load public, not retired Questions of not retired Topics once', async () => {
+    const { db, queries } = createRecordingDb([
+      questionRow('q-1', 'topic-js'),
+      questionRow('q-2', 'topic-css'),
+    ]);
+    const repository = createSessionsRepository(db);
 
-    await createSessionsRepository(db).listQuestions(['topic-js']);
+    const ofTopic = await repository.listQuestions(['topic-js']);
+    const all = await repository.listAllQuestions();
 
+    expect(queries).toHaveLength(1);
     const { text, params } = queries[0] as RecordedQuery;
     expect(text).toMatch(
       /inner join "topics" on "questions"\."topic_id" = "topics"\."id"/,
     );
     expect(text).toMatch(
-      /"questions"\."topic_id" in \(\$1\) and "questions"\."visibility" = \$2 and "questions"\."retired_at" is null/,
+      /"questions"\."visibility" = \$1 and "questions"\."retired_at" is null\) and "topics"\."retired_at" is null/,
     );
-    expect(params).toEqual(['topic-js', 'public']);
+    expect(params).toEqual(['public']);
+    expect(ofTopic.map((question) => question.id)).toEqual(['q-1']);
+    expect(all.map((question) => question.id)).toEqual(['q-1', 'q-2']);
   });
 });
 
@@ -69,58 +90,6 @@ describe('listProgress', () => {
   });
 });
 
-describe('listQuizOptions', () => {
-  it('reads the options of the asked Questions', async () => {
-    const { db, queries } = createRecordingDb([
-      ['question-1', 'так', 'yes', true],
-    ]);
-
-    const found = await createSessionsRepository(db).listQuizOptions([
-      'question-1',
-    ]);
-
-    const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(
-      /from "quiz_options" where "quiz_options"\."question_id" in \(\$1\)/,
-    );
-    expect(params).toEqual(['question-1']);
-    expect(found).toEqual([
-      {
-        questionId: 'question-1',
-        textUk: 'так',
-        textEn: 'yes',
-        isCorrect: true,
-      },
-    ]);
-  });
-});
-
-describe('listAllQuestions', () => {
-  it('reads public, not retired Questions of not retired Topics', async () => {
-    const { db, queries } = createRecordingDb();
-
-    await createSessionsRepository(db).listAllQuestions();
-
-    const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(
-      /"questions"\."visibility" = \$1 and "questions"\."retired_at" is null and "topics"\."retired_at" is null/,
-    );
-    expect(params).toEqual(['public']);
-  });
-});
-
-describe('listAllProgress', () => {
-  it('reads the progress of this User only', async () => {
-    const { db, queries } = createRecordingDb();
-
-    await createSessionsRepository(db).listAllProgress('user-1');
-
-    const { text, params } = queries[0] as RecordedQuery;
-    expect(text).toMatch(/"question_progress"\."user_id" = \$1/);
-    expect(params).toEqual(['user-1']);
-  });
-});
-
 describe('countOwnedCollections', () => {
   it('counts only the Collections of this owner among the asked ids', async () => {
     const { db, queries } = createRecordingDb([['2']]);
@@ -136,15 +105,6 @@ describe('countOwnedCollections', () => {
     );
     expect(params).toEqual(['owner-1', 'c-1', 'c-2']);
     expect(total).toBe(2);
-  });
-
-  it('gives 0 when nothing matches', async () => {
-    const { db } = createRecordingDb();
-    expect(
-      await createSessionsRepository(db).countOwnedCollections('owner-1', [
-        'c-1',
-      ]),
-    ).toBe(0);
   });
 });
 

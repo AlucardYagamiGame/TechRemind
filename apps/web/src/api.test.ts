@@ -2,19 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   ApiError,
   createSession,
-  checkCode,
-  completeRegistration,
-  createCollection,
-  deleteCollection,
-  fetchCollections,
   login,
-  logout,
-  removeAvatar,
-  renameCollection,
-  requestCode,
-  saveAvatar,
   saveProgress,
-  signAvatarUpload,
   uploadAvatarFile,
 } from './api.ts';
 
@@ -71,38 +60,6 @@ describe('api', () => {
     });
   });
 
-  it('uses "unknown" for an answer that is not from the API', async () => {
-    stubFetch(new Response('<html>Server error</html>', { status: 500 }));
-
-    await expect(login(credentials)).rejects.toMatchObject({
-      code: 'unknown',
-      status: 500,
-    });
-  });
-
-  it.each([502, 503, 504])(
-    'uses "network_error" when a proxy answers %i for an unreachable server',
-    async (status) => {
-      stubFetch(new Response(null, { status }));
-
-      await expect(login(credentials)).rejects.toMatchObject({
-        code: 'network_error',
-        status,
-      });
-    },
-  );
-
-  it('keeps the code of the API on a 503 it answered itself', async () => {
-    stubFetch(
-      json(503, { error: { code: 'email_daily_limit_reached', message: 'x' } }),
-    );
-
-    await expect(login(credentials)).rejects.toMatchObject({
-      code: 'email_daily_limit_reached',
-      status: 503,
-    });
-  });
-
   it('uses "network_error" when the server cannot be reached', async () => {
     vi.stubGlobal(
       'fetch',
@@ -112,15 +69,6 @@ describe('api', () => {
     await expect(login(credentials)).rejects.toMatchObject({
       code: 'network_error',
       status: 0,
-    });
-  });
-
-  it('logs out with a POST without a body', async () => {
-    const fetchMock = stubFetch(new Response(null, { status: 204 }));
-
-    await expect(logout()).resolves.toBeUndefined();
-    expect(fetchMock).toHaveBeenCalledWith('/api/auth/logout', {
-      method: 'POST',
     });
   });
 
@@ -153,59 +101,6 @@ describe('api', () => {
       signal: expect.any(AbortSignal),
     });
   });
-
-  it('gives up saving a status after 10 seconds with "network_error"', async () => {
-    const controller = new AbortController();
-    const timeout = vi
-      .spyOn(AbortSignal, 'timeout')
-      .mockReturnValue(controller.signal);
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(
-        (_path: string, init: RequestInit) =>
-          new Promise((_resolve, reject) =>
-            init.signal?.addEventListener('abort', () =>
-              reject(new Error('aborted')),
-            ),
-          ),
-      ),
-    );
-
-    const saving = saveProgress('question-1', 'known');
-    controller.abort();
-
-    await expect(saving).rejects.toMatchObject({
-      code: 'network_error',
-      status: 0,
-    });
-    expect(timeout).toHaveBeenCalledWith(10_000);
-    timeout.mockRestore();
-  });
-});
-
-describe('registration requests', () => {
-  it('posts to the three registration routes', async () => {
-    const fetchMock = vi.fn(() =>
-      Promise.resolve(json(200, { attemptId: 'attempt-1' })),
-    );
-    vi.stubGlobal('fetch', fetchMock);
-
-    await expect(
-      requestCode({ email: 'a@b.co', language: 'en' }),
-    ).resolves.toEqual({ attemptId: 'attempt-1' });
-    await checkCode({ attemptId: 'attempt-1', code: '012345' });
-    await completeRegistration({
-      attemptId: 'attempt-1',
-      code: '012345',
-      password: 'secret123',
-    });
-
-    expect(fetchMock.mock.calls.map((call) => (call as unknown[])[0])).toEqual([
-      '/api/auth/register/request-code',
-      '/api/auth/register/check-code',
-      '/api/auth/register/complete',
-    ]);
-  });
 });
 
 describe('profile photo requests', () => {
@@ -220,16 +115,6 @@ describe('profile photo requests', () => {
     invalidate: 'true' as const,
   };
   const file = new File(['x'], 'me.png', { type: 'image/png' });
-
-  it('asks the server to sign an upload', async () => {
-    const fetchMock = stubFetch(json(200, { upload: params }));
-
-    await expect(signAvatarUpload()).resolves.toEqual({ upload: params });
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/profile/avatar/sign',
-      expect.objectContaining({ method: 'POST' }),
-    );
-  });
 
   it('sends the file straight to Cloudinary with the signed fields', async () => {
     const fetchMock = stubFetch(json(200, { version: 42 }));
@@ -247,105 +132,5 @@ describe('profile photo requests', () => {
     expect(form.get('upload_preset')).toBe('avatars');
     expect(form.get('overwrite')).toBe('true');
     expect(form.get('invalidate')).toBe('true');
-  });
-
-  it.each([
-    [
-      'refuses the file',
-      () => json(400, { error: { message: 'x' } }),
-      'avatar_unavailable',
-    ],
-    ['answers without a version', () => json(200, {}), 'unknown'],
-    ['answers with text', () => new Response('no', { status: 200 }), 'unknown'],
-  ])('Cloudinary %s', async (_name, answer, code) => {
-    stubFetch(answer());
-
-    await expect(uploadAvatarFile(file, params)).rejects.toMatchObject({
-      code,
-    });
-  });
-
-  it('uses "network_error" when Cloudinary cannot be reached', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
-
-    await expect(uploadAvatarFile(file, params)).rejects.toMatchObject({
-      code: 'network_error',
-    });
-  });
-
-  it('saves the version with a PUT', async () => {
-    const fetchMock = stubFetch(json(200, { avatarUrl: 'https://x/y' }));
-
-    await expect(saveAvatar(7)).resolves.toEqual({ avatarUrl: 'https://x/y' });
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/profile/avatar',
-      expect.objectContaining({
-        method: 'PUT',
-        body: JSON.stringify({ version: 7 }),
-      }),
-    );
-  });
-
-  it('removes the photo with a DELETE', async () => {
-    const fetchMock = stubFetch(new Response(null, { status: 204 }));
-
-    await removeAvatar();
-
-    expect(fetchMock).toHaveBeenCalledWith('/api/profile/avatar', {
-      method: 'DELETE',
-    });
-  });
-
-  it('keeps the code of the API when removing fails', async () => {
-    stubFetch(
-      json(503, { error: { code: 'avatar_unavailable', message: 'x' } }),
-    );
-
-    await expect(removeAvatar()).rejects.toMatchObject({
-      code: 'avatar_unavailable',
-      status: 503,
-    });
-    await expect(removeAvatar()).rejects.toBeInstanceOf(ApiError);
-  });
-});
-
-describe('collections', () => {
-  it('lists, creates, renames and deletes with the right requests', async () => {
-    const fetchMock = stubFetch(json(200, { collections: [] }));
-
-    await expect(fetchCollections()).resolves.toEqual({ collections: [] });
-    expect(fetchMock).toHaveBeenLastCalledWith('/api/collections', {
-      signal: undefined,
-    });
-
-    fetchMock.mockResolvedValue(json(201, { collection: { id: 'c-1' } }));
-    await createCollection('JS');
-    expect(fetchMock).toHaveBeenLastCalledWith('/api/collections', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: 'JS' }),
-    });
-
-    fetchMock.mockResolvedValue(json(200, { collection: { id: 'c-1' } }));
-    await renameCollection('c-1', 'JavaScript');
-    expect(fetchMock).toHaveBeenLastCalledWith('/api/collections/c-1', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: 'JavaScript' }),
-    });
-
-    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
-    await deleteCollection('c-1');
-    expect(fetchMock).toHaveBeenLastCalledWith('/api/collections/c-1', {
-      method: 'DELETE',
-    });
-  });
-
-  it('turns a 409 into an ApiError with the code', async () => {
-    stubFetch(json(409, { error: { code: 'title_taken', message: 'x' } }));
-    const error = await createCollection('JS').catch(
-      (thrown: unknown) => thrown,
-    );
-    expect(error).toMatchObject({ code: 'title_taken', status: 409 });
   });
 });

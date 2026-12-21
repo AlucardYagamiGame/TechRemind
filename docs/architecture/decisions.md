@@ -17,6 +17,41 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-21 — Public Topics and Questions are cached in memory
+
+- **Context:** Neon free bills compute while the database is awake, and every request that reads it wakes it. Guests browsing Topics or training read only public content, which is the same for everyone.
+- **Decision:** `topics/repository.ts` (`listTopics`) and `sessions/repository.ts` (not retired Topics, public not retired Questions with their Topic, their quiz options) load the public content once per process and filter it in memory. A failed load is not kept, the next call tries again. Per-user queries are not cached.
+- **Alternatives:** A shared cache module or a library (more code for the same result); loading at start (more code in `server.ts`, saves only the first query); no cache (guests keep Neon awake).
+- **Consequences:** Public content changes only through the seed, which runs at start, so the cache cannot go stale; a manual edit in the database shows after a restart. Guests no longer wake Neon; signed-in requests still do through the session check.
+
+### 2026-12-21 — Readiness of My topics
+
+- **Context:** The cards of My topics (Collections) on the Dashboard had no Readiness ring, though answers to their Questions are saved with dates.
+- **Decision (owner):** Same logic as for public Topics: `GET /api/collections` returns `reviewedCount` and `readinessPercent` for each Collection (decayed `known` Questions of the Collection / its Questions, rounded half up, from `question_progress`). The Dashboard card shows the same ring. No new table or endpoint.
+- **Alternatives:** Also showing it on the My topics page (not chosen).
+- **Consequences:** The My topics page rows still show no percentage.
+
+### 2026-12-21 — Activity page and the daily counts table
+
+- **Context:** The owner wanted a page that shows the study streak, what fades today and the Topics from the weakest. The History keeps Sessions for only 30 days, so a year graph cannot be built from it.
+- **Decision (owner):** New table `activity_days` (`userId`, `day` as a UTC date, `answerCount`; primary key `(userId, day)`, migration `0009`). `saveStatus` adds 1 to today's row after it saves the status. `GET /api/progress/activity` returns the days of the last year with answers, the Topics with progress and whether the User answered today. A Topic counts as fading when a `known` Question drops to `for_review` within 1 day (today) or 7 days, calculated with `domain/decay.ts`. The page is `/activity` (`features/progress/`, any logged-in account).
+- **Alternatives:** Skipping the year graph (rejected by the owner).
+- **Consequences:** The graph starts empty on release and cannot be filled for earlier days. The two writes of `saveStatus` are not in a transaction, so a failed second write loses one count at most. A day is a UTC day, so the streak can end a few hours earlier or later than the User's local midnight.
+
+### 2026-12-21 — My topics count in the History
+
+- **Context:** A Session of Collections (My topics) was not saved in the History, and in a mixed Session the Collection part was lost.
+- **Decision (owner):** This replaces the sentence "A Session of Collections only is not saved in the History" of the 2026-12-20 decision "My topics". `training_sessions` gets `collectionIds` (uuid array, default empty, migration `0008`). `POST /api/training-sessions` accepts `collectionIds` next to `topicSlugs` (at least one of the two); the Collections must belong to the caller, otherwise `404`. `GET` returns `collections: [{ id, title }]` with the current title. The web app sends the ids (`HistorySaver.tsx`) and `HistoryItem.tsx` shows Topic names and Collection titles together.
+- **Alternatives:** Saving a title snapshot (rejected by the owner: more code, and the name would never update).
+- **Consequences:** A Collection that was deleted disappears from the line, as retired Topics do; a line with nothing left shows an empty heading. Earlier Collection-only Sessions were never saved and cannot be recovered.
+
+### 2026-12-21 — Password reset with the registration code system
+
+- **Context:** A User who forgot the password could not get back into the account. The planned feature is in [password-reset.md](../features/password-reset.md).
+- **Decision (owner):** The same email `Verification code` as in registration (15 minutes, one use, 5 wrong entries, bound to the `attemptId`, same email limiters, Human check and daily cap). `registration_codes` gets a `purpose` column (`registration` or `reset`, check constraint, default `registration`, migration `0007`); a code works only for its own purpose. Three routes under `/api/auth/password-reset/`: `request-code`, `check-code`, `complete` (`check-code` exists so the frontend reuses the registration code step). The request answers the same for a known and an unknown email: the code row is always stored, the email is sent in the background and only for a verified account. `complete` sets the new hash, deletes all sessions of the User, creates a new one and logs the User in, in one transaction. Frontend: `/forgot-password` reuses `EmailStep`, `CodeStep` and `PasswordStep` through a `flow` prop. Entry points: a "Forgot the password?" link on the login card, which replaces the Guest line there, and a Password card on Profile.
+- **Alternatives:** An emailed reset link (rejected: needs a new token table and email flow). A separate table for reset codes (rejected: one column is enough).
+- **Consequences:** Reset emails count against the same daily cap as registration emails. A failed background send is only logged; the User can press "Resend code". Unverified accounts get no reset email. Logging in as the Guest is still possible from the register page.
+
 ### 2026-12-20 — Generate translations with DeepL
 
 - **Context:** Many Collection Questions have one language only. The owner wants one button that adds the missing language, without generating new content. AI question generation was tried on the free plans and dropped: free chat models were overloaded or out of quota after a few uses.

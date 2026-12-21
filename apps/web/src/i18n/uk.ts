@@ -18,7 +18,34 @@ export const uk: Record<MessageKey, string> = {
   'account.nav': 'Головна навігація',
   'account.dashboard': 'Головна',
   'account.profile': 'Профіль',
+  'account.activity': 'Активність',
   'account.history': 'Історія',
+  'progress.title': 'Активність',
+  'progress.loading': 'Завантажуємо вашу активність…',
+  'progress.error': 'Не вдалося завантажити активність.',
+  'progress.retry': 'Спробувати ще раз',
+  'progress.empty':
+    'Дайте відповіді на кілька питань, і тут з’явиться ваша активність.',
+  'progress.streak': '🔥 Серія: {count} дн.',
+  'progress.dayTitle': '{count} відповідей, {date}',
+  'progress.less': 'Менше',
+  'progress.more': 'Більше',
+  'progress.today': 'Сьогодні',
+  'progress.forecast':
+    'Готовність {now}% · за 7 днів без тренування впаде до {later}%',
+  'progress.notPractised': 'Сьогодні ви ще не тренувалися.',
+  'progress.nothingFades': 'Сьогодні жодна відповідь не втрачає статус.',
+  'progress.fadesToday':
+    'Відповідей «Знаю», що стануть «Повторити» сьогодні: {count}',
+  'progress.readiness': 'Готовність',
+  'progress.practiseTopic': 'Тренувати: {topic}',
+  'progress.practise': 'Тренувати',
+  'progress.topics': 'Теми на наступні 7 днів',
+  'progress.topic': 'Тема',
+  'progress.next7': 'Наступні 7 днів',
+  'progress.lastPractised': 'Останнє тренування',
+  'progress.stable': 'Без змін',
+  'progress.daysAgo': '{count} дн. тому',
   'account.analytics': 'Аналітика',
   'account.contact': "Зв'язатися з нами",
   'contact.intro':
@@ -40,6 +67,7 @@ export const uk: Record<MessageKey, string> = {
   'profile.avatarHint':
     'За замовчуванням це перша літера вашого email, або завантажте своє фото.',
   'profile.changePhoto': 'Змінити фото профілю',
+  'profile.addPhoto': 'Додати фото',
   'profile.removePhoto': 'Прибрати фото',
   'profile.avatarBadType': 'Оберіть зображення PNG, JPEG або WebP.',
   'profile.avatarTooLarge': 'Зображення має бути не більше 15 МБ.',
@@ -71,6 +99,11 @@ export const uk: Record<MessageKey, string> = {
 
   'auth.link.login': 'Увійти',
   'auth.link.createAccount': 'Створити акаунт',
+  'auth.link.forgotPassword': 'Забули пароль?',
+  'profile.passwordTitle': 'Пароль',
+  'profile.passwordText':
+    'Ми надішлемо код на пошту, щоб ви встановили новий пароль.',
+  'profile.passwordButton': 'Змінити пароль',
   'auth.link.practice': 'Хочете просто потренуватися?',
   'auth.link.continueAsGuest': 'Продовжити без акаунта',
 
@@ -100,6 +133,12 @@ export const uk: Record<MessageKey, string> = {
   'auth.password.title': 'Придумайте пароль',
   'auth.password.text': 'Адресу {email} підтверджено.',
   'auth.password.submit': 'Створити акаунт',
+
+  'auth.reset.title': 'Скидання пароля',
+  'auth.reset.subtitle': 'Введіть email, і ми надішлемо вам код.',
+  'auth.reset.remembered': 'Згадали пароль?',
+  'auth.reset.passwordTitle': 'Новий пароль',
+  'auth.reset.passwordSubmit': 'Зберегти пароль',
 
   'auth.login.title': 'Вхід',
   'auth.login.subtitle': 'Продовжуйте з того місця, де зупинилися.',
@@ -206,8 +245,7 @@ export const uk: Record<MessageKey, string> = {
   'dashboard.topic.questions': 'Питань: {count}',
   'dashboard.topic.quizReady': 'Квіз доступний',
   'dashboard.topic.quizInDevelopment': 'Квіз ще в розробці',
-  'dashboard.collection.badge': 'Моя тема · лише Самоперевірка',
-  'dashboard.collection.partial': 'Частина питань лише однією мовою',
+  'dashboard.collection.partial': 'UK {uk} · EN {en}',
   'dashboard.topic.readiness': 'Готовність {percent}%',
   'dashboard.topic.reviewed': 'Переглянуто {reviewed} з {total}',
 

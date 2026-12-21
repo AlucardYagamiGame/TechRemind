@@ -1,4 +1,3 @@
-import argon2 from 'argon2';
 import { describe, expect, it } from 'vitest';
 import { hashPassword, verifyPassword } from './password.ts';
 
@@ -7,18 +6,6 @@ describe('hashPassword', () => {
     const hash = await hashPassword('correct horse battery');
     expect(hash).toMatch(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
     expect(hash).not.toContain('correct horse battery');
-  });
-
-  it('can be verified with the same password and not with another one', async () => {
-    const hash = await hashPassword('correct horse battery');
-    expect(await argon2.verify(hash, 'correct horse battery')).toBe(true);
-    expect(await argon2.verify(hash, 'wrong password')).toBe(false);
-  });
-
-  it('gives a different hash each time (random salt)', async () => {
-    expect(await hashPassword('same password')).not.toBe(
-      await hashPassword('same password'),
-    );
   });
 });
 

@@ -29,7 +29,7 @@ export type HumanVerifier = (
 ) => Promise<void>;
 
 export interface TurnstileOptions {
-  secret: string;
+  secret: string | undefined;
   timeoutMs?: number;
   fetchFn?: typeof fetch;
 }
@@ -54,6 +54,7 @@ export function createTurnstileVerifier(
   const { secret, timeoutMs = defaultTimeoutMs, fetchFn = fetch } = options;
 
   return async (token, ip) => {
+    if (!secret) throw unavailable('TURNSTILE_SECRET_KEY is not set');
     if (!token || token.length > maxTokenLength) throw failed();
 
     let response: Response;

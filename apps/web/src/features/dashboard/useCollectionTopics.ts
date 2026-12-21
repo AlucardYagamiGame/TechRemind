@@ -9,15 +9,25 @@ function toTopic(collection: CollectionSummaryDto): TopicSummary {
   const partial =
     collection.translated.uk < collection.questionCount ||
     collection.translated.en < collection.questionCount;
+  const counts = {
+    uk: collection.translated.uk,
+    en: collection.translated.en,
+  };
   return {
     slug: toCollectionSlug(collection.id),
     name: { uk: collection.title, en: collection.title },
     description: {
-      uk: partial ? translate('uk', 'dashboard.collection.partial') : '',
-      en: partial ? translate('en', 'dashboard.collection.partial') : '',
+      uk: partial
+        ? translate('uk', 'dashboard.collection.partial', counts)
+        : '',
+      en: partial
+        ? translate('en', 'dashboard.collection.partial', counts)
+        : '',
     },
     quizEnabled: false,
     questionCount: collection.questionCount,
+    reviewedCount: collection.reviewedCount,
+    readinessPercent: collection.readinessPercent,
   };
 }
 

@@ -1,6 +1,12 @@
-import { and, asc, count, eq, sql } from 'drizzle-orm';
+import { and, asc, count, eq, isNotNull, sql } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
-import { collections, questions, users } from '../db/schema.ts';
+import {
+  collections,
+  questionProgress,
+  questions,
+  users,
+} from '../db/schema.ts';
+import type { SavedStatus } from '../domain/decay.ts';
 
 export interface CollectionRow {
   id: string;
@@ -15,6 +21,12 @@ export interface CollectionSummaryRow extends CollectionRow {
   enCount: number;
 }
 
+export interface CollectionProgressRow {
+  collectionId: string | null;
+  status: SavedStatus;
+  statusUpdatedAt: Date;
+}
+
 export type CreateCollectionResult =
   | { status: 'ok'; collection: CollectionRow }
   | { status: 'limit_reached' }
@@ -27,6 +39,7 @@ export type RenameCollectionResult =
 
 export interface CollectionsRepository {
   listByOwner(ownerId: string): Promise<CollectionSummaryRow[]>;
+  listProgress(ownerId: string): Promise<CollectionProgressRow[]>;
   findByOwner(ownerId: string, id: string): Promise<CollectionRow | null>;
   countByOwner(ownerId: string): Promise<number>;
   create(
@@ -96,6 +109,25 @@ export function createCollectionsRepository(db: Db): CollectionsRepository {
         .where(eq(collections.ownerId, ownerId))
         .groupBy(collections.id)
         .orderBy(asc(collections.createdAt), asc(collections.id));
+    },
+
+    async listProgress(ownerId) {
+      const rows = await db
+        .select({
+          collectionId: questions.collectionId,
+          status: questionProgress.status,
+          statusUpdatedAt: questionProgress.statusUpdatedAt,
+        })
+        .from(questionProgress)
+        .innerJoin(questions, eq(questions.id, questionProgress.questionId))
+        .where(
+          and(
+            eq(questionProgress.userId, ownerId),
+            eq(questions.ownerId, ownerId),
+            isNotNull(questions.collectionId),
+          ),
+        );
+      return rows.map((row) => ({ ...row, status: row.status as SavedStatus }));
     },
 
     async findByOwner(ownerId, id) {

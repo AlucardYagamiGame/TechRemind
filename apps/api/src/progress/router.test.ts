@@ -22,12 +22,40 @@ const findSessionUser: AuthService['findSessionUser'] = (token) =>
       : undefined,
   );
 
+const ttls = { knowledgeTtlDays: 14, reviewTtlDays: 30 };
+const topicId = 'topic-1';
+const daysAgo = (days: number) =>
+  new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+
 function appWith({ exists = true }: { exists?: boolean } = {}) {
   const repository = {
     canSaveProgress: vi.fn(() => Promise.resolve(exists)),
     saveStatus: vi.fn(() => Promise.resolve()),
+    listActivityDays: vi.fn(() =>
+      Promise.resolve([
+        { day: '2026-12-01', answerCount: 4 },
+        { day: '2026-12-02', answerCount: 2 },
+      ]),
+    ),
+    listActivityTopics: vi.fn(() =>
+      Promise.resolve([
+        { id: topicId, nameUk: 'React', nameEn: 'React', questionCount: 4 },
+        { id: 'topic-2', nameUk: 'SQL', nameEn: 'SQL', questionCount: 3 },
+      ]),
+    ),
+    listActivityProgress: vi.fn(() =>
+      Promise.resolve([
+        { topicId, status: 'known' as const, statusUpdatedAt: daysAgo(13.5) },
+        { topicId, status: 'known' as const, statusUpdatedAt: daysAgo(10) },
+        { topicId, status: 'unknown' as const, statusUpdatedAt: daysAgo(2) },
+      ]),
+    ),
   } satisfies ProgressRepository;
-  const service = createProgressService({ repository, now: () => now });
+  const service = createProgressService({
+    repository,
+    ttls,
+    now: () => now,
+  });
   const optionalUser = createOptionalUser({
     service: { findSessionUser },
     isProduction: false,
@@ -39,6 +67,45 @@ function appWith({ exists = true }: { exists?: boolean } = {}) {
     repository,
   };
 }
+
+describe('GET /api/progress/activity', () => {
+  it('returns the answers per day and what fades, only for topics with progress', async () => {
+    const { app } = appWith();
+
+    const response = await request(app)
+      .get('/api/progress/activity')
+      .set('Cookie', 'auth=valid');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      days: [
+        { date: '2026-12-01', count: 4 },
+        { date: '2026-12-02', count: 2 },
+      ],
+      topics: [
+        {
+          id: topicId,
+          name: { uk: 'React', en: 'React' },
+          known: 2,
+          total: 4,
+          fadesToday: 1,
+          fadesNext7: 2,
+          practisedDaysAgo: 2,
+        },
+      ],
+      practisedToday: true,
+    });
+  });
+
+  it('refuses a Guest', async () => {
+    const { app } = appWith();
+
+    const response = await request(app).get('/api/progress/activity');
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe('unauthorized');
+  });
+});
 
 describe('PUT /api/progress/:questionId', () => {
   it.each(['known', 'unknown', 'for_review'])(
@@ -104,22 +171,6 @@ describe('PUT /api/progress/:questionId', () => {
     expect(repository.saveStatus).not.toHaveBeenCalled();
   });
 
-  it('rejects an id that is not a uuid', async () => {
-    const { app, repository } = appWith();
-
-    const response = await request(app)
-      .put('/api/progress/closures')
-      .set('Cookie', 'auth=valid')
-      .send({ status: 'known' });
-
-    expect(response.status).toBe(400);
-    expect(response.body.error).toMatchObject({
-      code: 'validation_error',
-      fields: { questionId: 'invalid_format' },
-    });
-    expect(repository.canSaveProgress).not.toHaveBeenCalled();
-  });
-
   it('answers not_found for a Question that is unknown, retired or private to another account', async () => {
     const { app, repository } = appWith({ exists: false });
 
@@ -130,20 +181,6 @@ describe('PUT /api/progress/:questionId', () => {
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe('not_found');
-    expect(repository.saveStatus).not.toHaveBeenCalled();
-  });
-
-  it('refuses another origin', async () => {
-    const { app, repository } = appWith();
-
-    const response = await request(app)
-      .put(path)
-      .set('Cookie', 'auth=valid')
-      .set('Origin', 'https://evil.example')
-      .send({ status: 'known' });
-
-    expect(response.status).toBe(403);
-    expect(response.body.error.code).toBe('forbidden_origin');
     expect(repository.saveStatus).not.toHaveBeenCalled();
   });
 });

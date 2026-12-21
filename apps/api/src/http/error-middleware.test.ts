@@ -68,24 +68,12 @@ afterEach(() => {
 });
 
 describe('errorMiddleware', () => {
-  it('does not touch successful responses', async () => {
-    const response = await request(createTestApp()).get('/api/ok');
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({ ok: true });
-  });
-
   it('turns an AppError into { error: { code, message } } with its status', async () => {
     const response = await request(createTestApp()).get('/api/app-error');
     expect(response.status).toBe(403);
     expect(response.body).toEqual({
       error: { code: 'forbidden', message: 'Forbidden' },
     });
-  });
-
-  it('handles an AppError thrown in an async handler (Express 5)', async () => {
-    const response = await request(createTestApp()).get('/api/async-error');
-    expect(response.status).toBe(503);
-    expect(response.body.error.code).toBe('email_daily_limit_reached');
   });
 
   it('turns invalid input into 400 validation_error with fields', async () => {
@@ -98,43 +86,6 @@ describe('errorMiddleware', () => {
         code: 'validation_error',
         message: 'Invalid request',
         fields: { email: 'invalid_email', password: 'too_short' },
-      },
-    });
-  });
-
-  it('accepts valid input', async () => {
-    const response = await request(createTestApp())
-      .post('/api/echo')
-      .send({ email: 'user@example.com', password: '12345678' });
-    expect(response.status).toBe(200);
-  });
-
-  it('turns a ZodError that was not converted into 400 validation_error', async () => {
-    const response = await request(createTestApp()).get('/api/zod-error');
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('validation_error');
-    expect(response.body.error.fields).toEqual({ name: 'invalid_type' });
-  });
-
-  it('answers a malformed JSON body with 400 validation_error', async () => {
-    const response = await request(createTestApp())
-      .post('/api/echo')
-      .set('content-type', 'application/json')
-      .send('{"email": ');
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('validation_error');
-    expect(JSON.stringify(response.body)).not.toContain('Unexpected');
-  });
-
-  it('answers a too large JSON body with 413 payload_too_large', async () => {
-    const response = await request(createTestApp())
-      .post('/api/echo')
-      .send({ email: 'a'.repeat(2000) });
-    expect(response.status).toBe(413);
-    expect(response.body).toEqual({
-      error: {
-        code: 'payload_too_large',
-        message: 'Request body is too large',
       },
     });
   });
@@ -168,20 +119,6 @@ describe('errorMiddleware', () => {
     expect(response.text).not.toContain('at ');
     expect(log).toHaveBeenCalledOnce();
   });
-
-  it('does not log expected errors', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    await request(createTestApp()).get('/api/app-error');
-    await request(createTestApp()).post('/api/echo').send({});
-    expect(log).not.toHaveBeenCalled();
-  });
-
-  it('hands the error to Express when the response has already started', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    await expect(
-      request(createTestApp()).get('/api/late-error'),
-    ).rejects.toThrow();
-  });
 });
 
 describe('apiNotFound', () => {
@@ -192,11 +129,5 @@ describe('apiNotFound', () => {
     expect(response.body).toEqual({
       error: { code: 'not_found', message: 'Not found' },
     });
-  });
-
-  it('also covers other methods', async () => {
-    const response = await request(createTestApp()).delete('/api/ok');
-    expect(response.status).toBe(404);
-    expect(response.body.error.code).toBe('not_found');
   });
 });

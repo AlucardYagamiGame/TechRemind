@@ -57,8 +57,6 @@ const minAuthSecretLength = 32;
 
 const developmentAppBaseUrl = 'http://localhost:5173';
 
-const turnstileTestSecretKey = '1x0000000000000000000000000000000AA';
-
 function appBaseUrlProblem(
   value: string,
   requireHttps: boolean,
@@ -208,7 +206,7 @@ export interface AppConfig {
   appBaseUrl: string;
   emailDailyLimit: number;
   authSecret: string;
-  turnstileSecretKey: string;
+  turnstileSecretKey: string | undefined;
   cloudinary: CloudinaryConfig | undefined;
   gemini: GeminiConfig | undefined;
   deepl: DeeplConfig | undefined;
@@ -237,7 +235,7 @@ export function loadConfig(
     appBaseUrl: env.APP_BASE_URL ?? developmentAppBaseUrl,
     emailDailyLimit: env.EMAIL_DAILY_LIMIT,
     authSecret: env.AUTH_SECRET ?? randomBytes(32).toString('base64url'),
-    turnstileSecretKey: env.TURNSTILE_SECRET_KEY ?? turnstileTestSecretKey,
+    turnstileSecretKey: env.TURNSTILE_SECRET_KEY,
     cloudinary:
       env.CLOUDINARY_CLOUD_NAME &&
       env.CLOUDINARY_API_KEY &&

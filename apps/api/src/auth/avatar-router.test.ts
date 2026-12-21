@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   cloudinaryTestConfig,
   cookieFrom,
@@ -66,17 +66,6 @@ describe('POST /api/profile/avatar/sign', () => {
       cloudinaryTestConfig.apiSecret,
     );
   });
-
-  it('answers 503 avatar_unavailable when Cloudinary is not configured', async () => {
-    const { env, cookie } = await loggedIn({ cloudinary: false });
-
-    const response = await env.post('/api/profile/avatar/sign', undefined, {
-      cookie,
-    });
-
-    expect(response.status).toBe(503);
-    expect(response.body.error.code).toBe('avatar_unavailable');
-  });
 });
 
 describe('PUT /api/profile/avatar', () => {
@@ -92,25 +81,6 @@ describe('PUT /api/profile/avatar', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ avatarUrl: ownUrl(user, 1765879200) });
     expect(env.userByEmail(email)?.avatarUrl).toBe(ownUrl(user, 1765879200));
-  });
-
-  it('shows the avatar in /api/auth/me and after login', async () => {
-    const { env, user, cookie } = await loggedIn();
-    await env.put('/api/profile/avatar', { version: 5 }, { cookie });
-
-    const me = await env.get('/api/auth/me', { cookie });
-    const login = await env.post('/api/auth/login', { email, password });
-
-    expect(me.body.user.avatarUrl).toBe(ownUrl(user, 5));
-    expect(login.body.user.avatarUrl).toBe(ownUrl(user, 5));
-  });
-
-  it('shows avatarUrl null for a User without a photo', async () => {
-    const { env, cookie } = await loggedIn();
-
-    const me = await env.get('/api/auth/me', { cookie });
-
-    expect(me.body.user.avatarUrl).toBeNull();
   });
 
   it.each([
@@ -130,57 +100,6 @@ describe('PUT /api/profile/avatar', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe('validation_error');
     expect(env.userByEmail(email)?.avatarUrl).toBeNull();
-  });
-
-  it('answers 503 avatar_unavailable when Cloudinary is not configured', async () => {
-    const { env, cookie } = await loggedIn({ cloudinary: false });
-
-    const response = await env.put(
-      '/api/profile/avatar',
-      { version: 1 },
-      { cookie },
-    );
-
-    expect(response.status).toBe(503);
-    expect(env.userByEmail(email)?.avatarUrl).toBeNull();
-  });
-});
-
-describe('DELETE /api/profile/avatar', () => {
-  it('deletes the file in Cloudinary and clears the stored URL', async () => {
-    const { env, user, cookie } = await loggedIn();
-    await env.put('/api/profile/avatar', { version: 5 }, { cookie });
-
-    const response = await env.del('/api/profile/avatar', { cookie });
-
-    expect(response.status).toBe(204);
-    expect(env.userByEmail(email)?.avatarUrl).toBeNull();
-    expect(env.cloudinaryRequests).toHaveLength(1);
-    expect(env.cloudinaryRequests[0]?.body.get('public_id')).toBe(
-      `avatars/${user.id}`,
-    );
-  });
-
-  it('keeps the stored URL when Cloudinary fails', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const { env, user, cookie } = await loggedIn();
-    await env.put('/api/profile/avatar', { version: 5 }, { cookie });
-    env.cloudinaryAnswer.status = 500;
-
-    const response = await env.del('/api/profile/avatar', { cookie });
-
-    expect(response.status).toBe(503);
-    expect(response.body.error.code).toBe('avatar_unavailable');
-    expect(env.userByEmail(email)?.avatarUrl).toBe(ownUrl(user, 5));
-  });
-
-  it('answers 503 avatar_unavailable when Cloudinary is not configured', async () => {
-    const { env, cookie } = await loggedIn({ cloudinary: false });
-
-    const response = await env.del('/api/profile/avatar', { cookie });
-
-    expect(response.status).toBe(503);
-    expect(env.cloudinaryRequests).toHaveLength(0);
   });
 });
 

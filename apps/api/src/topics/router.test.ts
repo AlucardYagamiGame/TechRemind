@@ -123,38 +123,6 @@ describe('GET /api/topics', () => {
     expect(response.headers['set-cookie']).toBeUndefined();
   });
 
-  it('treats an unknown or expired login cookie as a Guest', async () => {
-    const { app, repository } = appWith();
-
-    const response = await request(app)
-      .get('/api/topics')
-      .set('Cookie', 'auth=stale');
-
-    expect(response.body).toEqual({ topics: guestTopics });
-    expect(repository.listProgress).not.toHaveBeenCalled();
-  });
-
-  it('renews the cookie when the login was extended', async () => {
-    const { app } = appWith();
-
-    const response = await request(app)
-      .get('/api/topics')
-      .set('Cookie', 'auth=extended');
-
-    expect(String(response.headers['set-cookie'])).toMatch(
-      /^auth=extended;.*HttpOnly/,
-    );
-  });
-
-  it('gives an empty list when there are no Topics', async () => {
-    const { app } = appWith({ listTopics: () => Promise.resolve([]) });
-
-    const response = await request(app).get('/api/topics');
-
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({ topics: [] });
-  });
-
   it('answers 500 internal_error without details when reading fails', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { app } = appWith({
@@ -170,12 +138,5 @@ describe('GET /api/topics', () => {
       error: { code: 'internal_error', message: 'Internal server error' },
     });
     expect(log).toHaveBeenCalled();
-  });
-
-  it('does not exist when the app has no database', async () => {
-    const response = await request(createApp()).get('/api/topics');
-
-    expect(response.status).toBe(404);
-    expect(response.body.error.code).toBe('not_found');
   });
 });

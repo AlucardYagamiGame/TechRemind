@@ -15,12 +15,16 @@ export function HistorySaver() {
     const topicSlugs = session.topics
       .map((topic) => topic.slug)
       .filter((slug) => collectionIdOf(slug) === null);
-    if (topicSlugs.length === 0) return;
+    const collectionIds = session.topics.flatMap(
+      (topic) => collectionIdOf(topic.slug) ?? [],
+    );
+    if (topicSlugs.length + collectionIds.length === 0) return;
     const count = (outcome: Outcome) =>
       session.outcomes.filter((item) => item === outcome).length;
     saveHistory({
       mode: session.mode,
       topicSlugs,
+      collectionIds,
       knownCount: count('known'),
       unknownCount: count('unknown'),
       forReviewCount: count('for_review'),

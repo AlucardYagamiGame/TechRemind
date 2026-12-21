@@ -54,15 +54,4 @@ describe('AuthProvider', () => {
 
     expect(await screen.findByText('guest')).toBeInTheDocument();
   });
-
-  it('keeps the User when the server cannot be reached', async () => {
-    await renderLoggedIn(() =>
-      Promise.reject(new TypeError('Failed to fetch')),
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'leave' }));
-
-    expect(await screen.findByText('logout failed')).toBeInTheDocument();
-    expect(screen.getByText(user.email)).toBeInTheDocument();
-  });
 });

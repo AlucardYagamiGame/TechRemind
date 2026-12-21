@@ -11,6 +11,7 @@ export interface HistoryEntry {
   id: string;
   mode: SaveHistoryInput['mode'];
   topics: { slug: string; name: LocalizedText }[];
+  collections: { id: string; title: string }[];
   knownCount: number;
   unknownCount: number;
   forReviewCount: number;
@@ -46,11 +47,20 @@ export function createHistoryService(
     );
 
   return {
-    async save(userId, { topicSlugs, ...counts }) {
+    async save(userId, { topicSlugs, collectionIds, ...counts }) {
       const slugs = [...new Set(topicSlugs)];
-      const found = await repository.findTopicsBySlugs(slugs);
+      const found =
+        slugs.length > 0 ? await repository.findTopicsBySlugs(slugs) : [];
       if (found.length !== slugs.length)
         throw new AppError('not_found', 'Topic not found');
+
+      const ownIds = [...new Set(collectionIds)];
+      const ownFound =
+        ownIds.length > 0
+          ? await repository.findCollections(userId, ownIds)
+          : [];
+      if (ownFound.length !== ownIds.length)
+        throw new AppError('not_found', 'Collection not found');
 
       const finishedAt = now();
       await dropExpired(userId, finishedAt);
@@ -58,6 +68,7 @@ export function createHistoryService(
         ...counts,
         userId,
         topicIds: found.map((topic) => topic.id),
+        collectionIds: ownFound.map((collection) => collection.id),
         finishedAt,
       });
     },
@@ -69,6 +80,16 @@ export function createHistoryService(
       const topics =
         ids.length > 0 ? await repository.findTopicsByIds(ids) : [];
       const byId = new Map(topics.map((topic) => [topic.id, topic]));
+      const collectionIds = [
+        ...new Set(records.flatMap((record) => record.collectionIds)),
+      ];
+      const ownCollections =
+        collectionIds.length > 0
+          ? await repository.findCollections(userId, collectionIds)
+          : [];
+      const collectionById = new Map(
+        ownCollections.map((collection) => [collection.id, collection]),
+      );
 
       return {
         sessions: records.map(
@@ -76,6 +97,7 @@ export function createHistoryService(
             id,
             mode,
             topicIds,
+            collectionIds: usedCollectionIds,
             knownCount,
             unknownCount,
             forReviewCount,
@@ -93,6 +115,12 @@ export function createHistoryService(
                       name: { uk: topic.nameUk, en: topic.nameEn },
                     },
                   ]
+                : [];
+            }),
+            collections: usedCollectionIds.flatMap((collectionId) => {
+              const collection = collectionById.get(collectionId);
+              return collection
+                ? [{ id: collection.id, title: collection.title }]
                 : [];
             }),
             knownCount,

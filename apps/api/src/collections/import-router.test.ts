@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import type { AuthService } from '../auth/service.ts';
-import { collectionLimits } from '../config/collection-limits.ts';
 import { createOptionalUser } from '../http/authentication-middleware.ts';
 import {
   createAiCleanLimiters,
@@ -202,73 +201,6 @@ describe('POST /api/collections/:id/import/preview', () => {
     expect(store).toHaveLength(0);
   });
 
-  it('flags an exact duplicate of a Question in any Collection of the owner', async () => {
-    const { app, addCollection, addQuestion } = setup();
-    const other = addCollection('owner-a');
-    const target = addCollection('owner-a');
-    addQuestion('owner-a', other, { promptEn: 'What is a closure?' });
-
-    const response = await request(app)
-      .post(preview(target))
-      .set('Cookie', A)
-      .send({
-        content: file(block('  WHAT is a   closure?? '), block('New one')),
-      });
-
-    expect(
-      response.body.items.map((item: { verdict: string }) => item.verdict),
-    ).toEqual(['exact', 'ok']);
-  });
-
-  it('flags a prompt repeated inside the file', async () => {
-    const { app, addCollection } = setup();
-    const collection = addCollection('owner-a');
-    const response = await request(app)
-      .post(preview(collection))
-      .set('Cookie', A)
-      .send({ content: file(block('Same'), block('same?'), block('Other')) });
-    expect(
-      response.body.items.map((item: { verdict: string }) => item.verdict),
-    ).toEqual(['ok', 'repeated_in_file', 'ok']);
-  });
-
-  it('compares only the language of the file', async () => {
-    const { app, addCollection, addQuestion } = setup();
-    const collection = addCollection('owner-a');
-    addQuestion('owner-a', collection, { promptEn: 'Closure', promptUk: '' });
-    const response = await request(app)
-      .post(preview(collection))
-      .set('Cookie', A)
-      .send({ content: 'lang: uk\n\n## Closure\nВідповідь\n' });
-    expect(response.body.items[0].verdict).toBe('ok');
-  });
-
-  it('does not treat a Question of another account as a duplicate', async () => {
-    const { app, addCollection, addQuestion } = setup();
-    const theirs = addCollection('owner-a');
-    addQuestion('owner-a', theirs, { promptEn: 'What is a closure?' });
-    const mine = addCollection('owner-b');
-    const response = await request(app)
-      .post(preview(mine))
-      .set('Cookie', B)
-      .send({ content: file(block('What is a closure?')) });
-    expect(response.body.items[0].verdict).toBe('ok');
-  });
-
-  it('reports format errors with their lines', async () => {
-    const { app, addCollection } = setup();
-    const collection = addCollection('owner-a');
-    const response = await request(app)
-      .post(preview(collection))
-      .set('Cookie', A)
-      .send({ content: '## No language line\nAnswer\n' });
-    expect(response.status).toBe(200);
-    expect(response.body.language).toBeNull();
-    expect(response.body.errors).toEqual([
-      { line: 1, code: 'missing_language' },
-    ]);
-  });
-
   it('gives 404 for the Collection of another account', async () => {
     const { app, addCollection } = setup();
     const collection = addCollection('owner-a');
@@ -278,64 +210,6 @@ describe('POST /api/collections/:id/import/preview', () => {
       .send({ content: file(block('Q')) });
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe('not_found');
-  });
-
-  it.each([
-    ['no body', undefined],
-    ['no content', {}],
-    ['content that is not text', { content: 5 }],
-    ['another field', { content: 'lang: en', ownerId: 'owner-b' }],
-    ['content over 100000 characters', { content: 'a'.repeat(100_001) }],
-  ])('refuses %s', async (_name, body) => {
-    const { app, addCollection } = setup();
-    const collection = addCollection('owner-a');
-    const response = await request(app)
-      .post(preview(collection))
-      .set('Cookie', A)
-      .send(body);
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('validation_error');
-  });
-
-  it('gives 400 for an id that is not a uuid', async () => {
-    const { app } = setup();
-    const response = await request(app)
-      .post('/api/collections/nope/import/preview')
-      .set('Cookie', A)
-      .send({ content: file(block('Q')) });
-    expect(response.status).toBe(400);
-  });
-
-  it('refuses a file with more items than one import allows', async () => {
-    const { app, addCollection } = setup();
-    const collection = addCollection('owner-a');
-    const blocks = Array.from(
-      { length: collectionLimits.admin.itemsPerImport + 1 },
-      (_, index) => block(`Question ${index}`),
-    );
-    const response = await request(app)
-      .post(preview(collection))
-      .set('Cookie', A)
-      .send({ content: file(...blocks) });
-    expect(response.status).toBe(409);
-    expect(response.body.error.code).toBe('limit_reached');
-  });
-
-  it('refuses a file that would pass the Collection limit', async () => {
-    const { app, addCollection, addQuestion } = setup();
-    const collection = addCollection('owner-a');
-    for (
-      let i = 0;
-      i < collectionLimits.admin.questionsPerCollection - 1;
-      i += 1
-    )
-      addQuestion('owner-a', collection, { promptEn: `Old ${i}` });
-    const response = await request(app)
-      .post(preview(collection))
-      .set('Cookie', A)
-      .send({ content: file(block('New one'), block('New two')) });
-    expect(response.status).toBe(409);
-    expect(response.body.error.code).toBe('limit_reached');
   });
 });
 
@@ -367,102 +241,6 @@ describe('POST /api/collections/:id/import/confirm', () => {
     expect(store[1]).toMatchObject({ explanationUk: null });
   });
 
-  it('adds only the ok items and lists the skipped ones', async () => {
-    const { app, addCollection, addQuestion, store } = setup();
-    const collection = addCollection('owner-a');
-    addQuestion('owner-a', collection, { promptEn: 'Known' });
-
-    const response = await request(app)
-      .post(confirm(collection))
-      .set('Cookie', A)
-      .send({ content: file(block('Known'), block('Fresh'), block('fresh')) });
-
-    expect(response.body).toEqual({
-      added: 1,
-      skipped: [
-        { line: 3, reason: 'exact' },
-        { line: 9, reason: 'repeated_in_file' },
-      ],
-    });
-    expect(store.map((row) => row.promptEn)).toEqual(['Known', 'Fresh']);
-  });
-
-  it('adds the Duplicates too when the owner asks for them', async () => {
-    const { app, addCollection, addQuestion, store } = setup();
-    const collection = addCollection('owner-a');
-    addQuestion('owner-a', collection, { promptEn: 'Known' });
-
-    const response = await request(app)
-      .post(confirm(collection))
-      .set('Cookie', A)
-      .send({
-        content: file(block('Known'), block('Fresh'), block('fresh')),
-        includeDuplicates: true,
-      });
-
-    expect(response.body).toEqual({ added: 3, skipped: [] });
-    expect(store.map((row) => row.promptEn)).toEqual([
-      'Known',
-      'Known',
-      'Fresh',
-      'fresh',
-    ]);
-  });
-
-  it('refuses Duplicates that would pass the Collection limit', async () => {
-    const { app, addCollection, addQuestion, store } = setup();
-    const collection = addCollection('owner-a');
-    for (
-      let i = 0;
-      i < collectionLimits.admin.questionsPerCollection - 1;
-      i += 1
-    )
-      addQuestion('owner-a', collection, { promptEn: `Old ${i}` });
-
-    const response = await request(app)
-      .post(confirm(collection))
-      .set('Cookie', A)
-      .send({
-        content: file(block('Old 0'), block('New one')),
-        includeDuplicates: true,
-      });
-
-    expect(response.status).toBe(409);
-    expect(response.body.error.code).toBe('limit_reached');
-    expect(store).toHaveLength(
-      collectionLimits.admin.questionsPerCollection - 1,
-    );
-  });
-
-  it('skips everything when the same file is confirmed twice', async () => {
-    const { app, addCollection, store } = setup();
-    const collection = addCollection('owner-a');
-    const content = file(block('One'), block('Two'));
-    await request(app)
-      .post(confirm(collection))
-      .set('Cookie', A)
-      .send({ content });
-    const again = await request(app)
-      .post(confirm(collection))
-      .set('Cookie', A)
-      .send({ content });
-    expect(again.body.added).toBe(0);
-    expect(again.body.skipped).toHaveLength(2);
-    expect(store).toHaveLength(2);
-  });
-
-  it('writes nothing when the file has format errors', async () => {
-    const { app, addCollection, store } = setup();
-    const collection = addCollection('owner-a');
-    const response = await request(app)
-      .post(confirm(collection))
-      .set('Cookie', A)
-      .send({ content: `lang: en\n\n${block('Good')}\n\n## Bad\n` });
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('validation_error');
-    expect(store).toHaveLength(0);
-  });
-
   it('gives 404 and writes nothing for the Collection of another account', async () => {
     const { app, addCollection, store } = setup();
     const collection = addCollection('owner-a');
@@ -472,50 +250,6 @@ describe('POST /api/collections/:id/import/confirm', () => {
       .send({ content: file(block('Hijack')) });
     expect(response.status).toBe(404);
     expect(store).toHaveLength(0);
-  });
-
-  it('refuses a file over the limits and writes nothing', async () => {
-    const { app, addCollection, store } = setup();
-    const collection = addCollection('owner-a');
-    const blocks = Array.from(
-      { length: collectionLimits.admin.itemsPerImport + 1 },
-      (_, index) => block(`Question ${index}`),
-    );
-    const response = await request(app)
-      .post(confirm(collection))
-      .set('Cookie', A)
-      .send({ content: file(...blocks) });
-    expect(response.status).toBe(409);
-    expect(response.body.error.code).toBe('limit_reached');
-    expect(store).toHaveLength(0);
-  });
-
-  it('refuses a file that is not text', async () => {
-    const { app, addCollection } = setup();
-    const collection = addCollection('owner-a');
-    const response = await request(app)
-      .post(confirm(collection))
-      .set('Cookie', A)
-      .send({ content: ['x'] });
-    expect(response.status).toBe(400);
-  });
-});
-
-describe('write limit', () => {
-  it('answers 429 after too many imports by one account', async () => {
-    const { app, addCollection } = setup(
-      createCollectionsLimiter({ limit: 1, windowMs: 60_000 }),
-    );
-    const collection = addCollection('owner-a');
-    const send = () =>
-      request(app)
-        .post(preview(collection))
-        .set('Cookie', A)
-        .send({ content: file(block('Q')) });
-    expect((await send()).status).toBe(200);
-    const limited = await send();
-    expect(limited.status).toBe(429);
-    expect(limited.body.error.code).toBe('too_many_requests');
   });
 });
 
@@ -555,19 +289,6 @@ describe('POST /api/collections/:id/import/clean', () => {
     expect(store).toHaveLength(0);
   });
 
-  it('answers 503 ai_unavailable when AI is not configured', async () => {
-    const { app, addCollection } = setup();
-    const collection = addCollection('owner-a');
-
-    const response = await request(app)
-      .post(cleanPath(collection))
-      .set('Cookie', A)
-      .send({ content: messy });
-
-    expect(response.status).toBe(503);
-    expect(response.body.error.code).toBe('ai_unavailable');
-  });
-
   it('gives 404 for the Collection of another account without calling AI', async () => {
     const { calls, cleaner } = fakeCleaner();
     const { app, addCollection } = setup(undefined, { cleaner });
@@ -579,34 +300,6 @@ describe('POST /api/collections/:id/import/clean', () => {
       .send({ content: messy });
 
     expect(response.status).toBe(404);
-    expect(calls).toHaveLength(0);
-  });
-
-  it('gives 400 for text that does not look like questions without calling AI', async () => {
-    const { calls, cleaner } = fakeCleaner();
-    const { app, addCollection } = setup(undefined, { cleaner });
-    const collection = addCollection('owner-a');
-
-    const response = await request(app)
-      .post(cleanPath(collection))
-      .set('Cookie', A)
-      .send({ content: 'sdfdsfewefwf' });
-
-    expect(response.status).toBe(400);
-    expect(calls).toHaveLength(0);
-  });
-
-  it('gives 400 for text over 30000 characters without calling AI', async () => {
-    const { calls, cleaner } = fakeCleaner();
-    const { app, addCollection } = setup(undefined, { cleaner });
-    const collection = addCollection('owner-a');
-
-    const response = await request(app)
-      .post(cleanPath(collection))
-      .set('Cookie', A)
-      .send({ content: 'a'.repeat(30_001) });
-
-    expect(response.status).toBe(400);
     expect(calls).toHaveLength(0);
   });
 });

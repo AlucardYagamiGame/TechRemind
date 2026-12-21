@@ -248,6 +248,7 @@ if (import.meta.main) {
     progressRouter = createProgressRouter({
       service: createProgressService({
         repository: createProgressRepository(db),
+        ttls,
       }),
       optionalUser,
     });
@@ -275,6 +276,7 @@ if (import.meta.main) {
     collectionsRouter = createCollectionsRouter({
       service: createCollectionsService({
         repository: createCollectionsRepository(db),
+        ttls,
       }),
       optionalUser,
     });
