@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-21 — Activity page and the daily counts table
+
+- **Context:** The owner wanted a page that shows the study streak, what fades today and the Topics from the weakest. The History keeps Sessions for only 30 days, so a year graph cannot be built from it.
+- **Decision (owner):** New table `activity_days` (`userId`, `day` as a UTC date, `answerCount`; primary key `(userId, day)`, migration `0009`). `saveStatus` adds 1 to today's row after it saves the status. `GET /api/progress/activity` returns the days of the last year with answers, the Topics with progress and whether the User answered today. A Topic counts as fading when a `known` Question drops to `for_review` within 1 day (today) or 7 days, calculated with `domain/decay.ts`. The page is `/activity` (`features/progress/`, any logged-in account).
+- **Alternatives:** Skipping the year graph (rejected by the owner).
+- **Consequences:** The graph starts empty on release and cannot be filled for earlier days. The two writes of `saveStatus` are not in a transaction, so a failed second write loses one count at most. A day is a UTC day, so the streak can end a few hours earlier or later than the User's local midnight.
+
 ### 2026-12-21 — My topics count in the History
 
 - **Context:** A Session of Collections (My topics) was not saved in the History, and in a mixed Session the Collection part was lost.
