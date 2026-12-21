@@ -122,7 +122,7 @@ export function ProfilePage() {
                 </p>
               )}
             </div>
-            {user.avatarUrl && (
+            {user.avatarUrl ? (
               <button
                 type="button"
                 disabled={busy}
@@ -138,6 +138,23 @@ export function ProfilePage() {
                 "
               >
                 {t('profile.removePhoto')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => fileInput.current?.click()}
+                className="
+                  flex min-h-9 flex-none cursor-pointer items-center
+                  rounded-full border border-line px-3.5 text-[13px] font-medium
+                  text-muted transition-colors duration-200 ease-out
+                  not-disabled:hover:border-success/50
+                  not-disabled:hover:text-success
+                  disabled:cursor-wait
+                  max-[600px]:col-start-2 max-[600px]:justify-self-start
+                "
+              >
+                {t('profile.addPhoto')}
               </button>
             )}
           </section>

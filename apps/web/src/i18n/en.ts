@@ -38,6 +38,7 @@ export const en = {
   'profile.avatarHint':
     'Defaults to your email initial — or upload your own photo.',
   'profile.changePhoto': 'Change profile photo',
+  'profile.addPhoto': 'Add photo',
   'profile.removePhoto': 'Remove photo',
   'profile.avatarBadType': 'Choose a PNG, JPEG or WebP image.',
   'profile.avatarTooLarge': 'The image must be 15 MB or smaller.',

@@ -40,6 +40,7 @@ export const uk: Record<MessageKey, string> = {
   'profile.avatarHint':
     'За замовчуванням це перша літера вашого email, або завантажте своє фото.',
   'profile.changePhoto': 'Змінити фото профілю',
+  'profile.addPhoto': 'Додати фото',
   'profile.removePhoto': 'Прибрати фото',
   'profile.avatarBadType': 'Оберіть зображення PNG, JPEG або WebP.',
   'profile.avatarTooLarge': 'Зображення має бути не більше 15 МБ.',
