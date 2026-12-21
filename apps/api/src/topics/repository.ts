@@ -31,27 +31,36 @@ const isPublicAndActive = and(
 );
 
 export function createTopicsRepository(db: Db): TopicsRepository {
+  let cachedTopics: Promise<TopicRow[]> | undefined;
+
+  const loadTopics = () =>
+    db
+      .select({
+        id: topics.id,
+        slug: topics.slug,
+        nameUk: topics.nameUk,
+        nameEn: topics.nameEn,
+        descriptionUk: topics.descriptionUk,
+        descriptionEn: topics.descriptionEn,
+        quizEnabled: topics.quizEnabled,
+        questionCount: count(questions.id),
+      })
+      .from(topics)
+      .leftJoin(
+        questions,
+        and(eq(questions.topicId, topics.id), isPublicAndActive),
+      )
+      .where(isNull(topics.retiredAt))
+      .groupBy(topics.id)
+      .orderBy(asc(topics.sortOrder));
+
   return {
-    async listTopics() {
-      return db
-        .select({
-          id: topics.id,
-          slug: topics.slug,
-          nameUk: topics.nameUk,
-          nameEn: topics.nameEn,
-          descriptionUk: topics.descriptionUk,
-          descriptionEn: topics.descriptionEn,
-          quizEnabled: topics.quizEnabled,
-          questionCount: count(questions.id),
-        })
-        .from(topics)
-        .leftJoin(
-          questions,
-          and(eq(questions.topicId, topics.id), isPublicAndActive),
-        )
-        .where(isNull(topics.retiredAt))
-        .groupBy(topics.id)
-        .orderBy(asc(topics.sortOrder));
+    listTopics() {
+      cachedTopics ??= loadTopics().catch((error: unknown) => {
+        cachedTopics = undefined;
+        throw error;
+      });
+      return cachedTopics;
     },
 
     async listProgress(userId) {

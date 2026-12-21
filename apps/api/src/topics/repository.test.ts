@@ -29,6 +29,16 @@ describe('listTopics', () => {
     );
   });
 
+  it('queries the database only on the first call', async () => {
+    const { db, queries } = createRecordingDb();
+    const repository = createTopicsRepository(db);
+
+    await repository.listTopics();
+    await repository.listTopics();
+
+    expect(queries).toHaveLength(1);
+  });
+
   it('maps a row and gives the count as a number', async () => {
     const { db } = createRecordingDb([
       [

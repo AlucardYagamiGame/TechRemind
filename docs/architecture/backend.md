@@ -35,9 +35,9 @@ apps/api/
                  schemas.ts (Zod bodies), session-cookie.ts (cookie name, options, reading the Cookie header by hand)
     email/       send-email.ts (EmailSender type, Brevo sender, log-only sender), templates.ts (uk and en texts, pure)
     test-support/ in-memory repositories, fake sender and a ready test app for the auth tests; recording-db.ts (Drizzle on a fake pg client that records the SQL, for repository tests) (not in the build)
-    topics/      router.ts, service.ts, repository.ts
+    topics/      router.ts, service.ts, repository.ts (the Topics list is loaded once per process, see the decision on the public content cache)
     collections/ router.ts, service.ts, repository.ts (Collections), question-router.ts and question-service.ts (private Questions: routes and rules), question-repository.ts (private Questions: list, find, insertMany, update, delete, listPromptsByOwner), schemas.ts (private Collections, Admin only; see "Private Collections"), import-router.ts and import-service.ts (the Import file: preview, confirm and the AI fix), gemini.ts (the Gemini client: plain `fetch`, no SDK), import-cleaner.ts (AI cleaning of an import text: the instruction, the answer check, the word check). Every repository function takes the owner id; a Question query also filters on the Collection and `visibility = 'private'`, and `insertMany` locks the Collection row and checks the limit in one transaction
-    sessions/    router.ts, service.ts, repository.ts, schemas.ts (Zod body)
+    sessions/    router.ts, service.ts, repository.ts (public Topics, Questions and quiz options are loaded once per process and filtered in memory), schemas.ts (Zod body)
     progress/    router.ts, service.ts, repository.ts, schemas.ts (Zod params and body)
     domain/      decay.ts, queue.ts, percent.ts, readiness.ts, verification-code.ts   pure functions, no DB, no Express
                  collection-text.ts (the Import file parser, `formatCollectionText`, `looksLikeQuestions`), duplicate.ts (text normalising and the exact `Duplicate` check), source-words.ts (`isTakenFromSource`, the word check of AI cleaning)
