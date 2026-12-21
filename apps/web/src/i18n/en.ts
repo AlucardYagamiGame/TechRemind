@@ -68,6 +68,10 @@ export const en = {
 
   'auth.link.login': 'Log in',
   'auth.link.createAccount': 'Create account',
+  'auth.link.forgotPassword': 'Forgot the password?',
+  'profile.passwordTitle': 'Password',
+  'profile.passwordText': 'We will email you a code to set a new password.',
+  'profile.passwordButton': 'Change password',
   'auth.link.practice': 'Just want to practice?',
   'auth.link.continueAsGuest': 'Continue without an account',
 

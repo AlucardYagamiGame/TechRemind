@@ -98,9 +98,8 @@ export function LoginPage() {
           </Link>
         </span>
         <span>
-          {t('auth.link.practice')}{' '}
-          <Link to="/" className={linkClass}>
-            {t('auth.link.continueAsGuest')}
+          <Link to="/forgot-password" className={linkClass}>
+            {t('auth.link.forgotPassword')}
           </Link>
         </span>
       </div>

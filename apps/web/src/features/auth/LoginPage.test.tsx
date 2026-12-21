@@ -62,6 +62,19 @@ afterEach(() => {
 });
 
 describe('LoginPage', () => {
+  it('opens the password reset from the Forgot the password link', async () => {
+    stubBackend();
+    renderLogin();
+
+    fireEvent.click(
+      await screen.findByRole('link', { name: 'Forgot the password?' }),
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Reset password' }),
+    ).toBeInTheDocument();
+  });
+
   it('logs the User in and leaves the login screen', async () => {
     stubBackend({ '/api/auth/login': () => json(200, { user }) });
     renderLogin();

@@ -71,6 +71,11 @@ export const uk: Record<MessageKey, string> = {
 
   'auth.link.login': 'Увійти',
   'auth.link.createAccount': 'Створити акаунт',
+  'auth.link.forgotPassword': 'Забули пароль?',
+  'profile.passwordTitle': 'Пароль',
+  'profile.passwordText':
+    'Ми надішлемо код на пошту, щоб ви встановили новий пароль.',
+  'profile.passwordButton': 'Змінити пароль',
   'auth.link.practice': 'Хочете просто потренуватися?',
   'auth.link.continueAsGuest': 'Продовжити без акаунта',
 
