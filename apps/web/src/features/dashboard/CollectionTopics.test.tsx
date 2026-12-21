@@ -24,17 +24,20 @@ const collection = (
   title: string,
   questionCount: number,
   en = questionCount,
+  readinessPercent = 0,
 ) => ({
   id,
   title,
   questionCount,
   translated: { uk: questionCount, en },
+  reviewedCount: readinessPercent > 0 ? 2 : 0,
+  readinessPercent,
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-02T10:00:00.000Z',
 });
 
 const collections = [
-  collection('c-1', 'JS notes', 3, 1),
+  collection('c-1', 'JS notes', 3, 1, 33),
   collection('c-2', 'SQL', 2),
   collection('c-3', 'Empty', 0),
 ];
@@ -117,10 +120,13 @@ describe('Collections on the Dashboard', () => {
     const notes = await card('JS notes');
 
     expect(notes).toHaveTextContent('Questions: 3');
-    expect(notes).toHaveTextContent('My topic · Self-Check only');
+    expect(
+      within(notes).getByRole('img', { name: 'Readiness 33%' }),
+    ).toBeInTheDocument();
+    expect(notes).not.toHaveTextContent('My topic');
     expect(notes).not.toHaveTextContent('Quiz');
-    expect(notes).toHaveTextContent('Some questions are in one language only');
-    expect(await card('SQL')).not.toHaveTextContent('one language only');
+    expect(notes).toHaveTextContent('UK 3 · EN 1');
+    expect(await card('SQL')).not.toHaveTextContent('UK 2');
     expect(
       screen.getByRole('checkbox', { name: 'JavaScript Core' }),
     ).toBeInTheDocument();

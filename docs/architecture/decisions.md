@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-21 — Readiness of My topics
+
+- **Context:** The cards of My topics (Collections) on the Dashboard had no Readiness ring, though answers to their Questions are saved with dates.
+- **Decision (owner):** Same logic as for public Topics: `GET /api/collections` returns `reviewedCount` and `readinessPercent` for each Collection (decayed `known` Questions of the Collection / its Questions, rounded half up, from `question_progress`). The Dashboard card shows the same ring. No new table or endpoint.
+- **Alternatives:** Also showing it on the My topics page (not chosen).
+- **Consequences:** The My topics page rows still show no percentage.
+
 ### 2026-12-21 — Activity page and the daily counts table
 
 - **Context:** The owner wanted a page that shows the study streak, what fades today and the Topics from the weakest. The History keeps Sessions for only 30 days, so a year graph cannot be built from it.

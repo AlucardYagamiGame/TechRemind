@@ -99,7 +99,7 @@ export function TopicCard({
             checked={checked}
             disabled={disabled}
             onChange={onToggle}
-            aria-describedby={quizStateId}
+            aria-describedby={isCollection ? undefined : quizStateId}
             className="
               peer block size-5 appearance-none rounded-md border-[1.5px]
               border-control bg-surface
@@ -143,24 +143,23 @@ export function TopicCard({
             <span>
               {t('dashboard.topic.questions', { count: questionCount })}
             </span>
-            <span
-              id={quizStateId}
-              className={classes(
-                'rounded-md px-2 py-0.5 font-medium',
-                quizEnabled
-                  ? 'bg-success-surface text-success'
-                  : 'bg-field text-muted',
-              )}
-            >
-              {t(
-                isCollection
-                  ? 'dashboard.collection.badge'
-                  : quizEnabled
+            {!isCollection && (
+              <span
+                id={quizStateId}
+                className={classes(
+                  'rounded-md px-2 py-0.5 font-medium',
+                  quizEnabled
+                    ? 'bg-success-surface text-success'
+                    : 'bg-field text-muted',
+                )}
+              >
+                {t(
+                  quizEnabled
                     ? 'dashboard.topic.quizReady'
                     : 'dashboard.topic.quizInDevelopment',
-              )}
-            </span>
-            {note && <span>{note}</span>}
+                )}
+              </span>
+            )}
           </div>
         </div>
         {readinessPercent !== undefined && (
@@ -168,16 +167,20 @@ export function TopicCard({
         )}
       </div>
       {reviewedCount !== undefined && (
-        <p
+        <div
           className="
-            mt-auto border-t border-line-subtle pt-2.5 text-xs text-muted
+            mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1
+            border-t border-line-subtle pt-2.5 text-xs text-muted
           "
         >
-          {t('dashboard.topic.reviewed', {
-            reviewed: reviewedCount,
-            total: questionCount,
-          })}
-        </p>
+          <p>
+            {t('dashboard.topic.reviewed', {
+              reviewed: reviewedCount,
+              total: questionCount,
+            })}
+          </p>
+          {note && <span>{note}</span>}
+        </div>
       )}
     </li>
   );

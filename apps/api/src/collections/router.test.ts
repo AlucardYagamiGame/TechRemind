@@ -70,6 +70,21 @@ function createFakeRepository() {
         })),
       );
     },
+    listProgress: (ownerId) =>
+      Promise.resolve(
+        own(ownerId).flatMap((row) => [
+          {
+            collectionId: row.id,
+            status: 'known' as const,
+            statusUpdatedAt: new Date('2026-12-01T12:00:00.000Z'),
+          },
+          {
+            collectionId: row.id,
+            status: 'unknown' as const,
+            statusUpdatedAt: new Date('2026-12-01T12:00:00.000Z'),
+          },
+        ]),
+      ),
     findByOwner: (ownerId, id) => {
       calls.count += 1;
       const row = store.get(id);
@@ -108,7 +123,11 @@ function createFakeRepository() {
 function appWith(limiter = createCollectionsLimiter()) {
   const fake = createFakeRepository();
   const collectionsRouter = createCollectionsRouter({
-    service: createCollectionsService({ repository: fake.repository }),
+    service: createCollectionsService({
+      repository: fake.repository,
+      ttls: { knowledgeTtlDays: 14, reviewTtlDays: 30 },
+      now: () => new Date('2026-12-02T12:00:00.000Z'),
+    }),
     optionalUser: createOptionalUser({
       service: { findSessionUser },
       isProduction: false,
@@ -157,6 +176,8 @@ describe('GET /api/collections', () => {
         title: 'JS notes',
         questionCount: 3,
         translated: { uk: 3, en: 1 },
+        reviewedCount: 2,
+        readinessPercent: 33,
         createdAt: '2026-12-01T10:00:00.000Z',
         updatedAt: '2026-12-02T10:00:00.000Z',
       },
