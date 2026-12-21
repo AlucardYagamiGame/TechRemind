@@ -288,14 +288,16 @@ describe('POST /api/sessions with Collections', () => {
     expect(repository.countOwnedCollections).not.toHaveBeenCalled();
   });
 
-  it('answers forbidden for a User who is not an Admin', async () => {
+  it('gives a User who is not an Admin the Questions of an own Collection', async () => {
     const { app, repository } = appWith(withCollection);
     const response = await request(app)
       .post('/api/sessions')
       .set('Cookie', 'auth=valid')
       .send(body);
-    expect(response.status).toBe(403);
-    expect(repository.countOwnedCollections).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(repository.listCollectionQuestions).toHaveBeenCalledWith('user-1', [
+      COLLECTION,
+    ]);
   });
 });
 
