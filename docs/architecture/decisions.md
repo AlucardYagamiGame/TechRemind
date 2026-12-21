@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-21 — Public Topics and Questions are cached in memory
+
+- **Context:** Neon free bills compute while the database is awake, and every request that reads it wakes it. Guests browsing Topics or training read only public content, which is the same for everyone.
+- **Decision:** `topics/repository.ts` (`listTopics`) and `sessions/repository.ts` (not retired Topics, public not retired Questions with their Topic, their quiz options) load the public content once per process and filter it in memory. A failed load is not kept, the next call tries again. Per-user queries are not cached.
+- **Alternatives:** A shared cache module or a library (more code for the same result); loading at start (more code in `server.ts`, saves only the first query); no cache (guests keep Neon awake).
+- **Consequences:** Public content changes only through the seed, which runs at start, so the cache cannot go stale; a manual edit in the database shows after a restart. Guests no longer wake Neon; signed-in requests still do through the session check.
+
 ### 2026-12-21 — Readiness of My topics
 
 - **Context:** The cards of My topics (Collections) on the Dashboard had no Readiness ring, though answers to their Questions are saved with dates.

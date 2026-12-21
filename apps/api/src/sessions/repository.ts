@@ -71,6 +71,22 @@ const questionColumns = {
   collectionId: questions.collectionId,
 };
 
+function cacheOnce<T>(load: () => Promise<T>): () => Promise<T> {
+  let cached: Promise<T> | undefined;
+  return () => {
+    cached ??= load().catch((error: unknown) => {
+      cached = undefined;
+      throw error;
+    });
+    return cached;
+  };
+}
+
+const isPublicAndActive = and(
+  eq(questions.visibility, 'public'),
+  isNull(questions.retiredAt),
+);
+
 export function createSessionsRepository(db: Db): SessionsRepository {
   const selectProgress = async (where: SQL | undefined) => {
     const rows = await db
@@ -84,30 +100,49 @@ export function createSessionsRepository(db: Db): SessionsRepository {
     return rows.map((row) => ({ ...row, status: row.status as SavedStatus }));
   };
 
+  const activeTopics = cacheOnce(() =>
+    db
+      .select({
+        id: topics.id,
+        slug: topics.slug,
+        quizEnabled: topics.quizEnabled,
+      })
+      .from(topics)
+      .where(isNull(topics.retiredAt)),
+  );
+
+  const publicQuestions = cacheOnce(() =>
+    db
+      .select({ ...questionColumns, topicId: questions.topicId })
+      .from(questions)
+      .innerJoin(topics, eq(questions.topicId, topics.id))
+      .where(and(isPublicAndActive, isNull(topics.retiredAt))),
+  );
+
+  const publicQuizOptions = cacheOnce(() =>
+    db
+      .select({
+        questionId: quizOptions.questionId,
+        textUk: quizOptions.textUk,
+        textEn: quizOptions.textEn,
+        isCorrect: quizOptions.isCorrect,
+      })
+      .from(quizOptions)
+      .innerJoin(questions, eq(questions.id, quizOptions.questionId))
+      .where(isPublicAndActive),
+  );
+
   return {
     async findTopics(slugs) {
-      return db
-        .select({
-          id: topics.id,
-          slug: topics.slug,
-          quizEnabled: topics.quizEnabled,
-        })
-        .from(topics)
-        .where(and(inArray(topics.slug, slugs), isNull(topics.retiredAt)));
+      const wanted = new Set(slugs);
+      return (await activeTopics()).filter((topic) => wanted.has(topic.slug));
     },
 
     async listQuestions(topicIds) {
-      return db
-        .select(questionColumns)
-        .from(questions)
-        .innerJoin(topics, eq(questions.topicId, topics.id))
-        .where(
-          and(
-            inArray(questions.topicId, topicIds),
-            eq(questions.visibility, 'public'),
-            isNull(questions.retiredAt),
-          ),
-        );
+      const wanted = new Set(topicIds);
+      return (await publicQuestions()).filter(
+        (question) => question.topicId !== null && wanted.has(question.topicId),
+      );
     },
 
     async countOwnedCollections(ownerId, ids) {
@@ -135,17 +170,7 @@ export function createSessionsRepository(db: Db): SessionsRepository {
     },
 
     async listAllQuestions() {
-      return db
-        .select(questionColumns)
-        .from(questions)
-        .innerJoin(topics, eq(questions.topicId, topics.id))
-        .where(
-          and(
-            eq(questions.visibility, 'public'),
-            isNull(questions.retiredAt),
-            isNull(topics.retiredAt),
-          ),
-        );
+      return [...(await publicQuestions())];
     },
 
     async listProgress(userId, questionIds) {
@@ -162,15 +187,10 @@ export function createSessionsRepository(db: Db): SessionsRepository {
     },
 
     async listQuizOptions(questionIds) {
-      return db
-        .select({
-          questionId: quizOptions.questionId,
-          textUk: quizOptions.textUk,
-          textEn: quizOptions.textEn,
-          isCorrect: quizOptions.isCorrect,
-        })
-        .from(quizOptions)
-        .where(inArray(quizOptions.questionId, questionIds));
+      const wanted = new Set(questionIds);
+      return (await publicQuizOptions()).filter((option) =>
+        wanted.has(option.questionId),
+      );
     },
   };
 }
