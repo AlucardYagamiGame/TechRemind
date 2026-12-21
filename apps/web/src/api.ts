@@ -19,6 +19,7 @@ import type { SaveHistoryInput } from '../../api/src/history/schemas.ts';
 import type { HistoryList } from '../../api/src/history/service.ts';
 import type { ErrorBody, ErrorFields } from '../../api/src/http/errors.ts';
 import type { SaveProgressInput } from '../../api/src/progress/schemas.ts';
+import type { Activity } from '../../api/src/progress/service.ts';
 import type { SessionsResponse } from '../../api/src/sessions/router.ts';
 import type {
   CreateSessionRequest,
@@ -205,6 +206,10 @@ export async function fetchHistory(signal?: AbortSignal): Promise<HistoryList> {
 export async function deleteHistory(id?: string): Promise<void> {
   const path = id ? `/api/training-sessions/${id}` : '/api/training-sessions';
   await request(path, { method: 'DELETE' });
+}
+
+export async function fetchActivity(signal?: AbortSignal): Promise<Activity> {
+  return readJson(await request('/api/progress/activity', { signal }));
 }
 
 export async function fetchAdminStats(

@@ -3,7 +3,7 @@ import type { UserLocals } from '../http/authentication-middleware.ts';
 import { requireUser } from '../http/authorization-middleware.ts';
 import { parseInput } from '../http/validate.ts';
 import { progressParamsSchema, saveProgressSchema } from './schemas.ts';
-import type { ProgressService, SavedProgress } from './service.ts';
+import type { Activity, ProgressService, SavedProgress } from './service.ts';
 
 export interface ProgressRouterOptions {
   service: ProgressService;
@@ -15,6 +15,17 @@ export function createProgressRouter({
   optionalUser,
 }: ProgressRouterOptions): Router {
   const router = Router();
+
+  router.get(
+    '/activity',
+    optionalUser,
+    requireUser,
+    async (_request, response) => {
+      const { userId } = response.locals as Required<UserLocals>;
+      const body: Activity = await service.getActivity(userId);
+      response.json(body);
+    },
+  );
 
   router.put(
     '/:questionId',

@@ -235,6 +235,10 @@ Primary key: `(userId, questionId)` (so "answer again" is an upsert that resets 
 
 One finished Session of a User, for the History page. Columns: `id` (uuid, key), `userId` (cascade on delete), `mode` (`self_check` or `quiz`), `topicIds` (uuid array, no foreign key: Topics are retired, never deleted), `collectionIds` (uuid array, default empty, no foreign key; added by migration `0008`), `knownCount`, `unknownCount`, `forReviewCount`, `skippedCount`, `finishedAt`. Index on (`userId`, `finishedAt`). Rows older than 30 days are deleted when the User saves or reads the history. The name differs from `auth_sessions`, the login table.
 
+### `activity_days`
+
+Answers per User and day for the Activity page. Columns: `userId` (uuid, cascade on delete), `day` (date, the UTC day of the answer), `answerCount` (integer). Primary key `(userId, day)`. Added by migration `0009`; filled from release on, never backfilled.
+
 ## Calculated, not stored
 
 - Current status of a Question for a User: `domain/decay.ts` from `status`, `statusUpdatedAt`, `KNOWLEDGE_TTL_DAYS`, `REVIEW_TTL_DAYS`.

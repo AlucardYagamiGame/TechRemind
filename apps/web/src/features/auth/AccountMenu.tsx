@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Link, NavLink } from 'react-router';
 import type { PublicUser } from '../../../../api/src/auth/service.ts';
 import {
+  ActivityIcon,
   ArrowRightIcon,
   BoltIcon,
   DashboardIcon,
@@ -153,6 +154,21 @@ export function AccountMenu({ id, open, user, onNavigate }: AccountMenuProps) {
                 "
               />
               {t('account.profile')}
+            </NavLink>
+          )}
+          {user && (
+            <NavLink
+              to="/activity"
+              onClick={onNavigate}
+              className={navLinkClass}
+            >
+              <ActivityIcon
+                className="
+                  size-5 flex-none transition-transform duration-200 ease-out
+                  group-not-aria-[current=page]/nav:group-hover/nav:translate-x-0.5
+                "
+              />
+              {t('account.activity')}
             </NavLink>
           )}
           {user && (

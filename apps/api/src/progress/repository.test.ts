@@ -51,7 +51,7 @@ describe('saveStatus', () => {
       statusUpdatedAt,
     });
 
-    expect(queries).toHaveLength(1);
+    expect(queries).toHaveLength(2);
     const { text, params } = queries[0] as RecordedQuery;
     expect(text).toMatch(/insert into "question_progress"/);
     expect(text).toMatch(
@@ -65,5 +65,23 @@ describe('saveStatus', () => {
       'for_review',
       '2026-12-02T12:00:00.000Z',
     ]);
+  });
+
+  it('adds one to the answer count of that day', async () => {
+    const { db, queries } = createRecordingDb();
+
+    await createProgressRepository(db).saveStatus({
+      userId: 'user-1',
+      questionId: 'question-1',
+      status: 'known',
+      statusUpdatedAt,
+    });
+
+    const { text, params } = queries[1] as RecordedQuery;
+    expect(text).toMatch(/insert into "activity_days"/);
+    expect(text).toMatch(
+      /on conflict \("user_id","day"\) do update set "answer_count" = "activity_days"\."answer_count" \+ 1/,
+    );
+    expect(params).toEqual(['user-1', '2026-12-02', 1]);
   });
 });
