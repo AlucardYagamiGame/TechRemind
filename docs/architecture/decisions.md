@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-21 — Password reset with the registration code system
+
+- **Context:** A User who forgot the password could not get back into the account. The planned feature is in [password-reset.md](../features/password-reset.md).
+- **Decision (owner):** The same email `Verification code` as in registration (15 minutes, one use, 5 wrong entries, bound to the `attemptId`, same email limiters, Human check and daily cap). `registration_codes` gets a `purpose` column (`registration` or `reset`, check constraint, default `registration`, migration `0007`); a code works only for its own purpose. Three routes under `/api/auth/password-reset/`: `request-code`, `check-code`, `complete` (`check-code` exists so the frontend reuses the registration code step). The request answers the same for a known and an unknown email: the code row is always stored, the email is sent in the background and only for a verified account. `complete` sets the new hash, deletes all sessions of the User, creates a new one and logs the User in, in one transaction. Frontend: `/forgot-password` reuses `EmailStep`, `CodeStep` and `PasswordStep` through a `flow` prop. Entry points: a "Forgot the password?" link on the login card, which replaces the Guest line there, and a Password card on Profile.
+- **Alternatives:** An emailed reset link (rejected: needs a new token table and email flow). A separate table for reset codes (rejected: one column is enough).
+- **Consequences:** Reset emails count against the same daily cap as registration emails. A failed background send is only logged; the User can press "Resend code". Unverified accounts get no reset email. Logging in as the Guest is still possible from the register page.
+
 ### 2026-12-20 — Generate translations with DeepL
 
 - **Context:** Many Collection Questions have one language only. The owner wants one button that adds the missing language, without generating new content. AI question generation was tried on the free plans and dropped: free chat models were overloaded or out of quota after a few uses.
