@@ -43,7 +43,7 @@
         "en": "Node.js"
       },
       "description": {
-        "uk": "Event loop, модулі, потоки, воркери, HTTP, помилки та криптографія.",
+        "uk": "Event loop, модулі, потоки даних (streams), воркери, HTTP, помилки та криптографія.",
         "en": "Event loop, modules, streams, workers, HTTP, errors and crypto."
       },
       "quizEnabled": true
@@ -91,7 +91,7 @@
         "en": "OOP"
       },
       "description": {
-        "uk": "Класи й об'єкти, інкапсуляція, наслідування, поліморфізм та інтерфейси (приклади на Java).",
+        "uk": "Класи й об'єкти, інкапсуляція, успадкування, поліморфізм та інтерфейси (приклади на Java).",
         "en": "Classes and objects, encapsulation, inheritance, polymorphism and interfaces (Java examples)."
       },
       "quizEnabled": true
@@ -135,11 +135,11 @@
     {
       "slug": "design-patterns",
       "name": {
-        "uk": "Шаблони проєктування (GoF)",
+        "uk": "Патерни проєктування (GoF)",
         "en": "Design Patterns (GoF)"
       },
       "description": {
-        "uk": "Породжувальні, структурні та поведінкові шаблони з книги Gang of Four.",
+        "uk": "Породжувальні, структурні та поведінкові патерни з книги Gang of Four.",
         "en": "Creational, structural and behavioral patterns from the Gang of Four book."
       },
       "quizEnabled": true
@@ -175,7 +175,7 @@
         "en": "Microservices"
       },
       "description": {
-        "uk": "Межі сервісів, взаємодія, saga, шаблони стійкості та спостережуваність.",
+        "uk": "Межі сервісів, взаємодія, saga, патерни стійкості та спостережуваність.",
         "en": "Service boundaries, communication, sagas, resilience patterns and observability."
       },
       "quizEnabled": true
@@ -404,7 +404,7 @@
         "en": "What is the prototype chain in JavaScript?"
       },
       "answer": {
-        "uk": "Кожен звичайний об'єкт має внутрішнє посилання на інший об'єкт, який називається його прототипом (або має `null` замість прототипу). Якщо властивість не знайдено безпосередньо в об'єкті, JavaScript шукає її в прототипі, потім у прототипі прототипу тощо, доки не знайде властивість або ланцюжок не закінчиться на `null`. Цей механізм забезпечує наслідування та спільні методи.",
+        "uk": "Кожен звичайний об'єкт має внутрішнє посилання на інший об'єкт, який називається його прототипом (або має `null` замість прототипу). Якщо властивість не знайдено безпосередньо в об'єкті, JavaScript шукає її в прототипі, потім у прототипі прототипу тощо, доки не знайде властивість або ланцюжок не закінчиться на `null`. Цей механізм забезпечує успадкування та спільні методи.",
         "en": "Every ordinary object has an internal link to another object called its prototype (or has `null` as its prototype). When a property is not found directly on an object, JavaScript searches its prototype, then that prototype's prototype, continuing until the property is found or the chain ends at `null`. This mechanism enables inheritance and shared methods."
       },
       "quizOptions": [
@@ -438,11 +438,11 @@
       "slug": "js-javascript-classes-class-inheritance-work",
       "topicSlug": "javascript",
       "prompt": {
-        "uk": "Що таке класи в JavaScript і як працює наслідування класів?",
+        "uk": "Що таке класи в JavaScript і як працює успадкування класів?",
         "en": "What are JavaScript classes, and how does class inheritance work?"
       },
       "answer": {
-        "uk": "Клас у JavaScript — це синтаксис для опису об'єктів та їхньої поведінки на основі прототипної моделі наслідування. Клас може розширювати інший клас через `extends`; конструктор похідного класу викликає `super()`, щоб запустити конструктор батьківського класу, перш ніж звертатися до `this`. Методи спільно використовуються через прототип класу.",
+        "uk": "Клас у JavaScript — це синтаксис для опису об'єктів та їхньої поведінки на основі прототипної моделі успадкування. Клас може розширювати інший клас через `extends`; конструктор похідного класу викликає `super()`, щоб запустити конструктор батьківського класу, перш ніж звертатися до `this`. Методи спільно використовуються через прототип класу.",
         "en": "A JavaScript class is syntax for defining objects and their behavior using the language's prototype-based inheritance model. A class can extend another class with `extends`; a derived class constructor uses `super()` to call the parent constructor before accessing `this`. Methods are shared through the class's prototype."
       },
       "quizOptions": [
@@ -452,7 +452,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Окрема модель наслідування, що взагалі не має прототипів",
+          "uk": "Окрема модель успадкування, що взагалі не має прототипів",
           "en": "A separate inheritance model that has no prototypes at all",
           "isCorrect": false
         },
@@ -462,7 +462,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Синтаксис над прототипним наслідуванням; похідний клас використовує `extends` і викликає `super()` перед `this`",
+          "uk": "Синтаксис над прототипним успадкуванням; похідний клас використовує `extends` і викликає `super()` перед `this`",
           "en": "Syntax over prototype-based inheritance; a derived class uses `extends` and calls `super()` before using `this`",
           "isCorrect": true
         }
@@ -822,7 +822,7 @@
         "en": "What do `async` and `await` do in JavaScript?"
       },
       "answer": {
-        "uk": "Функція `async` завжди повертає Promise: він виконується зі значенням, яке повернула функція, або відхиляється, якщо виникло необроблене виключення. `await` призупиняє виконання навколишньої async-функції, доки Promise не завершиться, а потім повертає значення виконання або викидає причину відхилення. Це робить код на промісах читабельнішим і дозволяє обробляти помилки через `try...catch`.",
+        "uk": "Функція `async` завжди повертає Promise: він виконується зі значенням, яке повернула функція, або відхиляється, якщо виник необроблений виняток. `await` призупиняє виконання навколишньої async-функції, доки Promise не завершиться, а потім повертає значення виконання або викидає причину відхилення. Це робить код на промісах читабельнішим і дозволяє обробляти помилки через `try...catch`.",
         "en": "An `async` function always returns a Promise: it fulfills with the function's returned value or rejects if an uncaught exception occurs. `await` pauses execution of the surrounding async function until a Promise settles, then evaluates to its fulfillment value or throws its rejection reason. It makes promise-based code easier to read and handle with `try...catch`."
       },
       "quizOptions": [
@@ -860,7 +860,7 @@
         "en": "What is the difference between a task and a microtask in the JavaScript event loop?"
       },
       "answer": {
-        "uk": "Задача (її часто називають macrotask) — це робота на кшталт виконання скрипту, обробки події чи колбека таймера. Після завершення задачі й порожнього стека виклику середовище виконання повністю виконує чергу мікрозадач, перш ніж перейти до наступної задачі. Колбеки реакцій Promise та `queueMicrotask()` виконуються як мікрозадачі.",
+        "uk": "Задача (її часто називають macrotask) — це робота на кшталт виконання скрипту, обробки події чи колбека таймера. Після завершення задачі й порожнього стека викликів середовище виконання повністю виконує чергу мікрозадач, перш ніж перейти до наступної задачі. Колбеки реакцій Promise та `queueMicrotask()` виконуються як мікрозадачі.",
         "en": "A task (often called a macrotask) includes work such as running a script, handling an event, or a timer callback. After a task completes and the execution stack is empty, the runtime drains the microtask queue before moving to the next task. Promise reaction callbacks and `queueMicrotask()` callbacks run as microtasks."
       },
       "quizOptions": [
@@ -880,7 +880,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Задачі й мікрозадачі діляють одну чергу за порядком створення",
+          "uk": "Задачі й мікрозадачі ділять одну чергу за порядком створення",
           "en": "Tasks and microtasks share one queue in order of creation",
           "isCorrect": false
         }
@@ -898,7 +898,7 @@
         "en": "What are JavaScript modules, and what do `export` and `import` do?"
       },
       "answer": {
-        "uk": "Модулі дозволяють відкривати окремі значення коду й використовувати значення, відкриті іншими модулями. `export` робить оголошення чи значення доступними для модулів, що імпортують, а `import` підключає ці експорти до поточного модуля. Модулі мають власну область видимості та автоматично працюють у strict mode; їхні оголошення не потрапляють у глобальну область.",
+        "uk": "Модулі дозволяють експортувати окремі значення коду й використовувати значення, експортовані іншими модулями. `export` робить оголошення чи значення доступними для модулів, що імпортують, а `import` підключає ці експорти до поточного модуля. Модулі мають власну область видимості та автоматично працюють у strict mode; їхні оголошення не потрапляють у глобальну область.",
         "en": "Modules let code expose selected values and use values exposed by other modules. `export` makes declarations or values available to importing modules, while `import` brings those exports into the current module. Modules have their own scope and run in strict mode automatically; their declarations are not added to the global scope."
       },
       "quizOptions": [
@@ -913,7 +913,7 @@
           "isCorrect": false
         },
         {
-          "uk": "`export` відкриває значення, а `import` підключає їх; модулі мають власну область видимості й працюють у strict mode",
+          "uk": "`export` робить значення доступними, а `import` підключає їх; модулі мають власну область видимості й працюють у strict mode",
           "en": "`export` exposes values and `import` brings them in; modules have their own scope and run in strict mode",
           "isCorrect": true
         },
@@ -936,22 +936,22 @@
         "en": "How does `try...catch...finally` work in JavaScript?"
       },
       "answer": {
-        "uk": "Блок `try` містить код, який може викинути виключення. Якщо виключення виникає, керування переходить до відповідного блоку `catch`, де його можна обробити. Необов'язковий блок `finally` виконується після обробки `try` і `catch` незалежно від того, чи було виключення, тому його зручно використовувати для очищення ресурсів.",
+        "uk": "Блок `try` містить код, який може викинути виняток. Якщо виняток виникає, керування переходить до відповідного блоку `catch`, де його можна обробити. Необов'язковий блок `finally` виконується після обробки `try` і `catch` незалежно від того, чи був виняток, тому його зручно використовувати для очищення ресурсів.",
         "en": "The `try` block contains code that may throw an exception. If an exception is thrown, control moves to the matching `catch` block, where it can be handled. The optional `finally` block runs after the `try` and `catch` processing whether or not an exception occurred, making it useful for cleanup."
       },
       "quizOptions": [
         {
-          "uk": "`catch` обробляє викинуте виключення; `finally` виконується в будь-якому разі, що зручно для очищення",
+          "uk": "`catch` обробляє викинутий виняток; `finally` виконується в будь-якому разі, що зручно для очищення",
           "en": "`catch` handles a thrown exception; `finally` runs in any case, which is useful for cleanup",
           "isCorrect": true
         },
         {
-          "uk": "`catch` завжди виконується після `try`, навіть без виключення",
+          "uk": "`catch` завжди виконується після `try`, навіть без винятку",
           "en": "`catch` always runs after `try`, even without an exception",
           "isCorrect": false
         },
         {
-          "uk": "`finally` виконується лише тоді, коли виключення не було",
+          "uk": "`finally` виконується лише тоді, коли винятку не було",
           "en": "`finally` runs only when no exception occurs",
           "isCorrect": false
         },
@@ -1093,7 +1093,7 @@
       },
       "quizOptions": [
         {
-          "uk": "Змушення функції приймати менше параметрів",
+          "uk": "Примушування функції приймати менше параметрів",
           "en": "Making a function accept fewer parameters",
           "isCorrect": false
         },
@@ -1658,7 +1658,7 @@
         "en": "What is the difference between a TypeScript module and a script?"
       },
       "answer": {
-        "uk": "Файл із `import` або `export` верхнього рівня вважається модулем із власною областю видимості; файл без них зазвичай вважається скриптом, оголошення якого можуть потрапляти у спільну глобальну область. Модулі відкривають функціональність через явні імпорти й експорти.",
+        "uk": "Файл із `import` або `export` верхнього рівня вважається модулем із власною областю видимості; файл без них зазвичай вважається скриптом, оголошення якого можуть потрапляти у спільну глобальну область. Модулі надають доступ до функціональності через явні імпорти й експорти.",
         "en": "A file containing a top-level `import` or `export` is treated as a module, with its own scope; a file without either is generally treated as a script whose declarations can participate in the shared global scope. Modules expose functionality through explicit imports and exports."
       },
       "quizOptions": [
@@ -2722,7 +2722,7 @@
         "en": "How does CommonJS module caching work, and what is its practical effect?"
       },
       "answer": {
-        "uk": "Після першого завантаження модуля CommonJS Node.js кешує його експортоване значення за розв'язаним ім'ям файлу. Наступні виклики `require()`, що веде до того самого файлу, зазвичай повертають кешований експорт, а не виконують модуль знову.",
+        "uk": "Після першого завантаження модуля CommonJS Node.js кешує його експортоване значення за повним шляхом до файлу (resolved filename). Наступні виклики `require()`, що веде до того самого файлу, зазвичай повертають кешований експорт, а не виконують модуль знову.",
         "en": "After a CommonJS module is loaded for the first time, Node.js caches its exported value by resolved filename. Subsequent `require()` calls that resolve to the same file normally return the cached exports instead of executing the module again."
       },
       "quizOptions": [
@@ -2808,7 +2808,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Джерело надто повільне, тож записувач має викликати `write()` частіше",
+          "uk": "Джерело надто повільне, тож writable-потік має викликати `write()` частіше",
           "en": "The source stream is too slow, so the writer must call `write()` faster",
           "isCorrect": false
         },
@@ -2988,7 +2988,7 @@
         "en": "What is the difference between `worker_threads` and `child_process`?"
       },
       "answer": {
-        "uk": "`worker_threads` створює додаткові потоки виконання JavaScript в одному процесі Node.js і може ділити пам'ять. `child_process` створює окремі процеси операційної системи, забезпечуючи сильнішу ізоляцію та обмін даними через стандартні потоки чи IPC.",
+        "uk": "`worker_threads` створює додаткові потоки виконання JavaScript в одному процесі Node.js і може ділити пам'ять. `child_process` створює окремі процеси операційної системи, забезпечуючи сильнішу ізоляцію та обмін даними через стандартні потоки введення-виведення (stdin, stdout, stderr) чи IPC.",
         "en": "`worker_threads` creates additional JavaScript execution threads within one Node.js process and can share memory. `child_process` creates separate operating-system processes, providing stronger process isolation and communication through mechanisms such as standard streams or IPC."
       },
       "quizOptions": [
@@ -3003,12 +3003,12 @@
           "isCorrect": false
         },
         {
-          "uk": "`worker_threads` запускає додаткові потоки JavaScript в одному процесі й може ділити пам'ять; `child_process` створює окремі процеси ОС",
+          "uk": "`worker_threads` запускає додаткові потоки виконання JavaScript в одному процесі й може ділити пам'ять; `child_process` створює окремі процеси ОС",
           "en": "`worker_threads` runs extra JavaScript threads in one process and can share memory; `child_process` creates separate OS processes",
           "isCorrect": true
         },
         {
-          "uk": "`worker_threads` створює окремі процеси, а `child_process` — потоки",
+          "uk": "`worker_threads` створює окремі процеси, а `child_process` — потоки виконання",
           "en": "`worker_threads` creates separate processes, while `child_process` creates threads",
           "isCorrect": false
         }
@@ -3069,7 +3069,7 @@
       },
       "quizOptions": [
         {
-          "uk": "`node:http` автоматично обробляє маршрутизацію, валідацію та коди статусу",
+          "uk": "`node:http` автоматично обробляє маршрутизацію, валідацію та коди стану",
           "en": "`node:http` automatically handles routing, validation and status codes",
           "isCorrect": false
         },
@@ -3090,7 +3090,7 @@
         }
       ],
       "explanation": {
-        "uk": "Низькорівневий HTTP API займається розбором HTTP-повідомлень і механікою потоків, але маршрутизація, валідація, коди статусу відповіді та обробка тіла лишаються на коді застосунку.\nSource: https://nodejs.org/api/http.html",
+        "uk": "Низькорівневий HTTP API займається розбором HTTP-повідомлень і механікою потоків, але маршрутизація, валідація, коди стану відповіді та обробка тіла лишаються на коді застосунку.\nSource: https://nodejs.org/api/http.html",
         "en": "The low-level HTTP API handles HTTP message parsing and stream mechanics, but application code remains responsible for routing, validation, response status codes, and body handling.\nSource: https://nodejs.org/api/http.html"
       }
     },
@@ -3102,7 +3102,7 @@
         "en": "What is the purpose of `process.env`, `process.argv`, and `process.cwd()`?"
       },
       "answer": {
-        "uk": "`process.env` відкриває змінні середовища, `process.argv` містить аргументи командного рядка, з якими запущено процес, а `process.cwd()` повертає поточний робочий каталог. Ці API надають конфігурацію часу виконання та інформацію про те, як запущено застосунок.",
+        "uk": "`process.env` містить змінні середовища, `process.argv` містить аргументи командного рядка, з якими запущено процес, а `process.cwd()` повертає поточний робочий каталог. Ці API надають конфігурацію часу виконання та інформацію про те, як запущено застосунок.",
         "en": "`process.env` exposes environment variables, `process.argv` contains the command-line arguments used to launch the process, and `process.cwd()` returns the current working directory. These APIs provide runtime configuration and information about how the application was started."
       },
       "quizOptions": [
@@ -3140,7 +3140,7 @@
         "en": "How should errors be propagated and handled in Node.js asynchronous code?"
       },
       "answer": {
-        "uk": "Помилки можуть поширюватися через аргументи помилок у колбеках, відхилені Promise, викинуті виключення або події `'error'` залежно від API. Обробляйте збої на відповідній межі: використовуйте `try`/`catch` навколо операцій з `await`, `.catch()` для ланцюжків Promise і слухачі помилок для API на подіях.",
+        "uk": "Помилки можуть поширюватися через аргументи помилок у колбеках, відхилені Promise, викинуті винятки або події `'error'` залежно від API. Обробляйте збої на відповідній межі: використовуйте `try`/`catch` навколо операцій з `await`, `.catch()` для ланцюжків Promise і слухачі помилок для API на подіях.",
         "en": "Errors can be propagated through callback error arguments, rejected Promises, thrown exceptions, or `'error'` events, depending on the API. Handle failures at the appropriate boundary: use `try`/`catch` around awaited operations, `.catch()` for Promise chains, and error listeners for event-based APIs."
       },
       "quizOptions": [
@@ -3178,7 +3178,7 @@
         "en": "Why should an application avoid relying on `uncaughtException` to recover from an unknown failure?"
       },
       "answer": {
-        "uk": "Подія `uncaughtException` вказує, що виключення вийшло за межі звичайного потоку застосунку. Node.js описує її як крайній засіб для синхронного очищення перед завершенням, а не як спосіб відновити нормальну роботу; процес може перезапустити зовнішній супервізор.",
+        "uk": "Подія `uncaughtException` вказує, що виняток вийшов за межі звичайного потоку застосунку. Node.js описує її як крайній засіб для синхронного очищення перед завершенням, а не як спосіб відновити нормальну роботу; процес може перезапустити зовнішній супервізор.",
         "en": "An `uncaughtException` event indicates that an exception escaped the normal application flow. Node.js documents it as a last-resort mechanism for synchronous cleanup before shutdown, not as a way to resume normal operation; an external supervisor can restart the process."
       },
       "quizOptions": [
@@ -3204,7 +3204,7 @@
         }
       ],
       "explanation": {
-        "uk": "Після необробленого виключення стан застосунку може бути неузгодженим, тому надійні системи обробляють очікувані помилки локально, а несподівані збої покладають на керування процесами.\nSource: https://nodejs.org/api/process.html",
+        "uk": "Після необробленого винятку стан застосунку може бути неузгодженим, тому надійні системи обробляють очікувані помилки локально, а несподівані збої покладають на керування процесами.\nSource: https://nodejs.org/api/process.html",
         "en": "After an uncaught exception, application state may be inconsistent, so robust systems should handle expected errors locally and use process management for unexpected crashes.\nSource: https://nodejs.org/api/process.html"
       }
     },
@@ -3216,7 +3216,7 @@
         "en": "What is the purpose of the Node.js `crypto` module, and how does hashing differ from encryption?"
       },
       "answer": {
-        "uk": "Модуль `node:crypto` надає криптографічну функціональність: хеші, HMAC, шифри, генерацію ключів і підписи. Хешування — це односторонне перетворення, що дає дайджест, а шифрування призначене бути оборотним для того, хто має відповідний ключ.",
+        "uk": "Модуль `node:crypto` надає криптографічну функціональність: хеші, HMAC, шифри, генерацію ключів і підписи. Хешування — це одностороннє перетворення, що дає дайджест, а шифрування призначене бути оборотним для того, хто має відповідний ключ.",
         "en": "The `node:crypto` module provides cryptographic functionality such as hashes, HMACs, ciphers, key generation, and signatures. Hashing is a one-way transformation intended to produce a digest, whereas encryption is designed to be reversible by someone with the appropriate key."
       },
       "quizOptions": [
@@ -3236,7 +3236,7 @@
           "isCorrect": false
         },
         {
-          "uk": "`node:crypto` надає хеші, HMAC, шифри, ключі та підписи; хешування односторонне, шифрування оборотне за наявності ключа",
+          "uk": "`node:crypto` надає хеші, HMAC, шифри, ключі та підписи; хешування одностороннє, шифрування оборотне за наявності ключа",
           "en": "`node:crypto` provides hashes, HMACs, ciphers, keys and signatures; hashing is one-way, encryption is reversible with a key",
           "isCorrect": true
         }
@@ -3292,7 +3292,7 @@
         "en": "What is the difference between INNER JOIN and LEFT JOIN?"
       },
       "answer": {
-        "uk": "`INNER JOIN` повертає лише ті рядки, що задовольняють умову з'єднання в обох входах. `LEFT JOIN` повертає кожен рядок лівого входу та відповідні значення правого; якщо збігу немає, стовпці правого боку заповнюються `NULL`.",
+        "uk": "`INNER JOIN` повертає лише ті рядки, що задовольняють умову з'єднання в обох таблицях. `LEFT JOIN` повертає кожен рядок лівої таблиці та відповідні значення правого; якщо збігу немає, стовпці правого боку заповнюються `NULL`.",
         "en": "`INNER JOIN` returns only rows that satisfy the join condition in both inputs. `LEFT JOIN` returns every row from the left input and the matching right-side values; when there is no match, right-side columns are filled with `NULL`."
       },
       "quizOptions": [
@@ -3340,7 +3340,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Умова щодо правої таблиці у `WHERE` відкидає рядки з `NULL` для незбіжних з'єднань; поставте її в `ON`, щоб зберегти рядки зліва без пари",
+          "uk": "Умова щодо правої таблиці у `WHERE` відкидає рядки без пари, де стоїть `NULL`; поставте її в `ON`, щоб зберегти рядки зліва без пари",
           "en": "A right-table condition in `WHERE` rejects the `NULL` rows of unmatched joins; put it in `ON` to keep unmatched left rows",
           "isCorrect": true
         },
@@ -3520,7 +3520,7 @@
         "en": "What does a FOREIGN KEY guarantee, and what does it not guarantee?"
       },
       "answer": {
-        "uk": "Зовнішній ключ забезпечує посилальну цілісність: кожне ненульове значення, що посилається, має збігатися зі значенням ключа, на який посилаються, відповідно до правил обмеження. Він автоматично не робить стовпець, що посилається, унікальним, тому багато дочірніх рядків можуть посилатися на один батьківський.",
+        "uk": "Зовнішній ключ забезпечує посилальну цілісність: кожне значення, що посилається і не є `NULL`, має збігатися зі значенням ключа, на який посилаються, відповідно до правил обмеження. Він автоматично не робить стовпець, що посилається, унікальним, тому багато дочірніх рядків можуть посилатися на один батьківський.",
         "en": "A foreign key enforces referential integrity: each non-null referencing value must match a referenced key value, subject to the constraint's rules. It does not automatically make the referencing column unique, so many child rows may refer to the same parent row."
       },
       "quizOptions": [
@@ -3530,7 +3530,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Кожне ненульове значення, що посилається, має збігатися з ключем, на який посилаються, але стовпець не стає унікальним",
+          "uk": "Кожне значення, що посилається і не є `NULL`, має збігатися з ключем, на який посилаються, але стовпець не стає унікальним",
           "en": "Each non-null referencing value must match a referenced key, but the column does not become unique",
           "isCorrect": true
         },
@@ -3736,7 +3736,7 @@
         }
       ],
       "explanation": {
-        "uk": "Використовуйте `GROUP BY` з агрегатами, щоб зменшити кількість рядків; використовуйте `SUM(...) OVER (...)`, `ROW_NUMBER()` чи `RANK()`, коли потрібні значення для кожного рядка, як-от поточні суми чи рейтинги.\nSource: https://www.postgresql.org/docs/current/tutorial-window.html",
+        "uk": "Використовуйте `GROUP BY` з агрегатами, щоб зменшити кількість рядків; використовуйте `SUM(...) OVER (...)`, `ROW_NUMBER()` чи `RANK()`, коли потрібні значення для кожного рядка, як-от наростаючі підсумки чи ранги.\nSource: https://www.postgresql.org/docs/current/tutorial-window.html",
         "en": "Use `GROUP BY` with aggregates to reduce rows; use `SUM(...) OVER (...)`, `ROW_NUMBER()`, or `RANK()` when you need per-row values such as running totals or rankings.\nSource: https://www.postgresql.org/docs/current/tutorial-window.html"
       }
     },
@@ -3900,7 +3900,7 @@
         "en": "What is MVCC, and how does it help with concurrent access?"
       },
       "answer": {
-        "uk": "Multi-Version Concurrency Control (MVCC) підтримує кілька версій рядка, щоб оператори могли читати знімок, узгоджений зі своєю транзакцією, а не завжди чекати одночасних записувачів. У PostgreSQL це загалом дозволяє звичайним читанням і записам не блокувати одне одного.",
+        "uk": "Multi-Version Concurrency Control (MVCC) підтримує кілька версій рядка, щоб оператори могли читати знімок, узгоджений зі своєю транзакцією, а не завжди чекати на одночасні операції запису. У PostgreSQL це загалом дозволяє звичайним читанням і записам не блокувати одне одного.",
         "en": "Multi-Version Concurrency Control (MVCC) maintains multiple row versions so statements can read a snapshot consistent with their transaction rather than always waiting for concurrent writers. In PostgreSQL, this generally allows ordinary reads and writes not to block each other."
       },
       "quizOptions": [
@@ -4128,12 +4128,12 @@
         "en": "What are the key architectural constraints of REST?"
       },
       "answer": {
-        "uk": "REST — це архітектурний стиль, визначений обмеженнями, зокрема розділенням клієнта і сервера, взаємодією без збереження стану, кешованістю, єдиним інтерфейсом, багаторівневою системою та, за бажанням, кодом на вимогу. Система є RESTful, коли її архітектура дотримується застосовних обмежень, а не просто тому, що вона відкриває URL та JSON.",
+        "uk": "REST — це архітектурний стиль, визначений обмеженнями, зокрема розділенням клієнта і сервера, взаємодією без збереження стану, кешованістю, єдиним інтерфейсом, багаторівневою системою та, за бажанням, кодом на вимогу. Система є RESTful, коли її архітектура дотримується застосовних обмежень, а не просто тому, що вона має URL і повертає JSON.",
         "en": "REST is an architectural style defined by constraints including client-server separation, stateless interactions, cacheability, a uniform interface, a layered system, and optionally code-on-demand. A system is RESTful when its architecture follows the applicable constraints, not merely because it exposes URLs and JSON."
       },
       "quizOptions": [
         {
-          "uk": "Лише те, що API відкриває URL і повертає JSON",
+          "uk": "Лише те, що API має URL і повертає JSON",
           "en": "Only that the API exposes URLs and returns JSON",
           "isCorrect": false
         },
@@ -4192,7 +4192,7 @@
         }
       ],
       "explanation": {
-        "uk": "Ресурс — не обов'язково рядок бази даних чи об'єкт JSON; сервер може відкривати різні представлення одного ресурсу.\nSource: https://www.rfc-editor.org/rfc/rfc9110.html",
+        "uk": "Ресурс — не обов'язково рядок бази даних чи об'єкт JSON; сервер може надавати різні представлення одного ресурсу.\nSource: https://www.rfc-editor.org/rfc/rfc9110.html",
         "en": "A resource is not necessarily a database row or a JSON object; the server may expose different representations of the same resource.\nSource: https://www.rfc-editor.org/rfc/rfc9110.html"
       }
     },
@@ -4432,7 +4432,7 @@
         "en": "What is the difference between `401 Unauthorized` and `403 Forbidden`?"
       },
       "answer": {
-        "uk": "`401 Unauthorized` означає, що запиту бракує дійсних облікових даних автентифікації, і супроводжується викликом `WWW-Authenticate`. `403 Forbidden` означає, що сервер зрозумів запит, але відмовляється його виконувати, зазвичай тому, що автентифікований клієнт не має дозволу.",
+        "uk": "`401 Unauthorized` означає, що запиту бракує дійсних облікових даних автентифікації, і супроводжується заголовком `WWW-Authenticate` із challenge (запитом автентифікації). `403 Forbidden` означає, що сервер зрозумів запит, але відмовляється його виконувати, зазвичай тому, що автентифікований клієнт не має дозволу.",
         "en": "`401 Unauthorized` means the request lacks valid authentication credentials and is accompanied by a `WWW-Authenticate` challenge. `403 Forbidden` means the server understood the request but refuses to fulfill it, commonly because the authenticated client lacks permission."
       },
       "quizOptions": [
@@ -4698,7 +4698,7 @@
         "en": "How does HTTP authentication work with the `Authorization` and `WWW-Authenticate` headers?"
       },
       "answer": {
-        "uk": "Коли захищений ресурс вимагає автентифікації, сервер може відповісти `401` із заголовком `WWW-Authenticate`, що описує підтримуваний виклик автентифікації. Потім клієнт надсилає облікові дані в заголовку запиту `Authorization`.",
+        "uk": "Коли захищений ресурс вимагає автентифікації, сервер може відповісти `401` із заголовком `WWW-Authenticate`, що описує підтримувану схему автентифікації (challenge). Потім клієнт надсилає облікові дані в заголовку запиту `Authorization`.",
         "en": "When a protected resource requires authentication, the server can respond with `401` and a `WWW-Authenticate` header describing the supported authentication challenge. The client then sends credentials in the `Authorization` request header."
       },
       "quizOptions": [
@@ -5002,7 +5002,7 @@
         "en": "What is the difference between merging and rebasing branches?"
       },
       "answer": {
-        "uk": "Merge інтегрує історії, поєднуючи верхівки гілок, і зазвичай створює merge-коміт, якщо fast-forward неможливий. Rebase повторно застосовує коміти однієї гілки на нову базу, створюючи нові ідентичності комітів для перевідтворених комітів.",
+        "uk": "Merge інтегрує історії, поєднуючи верхівки гілок, і зазвичай створює merge-коміт, якщо fast-forward неможливий. Rebase повторно застосовує коміти однієї гілки на нову базу, тому відтворені коміти отримують нові хеші.",
         "en": "A merge integrates histories by combining the branch tips, usually creating a merge commit when a fast-forward is not possible. A rebase reapplies commits from one branch onto a new base, creating new commit identities for the replayed commits."
       },
       "quizOptions": [
@@ -5017,7 +5017,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Merge поєднує верхівки гілок, часто з merge-комітом; rebase перевідтворює коміти на новій базі й створює нові коміти",
+          "uk": "Merge поєднує верхівки гілок, часто з merge-комітом; rebase заново створює коміти на новій базі й створює нові коміти",
           "en": "Merge combines branch tips, often with a merge commit; rebase replays commits on a new base and creates new commits",
           "isCorrect": true
         },
@@ -5078,7 +5078,7 @@
         "en": "Why do merge conflicts occur, and how are they resolved?"
       },
       "answer": {
-        "uk": "Конфлікт виникає, коли Git не може автоматично поєднати зміни, наприклад коли обидві гілки несумісно змінюють перекривні частини файлу. Розв'яжіть його, відредагувавши файли з конфліктом до потрібного результату, проіндексувавши їх і завершивши злиття.",
+        "uk": "Конфлікт виникає, коли Git не може автоматично поєднати зміни, наприклад коли обидві гілки несумісно змінюють ті самі рядки файлу. Розв'яжіть його, відредагувавши файли з конфліктом до потрібного результату, проіндексувавши їх і завершивши злиття.",
         "en": "A conflict occurs when Git cannot automatically combine changes, such as when both branches modify overlapping parts of a file incompatibly. Resolve it by editing the conflicted files to the intended result, staging them, and completing the merge."
       },
       "quizOptions": [
@@ -5098,7 +5098,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Git не може автоматично поєднати перекривні зміни; відредагуйте файли, проіндексуйте їх і завершіть злиття",
+          "uk": "Git не може автоматично поєднати зміни в тих самих рядках; відредагуйте файли, проіндексуйте їх і завершіть злиття",
           "en": "Git cannot combine overlapping changes automatically; edit the files, stage them and complete the merge",
           "isCorrect": true
         }
@@ -5446,7 +5446,7 @@
         }
       ],
       "explanation": {
-        "uk": "Новий коміт має іншу ідентичність, ніж оригінал, бо створюється в іншому контексті історії; під час операції може знадобитися розв'язати конфлікти.\nSource: https://git-scm.com/docs/git-cherry-pick",
+        "uk": "Новий коміт має інший хеш, ніж оригінал, бо створюється в іншому контексті історії; під час операції може знадобитися розв'язати конфлікти.\nSource: https://git-scm.com/docs/git-cherry-pick",
         "en": "The new commit has a different identity from the original because it is created in a different history context; conflicts may need to be resolved during the operation.\nSource: https://git-scm.com/docs/git-cherry-pick"
       }
     },
@@ -5478,13 +5478,13 @@
           "isCorrect": false
         },
         {
-          "uk": "Постійна резервна копія, що ніколи не спливає",
+          "uk": "Постійна резервна копія, що ніколи не застаріває",
           "en": "A permanent backup that never expires",
           "isCorrect": false
         }
       ],
       "explanation": {
-        "uk": "Reflog-и локальні й спливають за налаштованими правилами зберігання, тож це допоміжний засіб відновлення, а не постійна спільна історія.\nSource: https://git-scm.com/docs/git-reflog",
+        "uk": "Записи reflog локальні й видаляються після терміну, заданого правилами зберігання, тож це допоміжний засіб відновлення, а не постійна спільна історія.\nSource: https://git-scm.com/docs/git-reflog",
         "en": "Reflogs are local and expire according to configured retention rules, so they are a recovery aid rather than a permanent, shared history.\nSource: https://git-scm.com/docs/git-reflog"
       }
     },
@@ -5534,7 +5534,7 @@
         "en": "What is an object in object-oriented programming, and what are its state and behavior?"
       },
       "answer": {
-        "uk": "Об'єкт — це програмна сутність, що поєднує стан і поведінку. Його стан представлений полями (даними), а поведінка відкрита через методи, які працюють з цими даними.",
+        "uk": "Об'єкт — це програмна сутність, що поєднує стан і поведінку. Його стан представлений полями (даними), а поведінка доступна через методи, які працюють з цими даними.",
         "en": "An object is a software entity that combines state and behavior. Its state is represented by fields (data), while its behavior is exposed through methods that operate on that data."
       },
       "quizOptions": [
@@ -5610,7 +5610,7 @@
         "en": "What is encapsulation, and how does it protect an object's state?"
       },
       "answer": {
-        "uk": "Інкапсуляція поєднує дані з методами, що працюють з ними, і контролює, як зовнішній код може отримувати доступ до цих даних. Клас зазвичай робить поля приватними й відкриває методи, які перевіряють або обмежують зміни стану.",
+        "uk": "Інкапсуляція поєднує дані з методами, що працюють з ними, і контролює, як зовнішній код може отримувати доступ до цих даних. Клас зазвичай робить поля приватними й надає публічні методи, які перевіряють або обмежують зміни стану.",
         "en": "Encapsulation bundles data with the methods that operate on it and controls how outside code can access that data. A class commonly keeps fields private and exposes methods that validate or constrain state changes."
       },
       "quizOptions": [
@@ -5636,7 +5636,7 @@
         }
       ],
       "explanation": {
-        "uk": "Інкапсуляція не дозволяє викликачам привести об'єкт у некоректний стан і дає змогу змінювати внутрішню реалізацію, не змінюючи публічний контракт.\nSource: https://docs.oracle.com/javase/tutorial/java/concepts/object.html",
+        "uk": "Інкапсуляція не дозволяє коду, що викликає, привести об'єкт у некоректний стан і дає змогу змінювати внутрішню реалізацію, не змінюючи публічний контракт.\nSource: https://docs.oracle.com/javase/tutorial/java/concepts/object.html",
         "en": "Encapsulation prevents callers from putting an object into an invalid state and allows its internal implementation to change without changing its public contract.\nSource: https://docs.oracle.com/javase/tutorial/java/concepts/object.html"
       }
     },
@@ -5648,7 +5648,7 @@
         "en": "What is abstraction in OOP, and how is it different from encapsulation?"
       },
       "answer": {
-        "uk": "Абстракція відкриває суттєві операції об'єкта, приховуючи зайві деталі реалізації. Інкапсуляція — це механізм об'єднання стану й поведінки та обмеження прямого доступу до внутрішніх деталей; вона часто допомагає реалізувати абстракцію.",
+        "uk": "Абстракція показує лише суттєві операції об'єкта, приховуючи зайві деталі реалізації. Інкапсуляція — це механізм об'єднання стану й поведінки та обмеження прямого доступу до внутрішніх деталей; вона часто допомагає реалізувати абстракцію.",
         "en": "Abstraction exposes the essential operations of an object while hiding unnecessary implementation details. Encapsulation is the mechanism of bundling state and behavior and restricting direct access to internal details; it often helps implement abstraction."
       },
       "quizOptions": [
@@ -5658,7 +5658,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Абстракція відкриває суттєві операції й приховує деталі; інкапсуляція поєднує стан і поведінку та обмежує доступ",
+          "uk": "Абстракція показує суттєві операції й приховує деталі; інкапсуляція поєднує стан і поведінку та обмежує доступ",
           "en": "Abstraction exposes essential operations and hides details; encapsulation bundles state and behavior and restricts access",
           "isCorrect": true
         },
@@ -5668,13 +5668,13 @@
           "isCorrect": false
         },
         {
-          "uk": "Абстракція стосується лише наслідування",
+          "uk": "Абстракція стосується лише успадкування",
           "en": "Abstraction is only about inheritance",
           "isCorrect": false
         }
       ],
       "explanation": {
-        "uk": "Інтерфейс, як-от `PaymentProcessor`, може описувати, що може зробити викликач, не розкриваючи, як саме конкретний процесор виконує платіж.\nSource: https://docs.oracle.com/javase/tutorial/java/concepts/interface.html",
+        "uk": "Інтерфейс, як-от `PaymentProcessor`, може описувати, що може зробити клієнтський код, не розкриваючи, як саме конкретний процесор виконує платіж.\nSource: https://docs.oracle.com/javase/tutorial/java/concepts/interface.html",
         "en": "An interface such as `PaymentProcessor` can describe what a caller can do without revealing how a particular processor performs the payment.\nSource: https://docs.oracle.com/javase/tutorial/java/concepts/interface.html"
       }
     },
@@ -5682,7 +5682,7 @@
       "slug": "oop-inheritance-relationship-model",
       "topicSlug": "oop",
       "prompt": {
-        "uk": "Що таке наслідування і яке відношення воно має моделювати?",
+        "uk": "Що таке успадкування і яке відношення воно має моделювати?",
         "en": "What is inheritance, and what relationship should it model?"
       },
       "answer": {
@@ -5864,7 +5864,7 @@
         }
       ],
       "explanation": {
-        "uk": "Це зменшує зв'язність: сервіс може залежати від інтерфейсу `Repository` і працювати з різними реалізаціями репозиторію.\nSource: https://docs.oracle.com/javase/tutorial/java/concepts/interface.html",
+        "uk": "Це зменшує зв'язаність: сервіс може залежати від інтерфейсу `Repository` і працювати з різними реалізаціями репозиторію.\nSource: https://docs.oracle.com/javase/tutorial/java/concepts/interface.html",
         "en": "This reduces coupling: a service can depend on a `Repository` interface and work with different repository implementations.\nSource: https://docs.oracle.com/javase/tutorial/java/concepts/interface.html"
       }
     },
@@ -5948,11 +5948,11 @@
       "slug": "oop-java-support-multiple-inheritance-class",
       "topicSlug": "oop",
       "prompt": {
-        "uk": "Чи підтримує Java множинне наслідування і що клас може успадкувати від кількох інтерфейсів?",
+        "uk": "Чи підтримує Java множинне успадкування і що клас може успадкувати від кількох інтерфейсів?",
         "en": "Does Java support multiple inheritance, and what can a class inherit from multiple interfaces?"
       },
       "answer": {
-        "uk": "Клас Java може розширювати лише один клас, але може реалізовувати кілька інтерфейсів. Це підтримує множинне наслідування типу; інтерфейси також можуть надавати реалізації методів за замовчуванням, а правила мови розв'язують конфлікти або вимагають їх явної обробки.",
+        "uk": "Клас Java може розширювати лише один клас, але може реалізовувати кілька інтерфейсів. Це підтримує множинне успадкування типу; інтерфейси також можуть надавати реалізації методів за замовчуванням, а правила мови розв'язують конфлікти або вимагають їх явної обробки.",
         "en": "A Java class can extend only one class, but it can implement multiple interfaces. This supports multiple inheritance of type; interfaces can also provide default method implementations, with language rules resolving or requiring explicit handling of conflicts."
       },
       "quizOptions": [
@@ -5972,7 +5972,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Клас розширює один клас, але може реалізовувати багато інтерфейсів, тож Java має множинне наслідування типу",
+          "uk": "Клас розширює один клас, але може реалізовувати багато інтерфейсів, тож Java має множинне успадкування типу",
           "en": "A class extends one class but can implement many interfaces, so Java has multiple inheritance of type",
           "isCorrect": true
         }
@@ -6142,7 +6142,7 @@
         "en": "What do access modifiers control in object-oriented design?"
       },
       "answer": {
-        "uk": "Модифікатори доступу визначають, звідки можна отримати доступ до класу чи його членів. У Java `public` має широкий доступ, `protected` дозволяє доступ у межах пакета та підкласам за правилами мови, package-private дозволяє доступ у межах пакета, а `private` обмежує доступ вкладеною групою (nest) оголошувального класу верхнього рівня.",
+        "uk": "Модифікатори доступу визначають, звідки можна отримати доступ до класу чи його членів. У Java `public` має широкий доступ, `protected` дозволяє доступ у межах пакета та підкласам за правилами мови, package-private дозволяє доступ у межах пакета, а `private` обмежує доступ вкладеною групою (nest) класу верхнього рівня, у якому оголошено член.",
         "en": "Access modifiers determine where a class or its members can be accessed. In Java, `public` is broadly accessible, `protected` allows access within the package and by subclasses under the language rules, package-private allows access within the package, and `private` restricts access to the declaring top-level class's nest."
       },
       "quizOptions": [
@@ -6180,7 +6180,7 @@
         "en": "What is the purpose of the final keyword for a class or method in Java?"
       },
       "answer": {
-        "uk": "Клас `final` не можна наслідувати, а метод `final` не можуть перевизначати підкласи. Це може захистити поведінку або запобігти розширенню там, де цього вимагає дизайн класу.",
+        "uk": "Клас `final` не можна успадковувати, а метод `final` не можуть перевизначати підкласи. Це може захистити поведінку або запобігти розширенню там, де цього вимагає дизайн класу.",
         "en": "A `final` class cannot be subclassed, and a `final` method cannot be overridden by subclasses. This can protect behavior or prevent extension where a class's design requires it."
       },
       "quizOptions": [
@@ -6190,7 +6190,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Клас `final` не можна наслідувати, а метод `final` не можна перевизначити",
+          "uk": "Клас `final` не можна успадковувати, а метод `final` не можна перевизначити",
           "en": "A `final` class cannot be subclassed and a `final` method cannot be overridden",
           "isCorrect": true
         },
@@ -6214,11 +6214,11 @@
       "slug": "oop-useful-program-against-interface-rather",
       "topicSlug": "oop",
       "prompt": {
-        "uk": "Чому корисно програмувати проти інтерфейсу, а не конкретного класу?",
+        "uk": "Чому корисно програмувати на рівні інтерфейсів, а не конкретних класів?",
         "en": "Why is it useful to program against an interface rather than a concrete class?"
       },
       "answer": {
-        "uk": "Інтерфейс дозволяє викликачу залежати від потрібних йому операцій, а не від конкретної реалізації. Будь-який придатний клас, що реалізує інтерфейс, можна підставити без зміни коду, який використовує лише контракт інтерфейсу.",
+        "uk": "Інтерфейс дозволяє коду, що викликає, залежати від потрібних йому операцій, а не від конкретної реалізації. Будь-який придатний клас, що реалізує інтерфейс, можна підставити без зміни коду, який використовує лише контракт інтерфейсу.",
         "en": "An interface lets a caller depend on the operations it needs instead of depending on a particular implementation. Any suitable class that implements the interface can be substituted without changing code that uses only the interface contract."
       },
       "quizOptions": [
@@ -6228,7 +6228,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Викликачі залежать від контракту, тож реалізації можна замінювати, тестувати із замінниками й розширювати без зміни викликачів",
+          "uk": "Код, що викликає, залежить від контракту, тож реалізації можна замінювати, тестувати з тестовими дублерами (mock, stub) й розширювати без зміни цього коду",
           "en": "Callers depend on the contract, so implementations can be replaced, tested with substitutes and extended without changing the callers",
           "isCorrect": true
         },
@@ -6244,7 +6244,7 @@
         }
       ],
       "explanation": {
-        "uk": "Це полегшує заміну реалізацій, тестування із замінниками та розширення без переписування залежного коду.\nSource: https://docs.oracle.com/javase/tutorial/java/IandI/usinginterface.html",
+        "uk": "Це полегшує заміну реалізацій, тестування з тестовими дублерами (mock, stub) та розширення без переписування залежного коду.\nSource: https://docs.oracle.com/javase/tutorial/java/IandI/usinginterface.html",
         "en": "This makes implementations easier to replace, test with substitutes, and extend without rewriting dependent code.\nSource: https://docs.oracle.com/javase/tutorial/java/IandI/usinginterface.html"
       }
     },
@@ -6252,11 +6252,11 @@
       "slug": "oop-multiple-inheritance-type-multiple-inheritance",
       "topicSlug": "oop",
       "prompt": {
-        "uk": "У чому різниця між множинним наслідуванням типу та множинним наслідуванням реалізації?",
+        "uk": "У чому різниця між множинним успадкуванням типу та множинним успадкуванням реалізації?",
         "en": "What is the difference between multiple inheritance of type and multiple inheritance of implementation?"
       },
       "answer": {
-        "uk": "Множинне наслідування типу означає, що об'єкт можна розглядати як кілька типів інтерфейсів. Множинне наслідування реалізації означає успадкування реалізацій методів від кількох супертипів; класи Java не розширюють кілька класів, але інтерфейси можуть надавати методи за замовчуванням за правилами розв'язання конфліктів.",
+        "uk": "Множинне успадкування типу означає, що об'єкт можна розглядати як кілька типів інтерфейсів. Множинне успадкування реалізації означає успадкування реалізацій методів від кількох супертипів; класи Java не розширюють кілька класів, але інтерфейси можуть надавати методи за замовчуванням за правилами розв'язання конфліктів.",
         "en": "Multiple inheritance of type means an object can be treated as several interface types. Multiple inheritance of implementation means inheriting method implementations from multiple supertypes; Java classes do not extend multiple classes, but interfaces can supply default methods subject to conflict-resolution rules."
       },
       "quizOptions": [
@@ -6328,7 +6328,7 @@
       "slug": "ng-angular-resolve-dependency-through-hierarchical",
       "topicSlug": "angular",
       "prompt": {
-        "uk": "Як Angular розв'язує залежність через ієрархічні інжектори?",
+        "uk": "Як Angular знаходить залежність через ієрархічні інжектори?",
         "en": "How does Angular resolve a dependency through its hierarchical injectors?"
       },
       "answer": {
@@ -6358,7 +6358,7 @@
         }
       ],
       "explanation": {
-        "uk": "Ієрархія інжекторів визначає, який провайдер «перемагає», тому один і той самий токен може розв'язуватися в різні екземпляри в різних піддеревах компонентів.\nSource: https://angular.dev/guide/di/hierarchical-dependency-injection",
+        "uk": "Ієрархія інжекторів визначає, який провайдер «перемагає», тому один і той самий токен може давати різні екземпляри в різних піддеревах компонентів.\nSource: https://angular.dev/guide/di/hierarchical-dependency-injection",
         "en": "Injector hierarchy determines which provider wins, so the same token can resolve to different instances in different component subtrees.\nSource: https://angular.dev/guide/di/hierarchical-dependency-injection"
       }
     },
@@ -6484,7 +6484,7 @@
         "en": "When does an Angular component using `ChangeDetectionStrategy.OnPush` get checked?"
       },
       "answer": {
-        "uk": "Компонент OnPush перевіряється, коли прив'язка input отримує нове значення, коли в його піддереві обробляється подія або коли Angular позначає його для перевірки іншим способом — наприклад, коли змінюється сигнал, прочитаний у його шаблоні. Сама лише незмінна посилальна ідентичність змінюваного об'єкта не запускає зміну input.",
+        "uk": "Компонент OnPush перевіряється, коли прив'язка input отримує нове значення, коли в його піддереві обробляється подія або коли Angular позначає його для перевірки іншим способом — наприклад, коли змінюється сигнал, прочитаний у його шаблоні. Якщо посилання на змінюваний об'єкт не змінилося, це саме по собі не вважається зміною input.",
         "en": "An OnPush component is checked when an input binding receives a new value, an event is handled in its subtree, or Angular otherwise marks it for checking—for example, when a signal read in its template changes. An unchanged mutable object reference alone does not trigger an input change."
       },
       "quizOptions": [
@@ -6613,7 +6613,7 @@
           "isCorrect": false
         },
         {
-          "uk": "`input()` відкриває значення як сигнал, що читається викликом; `@Input()` — звичайна властивість, і обидва підтримуються",
+          "uk": "`input()` надає значення як сигнал, що читається викликом; `@Input()` — звичайна властивість, і обидва підтримуються",
           "en": "`input()` exposes the value as a signal read by calling it; `@Input()` is a conventional property, and both are supported",
           "isCorrect": true
         },
@@ -6641,7 +6641,7 @@
       },
       "quizOptions": [
         {
-          "uk": "Події output спливають DOM",
+          "uk": "Події output спливають по DOM",
           "en": "Output events bubble through the DOM",
           "isCorrect": false
         },
@@ -6662,7 +6662,7 @@
         }
       ],
       "explanation": {
-        "uk": "Outputs створюють явний канал зв'язку від дочірнього до батьківського компонента; користувацькі події output в Angular не спливають DOM.\nSource: https://angular.dev/guide/components/outputs",
+        "uk": "Outputs створюють явний канал зв'язку від дочірнього до батьківського компонента; користувацькі події output в Angular не спливають по DOM.\nSource: https://angular.dev/guide/components/outputs",
         "en": "Outputs create an explicit communication channel from child to parent; Angular custom output events do not bubble through the DOM.\nSource: https://angular.dev/guide/components/outputs"
       }
     },
@@ -6674,12 +6674,12 @@
         "en": "What is the difference between a view query and a content query in Angular?"
       },
       "answer": {
-        "uk": "View-запит, наприклад `viewChild()`, знаходить елемент чи директиву у власному шаблоні компонента. Content-запит, наприклад `contentChild()`, знаходить вміст, який споживач спроєктував у компонент.",
+        "uk": "View-запит, наприклад `viewChild()`, знаходить елемент чи директиву у власному шаблоні компонента. Content-запит, наприклад `contentChild()`, знаходить вміст, який споживач передав у компонент через проєкцію вмісту (`ng-content`).",
         "en": "A view query such as `viewChild()` finds an element or directive in the component's own template. A content query such as `contentChild()` finds content projected into the component by its consumer."
       },
       "quizOptions": [
         {
-          "uk": "View-запит знаходить елементи у власному шаблоні компонента; content-запит знаходить вміст, спроєктований споживачем",
+          "uk": "View-запит знаходить елементи у власному шаблоні компонента; content-запит знаходить вміст, переданий споживачем через `ng-content`",
           "en": "A view query finds items in the component's own template; a content query finds content projected by the consumer",
           "isCorrect": true
         },
@@ -6694,13 +6694,13 @@
           "isCorrect": false
         },
         {
-          "uk": "View-запит знаходить спроєктований вміст, а content-запит — елементи у власному шаблоні",
+          "uk": "View-запит знаходить вміст, переданий через `ng-content`, а content-запит — елементи у власному шаблоні",
           "en": "A view query finds projected content, while a content query finds items in the own template",
           "isCorrect": false
         }
       ],
       "explanation": {
-        "uk": "Ця відмінність відображає розділення в Angular між власним view компонента та зовнішнім спроєктованим вмістом; результати запитів можуть змінюватися разом із умовним вмістом.\nSource: https://angular.dev/guide/components/queries",
+        "uk": "Ця відмінність відображає розділення в Angular між власним view компонента та зовнішнім вмістом, переданим через `ng-content`; результати запитів можуть змінюватися разом із умовним вмістом.\nSource: https://angular.dev/guide/components/queries",
         "en": "The distinction mirrors Angular's separation between a component's own view and externally supplied projected content; query results can change as conditional content changes.\nSource: https://angular.dev/guide/components/queries"
       }
     },
@@ -6708,11 +6708,11 @@
       "slug": "ng-content-projection-ng-content-work",
       "topicSlug": "angular",
       "prompt": {
-        "uk": "Як працює проєктування вмісту (content projection) через `ng-content`?",
+        "uk": "Як працює проєкція вмісту (content projection) через `ng-content`?",
         "en": "How does content projection with `ng-content` work?"
       },
       "answer": {
-        "uk": "Компонент розміщує у своєму шаблоні заповнювач `ng-content`, а Angular рендерить у цьому місці відповідні дочірні елементи, надані між тегами хоста компонента. Селектори дозволяють проєктувати різні групи вмісту в різні слоти.",
+        "uk": "Компонент розміщує у своєму шаблоні заповнювач `ng-content`, а Angular рендерить у цьому місці відповідні дочірні елементи, надані між тегами хоста компонента. Селектори дозволяють розподіляти різні групи вмісту по різних слотах.",
         "en": "A component places an `ng-content` placeholder in its template, and Angular renders matching children supplied between the component's host tags at that location. Selectors can be used to project different groups of content into different slots."
       },
       "quizOptions": [
@@ -6738,7 +6738,7 @@
         }
       ],
       "explanation": {
-        "uk": "Проєктування вмісту дозволяє багаторазовим компонентам керувати розміткою, залишаючи частину відображуваного вмісту споживачеві компонента.\nSource: https://angular.dev/guide/components/content-projection",
+        "uk": "Проєкція вмісту дозволяє багаторазовим компонентам керувати розміткою, залишаючи частину відображуваного вмісту споживачеві компонента.\nSource: https://angular.dev/guide/components/content-projection",
         "en": "Content projection allows reusable components to control layout while leaving some of the displayed content to the component's consumer.\nSource: https://angular.dev/guide/components/content-projection"
       }
     },
@@ -6940,12 +6940,12 @@
         "en": "What is the difference between `CanActivate` and `CanMatch` route guards?"
       },
       "answer": {
-        "uk": "`CanActivate` вирішує, чи може бути активований маршрут, що вже збігся. `CanMatch` вирішує, чи конфігурація маршруту взагалі має збігатися з URL; якщо він повертає `false`, роутер може спробувати інші збіжні конфігурації маршрутів.",
+        "uk": "`CanActivate` вирішує, чи може бути активований маршрут, що вже збігся. `CanMatch` вирішує, чи конфігурація маршруту взагалі має збігатися з URL; якщо він повертає `false`, роутер може спробувати інші конфігурації маршрутів, що збігаються.",
         "en": "`CanActivate` decides whether a route that has been matched may be activated. `CanMatch` decides whether a route configuration should match the URL at all; if it returns `false`, the router can try other matching route configurations."
       },
       "quizOptions": [
         {
-          "uk": "`CanActivate` вирішує, чи може бути активований збіжний маршрут; `CanMatch` — чи маршрут взагалі збігається з URL",
+          "uk": "`CanActivate` вирішує, чи може бути активований маршрут, що збігся; `CanMatch` — чи маршрут взагалі збігається з URL",
           "en": "`CanActivate` decides whether a matched route may be activated; `CanMatch` decides whether a route matches the URL at all",
           "isCorrect": true
         },
@@ -7168,7 +7168,7 @@
         "en": "How does `resource` handle request cancellation and dependent async requests?"
       },
       "answer": {
-        "uk": "Коли реактивне обчислення `params` у `resource` змінюється, поки виконується асинхронний `loader`, Angular перериває незавершену операцію та передає `AbortSignal` через `ResourceLoaderParams.abortSignal`. Щоб ланцюжити залежні resource, використовуйте допоміжну функцію `chain` у `params: ({chain}) => ...`, яка автоматично поширює стани `idle`, `loading`, `reloading` та `error`.",
+        "uk": "Коли реактивне обчислення `params` у `resource` змінюється, поки виконується асинхронний `loader`, Angular перериває незавершену операцію та передає `AbortSignal` через `ResourceLoaderParams.abortSignal`. Щоб об'єднати залежні resource у ланцюжок, використовуйте допоміжну функцію `chain` у `params: ({chain}) => ...`, яка автоматично поширює стани `idle`, `loading`, `reloading` та `error`.",
         "en": "When a `resource`'s reactive `params` computation changes while an async `loader` is in flight, Angular aborts the outstanding operation and passes an `AbortSignal` via `ResourceLoaderParams.abortSignal`. To chain dependent resources, use the `chain` helper in `params: ({chain}) => ...`, which propagates `idle`, `loading`, `reloading`, and `error` states automatically."
       },
       "quizOptions": [
@@ -7244,7 +7244,7 @@
         "en": "How does `DestroyRef` work as an alternative to `ngOnDestroy`?"
       },
       "answer": {
-        "uk": "`DestroyRef` — це інжектований токен, чий метод `onDestroy()` реєструє колбеки очищення, що виконуються при знищенні охоплюючого компонента, директиви, сервісу чи інжектора, а булева властивість `destroyed` показує, чи знищення вже відбулося. На відміну від `ngOnDestroy`, `DestroyRef` можна інжектувати будь-де в контексті ін'єкції та передавати у зовнішні допоміжні функції.",
+        "uk": "`DestroyRef` — це інжектований токен, чий метод `onDestroy()` реєструє колбеки очищення, що виконуються при знищенні компонента, директиви, сервісу чи інжектора, до якого він належить, а булева властивість `destroyed` показує, чи знищення вже відбулося. На відміну від `ngOnDestroy`, `DestroyRef` можна інжектувати будь-де в контексті ін'єкції та передавати у зовнішні допоміжні функції.",
         "en": "`DestroyRef` is an injectable token whose `onDestroy()` method registers cleanup callbacks to run when the enclosing component, directive, service, or injector is destroyed, and its `destroyed` boolean property indicates whether destruction has already occurred. Unlike `ngOnDestroy`, `DestroyRef` can be injected anywhere in an injection context and passed to external helper functions."
       },
       "quizOptions": [
@@ -7325,7 +7325,7 @@
       },
       "quizOptions": [
         {
-          "uk": "View-запити перевіряють спроєктований вміст, а content-запити — власний шаблон",
+          "uk": "View-запити перевіряють вміст, переданий через `ng-content`, а content-запити — власний шаблон",
           "en": "View queries inspect projected content, while content queries inspect the own template",
           "isCorrect": false
         },
@@ -7354,11 +7354,11 @@
       "slug": "ng-change-detection-dependency-injection-behave",
       "topicSlug": "angular",
       "prompt": {
-        "uk": "Як поводяться change detection та dependency injection для вмісту, спроєктованого через `<ng-content>`?",
+        "uk": "Як поводяться change detection та dependency injection для вмісту, переданого через `<ng-content>`?",
         "en": "How do change detection and dependency injection behave for content projected via `<ng-content>`?"
       },
       "answer": {
-        "uk": "Спроєктований вміст належить view батьківського компонента, де його оголошено, а не view компонента-отримувача. Тому спроєктований вміст перевіряється, коли батько запускає change detection (навіть якщо компонент-обгортка використовує `ChangeDetectionStrategy.OnPush`), і розв'язує залежності з інжектора батька, а не з `viewProviders` обгортки.",
+        "uk": "Вміст, переданий через `<ng-content>`, належить view батьківського компонента, де його оголошено, а не view компонента-отримувача. Тому такий вміст перевіряється, коли батько запускає change detection (навіть якщо компонент-обгортка використовує `ChangeDetectionStrategy.OnPush`), і отримує залежності з інжектора батька, а не з `viewProviders` обгортки.",
         "en": "Projected content belongs to the parent component's view where it was declared, not the receiving component's view. Consequently, projected content is checked when the parent runs change detection (even if the wrapper component uses `ChangeDetectionStrategy.OnPush`), and it resolves dependencies from the parent's injector rather than the wrapper's `viewProviders`."
       },
       "quizOptions": [
@@ -7368,7 +7368,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Спроєктований вміст належить view батька, де його оголошено, тож застосовуються change detection та інжектор батька",
+          "uk": "Вміст із `<ng-content>` належить view батька, де його оголошено, тож застосовуються change detection та інжектор батька",
           "en": "Projected content belongs to the declaring parent's view, so the parent's change detection and injector apply",
           "isCorrect": true
         },
@@ -7378,13 +7378,13 @@
           "isCorrect": false
         },
         {
-          "uk": "Спроєктований вміст використовує `viewProviders` компонента-отримувача",
+          "uk": "Вміст із `<ng-content>` використовує `viewProviders` компонента-отримувача",
           "en": "Projected content uses the receiving component's `viewProviders`",
           "isCorrect": false
         }
       ],
       "explanation": {
-        "uk": "Щоб надати спроєктованому вмісту доступ до `viewProviders` дочірнього компонента, передайте його як `<ng-template>` і рендеріть через `NgTemplateOutlet` з `ngTemplateOutletInjector`.\nSource: https://angular.dev/guide/components/content-projection",
+        "uk": "Щоб надати вмісту, переданому через `<ng-content>`, доступ до `viewProviders` дочірнього компонента, передайте його як `<ng-template>` і рендеріть через `NgTemplateOutlet` з `ngTemplateOutletInjector`.\nSource: https://angular.dev/guide/components/content-projection",
         "en": "To give projected content access to a child component's `viewProviders`, pass it as an `<ng-template>` and render it via `NgTemplateOutlet` with `ngTemplateOutletInjector`.\nSource: https://angular.dev/guide/components/content-projection"
       }
     },
@@ -7468,16 +7468,16 @@
       "slug": "ng-angular-resolve-dependencies-across-elementinjector",
       "topicSlug": "angular",
       "prompt": {
-        "uk": "Як Angular розв'язує залежності в ієрархіях `ElementInjector` та `EnvironmentInjector` і яка різниця між `providers` та `viewProviders`?",
+        "uk": "Як Angular знаходить залежності в ієрархіях `ElementInjector` та `EnvironmentInjector` і яка різниця між `providers` та `viewProviders`?",
         "en": "How does Angular resolve dependencies across `ElementInjector` and `EnvironmentInjector` hierarchies, and what is the difference between `providers` and `viewProviders`?"
       },
       "answer": {
-        "uk": "Angular спершу шукає вгору по ієрархії `ElementInjector` від елемента, що запитує, до кореневого елемента; якщо не знайдено, повертається до вихідного елемента й шукає вгору по ієрархії `EnvironmentInjector`, що закінчується на `NullInjector`. Сервіси в `@Component.providers` видимі і для view компонента, і для спроєктованого `<ng-content>`, тоді як `viewProviders` видимі лише всередині власного шаблонного view компонента (`<#VIEW>`).",
+        "uk": "Angular спершу шукає вгору по ієрархії `ElementInjector` від елемента, що запитує, до кореневого елемента; якщо не знайдено, повертається до вихідного елемента й шукає вгору по ієрархії `EnvironmentInjector`, що закінчується на `NullInjector`. Сервіси в `@Component.providers` видимі і для view компонента, і для вмісту, переданого через `<ng-content>`, тоді як `viewProviders` видимі лише всередині власного шаблонного view компонента (`<#VIEW>`).",
         "en": "Angular first searches upward through the `ElementInjector` hierarchy from the requesting element to the root element; if not found, it returns to the originating element and searches upward through the `EnvironmentInjector` hierarchy ending at `NullInjector`. Services in `@Component.providers` are visible to both the component's view and projected `<ng-content>`, while `viewProviders` are visible only inside the component's own template view (`<#VIEW>`)."
       },
       "quizOptions": [
         {
-          "uk": "Спершу `EnvironmentInjector`, а `viewProviders` видимі спроєктованому вмісту",
+          "uk": "Спершу `EnvironmentInjector`, а `viewProviders` видимі вмісту з `<ng-content>`",
           "en": "`EnvironmentInjector` first, and `viewProviders` are visible to projected content",
           "isCorrect": false
         },
@@ -7487,7 +7487,7 @@
           "isCorrect": false
         },
         {
-          "uk": "`providers` приховано від спроєктованого вмісту",
+          "uk": "`providers` приховано від вмісту з `<ng-content>`",
           "en": "`providers` is hidden from projected content",
           "isCorrect": false
         },
@@ -7498,7 +7498,7 @@
         }
       ],
       "explanation": {
-        "uk": "Розуміння двофазного пошуку та межі `<#VIEW>` пояснює, чому спроєктовані компоненти не мають доступу до `viewProviders` обгортки-хоста.\nSource: https://angular.dev/guide/di/hierarchical-dependency-injection",
+        "uk": "Розуміння двофазного пошуку та межі `<#VIEW>` пояснює, чому компоненти, передані через `<ng-content>`, не мають доступу до `viewProviders` обгортки-хоста.\nSource: https://angular.dev/guide/di/hierarchical-dependency-injection",
         "en": "Understanding the two-phase lookup and `<#VIEW>` boundary explains why projected components cannot access `viewProviders` of their host wrapper.\nSource: https://angular.dev/guide/di/hierarchical-dependency-injection"
       }
     },
@@ -7506,11 +7506,11 @@
       "slug": "ng-dependency-injection-resolution-modifiers-optional",
       "topicSlug": "angular",
       "prompt": {
-        "uk": "Що роблять модифікатори розв'язання залежностей `optional`, `self`, `skipSelf` і `host`?",
+        "uk": "Що роблять модифікатори пошуку залежностей `optional`, `self`, `skipSelf` і `host`?",
         "en": "What do the dependency injection resolution modifiers `optional`, `self`, `skipSelf`, and `host` do?"
       },
       "answer": {
-        "uk": "`optional` повертає `null` замість помилки, якщо токен не знайдено; `self` обмежує розв'язання строго інжектором поточного елемента; `skipSelf` пропускає поточний інжектор і починає пошук у батьківському; а `host` зупиняє пошук на межі host view поточного компонента (`<#VIEW>`).",
+        "uk": "`optional` повертає `null` замість помилки, якщо токен не знайдено; `self` обмежує пошук строго інжектором поточного елемента; `skipSelf` пропускає поточний інжектор і починає пошук у батьківському; а `host` зупиняє пошук на межі host view поточного компонента (`<#VIEW>`).",
         "en": "`optional` returns `null` instead of throwing an error when a token is not found; `self` restricts resolution strictly to the current element's injector; `skipSelf` skips the current injector and starts searching in the parent; and `host` stops the search at the current component's host view boundary (`<#VIEW>`)."
       },
       "quizOptions": [
@@ -7658,16 +7658,16 @@
       "slug": "ng-route-data-resolvers-execute-nested",
       "topicSlug": "angular",
       "prompt": {
-        "uk": "Як виконуються resolver-и даних маршруту у вкладених маршрутах і як прив'язати розв'язані дані безпосередньо до input компонента?",
+        "uk": "Як виконуються resolver-и даних маршруту у вкладених маршрутах і як прив'язати дані з resolver-ів безпосередньо до input компонента?",
         "en": "How do route data resolvers execute in nested routes, and how can resolved data be bound directly to component inputs?"
       },
       "answer": {
-        "uk": "Resolver-и даних маршруту (`ResolveFn`) виконуються до активації маршруту послідовно від батька до дитини, тож дочірні resolver-и можуть отримувати розв'язані дані батька через `route.parent?.data`. Якщо ввімкнути `withComponentInputBinding()` у `provideRouter()`, Angular автоматично передає ключі розв'язаних даних безпосередньо у відповідні властивості `input()` компонента без інжекції `ActivatedRoute`.",
+        "uk": "Resolver-и даних маршруту (`ResolveFn`) виконуються до активації маршруту послідовно від батька до дитини, тож дочірні resolver-и можуть отримувати дані батьківських resolver-ів через `route.parent?.data`. Якщо ввімкнути `withComponentInputBinding()` у `provideRouter()`, Angular автоматично передає ключі даних із resolver-ів безпосередньо у відповідні властивості `input()` компонента без інжекції `ActivatedRoute`.",
         "en": "Route data resolvers (`ResolveFn`) run before route activation and execute sequentially from parent to child, allowing child resolvers to access parent resolved data via `route.parent?.data`. By enabling `withComponentInputBinding()` inside `provideRouter()`, Angular automatically passes resolved data keys directly to matching component `input()` properties without injecting `ActivatedRoute`."
       },
       "quizOptions": [
         {
-          "uk": "Resolver-и виконуються від батька до дитини перед активацією; `withComponentInputBinding()` передає розв'язані дані в input компонента",
+          "uk": "Resolver-и виконуються від батька до дитини перед активацією; `withComponentInputBinding()` передає дані з resolver-ів в input компонента",
           "en": "Resolvers run from parent to child before activation; `withComponentInputBinding()` passes resolved data to component inputs",
           "isCorrect": true
         },
@@ -7682,7 +7682,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Розв'язані дані можна читати лише через `ActivatedRoute.snapshot`",
+          "uk": "Дані з resolver-ів можна читати лише через `ActivatedRoute.snapshot`",
           "en": "Resolved data can only be read through `ActivatedRoute.snapshot`",
           "isCorrect": false
         }
@@ -7748,12 +7748,12 @@
           "isCorrect": false
         },
         {
-          "uk": "`track` зіставляє елементи з DOM-view для мінімальних змін DOM; на відміну від `*ngFor`, збіжний ключ повторно використовує view, навіть якщо посилання на об'єкт змінилося",
+          "uk": "`track` зіставляє елементи з DOM-view для мінімальних змін DOM; на відміну від `*ngFor`, якщо ключ збігається, view використовується повторно, навіть якщо посилання на об'єкт змінилося",
           "en": "`track` maps items to DOM views for minimal DOM changes; unlike `*ngFor`, a matching key reuses the view even if the object reference changes",
           "isCorrect": true
         },
         {
-          "uk": "Збіжний ключ із новим посиланням перестворює DOM-елемент",
+          "uk": "Ключ, що збігся, але з новим посиланням, перестворює DOM-елемент",
           "en": "A matching key with a new reference recreates the DOM element",
           "isCorrect": false
         },
@@ -7776,7 +7776,7 @@
         "en": "How do pure and impure pipes differ in Angular, and why are functional HTTP interceptors preferred over DI-based interceptors?"
       },
       "answer": {
-        "uk": "Pure pipes (`pure: true`, за замовчуванням) виконують `transform()` лише тоді, коли змінюється примітивне вхідне значення або посилання на об'єкт, тоді як impure pipes (`pure: false`) виконуються в кожному циклі change detection, навіть якщо аргументи не змінилися, що ризикує суттєвими накладними витратами. Функціональні HTTP interceptors (`HttpInterceptorFn` із `withInterceptors`) кращі за DI-based `HTTP_INTERCEPTORS`, бо їхній порядок виконання явно задається масивом, переданим у `withInterceptors`, а не непередбачуваним порядком ієрархічної DI-реєстрації.",
+        "uk": "Pure pipes (`pure: true`, за замовчуванням) виконують `transform()` лише тоді, коли змінюється примітивне вхідне значення або посилання на об'єкт, тоді як impure pipes (`pure: false`) виконуються в кожному циклі change detection, навіть якщо аргументи не змінилися, що може спричинити суттєві накладні витрати. Функціональні HTTP interceptors (`HttpInterceptorFn` із `withInterceptors`) кращі за DI-based `HTTP_INTERCEPTORS`, бо їхній порядок виконання явно задається масивом, переданим у `withInterceptors`, а не непередбачуваним порядком ієрархічної DI-реєстрації.",
         "en": "Pure pipes (`pure: true`, the default) execute `transform()` only when a primitive input value or object reference changes, whereas impure pipes (`pure: false`) run on every change detection cycle even if arguments have not changed, risking significant performance overhead. Functional HTTP interceptors (`HttpInterceptorFn` with `withInterceptors`) are preferred over DI-based `HTTP_INTERCEPTORS` because their execution order is explicitly defined by the array passed to `withInterceptors` rather than unpredictable hierarchical DI registration order."
       },
       "quizOptions": [
@@ -8080,7 +8080,7 @@
         "en": "How does client-side navigation work with the Next.js Link component?"
       },
       "answer": {
-        "uk": "Компонент `Link` забезпечує клієнтські переходи між маршрутами та підтримує автоматичне попереднє завантаження (prefetching), коли посилання потрапляють у область видимості. Next.js може отримати дані маршруту заздалегідь, щоб пришвидшити переходи.",
+        "uk": "Компонент `Link` забезпечує клієнтські переходи між маршрутами та підтримує автоматичне попереднє завантаження (prefetching), коли посилання потрапляють в область перегляду (viewport). Next.js може отримати дані маршруту заздалегідь, щоб пришвидшити переходи.",
         "en": "The `Link` component enables client-side transitions between routes and supports automatic prefetching when links enter the viewport. Next.js can fetch route data ahead of navigation to make transitions faster."
       },
       "quizOptions": [
@@ -8220,7 +8220,7 @@
         }
       ],
       "explanation": {
-        "uk": "Streaming покращує сприйняту чутливість, особливо коли сторінка містить повільніші компоненти, залежні від даних.\nSource: https://nextjs.org/docs/app/getting-started/fetching-data",
+        "uk": "Streaming покращує суб'єктивну швидкість відгуку (perceived responsiveness), особливо коли сторінка містить повільніші компоненти, залежні від даних.\nSource: https://nextjs.org/docs/app/getting-started/fetching-data",
         "en": "Streaming improves perceived responsiveness, especially when a page contains slower data-dependent components.\nSource: https://nextjs.org/docs/app/getting-started/fetching-data"
       }
     },
@@ -8394,7 +8394,7 @@
           "isCorrect": false
         },
         {
-          "uk": "`notFound()` додає тег індексації, що дозволяє пошуковим системам",
+          "uk": "`notFound()` додає тег індексації, що дозволяє пошуковим системам індексувати сторінку",
           "en": "`notFound()` adds an indexing tag that allows search engines",
           "isCorrect": false
         },
@@ -8448,7 +8448,7 @@
         }
       ],
       "explanation": {
-        "uk": "Next.js розв'язує ці метадані під час рендерингу, тож заголовки й описи потрапляють у HTML сторінки.\nSource: https://nextjs.org/docs/app/api-reference/functions/generate-metadata",
+        "uk": "Next.js обчислює ці метадані під час рендерингу, тож заголовки й описи потрапляють у HTML сторінки.\nSource: https://nextjs.org/docs/app/api-reference/functions/generate-metadata",
         "en": "Next.js resolves this metadata as part of rendering, allowing titles and descriptions to be included in the page's HTML.\nSource: https://nextjs.org/docs/app/api-reference/functions/generate-metadata"
       }
     },
@@ -8584,7 +8584,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Багато сховищ, змінюваний стан і зміни безпосередньо в компонентах",
+          "uk": "Багато store, змінюваний стан і зміни безпосередньо в компонентах",
           "en": "Many stores, mutable state, and changes made directly in components",
           "isCorrect": false
         },
@@ -8665,12 +8665,12 @@
           "isCorrect": false
         },
         {
-          "uk": "Це створило б два сховища",
+          "uk": "Це створило б два store",
           "en": "It would create two stores",
           "isCorrect": false
         },
         {
-          "uk": "Це дозволено, але сповільнює сховище",
+          "uk": "Це дозволено, але сповільнює store",
           "en": "It is allowed, but it makes the store slower",
           "isCorrect": false
         }
@@ -8726,7 +8726,7 @@
         "en": "How does middleware work in Redux and what is its standard signature?"
       },
       "answer": {
-        "uk": "Middleware — це функція вищого порядку, яка обгортає метод `dispatch` сховища і має карировану сигнатуру `storeAPI => next => action => result`. Вона отримує доступ до `{ dispatch, getState }`, може перехоплювати, змінювати, затримувати або скасовувати екшени, виконувати побічні ефекти та передавати екшен далі по ланцюжку через `next(action)`.",
+        "uk": "Middleware — це функція вищого порядку, яка обгортає метод `dispatch` у store і має карровану сигнатуру `storeAPI => next => action => result`. Вона отримує доступ до `{ dispatch, getState }`, може перехоплювати, змінювати, затримувати або скасовувати екшени, виконувати побічні ефекти та передавати екшен далі по ланцюжку через `next(action)`.",
         "en": "Middleware is a higher-order function that wraps the store's `dispatch` method and has the curried signature `storeAPI => next => action => result`. It gets access to `{ dispatch, getState }`, can intercept, modify, delay or cancel actions, perform side effects, and pass the action along the chain through `next(action)`."
       },
       "quizOptions": [
@@ -8764,7 +8764,7 @@
         "en": "What does the `configureStore` function in Redux Toolkit do out of the box?"
       },
       "answer": {
-        "uk": "`configureStore` спрощує створення сховища: автоматично об'єднує переданий об'єкт ред'юсерів через `combineReducers`, підключає `redux-thunk` для асинхронної логіки, вмикає інтеграцію з Redux DevTools, а в режимі розробки додає перевірки на випадкові мутації стану та несеріалізовані значення в екшенах і стані.",
+        "uk": "`configureStore` спрощує створення store: автоматично об'єднує переданий об'єкт ред'юсерів через `combineReducers`, підключає `redux-thunk` для асинхронної логіки, вмикає інтеграцію з Redux DevTools, а в режимі розробки додає перевірки на випадкові мутації стану та несеріалізовані значення в екшенах і стані.",
         "en": "`configureStore` simplifies store creation: it automatically combines the passed reducers object with `combineReducers`, adds `redux-thunk` for asynchronous logic, enables Redux DevTools integration, and in development mode adds checks for accidental state mutations and non-serializable values in actions and state."
       },
       "quizOptions": [
@@ -8774,7 +8774,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Він лише створює порожнє сховище й більше нічого не робить",
+          "uk": "Він лише створює порожній store й більше нічого не робить",
           "en": "It only creates an empty store and does nothing else",
           "isCorrect": false
         },
@@ -8840,12 +8840,12 @@
         "en": "What is the `extraReducers` field in `createSlice` used for?"
       },
       "answer": {
-        "uk": "`extraReducers` дозволяє слайсу реагувати на екшени, які не були згенеровані його власним полем `reducers` — наприклад, на екшени інших слайсів або на життєвий цикл асинхронних санків (`pending`, `fulfilled`, `rejected`), створених через `createAsyncThunk`.",
+        "uk": "`extraReducers` дозволяє слайсу реагувати на екшени, які не були згенеровані його власним полем `reducers` — наприклад, на екшени інших слайсів або на життєвий цикл асинхронних thunk-функцій (`pending`, `fulfilled`, `rejected`), створених через `createAsyncThunk`.",
         "en": "`extraReducers` lets a slice respond to actions that were not generated by its own `reducers` field, for example actions of other slices or the lifecycle of async thunks (`pending`, `fulfilled`, `rejected`) created with `createAsyncThunk`."
       },
       "quizOptions": [
         {
-          "uk": "Воно зберігає додатковий стан поза сховищем",
+          "uk": "Воно зберігає додатковий стан поза store",
           "en": "It stores extra state outside the store",
           "isCorrect": false
         },
@@ -9018,7 +9018,7 @@
         }
       ],
       "explanation": {
-        "uk": "Якщо селектор кожного разу повертає новий об'єкт або масив (наприклад, через `.map()` чи `.filter()`), компонент ререндеритиметься після кожного екшена; щоб цього уникнути, використовують мемоізовані селектори (`createSelector`) або передають `shallowEqual` другим аргументом.\nSource: https://cn.react-redux.js.org/api/hooks/",
+        "uk": "Якщо селектор кожного разу повертає новий об'єкт або масив (наприклад, через `.map()` чи `.filter()`), компонент ререндеритиметься після кожного екшена; щоб цього уникнути, використовують мемоїзовані селектори (`createSelector`) або передають `shallowEqual` другим аргументом.\nSource: https://cn.react-redux.js.org/api/hooks/",
         "en": "If a selector returns a new object or array every time (for example through `.map()` or `.filter()`), the component will re-render after every action; to avoid this, use memoized selectors (`createSelector`) or pass `shallowEqual` as the second argument.\nSource: https://cn.react-redux.js.org/api/hooks/"
       }
     },
@@ -9026,7 +9026,7 @@
       "slug": "redux-memoization-work-createselector-reselect-library",
       "topicSlug": "redux",
       "prompt": {
-        "uk": "Як працює мемоізація в `createSelector` із бібліотеки Reselect (та Redux Toolkit)?",
+        "uk": "Як працює мемоїзація в `createSelector` із бібліотеки Reselect (та Redux Toolkit)?",
         "en": "How does memoization work in `createSelector` from the Reselect library (and Redux Toolkit)?"
       },
       "answer": {
@@ -9106,7 +9106,7 @@
         "en": "What features does `createEntityAdapter` provide in Redux Toolkit?"
       },
       "answer": {
-        "uk": "`createEntityAdapter` стандартизує роботу з нормалізованим станом формату `{ ids: [], entities: {} }`: він надає `getInitialState()`, готовий набір CRUD-ред'юсерів (`addOne`, `addMany`, `upsertMany`, `updateOne`, `removeOne`, `setAll` тощо), опцію `sortComparer` для автоматичного сортування `ids` та метод `getSelectors()` для генерації мемоізованих селекторів (`selectAll`, `selectById`, `selectIds`, `selectTotal`).",
+        "uk": "`createEntityAdapter` стандартизує роботу з нормалізованим станом формату `{ ids: [], entities: {} }`: він надає `getInitialState()`, готовий набір CRUD-ред'юсерів (`addOne`, `addMany`, `upsertMany`, `updateOne`, `removeOne`, `setAll` тощо), опцію `sortComparer` для автоматичного сортування `ids` та метод `getSelectors()` для генерації мемоїзованих селекторів (`selectAll`, `selectById`, `selectIds`, `selectTotal`).",
         "en": "`createEntityAdapter` standardizes work with normalized state of the form `{ ids: [], entities: {} }`: it provides `getInitialState()`, a ready set of CRUD reducers (`addOne`, `addMany`, `upsertMany`, `updateOne`, `removeOne`, `setAll` and others), the `sortComparer` option for automatic sorting of `ids`, and the `getSelectors()` method that generates memoized selectors (`selectAll`, `selectById`, `selectIds`, `selectTotal`)."
       },
       "quizOptions": [
@@ -9140,31 +9140,31 @@
       "slug": "redux-createlistenermiddleware-redux-toolkit-differ-thunks",
       "topicSlug": "redux",
       "prompt": {
-        "uk": "Для чого призначений `createListenerMiddleware` у Redux Toolkit і чим він відрізняється від санків?",
+        "uk": "Для чого призначений `createListenerMiddleware` у Redux Toolkit і чим він відрізняється від thunk-функцій?",
         "en": "What is `createListenerMiddleware` in Redux Toolkit for, and how does it differ from thunks?"
       },
       "answer": {
-        "uk": "`createListenerMiddleware` дозволяє запускати побічні ефекти у відповідь на відправлені екшени або зміни конкретних ділянок стану (реактивна логіка \"коли сталося X, виконай Y\"). На відміну від санків, які викликаються імперативно через `dispatch(thunk())`, слухачі підписуються на екшени/стан і надають `listenerApi` з методами `condition`, `delay`, `cancelActiveListeners` та `fork` для складних асинхронних сценаріїв.",
+        "uk": "`createListenerMiddleware` дозволяє запускати побічні ефекти у відповідь на відправлені екшени або зміни конкретних ділянок стану (реактивна логіка \"коли сталося X, виконай Y\"). На відміну від thunk-функцій, які викликаються імперативно через `dispatch(thunk())`, слухачі підписуються на екшени/стан і надають `listenerApi` з методами `condition`, `delay`, `cancelActiveListeners` та `fork` для складних асинхронних сценаріїв.",
         "en": "`createListenerMiddleware` lets you run side effects in response to dispatched actions or changes in specific parts of the state (reactive \"when X happens, do Y\" logic). Unlike thunks, which are invoked imperatively through `dispatch(thunk())`, listeners subscribe to actions or state and provide a `listenerApi` with the methods `condition`, `delay`, `cancelActiveListeners` and `fork` for complex async scenarios."
       },
       "quizOptions": [
         {
-          "uk": "Воно замінює ред'юсери",
+          "uk": "Він замінює ред'юсери",
           "en": "It replaces reducers",
           "isCorrect": false
         },
         {
-          "uk": "Воно виконує побічні ефекти у відповідь на відправлені екшени чи зміни стану, а не викликається імперативно, як thunk",
+          "uk": "Він виконує побічні ефекти у відповідь на відправлені екшени чи зміни стану, а не викликається імперативно, як thunk",
           "en": "It runs side effects in reaction to dispatched actions or state changes, instead of being called imperatively like a thunk",
           "isCorrect": true
         },
         {
-          "uk": "Воно працює лише з генераторами й RxJS",
+          "uk": "Він працює лише з генераторами й RxJS",
           "en": "It works only with generator functions and RxJS",
           "isCorrect": false
         },
         {
-          "uk": "Воно змінює стан напряму без екшенів",
+          "uk": "Він змінює стан напряму без екшенів",
           "en": "It changes the state directly without actions",
           "isCorrect": false
         }
@@ -9182,7 +9182,7 @@
         "en": "What problem does RTK Query solve compared to the classic approach based on `createAsyncThunk` and `createSlice`?"
       },
       "answer": {
-        "uk": "RTK Query — це вбудоване рішення для завантаження та кешування даних, яке повністю усуває потребу вручну писати санки, ред'юсери, прапорці `isLoading`/`error` та логіку збереження серверних даних у слайсах. Він автоматично дедуплікує однакові паралельні запити, кешує відповіді за ключем ендпоінту й аргументів, відстежує підписників та очищає невикористані дані з кешу.",
+        "uk": "RTK Query — це вбудоване рішення для завантаження та кешування даних, яке повністю усуває потребу вручну писати thunk-функції, ред'юсери, прапорці `isLoading`/`error` та логіку збереження серверних даних у слайсах. Він автоматично дедуплікує однакові паралельні запити, кешує відповіді за ключем ендпоінту й аргументів, відстежує підписників та очищає невикористані дані з кешу.",
         "en": "RTK Query is a built-in solution for data fetching and caching that completely removes the need to write thunks, reducers, `isLoading`/`error` flags and the logic for storing server data in slices by hand. It automatically deduplicates identical parallel requests, caches responses by endpoint and arguments key, tracks subscribers and removes unused data from the cache."
       },
       "quizOptions": [
@@ -9258,7 +9258,7 @@
         "en": "How do you correctly set up Redux Toolkit and React Redux typing in a TypeScript project?"
       },
       "answer": {
-        "uk": "Типи `RootState` та `AppDispatch` виводяться безпосередньо зі сховища за допомогою `ReturnType<typeof store.getState>` та `typeof store.dispatch`. Замість стандартних хуків `useSelector` та `useDispatch` створюються попередньо типізовані хуки `useAppSelector` та `useAppDispatch` (через `.withTypes<RootState>()` та `.withTypes<AppDispatch>()`), щоб не вказувати типи при кожному виклику в компонентах.",
+        "uk": "Типи `RootState` та `AppDispatch` виводяться безпосередньо зі store за допомогою `ReturnType<typeof store.getState>` та `typeof store.dispatch`. Замість стандартних хуків `useSelector` та `useDispatch` створюються попередньо типізовані хуки `useAppSelector` та `useAppDispatch` (через `.withTypes<RootState>()` та `.withTypes<AppDispatch>()`), щоб не вказувати типи при кожному виклику в компонентах.",
         "en": "The `RootState` and `AppDispatch` types are inferred directly from the store using `ReturnType<typeof store.getState>` and `typeof store.dispatch`. Instead of the standard `useSelector` and `useDispatch` hooks, pre-typed hooks `useAppSelector` and `useAppDispatch` are created (through `.withTypes<RootState>()` and `.withTypes<AppDispatch>()`), so that types do not have to be specified at every call in components."
       },
       "quizOptions": [
@@ -9278,13 +9278,13 @@
           "isCorrect": false
         },
         {
-          "uk": "Виведіть `RootState` та `AppDispatch` зі сховища й створіть попередньо типізовані хуки `useAppSelector` і `useAppDispatch`",
+          "uk": "Виведіть `RootState` та `AppDispatch` зі store й створіть попередньо типізовані хуки `useAppSelector` і `useAppDispatch`",
           "en": "Infer `RootState` and `AppDispatch` from the store and create pre-typed `useAppSelector` and `useAppDispatch` hooks",
           "isCorrect": true
         }
       ],
       "explanation": {
-        "uk": "Виведення `AppDispatch` зі самого `store` гарантує, що TypeScript правильно розпізнає типи при диспатчі асинхронних санків (`createAsyncThunk`), а не лише звичайних об'єктів екшенів.\nSource: https://ru.react-redux.js.org/using-react-redux/usage-with-typescript/",
+        "uk": "Виведення `AppDispatch` зі самого `store` гарантує, що TypeScript правильно розпізнає типи при диспатчі асинхронних thunk-функцій (`createAsyncThunk`), а не лише звичайних об'єктів екшенів.\nSource: https://ru.react-redux.js.org/using-react-redux/usage-with-typescript/",
         "en": "Inferring `AppDispatch` from the `store` itself guarantees that TypeScript correctly recognizes the types when dispatching async thunks (`createAsyncThunk`), and not only plain action objects.\nSource: https://ru.react-redux.js.org/using-react-redux/usage-with-typescript/"
       }
     },
@@ -9316,13 +9316,13 @@
           "isCorrect": true
         },
         {
-          "uk": "Створюйте нове сховище для кожного лінивого слайсу",
+          "uk": "Створюйте новий store для кожного лінивого слайсу",
           "en": "Create a new store for every lazy-loaded slice",
           "isCorrect": false
         }
       ],
       "explanation": {
-        "uk": "`combineSlices` працює як мета-ред'юсер, зберігаючи незмінним посилання на кореневий ред'юсер у сховищі та автоматично підключаючи ред'юсер слайсу за його `reducerPath`.\nSource: https://redux.js.org/usage/code-splitting",
+        "uk": "`combineSlices` працює як мета-ред'юсер, зберігаючи незмінним посилання на кореневий ред'юсер у store та автоматично підключаючи ред'юсер слайсу за його `reducerPath`.\nSource: https://redux.js.org/usage/code-splitting",
         "en": "`combineSlices` works as a meta-reducer: it keeps the root reducer reference in the store unchanged and automatically connects the slice reducer by its `reducerPath`.\nSource: https://redux.js.org/usage/code-splitting"
       }
     },
@@ -9330,11 +9330,11 @@
       "slug": "gof-three-categories-gof-design-patterns",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Які три категорії шаблонів проєктування GoF існують і яку проблему розв'язує кожна?",
+        "uk": "Які три категорії патернів проєктування GoF існують і яку проблему розв'язує кожна?",
         "en": "What are the three categories of GoF design patterns, and what kind of problem does each category address?"
       },
       "answer": {
-        "uk": "Породжувальні (creational) шаблони стосуються створення об'єктів; структурні (structural) — композиції класів і об'єктів; поведінкові (behavioral) — алгоритмів, розподілу відповідальності та взаємодії між об'єктами.",
+        "uk": "Породжувальні (creational) патерни стосуються створення об'єктів; структурні (structural) — композиції класів і об'єктів; поведінкові (behavioral) — алгоритмів, розподілу відповідальності та взаємодії між об'єктами.",
         "en": "Creational patterns deal with object creation; structural patterns deal with composing classes and objects; behavioral patterns deal with algorithms, responsibilities, and communication between objects."
       },
       "quizOptions": [
@@ -9360,7 +9360,7 @@
         }
       ],
       "explanation": {
-        "uk": "Класифікація шаблону за наміром — корисний перший крок вибору: запитайте, чи головна проблема стосується створення об'єктів, їх організації чи координації їхньої поведінки.\nSource: https://cs.gonzaga.edu/faculty/crandall/misc/GoF.pdf#page=2",
+        "uk": "Класифікація патерну за наміром — корисний перший крок вибору: запитайте, чи головна проблема стосується створення об'єктів, їх організації чи координації їхньої поведінки.\nSource: https://cs.gonzaga.edu/faculty/crandall/misc/GoF.pdf#page=2",
         "en": "Classifying a pattern by its intent is a useful first step in selecting it: ask whether the main problem concerns creating objects, organizing them, or coordinating their behavior.\nSource: https://cs.gonzaga.edu/faculty/crandall/misc/GoF.pdf#page=2"
       }
     },
@@ -9382,7 +9382,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Це той самий шаблон",
+          "uk": "Це той самий патерн",
           "en": "They are the same pattern",
           "isCorrect": false
         },
@@ -9406,7 +9406,7 @@
       "slug": "gof-builder-pattern-preferable-constructor-factory",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Коли шаблон Builder кращий за конструктор чи фабричний метод?",
+        "uk": "Коли патерн Builder кращий за конструктор чи фабричний метод?",
         "en": "When is the Builder pattern preferable to a constructor or a factory method?"
       },
       "answer": {
@@ -9444,7 +9444,7 @@
       "slug": "gof-prototype-pattern-create-objects-useful",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Як шаблон Prototype створює об'єкти і коли він може бути корисним?",
+        "uk": "Як патерн Prototype створює об'єкти і коли він може бути корисним?",
         "en": "How does the Prototype pattern create objects, and when can it be useful?"
       },
       "answer": {
@@ -9482,7 +9482,7 @@
       "slug": "gof-singleton-pattern-guarantee-design-trade",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Що гарантує шаблон Singleton і які компроміси проєктування він приносить?",
+        "uk": "Що гарантує патерн Singleton і які компроміси проєктування він приносить?",
         "en": "What does the Singleton pattern guarantee, and what design trade-offs does it introduce?"
       },
       "answer": {
@@ -9520,7 +9520,7 @@
       "slug": "gof-problem-adapter-pattern-solve-work",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Яку проблему розв'язує шаблон Adapter і як він працює?",
+        "uk": "Яку проблему розв'язує патерн Adapter і як він працює?",
         "en": "What problem does the Adapter pattern solve, and how does it work?"
       },
       "answer": {
@@ -9596,7 +9596,7 @@
       "slug": "gof-composite-pattern-let-clients-work",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Як шаблон Composite дозволяє клієнтам однаково працювати з окремими об'єктами та групами?",
+        "uk": "Як патерн Composite дозволяє клієнтам однаково працювати з окремими об'єктами та групами?",
         "en": "How does the Composite pattern let clients work with both individual objects and groups?"
       },
       "answer": {
@@ -9634,7 +9634,7 @@
       "slug": "gof-purpose-decorator-pattern-preferable-subclassing",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Яке призначення шаблону Decorator і чому він може бути кращим за створення підкласів?",
+        "uk": "Яке призначення патерну Decorator і чому він може бути кращим за створення підкласів?",
         "en": "What is the purpose of the Decorator pattern, and why can it be preferable to subclassing?"
       },
       "answer": {
@@ -9710,11 +9710,11 @@
       "slug": "gof-problem-flyweight-pattern-address-state",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Яку проблему розв'язує шаблон Flyweight і який стан слід розділяти?",
+        "uk": "Яку проблему розв'язує патерн Flyweight і який стан слід розділяти?",
         "en": "What problem does the Flyweight pattern address, and which state should be shared?"
       },
       "answer": {
-        "uk": "Flyweight використовує спільне використання, щоб ефективно підтримувати велику кількість дрібних об'єктів. У типовій реалізації внутрішній (intrinsic) стан зберігається в спільних flyweight-об'єктах, а зовнішній (extrinsic) стан надають клієнти або навколишній контекст.",
+        "uk": "Flyweight застосовує спільне використання об'єктів, щоб ефективно підтримувати велику кількість дрібних об'єктів. У типовій реалізації внутрішній (intrinsic) стан зберігається в спільних flyweight-об'єктах, а зовнішній (extrinsic) стан надають клієнти або навколишній контекст.",
         "en": "Flyweight uses sharing to support large numbers of fine-grained objects efficiently. In a typical implementation, intrinsic state is stored in shared flyweight objects, while extrinsic state is supplied by clients or the surrounding context."
       },
       "quizOptions": [
@@ -9740,7 +9740,7 @@
         }
       ],
       "explanation": {
-        "uk": "Шаблон зменшує використання пам'яті, коли багато логічних об'єктів повторюють ті самі дані; стан, що різниться для кожного входження, не слід зберігати у спільному екземплярі.\nSource: https://cs.gonzaga.edu/faculty/crandall/misc/GoF.pdf#page=2",
+        "uk": "Патерн зменшує використання пам'яті, коли багато логічних об'єктів повторюють ті самі дані; стан, що різниться для кожного входження, не слід зберігати у спільному екземплярі.\nSource: https://cs.gonzaga.edu/faculty/crandall/misc/GoF.pdf#page=2",
         "en": "The pattern reduces memory use when many logical objects repeat the same data; state that varies per occurrence should not be stored in the shared instance.\nSource: https://cs.gonzaga.edu/faculty/crandall/misc/GoF.pdf#page=2"
       }
     },
@@ -9748,7 +9748,7 @@
       "slug": "gof-purpose-proxy-pattern-kinds-access",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Яке призначення шаблону Proxy і який доступ він може контролювати?",
+        "uk": "Яке призначення патерну Proxy і який доступ він може контролювати?",
         "en": "What is the purpose of the Proxy pattern, and what kinds of access can it control?"
       },
       "answer": {
@@ -9757,12 +9757,12 @@
       },
       "quizOptions": [
         {
-          "uk": "Шаблон, що будує дерево об'єктів",
+          "uk": "Патерн, що будує дерево об'єктів",
           "en": "A pattern that builds a tree of objects",
           "isCorrect": false
         },
         {
-          "uk": "Шаблон, що додає нові можливості, обгортаючи додатковими даними",
+          "uk": "Патерн, що додає нові можливості, обгортаючи додатковими даними",
           "en": "A pattern that adds new features by wrapping with extra data",
           "isCorrect": false
         },
@@ -9772,7 +9772,7 @@
           "isCorrect": true
         },
         {
-          "uk": "Шаблон, що сповіщає залежні об'єкти про зміни",
+          "uk": "Патерн, що сповіщає залежні об'єкти про зміни",
           "en": "A pattern that notifies dependents of changes",
           "isCorrect": false
         }
@@ -9786,7 +9786,7 @@
       "slug": "gof-command-pattern-encapsulate-operation-capabilities",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Як шаблон Command інкапсулює операцію і які можливості це дає?",
+        "uk": "Як патерн Command інкапсулює операцію і які можливості це дає?",
         "en": "How does the Command pattern encapsulate an operation, and what capabilities does this enable?"
       },
       "answer": {
@@ -9876,7 +9876,7 @@
           "isCorrect": false
         },
         {
-          "uk": "State використовує лише наслідування, Strategy — лише інтерфейси",
+          "uk": "State використовує лише успадкування, Strategy — лише інтерфейси",
           "en": "State uses only inheritance, Strategy uses only interfaces",
           "isCorrect": false
         },
@@ -9886,7 +9886,7 @@
           "isCorrect": true
         },
         {
-          "uk": "Це той самий шаблон",
+          "uk": "Це той самий патерн",
           "en": "They are the same pattern",
           "isCorrect": false
         }
@@ -9909,7 +9909,7 @@
       },
       "quizOptions": [
         {
-          "uk": "Template Method використовує композицію, а Strategy — наслідування",
+          "uk": "Template Method використовує композицію, а Strategy — успадкування",
           "en": "Template Method uses composition, while Strategy uses inheritance",
           "isCorrect": false
         },
@@ -9930,7 +9930,7 @@
         }
       ],
       "explanation": {
-        "uk": "Template Method зазвичай спирається на наслідування та фіксовану структуру алгоритму; Strategy надає перевагу композиції й дозволяє замінювати реалізацію алгоритму незалежно.\nSource: https://cs.gonzaga.edu/faculty/crandall/misc/GoF.pdf#page=2",
+        "uk": "Template Method зазвичай спирається на успадкування та фіксовану структуру алгоритму; Strategy надає перевагу композиції й дозволяє замінювати реалізацію алгоритму незалежно.\nSource: https://cs.gonzaga.edu/faculty/crandall/misc/GoF.pdf#page=2",
         "en": "Template Method commonly relies on inheritance and fixed algorithm structure; Strategy favors composition and allows the algorithm implementation to be replaced independently.\nSource: https://cs.gonzaga.edu/faculty/crandall/misc/GoF.pdf#page=2"
       }
     },
@@ -9938,7 +9938,7 @@
       "slug": "gof-iterator-pattern-provide-implementation-detail",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Що надає шаблон Iterator і яку деталь реалізації він приховує?",
+        "uk": "Що надає патерн Iterator і яку деталь реалізації він приховує?",
         "en": "What does the Iterator pattern provide, and what implementation detail does it hide?"
       },
       "answer": {
@@ -9976,7 +9976,7 @@
       "slug": "gof-chain-responsibility-decouple-request-sender",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Як Chain of Responsibility розв'язує зв'язок між відправником запиту та отримувачем?",
+        "uk": "Як Chain of Responsibility послаблює зв'язок між відправником запиту та отримувачем?",
         "en": "How does Chain of Responsibility decouple a request sender from its receiver?"
       },
       "answer": {
@@ -10014,7 +10014,7 @@
       "slug": "gof-problem-mediator-solve-reduce-coupling",
       "topicSlug": "design-patterns",
       "prompt": {
-        "uk": "Яку проблему розв'язує Mediator і як він зменшує зв'язність?",
+        "uk": "Яку проблему розв'язує Mediator і як він зменшує зв'язаність?",
         "en": "What problem does Mediator solve, and how does it reduce coupling?"
       },
       "answer": {
@@ -10804,7 +10804,7 @@
         }
       ],
       "explanation": {
-        "uk": "Воно особливо корисне, коли підзадачі перекриваються; мемоізація зберігає результати в міру потреби, а табуляція будує результати ітеративно.\nSource: https://xlinux.nist.gov/dads/HTML/dynamicprog.html",
+        "uk": "Воно особливо корисне, коли підзадачі перекриваються; мемоїзація зберігає результати в міру потреби, а табуляція будує результати ітеративно.\nSource: https://xlinux.nist.gov/dads/HTML/dynamicprog.html",
         "en": "It is especially useful when subproblems overlap; memoization stores results as they are needed, while tabulation builds results iteratively.\nSource: https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
       }
     },
@@ -10968,7 +10968,7 @@
         "en": "What is the difference between INNER JOIN and LEFT JOIN?"
       },
       "answer": {
-        "uk": "INNER JOIN повертає лише рядки, що задовольняють умову з'єднання в обох входах. LEFT JOIN повертає кожен рядок лівого входу та відповідні значення справа; якщо збігу немає, стовпці правого боку заповнюються NULL.",
+        "uk": "INNER JOIN повертає лише рядки, що задовольняють умову з'єднання в обох таблицях. LEFT JOIN повертає кожен рядок лівої таблиці та відповідні значення справа; якщо збігу немає, стовпці правого боку заповнюються NULL.",
         "en": "INNER JOIN returns only rows that satisfy the join condition in both inputs. LEFT JOIN returns every row from the left input and the matching right-side values; where no match exists, right-side columns are filled with NULL."
       },
       "quizOptions": [
@@ -11348,7 +11348,7 @@
         "en": "What is a dirty read?"
       },
       "answer": {
-        "uk": "Брудне читання виникає, коли транзакція читає дані, записані іншою транзакцією, яка ще не зафіксована. Якщо автор пізніше відкотить зміни, читач бачив значення, що ніколи не стало зафіксованим станом бази даних.",
+        "uk": "Брудне читання виникає, коли транзакція читає дані, записані іншою транзакцією, яка ще не зафіксована. Якщо транзакція, що записала дані, пізніше відкотить зміни, транзакція, що їх прочитала, бачила значення, що ніколи не стало зафіксованим станом бази даних.",
         "en": "A dirty read occurs when a transaction reads data written by another transaction that has not yet committed. If the writer later rolls back, the reader has observed a value that never became committed database state."
       },
       "quizOptions": [
@@ -11374,7 +11374,7 @@
         }
       ],
       "explanation": {
-        "uk": "READ UNCOMMITTED дозволяє брудні читання в системах, що його реалізують; сильніші рівні ізоляції їх запобігають.\nSource: https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html",
+        "uk": "READ UNCOMMITTED дозволяє брудні читання в системах, що його реалізують; сильніші рівні ізоляції їм запобігають.\nSource: https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html",
         "en": "READ UNCOMMITTED permits dirty reads in systems that implement it; stronger isolation levels prevent them.\nSource: https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html"
       }
     },
@@ -11391,7 +11391,7 @@
       },
       "quizOptions": [
         {
-          "uk": "Воно зберігає одну версію й змушує читачів чекати записувачів",
+          "uk": "Воно зберігає одну версію й змушує операції читання чекати на операції запису",
           "en": "It keeps one version and makes readers wait for writers",
           "isCorrect": false
         },
@@ -11406,13 +11406,13 @@
           "isCorrect": false
         },
         {
-          "uk": "Воно зберігає кілька версій рядків, тож читачі бачать узгоджений знімок, поки записувачі змінюють дані",
+          "uk": "Воно зберігає кілька версій рядків, тож операції читання бачать узгоджений знімок, поки інші транзакції змінюють дані",
           "en": "It keeps several row versions so readers see a consistent snapshot while writers modify data",
           "isCorrect": true
         }
       ],
       "explanation": {
-        "uk": "MVCC може зменшити блокування читання й запису, бо читачі можуть використати старішу видиму версію рядка, а не чекати завершення записувача.\nSource: https://www.postgresql.org/docs/15/mvcc-intro.html",
+        "uk": "MVCC може зменшити блокування читання й запису, бо операції читання можуть використати старішу видиму версію рядка, а не чекати завершення транзакції, що записує.\nSource: https://www.postgresql.org/docs/15/mvcc-intro.html",
         "en": "MVCC can reduce read/write blocking because readers can use an older visible row version instead of waiting for a writer to finish.\nSource: https://www.postgresql.org/docs/15/mvcc-intro.html"
       }
     },
@@ -11564,7 +11564,7 @@
         }
       ],
       "explanation": {
-        "uk": "Віконні функції корисні для ранжування, поточних сум і порівняння рядка з його групою — наприклад, щоб обчислити зарплату кожного працівника поряд із середньою по відділу.\nSource: https://www.postgresql.org/docs/current/tutorial-window.html",
+        "uk": "Віконні функції корисні для ранжування, наростаючих підсумків і порівняння рядка з його групою — наприклад, щоб обчислити зарплату кожного працівника поряд із середньою по відділу.\nSource: https://www.postgresql.org/docs/current/tutorial-window.html",
         "en": "Window functions are useful for ranking, running totals, and comparing a row with its group—for example, calculating each employee's salary alongside the department average.\nSource: https://www.postgresql.org/docs/current/tutorial-window.html"
       }
     },
@@ -11695,7 +11695,7 @@
       },
       "quizOptions": [
         {
-          "uk": "Це зменшує зв'язність: інші сервіси використовують його API чи події замість прямих запитів до його бази",
+          "uk": "Це зменшує зв'язаність: інші сервіси використовують його API чи події замість прямих запитів до його бази",
           "en": "It reduces coupling: other services use its API or events instead of querying its database directly",
           "isCorrect": true
         },
@@ -11716,7 +11716,7 @@
         }
       ],
       "explanation": {
-        "uk": "Це зменшує жорстку зв'язність і дозволяє сервісам незалежно вибирати технології сховищ, ціною ускладнення запитів і транзакцій між сервісами.\nSource: https://learn.microsoft.com/en-us/azure/architecture/microservices/",
+        "uk": "Це зменшує жорстку зв'язаність і дозволяє сервісам незалежно вибирати технології сховищ, ціною ускладнення запитів і транзакцій між сервісами.\nSource: https://learn.microsoft.com/en-us/azure/architecture/microservices/",
         "en": "This reduces tight coupling and allows services to choose storage technologies independently, at the cost of making cross-service queries and transactions harder.\nSource: https://learn.microsoft.com/en-us/azure/architecture/microservices/"
       }
     },
@@ -11771,22 +11771,22 @@
       },
       "quizOptions": [
         {
-          "uk": "Воно зберігає адреси в коді як константи",
+          "uk": "Він зберігає адреси в коді як константи",
           "en": "It stores addresses in code as constants",
           "isCorrect": false
         },
         {
-          "uk": "Воно шифрує трафік між сервісами",
+          "uk": "Він шифрує трафік між сервісами",
           "en": "It encrypts traffic between services",
           "isCorrect": false
         },
         {
-          "uk": "Воно дозволяє сервісу динамічно знаходити мережеву адресу іншого сервісу",
+          "uk": "Він дозволяє сервісу динамічно знаходити мережеву адресу іншого сервісу",
           "en": "It lets a service locate another service's network address dynamically",
           "isCorrect": true
         },
         {
-          "uk": "Воно балансує лише навантаження бази даних",
+          "uk": "Він балансує лише навантаження бази даних",
           "en": "It balances the database load only",
           "isCorrect": false
         }
@@ -11804,7 +11804,7 @@
         "en": "What is the difference between synchronous and asynchronous communication between microservices?"
       },
       "answer": {
-        "uk": "Синхронна взаємодія, як-от HTTP-запит, змушує викликача чекати відповіді. Асинхронна взаємодія, зазвичай через брокер повідомлень або потік подій, дозволяє відправнику продовжувати без очікування завершення обробки споживачем.",
+        "uk": "Синхронна взаємодія, як-от HTTP-запит, змушує сторону, що викликає, чекати відповіді. Асинхронна взаємодія, зазвичай через брокер повідомлень або потік подій, дозволяє відправнику продовжувати без очікування завершення обробки споживачем.",
         "en": "Synchronous communication, such as an HTTP request, makes the caller wait for a response. Asynchronous communication, commonly through a message broker or event stream, lets the sender continue without waiting for the consumer to finish processing."
       },
       "quizOptions": [
@@ -11819,18 +11819,18 @@
           "isCorrect": false
         },
         {
-          "uk": "Синхронна змушує викликача чекати відповіді; асинхронна дозволяє відправнику продовжувати без очікування",
+          "uk": "Синхронна змушує сторону, що викликає, чекати відповіді; асинхронна дозволяє відправнику продовжувати без очікування",
           "en": "Synchronous makes the caller wait for a response; asynchronous lets the sender continue without waiting",
           "isCorrect": true
         },
         {
-          "uk": "Синхронна використовує брокер повідомлень, а асинхронна змушує викликача чекати",
+          "uk": "Синхронна використовує брокер повідомлень, а асинхронна змушує сторону, що викликає, чекати",
           "en": "Synchronous uses a message broker, while asynchronous makes the caller wait",
           "isCorrect": false
         }
       ],
       "explanation": {
-        "uk": "Синхронні виклики прості для робочих процесів «запит — відповідь»; асинхронні повідомлення можуть покращити розв'язаність і стійкість, але вносять кінцеву узгодженість і проблеми обробки повідомлень.\nSource: https://learn.microsoft.com/en-us/azure/architecture/microservices/",
+        "uk": "Синхронні виклики прості для робочих процесів «запит — відповідь»; асинхронні повідомлення можуть послабити зв'язаність і підвищити стійкість, але вносять узгодженість у кінцевому підсумку і проблеми обробки повідомлень.\nSource: https://learn.microsoft.com/en-us/azure/architecture/microservices/",
         "en": "Synchronous calls are straightforward for request/response workflows; asynchronous messaging can improve decoupling and resilience but introduces eventual consistency and message-handling concerns.\nSource: https://learn.microsoft.com/en-us/azure/architecture/microservices/"
       }
     },
@@ -11838,11 +11838,11 @@
       "slug": "ms-eventual-consistency-microservices-architecture",
       "topicSlug": "microservices",
       "prompt": {
-        "uk": "Що таке кінцева узгодженість (eventual consistency) у мікросервісній архітектурі?",
+        "uk": "Що таке узгодженість у кінцевому підсумку (eventual consistency) у мікросервісній архітектурі?",
         "en": "What is eventual consistency in a microservices architecture?"
       },
       "answer": {
-        "uk": "Кінцева узгодженість означає, що після оновлення розподілені копії або подання даних можуть тимчасово відрізнятися, але, як очікується, зійдуться, якщо нових оновлень немає й поширення успішне.",
+        "uk": "Узгодженість у кінцевому підсумку означає, що після оновлення розподілені копії або подання даних можуть тимчасово відрізнятися, але, як очікується, зійдуться, якщо нових оновлень немає й поширення успішне.",
         "en": "Eventual consistency means that after an update, distributed copies or views of data may temporarily differ, but are expected to converge if no further updates occur and propagation succeeds."
       },
       "quizOptions": [
@@ -11876,11 +11876,11 @@
       "slug": "ms-saga-pattern-useful",
       "topicSlug": "microservices",
       "prompt": {
-        "uk": "Що таке шаблон Saga і коли він корисний?",
+        "uk": "Що таке патерн Saga і коли він корисний?",
         "en": "What is the Saga pattern, and when is it useful?"
       },
       "answer": {
-        "uk": "Шаблон Saga координує бізнес-транзакцію між кількома сервісами як послідовність локальних транзакцій. Якщо крок не вдається, виконуються компенсувальні транзакції, що протидіють наслідкам попередніх успішних кроків.",
+        "uk": "Патерн Saga координує бізнес-транзакцію між кількома сервісами як послідовність локальних транзакцій. Якщо крок не вдається, виконуються компенсувальні транзакції, що протидіють наслідкам попередніх успішних кроків.",
         "en": "The Saga pattern coordinates a business transaction across multiple services as a sequence of local transactions. If a step fails, compensating transactions are executed to counteract the effects of earlier successful steps."
       },
       "quizOptions": [
@@ -11890,7 +11890,7 @@
           "isCorrect": true
         },
         {
-          "uk": "Шаблон, що нескінченно повторює невдалий виклик",
+          "uk": "Патерн, що нескінченно повторює невдалий виклик",
           "en": "A pattern that retries a failed call forever",
           "isCorrect": false
         },
@@ -11914,7 +11914,7 @@
       "slug": "ms-circuit-breaker-pattern",
       "topicSlug": "microservices",
       "prompt": {
-        "uk": "Що таке шаблон circuit breaker?",
+        "uk": "Що таке патерн circuit breaker?",
         "en": "What is a circuit breaker pattern?"
       },
       "answer": {
@@ -11956,7 +11956,7 @@
         "en": "Why are timeouts important for service-to-service calls?"
       },
       "answer": {
-        "uk": "Тайм-аут встановлює верхню межу очікування викликачем віддаленої операції, перш ніж вважати її невдалою.",
+        "uk": "Тайм-аут встановлює верхню межу того, скільки клієнт чекає на віддалену операцію, перш ніж вважати її невдалою.",
         "en": "A timeout places an upper bound on how long a caller waits for a remote operation before treating it as failed."
       },
       "quizOptions": [
@@ -11966,7 +11966,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Тайм-аут обмежує, як довго викликач чекає, тож ресурси не утримуються нескінченно повільною залежністю",
+          "uk": "Тайм-аут обмежує, як довго клієнт чекає, тож ресурси не утримуються нескінченно повільною залежністю",
           "en": "A timeout limits how long a caller waits, so resources are not held indefinitely by a slow dependency",
           "isCorrect": true
         },
@@ -12004,7 +12004,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Це той самий шаблон",
+          "uk": "Це той самий патерн",
           "en": "They are the same pattern",
           "isCorrect": false
         },
@@ -12066,31 +12066,31 @@
       "slug": "ms-transactional-outbox-pattern",
       "topicSlug": "microservices",
       "prompt": {
-        "uk": "Що таке шаблон transactional outbox?",
+        "uk": "Що таке патерн transactional outbox?",
         "en": "What is the transactional outbox pattern?"
       },
       "answer": {
-        "uk": "Шаблон transactional outbox зберігає бізнес-зміну та подію, що її описує, в одній локальній транзакції бази даних. Окремий процес пізніше публікує збережену подію до брокера повідомлень.",
+        "uk": "Патерн transactional outbox зберігає бізнес-зміну та подію, що її описує, в одній локальній транзакції бази даних. Окремий процес пізніше публікує збережену подію до брокера повідомлень.",
         "en": "The transactional outbox pattern stores a business change and the event describing that change in the same local database transaction. A separate process later publishes the stored event to a message broker."
       },
       "quizOptions": [
         {
-          "uk": "Воно зберігає зміну та її подію в одній локальній транзакції, а окремий процес пізніше публікує подію",
+          "uk": "Він зберігає зміну та її подію в одній локальній транзакції, а окремий процес пізніше публікує подію",
           "en": "It saves a change and its event in one local transaction, and a separate process publishes the event later",
           "isCorrect": true
         },
         {
-          "uk": "Воно спершу публікує подію, потім зберігає зміну",
+          "uk": "Він спершу публікує подію, потім зберігає зміну",
           "en": "It publishes the event first, then saves the change",
           "isCorrect": false
         },
         {
-          "uk": "Воно пише в базу й брокер одночасно, без транзакції",
+          "uk": "Він пише в базу й брокер одночасно, без транзакції",
           "en": "It writes to the database and the broker at once, without a transaction",
           "isCorrect": false
         },
         {
-          "uk": "Воно зберігає події лише в пам'яті",
+          "uk": "Він зберігає події лише в пам'яті",
           "en": "It stores events only in memory",
           "isCorrect": false
         }
@@ -12256,31 +12256,31 @@
       "slug": "ms-bulkhead-pattern-microservices",
       "topicSlug": "microservices",
       "prompt": {
-        "uk": "Що таке шаблон bulkhead у мікросервісах?",
+        "uk": "Що таке патерн bulkhead у мікросервісах?",
         "en": "What is the bulkhead pattern in microservices?"
       },
       "answer": {
-        "uk": "Шаблон bulkhead ізолює ресурси або компоненти так, щоб збій чи насичення в одній ділянці не вичерпали ресурси, потрібні іншим ділянкам.",
+        "uk": "Патерн bulkhead ізолює ресурси або компоненти так, щоб збій чи насичення в одній ділянці не вичерпали ресурси, потрібні іншим ділянкам.",
         "en": "The bulkhead pattern isolates resources or components so that failure or saturation in one area does not exhaust resources needed by other areas."
       },
       "quizOptions": [
         {
-          "uk": "Воно автоматично повторює невдалі виклики",
+          "uk": "Він автоматично повторює невдалі виклики",
           "en": "It retries failed calls automatically",
           "isCorrect": false
         },
         {
-          "uk": "Воно ізолює ресурси, щоб збій чи насичення в одній ділянці не вичерпали ресурси, потрібні деінде",
+          "uk": "Він ізолює ресурси, щоб збій чи насичення в одній ділянці не вичерпали ресурси, потрібні деінде",
           "en": "It isolates resources so failure or saturation in one area does not exhaust resources needed elsewhere",
           "isCorrect": true
         },
         {
-          "uk": "Воно спрямовує весь трафік через один шлюз",
+          "uk": "Він спрямовує весь трафік через один шлюз",
           "en": "It routes all traffic through one gateway",
           "isCorrect": false
         },
         {
-          "uk": "Воно ділить один пул потоків між усіма викликами",
+          "uk": "Він ділить один пул потоків між усіма викликами",
           "en": "It shares one thread pool among all calls",
           "isCorrect": false
         }
@@ -12332,31 +12332,31 @@
       "slug": "ms-strangler-pattern-migrate-monolith",
       "topicSlug": "microservices",
       "prompt": {
-        "uk": "Що таке шаблон strangler і як його використати для міграції моноліту?",
+        "uk": "Що таке патерн strangler і як його використати для міграції моноліту?",
         "en": "What is the strangler pattern, and how can it be used to migrate a monolith?"
       },
       "answer": {
-        "uk": "Шаблон strangler поступово замінює частини застарілої системи, спрямовуючи вибрану функціональність до нових сервісів, поки решта функціональності продовжує працювати в оригінальній системі.",
+        "uk": "Патерн strangler поступово замінює частини застарілої системи, спрямовуючи вибрану функціональність до нових сервісів, поки решта функціональності продовжує працювати в оригінальній системі.",
         "en": "The strangler pattern incrementally replaces parts of a legacy system by routing selected functionality to new services while the remaining functionality continues to run in the original system."
       },
       "quizOptions": [
         {
-          "uk": "Воно копіює базу даних у кожен сервіс",
+          "uk": "Він копіює базу даних у кожен сервіс",
           "en": "It copies the database into every service",
           "isCorrect": false
         },
         {
-          "uk": "Воно поступово спрямовує функціональність зі застарілої системи до нових сервісів, доки застарілу частину можна буде вивести",
+          "uk": "Він поступово спрямовує функціональність зі застарілої системи до нових сервісів, доки застарілу частину можна буде вивести",
           "en": "It gradually routes functionality from a legacy system to new services until the legacy part can be retired",
           "isCorrect": true
         },
         {
-          "uk": "Воно зливає мікросервіси назад у моноліт",
+          "uk": "Він зливає мікросервіси назад у моноліт",
           "en": "It merges microservices back into a monolith",
           "isCorrect": false
         },
         {
-          "uk": "Воно переписує всю систему одразу",
+          "uk": "Він переписує всю систему одразу",
           "en": "It rewrites the whole system at once",
           "isCorrect": false
         }
@@ -12374,7 +12374,7 @@
         "en": "What is HTTP, and how does its client-server model work?"
       },
       "answer": {
-        "uk": "HTTP — це протокол «запит — відповідь» прикладного рівня без збереження стану. Клієнт ініціює запит; сервер обробляє його й повертає відповідь зі статус-кодом, заголовками та, за потреби, тілом.",
+        "uk": "HTTP — це протокол «запит — відповідь» прикладного рівня без збереження стану. Клієнт ініціює запит; сервер обробляє його й повертає відповідь зі кодом стану, заголовками та, за потреби, тілом.",
         "en": "HTTP is an application-layer, stateless request-response protocol. A client initiates a request; the server processes it and returns a response containing a status code, headers, and optionally a body."
       },
       "quizOptions": [
@@ -12412,7 +12412,7 @@
         "en": "What happens during a typical DNS lookup when a browser needs to connect to a domain?"
       },
       "answer": {
-        "uk": "Stub-резолвер просить рекурсивний резолвер розв'язати домен. Якщо відповіді немає в кеші, рекурсивний резолвер іде за DNS-переадресаціями — зазвичай через кореневі сервери, сервери доменів верхнього рівня та авторитетні сервери імен — доки не отримає потрібний запис, наприклад A чи AAAA.",
+        "uk": "Stub-резолвер просить рекурсивний резолвер знайти IP-адресу домену. Якщо відповіді немає в кеші, рекурсивний резолвер іде за DNS-переадресаціями — зазвичай через кореневі сервери, сервери доменів верхнього рівня та авторитетні сервери імен — доки не отримає потрібний запис, наприклад A чи AAAA.",
         "en": "A stub resolver asks a recursive resolver to resolve the domain. If the answer is not cached, the recursive resolver follows DNS referrals—typically through root, top-level-domain, and authoritative name servers—until it obtains the relevant record, such as an A or AAAA record."
       },
       "quizOptions": [
@@ -12526,12 +12526,12 @@
         "en": "How does UDP differ from TCP, and when might an application choose it?"
       },
       "answer": {
-        "uk": "UDP надсилає незалежні датаграми без встановлення з'єднання й не забезпечує гарантій доставки, порядку чи повторної передачі, як TCP. Він корисний, коли краща низька накладна вартість або надійність, що контролюється застосунком, наприклад для медіа в реальному часі чи деяких протоколів запитів.",
+        "uk": "UDP надсилає незалежні датаграми без встановлення з'єднання й не забезпечує гарантій доставки, порядку чи повторної передачі, як TCP. Він корисний, коли важливіші низькі накладні витрати або надійність, що контролюється застосунком, наприклад для медіа в реальному часі чи деяких протоколів запитів.",
         "en": "UDP sends independent datagrams without establishing a connection and does not provide TCP-style delivery guarantees, ordering, or retransmission. It is useful when low overhead or application-controlled reliability is preferable, such as for real-time media or some query protocols."
       },
       "quizOptions": [
         {
-          "uk": "UDP надсилає незалежні датаграми без з'єднання та гарантій доставки, що підходить для низької накладної вартості чи реального часу",
+          "uk": "UDP надсилає незалежні датаграми без з'єднання та гарантій доставки, що підходить для низьких накладних витрат чи реального часу",
           "en": "UDP sends independent datagrams with no connection or delivery guarantees, which suits low overhead or real-time use",
           "isCorrect": true
         },
@@ -12750,7 +12750,7 @@
       "slug": "net-five-classes-http-response-status",
       "topicSlug": "networking",
       "prompt": {
-        "uk": "Які п'ять класів статус-кодів відповіді HTTP існують?",
+        "uk": "Які п'ять класів кодів стану відповіді HTTP існують?",
         "en": "What are the five classes of HTTP response status codes?"
       },
       "answer": {
@@ -12792,7 +12792,7 @@
         "en": "What is CORS, and why does a browser enforce it?"
       },
       "answer": {
-        "uk": "Cross-Origin Resource Sharing — це механізм на основі HTTP-заголовків, через який сервер повідомляє браузерам, які інші походження (origin) можуть отримувати доступ до його відповідей. Браузери застосовують політику того самого походження до запитів, ініційованих скриптами, і використовують CORS, щоб вибірково дозволяти міжджерельний доступ.",
+        "uk": "Cross-Origin Resource Sharing — це механізм на основі HTTP-заголовків, через який сервер повідомляє браузерам, які інші походження (origin) можуть отримувати доступ до його відповідей. Браузери застосовують політику того самого походження до запитів, ініційованих скриптами, і використовують CORS, щоб вибірково дозволяти cross-origin-доступ.",
         "en": "Cross-Origin Resource Sharing is an HTTP-header-based mechanism through which a server tells browsers which other origins may access its responses. Browsers enforce the same-origin policy for script-initiated requests and use CORS to selectively permit cross-origin access."
       },
       "quizOptions": [
@@ -12830,7 +12830,7 @@
         "en": "What is a CORS preflight request, and when is it sent?"
       },
       "answer": {
-        "uk": "Preflight — це автоматичний запит OPTIONS, який браузер надсилає перед певними міжджерельними запитами. Він запитує, чи сервер дозволяє задуманий метод і заголовки запиту, використовуючи заголовки Access-Control-Request-Method та Access-Control-Request-Headers.",
+        "uk": "Preflight — це автоматичний запит OPTIONS, який браузер надсилає перед певними cross-origin-запитами. Він запитує, чи сервер дозволяє задуманий метод і заголовки запиту, використовуючи заголовки Access-Control-Request-Method та Access-Control-Request-Headers.",
         "en": "A preflight is an automatic OPTIONS request sent by the browser before certain cross-origin requests. It asks whether the server permits the intended method and request headers, using headers such as Access-Control-Request-Method and Access-Control-Request-Headers."
       },
       "quizOptions": [
@@ -12840,7 +12840,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Запит, який має надсилати кожен міжджерельний виклик",
+          "uk": "Запит, який має надсилати кожен cross-origin-виклик",
           "en": "A request that every cross-origin call must send",
           "isCorrect": false
         },
@@ -12850,13 +12850,13 @@
           "isCorrect": false
         },
         {
-          "uk": "Автоматичний запит OPTIONS, що питає, чи сервер дозволяє задуманий міжджерельний метод і заголовки",
+          "uk": "Автоматичний запит OPTIONS, що питає, чи сервер дозволяє задуманий метод cross-origin-запиту і заголовки",
           "en": "An automatic OPTIONS request that asks whether the server permits the intended cross-origin method and headers",
           "isCorrect": true
         }
       ],
       "explanation": {
-        "uk": "Якщо відповідь на preflight надає дозвіл через відповідні заголовки Access-Control-Allow-*, браузер може продовжити фактичний запит. Не кожен міжджерельний запит потребує preflight.\nSource: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+        "uk": "Якщо відповідь на preflight надає дозвіл через відповідні заголовки Access-Control-Allow-*, браузер може продовжити фактичний запит. Не кожен cross-origin-запит потребує preflight.\nSource: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
         "en": "If the preflight response grants permission through the appropriate Access-Control-Allow-* headers, the browser can proceed with the actual request. Not every cross-origin request requires a preflight.\nSource: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
       }
     },
@@ -13058,27 +13058,27 @@
         "en": "How does WebSocket establish a connection, and what makes it different from ordinary HTTP requests?"
       },
       "answer": {
-        "uk": "З'єднання WebSocket починається з початкового рукостискання HTTP, що запитує оновлення протоколу; після того як сервер його приймає, взаємодія триває як постійне двоспрямоване з'єднання з кадрами WebSocket.",
+        "uk": "З'єднання WebSocket починається з початкового рукостискання HTTP, що запитує перемикання протоколу (Upgrade); після того як сервер його приймає, взаємодія триває як постійне двоспрямоване з'єднання з кадрами WebSocket.",
         "en": "A WebSocket connection begins with an HTTP opening handshake that requests a protocol upgrade; after the server accepts it, communication continues as a persistent, bidirectional connection using WebSocket frames."
       },
       "quizOptions": [
         {
-          "uk": "Воно надсилає новий запит для кожного повідомлення",
+          "uk": "Він надсилає новий запит для кожного повідомлення",
           "en": "It sends a new request for every message",
           "isCorrect": false
         },
         {
-          "uk": "Воно починається з HTTP-рукостискання для оновлення, а потім стає постійним двоспрямованим з'єднанням",
+          "uk": "Він починається з HTTP-рукостискання з Upgrade, а потім стає постійним двоспрямованим з'єднанням",
           "en": "It starts with an HTTP upgrade handshake and then becomes a persistent bidirectional connection",
           "isCorrect": true
         },
         {
-          "uk": "Воно дозволяє надсилати повідомлення лише серверу",
+          "uk": "Він дозволяє надсилати повідомлення лише серверу",
           "en": "It lets only the server send messages",
           "isCorrect": false
         },
         {
-          "uk": "Воно працює лише поверх UDP",
+          "uk": "Він працює лише поверх UDP",
           "en": "It runs only over UDP",
           "isCorrect": false
         }
@@ -13122,7 +13122,7 @@
         }
       ],
       "explanation": {
-        "uk": "Виконаний проміс fetch означає, що відповідь отримано, а не що HTTP-операція успішна. response.ok дорівнює true лише для статус-кодів у діапазоні 200–299.\nSource: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+        "uk": "Виконаний проміс fetch означає, що відповідь отримано, а не що HTTP-операція успішна. response.ok дорівнює true лише для кодів стану у діапазоні 200–299.\nSource: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
         "en": "A fulfilled fetch promise means the response was received, not that the HTTP operation succeeded. response.ok is true only for status codes in the 200–299 range.\nSource: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
       }
     },
@@ -13210,17 +13210,17 @@
         "en": "How do classes and structs differ in C#?"
       },
       "answer": {
-        "uk": "`class` є типом посилання й підтримує наслідування від одного базового класу. `struct` є типом значення, за замовчуванням копіюється за значенням і не може наслідувати від іншого класу чи структури, хоча може реалізовувати інтерфейси.",
+        "uk": "`class` є типом посилання й підтримує успадкування від одного базового класу. `struct` є типом значення, за замовчуванням копіюється за значенням і не може успадковувати від іншого класу чи структури, хоча може реалізовувати інтерфейси.",
         "en": "A `class` is a reference type and supports inheritance from one base class. A `struct` is a value type, is copied by value by default, and cannot inherit from another class or struct, though it can implement interfaces."
       },
       "quizOptions": [
         {
-          "uk": "Клас — тип посилання з наслідуванням від одного базового класу; структура — тип значення, що не може наслідувати клас, але може реалізовувати інтерфейси",
+          "uk": "Клас — тип посилання з успадкуванням від одного базового класу; структура — тип значення, що не може успадковувати клас, але може реалізовувати інтерфейси",
           "en": "A class is a reference type with single base-class inheritance; a struct is a value type that cannot inherit from a class but can implement interfaces",
           "isCorrect": true
         },
         {
-          "uk": "Структура може наслідувати від будь-якого класу",
+          "uk": "Структура може успадковувати від будь-якого класу",
           "en": "A struct can inherit from any class",
           "isCorrect": false
         },
@@ -13244,11 +13244,11 @@
       "slug": "cs-inheritance-work-c-limitation-applies",
       "topicSlug": "csharp",
       "prompt": {
-        "uk": "Як працює наслідування в C# і яке обмеження діє на наслідування класів?",
+        "uk": "Як працює успадкування в C# і яке обмеження діє на успадкування класів?",
         "en": "How does inheritance work in C#, and what limitation applies to class inheritance?"
       },
       "answer": {
-        "uk": "Наслідування дозволяє похідному класу повторно використовувати, розширювати чи спеціалізувати члени базового класу. Клас C# може мати лише один безпосередній базовий клас, хоча наслідування може утворювати багаторівневу ієрархію; клас може реалізовувати кілька інтерфейсів.",
+        "uk": "Наслідування дозволяє похідному класу повторно використовувати, розширювати чи спеціалізувати члени базового класу. Клас C# може мати лише один безпосередній базовий клас, хоча успадкування може утворювати багаторівневу ієрархію; клас може реалізовувати кілька інтерфейсів.",
         "en": "Inheritance lets a derived class reuse, extend, or specialize members of a base class. A C# class can have only one direct base class, although inheritance can form a multilevel hierarchy; a class can implement multiple interfaces."
       },
       "quizOptions": [
@@ -13268,13 +13268,13 @@
           "isCorrect": false
         },
         {
-          "uk": "Клас може наслідувати від кількох базових класів одночасно",
+          "uk": "Клас може успадковувати від кількох базових класів одночасно",
           "en": "A class can inherit from several base classes at once",
           "isCorrect": false
         }
       ],
       "explanation": {
-        "uk": "Успадковані публічні та захищені члени доступні похідним класам, а конструктори й фіналізатори не успадковуються. Інтерфейси дають змогу поєднувати кілька контрактів без множинного наслідування класів.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/inheritance",
+        "uk": "Успадковані публічні та захищені члени доступні похідним класам, а конструктори й фіналізатори не успадковуються. Інтерфейси дають змогу поєднувати кілька контрактів без множинного успадкування класів.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/inheritance",
         "en": "Inherited public and protected members are available to derived classes, while constructors and finalizers aren't inherited. Interfaces provide a way to combine multiple contracts without multiple class inheritance.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/inheritance"
       }
     },
@@ -13286,12 +13286,12 @@
         "en": "What is the difference between an abstract class and an interface in C#?"
       },
       "answer": {
-        "uk": "Абстрактний клас — це базовий клас, який не можна інстанціювати і який може містити реалізовані члени, стан, конструктори та абстрактні члени. Інтерфейс визначає контракт, який можуть реалізувати класи й структури; тип може реалізовувати кілька інтерфейсів, але наслідувати лише від одного класу.",
+        "uk": "Абстрактний клас — це базовий клас, який не можна інстанціювати і який може містити реалізовані члени, стан, конструктори та абстрактні члени. Інтерфейс визначає контракт, який можуть реалізувати класи й структури; тип може реалізовувати кілька інтерфейсів, але успадковувати лише від одного класу.",
         "en": "An abstract class is a base class that cannot be instantiated and can contain implemented members, state, constructors, and abstract members. An interface defines a contract that classes and structs can implement; a type can implement multiple interfaces but inherit from only one class."
       },
       "quizOptions": [
         {
-          "uk": "Абстрактний клас може мати стан і реалізацію, але успадкувати можна лише один; інтерфейс — це контракт, який тип може реалізовувати в багатьох екземплярах",
+          "uk": "Абстрактний клас може мати стан і реалізацію, але успадкувати можна лише один; інтерфейс — це контракт, і тип може реалізовувати багато інтерфейсів",
           "en": "An abstract class can have state and implementation but only one can be inherited; an interface is a contract a type can implement many times",
           "isCorrect": true
         },
@@ -13301,7 +13301,7 @@
           "isCorrect": false
         },
         {
-          "uk": "Тип може наслідувати від кількох абстрактних класів",
+          "uk": "Тип може успадковувати від кількох абстрактних класів",
           "en": "A type can inherit from several abstract classes",
           "isCorrect": false
         },
@@ -13388,7 +13388,7 @@
         }
       ],
       "explanation": {
-        "uk": "C# також має `protected internal` і `private protected`, що поєднують межі збірки й наслідування. Вибір найвужчої придатної доступності допомагає інкапсулювати деталі реалізації.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/accessibility-levels",
+        "uk": "C# також має `protected internal` і `private protected`, що поєднують межі збірки й успадкування. Вибір найвужчої придатної доступності допомагає інкапсулювати деталі реалізації.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/accessibility-levels",
         "en": "C# also provides `protected internal` and `private protected`, which combine assembly and inheritance boundaries. Choosing the narrowest suitable accessibility helps encapsulate implementation details.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/accessibility-levels"
       }
     },
@@ -13438,7 +13438,7 @@
         "en": "What are generics in C#, and why are they useful?"
       },
       "answer": {
-        "uk": "Generics дозволяють класам, структурам, інтерфейсам і методам використовувати параметри типів як заповнювачі для конкретних типів. Наприклад, `List<T>` і `Dictionary<TKey, TValue>` надають повторно придатні колекції, зберігаючи перевірку типів під час компіляції.",
+        "uk": "Generics дозволяють класам, структурам, інтерфейсам і методам використовувати параметри типів як заповнювачі для конкретних типів. Наприклад, `List<T>` і `Dictionary<TKey, TValue>` надають колекції для повторного використання, зберігаючи перевірку типів під час компіляції.",
         "en": "Generics let classes, structs, interfaces, and methods use type parameters as placeholders for concrete types. For example, `List<T>` and `Dictionary<TKey, TValue>` provide reusable collections while preserving compile-time type checking."
       },
       "quizOptions": [
@@ -13491,7 +13491,7 @@
           "isCorrect": true
         },
         {
-          "uk": "Спосіб наслідування від кількох класів",
+          "uk": "Спосіб успадкування від кількох класів",
           "en": "A way to inherit from several classes",
           "isCorrect": false
         },
@@ -13514,7 +13514,7 @@
         "en": "What is an event in C#, and how does it differ from a delegate?"
       },
       "answer": {
-        "uk": "Подія — це механізм сповіщення, яким керує видавець, побудований на типі делегата. Підписники можуть додавати й прибирати обробники, а код поза оголошувальним типом загалом може лише підписатися на подію чи відписатися, але не викликати її.",
+        "uk": "Подія — це механізм сповіщення, яким керує видавець, побудований на типі делегата. Підписники можуть додавати й прибирати обробники, а код поза типом, що її оголошує загалом може лише підписатися на подію чи відписатися, але не викликати її.",
         "en": "An event is a publisher-controlled notification mechanism built on a delegate type. Subscribers can attach and detach handlers, while code outside the declaring type generally can only subscribe to or unsubscribe from the event, not invoke it."
       },
       "quizOptions": [
@@ -13540,7 +13540,7 @@
         }
       ],
       "explanation": {
-        "uk": "Події реалізують поширений шаблон видавець — підписник і допомагають не дозволити споживачам довільно викликати сповіщення видавця. Змінну-делегат, навпаки, може викликати код, що має до неї доступ.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/delegates-lambdas",
+        "uk": "Події реалізують поширений патерн видавець — підписник і допомагають не дозволити споживачам довільно викликати сповіщення видавця. Змінну-делегат, навпаки, може викликати код, що має до неї доступ.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/delegates-lambdas",
         "en": "Events implement a common publisher-subscriber pattern and help prevent consumers from arbitrarily raising a publisher's notifications. A delegate variable, by contrast, can be invoked by code that has access to it.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/delegates-lambdas"
       }
     },
@@ -13654,7 +13654,7 @@
         }
       ],
       "explanation": {
-        "uk": "Методи розширення додають зручні API без зміни чи наслідування оригінального типу. Вони насправді не стають членами екземпляра, а застосовний справжній член екземпляра має перевагу під час пошуку членів.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/extension-methods",
+        "uk": "Методи розширення додають зручні API без зміни чи успадкування оригінального типу. Вони насправді не стають членами екземпляра, а застосовний справжній член екземпляра має перевагу під час пошуку членів.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/extension-methods",
         "en": "Extension methods add convenient APIs without modifying or deriving from the original type. They don't actually become instance members, and an applicable real instance member takes precedence during member lookup.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/extension-methods"
       }
     },
@@ -13692,7 +13692,7 @@
         }
       ],
       "explanation": {
-        "uk": "Незмінність робить рядки безпечнішими для спільного використання та простішими для міркувань. Для багатьох повторних змін чи конкатенацій `StringBuilder` може зменшити проміжні виділення рядків.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/strings/",
+        "uk": "Незмінність робить рядки безпечнішими для спільного використання та простішими для розуміння. Для багатьох повторних змін чи конкатенацій `StringBuilder` може зменшити проміжні виділення рядків.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/strings/",
         "en": "Immutability makes strings safer to share and reason about. For many repeated modifications or concatenations, `StringBuilder` can reduce the intermediate string allocations.\nSource: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/strings/"
       }
     },
