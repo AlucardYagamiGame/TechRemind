@@ -33,7 +33,7 @@ type State =
 
 export function useImport(
   collectionId: string,
-  onImported: () => void,
+  onImported: (result: ImportResult) => void,
   onCleaned: (content: string) => void,
 ) {
   const [state, setState] = useState<State>({ status: 'idle' });
@@ -83,7 +83,7 @@ export function useImport(
         includeDuplicates,
       );
       setState({ status: 'done', result });
-      onImported();
+      onImported(result);
     } catch (error) {
       setState({ status: 'failed', key: errorKey(toFailure(error)) });
     }

@@ -1,5 +1,8 @@
 import { useId, useState, type ChangeEvent } from 'react';
-import type { ImportPreview } from '../../../../api/src/collections/import-service.ts';
+import type {
+  ImportPreview,
+  ImportResult,
+} from '../../../../api/src/collections/import-service.ts';
 import type { ParseErrorCode } from '../../../../api/src/domain/collection-text.ts';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
@@ -27,7 +30,7 @@ interface ImportPanelProps {
   collectionId: string;
   initialText?: string;
   actionClass: string;
-  onImported: () => void;
+  onImported: (result: ImportResult) => void;
 }
 
 export function ImportPanel({
@@ -43,9 +46,9 @@ export function ImportPanel({
   const { state, choose, choosePasted, confirm, cleanWithAi, reset } =
     useImport(
       collectionId,
-      () => {
+      (result) => {
         setPasted('');
-        onImported();
+        onImported(result);
       },
       setPasted,
     );
