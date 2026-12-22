@@ -65,12 +65,21 @@ function HistoryRoute() {
 
 function ActivityRoute() {
   const { user, checking } = useAuth();
+  const startSession = useStartSession();
 
   if (!user) return checking ? null : <Navigate to="/" replace />;
 
   return (
     <AccountShell fitScreen>
-      <ProgressPage />
+      <ProgressPage
+        onPractise={({ slug, name, total }) =>
+          void startSession({
+            mode: 'self_check',
+            topics: [{ slug, name }],
+            count: Math.min(20, total),
+          }).catch(() => undefined)
+        }
+      />
     </AccountShell>
   );
 }

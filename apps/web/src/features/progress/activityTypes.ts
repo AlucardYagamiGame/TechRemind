@@ -4,6 +4,7 @@ export interface ActivityDay {
 }
 
 export interface TopicProgress {
+  slug: string;
   name: string;
   known: number;
   total: number;
