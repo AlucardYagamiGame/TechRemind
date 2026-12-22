@@ -13,12 +13,21 @@ function Probe() {
   return (
     <>
       <p>{auth.user?.email ?? 'guest'}</p>
+      <p>menu: {auth.menuOpenFor ?? 'closed'}</p>
       {failed && <p>logout failed</p>}
       <button
         type="button"
         onClick={() => void auth.logout().catch(() => setFailed(true))}
       >
         leave
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          auth.setUser({ email: 'new@b.co', role: 'user', avatarUrl: null })
+        }
+      >
+        sign in
       </button>
     </>
   );
@@ -53,5 +62,17 @@ describe('AuthProvider', () => {
     fireEvent.click(screen.getByRole('button', { name: 'leave' }));
 
     expect(await screen.findByText('guest')).toBeInTheDocument();
+  });
+
+  it('opens the side menu on the first load and after a sign-in', async () => {
+    await renderLoggedIn(() =>
+      Promise.resolve(new Response(null, { status: 204 })),
+    );
+
+    expect(screen.getByText('menu: a@b.co')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'leave' }));
+    expect(await screen.findByText('menu: closed')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'sign in' }));
+    expect(screen.getByText('menu: new@b.co')).toBeInTheDocument();
   });
 });

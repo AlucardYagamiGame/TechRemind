@@ -17,6 +17,13 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 
 ## Decision log
 
+### 2026-12-22 — Side menu open by default, Finish next to Previous on phones, a toast after adding Questions
+
+- **Context:** Users did not find the side menu, the Finish button on phones sat far below the question, and adding Questions gave little or no feedback.
+- **Decision (owner):** The side menu opens on the first load, after login, registration and password reset, at every width (on phones it covers the page until closed); logout still closes it. This replaces "Side menu closed by default at every width". Below 600px Finish is red text on the right of Previous, on the same line; the large Finish button under the question stays for 600-1023px. After a manual add or an import that adds Questions, a small green toast (`features/collections/AddedToast.tsx`) shows what was added and closes after 4 seconds or with ✕.
+- **Alternatives:** Open only from 600px (keeps the Dashboard visible on phones; not chosen). An inline success line or a modal instead of the toast.
+- **Consequences:** On phones the first screen is the menu. The import panel still shows its "Added / Skipped" line under the toast.
+
 ### 2026-12-21 — Public Topics and Questions are cached in memory
 
 - **Context:** Neon free bills compute while the database is awake, and every request that reads it wakes it. Guests browsing Topics or training read only public content, which is the same for everyone.

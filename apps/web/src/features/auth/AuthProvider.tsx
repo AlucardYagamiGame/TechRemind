@@ -16,8 +16,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((me) => {
         if (controller.signal.aborted) return;
         setUser((current) => current ?? me.user);
+        setMenuOpenFor((current) => current ?? me.user?.email ?? 'guest');
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setMenuOpenFor((current) => current ?? 'guest');
+      })
       .finally(() => {
         if (!controller.signal.aborted) setChecking(false);
       });
@@ -31,7 +35,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       checking,
       menuOpenFor,
       setMenuOpenFor,
-      setUser,
+      setUser: (next) => {
+        setUser(next);
+        setMenuOpenFor(next ? next.email : null);
+      },
       logout: async () => {
         await logout();
         setUser(null);
