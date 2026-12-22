@@ -119,6 +119,18 @@ describe('Collection editor', () => {
       '/collections',
     );
   });
+
+  it('opens the Paste panel after the prompt is copied', async () => {
+    renderEditor();
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Copy prompt for AI' }),
+    );
+
+    expect(
+      screen.getByRole('textbox', { name: 'Paste text questions' }),
+    ).toBeInTheDocument();
+  });
 });
 
 const created = {
@@ -170,6 +182,7 @@ describe('adding a Question', () => {
 
     expect(await screen.findByText('Questions: 3')).toBeInTheDocument();
     expect(screen.getByText('Declarations move up.')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Question added');
     expect(
       screen.getByRole('button', { name: 'Add question' }),
     ).toBeInTheDocument();
@@ -249,8 +262,11 @@ describe('importing from a file', () => {
     );
 
     expect(
-      await screen.findByText('Added: 1. Skipped: 1.'),
-    ).toBeInTheDocument();
+      (await screen.findByText('Question added to JS notes')).parentElement,
+    ).toHaveTextContent('Skipped: 1');
+    expect(
+      screen.queryByRole('textbox', { name: 'Paste text questions' }),
+    ).not.toBeInTheDocument();
     expect(writes(fetchMock, 'POST')[1]).toEqual([
       '/api/collections/c-1/import/confirm',
       expect.objectContaining({

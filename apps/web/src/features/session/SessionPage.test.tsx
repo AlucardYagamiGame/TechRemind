@@ -229,3 +229,21 @@ describe('Self-Check', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('Finish on a phone', () => {
+  it('stands next to Previous and opens the Session Result', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    stubBackend();
+    await openSession();
+
+    const finish = screen.getByRole('button', { name: 'Finish' });
+    expect(finish.parentElement).toContainElement(
+      screen.getByRole('button', { name: /Previous/ }),
+    );
+    fireEvent.click(finish);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Session Result' }),
+    ).toBeInTheDocument();
+  });
+});

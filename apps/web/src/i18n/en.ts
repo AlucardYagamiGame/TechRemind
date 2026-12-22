@@ -332,6 +332,7 @@ export const en = {
   'errors.duplicate_question':
     'You already have a question with this text in one of your topics.',
   'editor.add': 'Add question',
+  'editor.addShort': 'Add',
   'editor.edit': 'Edit',
   'editor.delete': 'Delete',
   'editor.save': 'Save',
@@ -374,6 +375,11 @@ export const en = {
   'import.duplicates.no': 'No',
   'editor.selectAll': 'All',
   'import.done': 'Added: {added}. Skipped: {skipped}.',
+  'toast.added': '{count} questions added to {title}',
+  'toast.addedOne': 'Question added to {title}',
+  'toast.questionAdded': 'Question added',
+  'toast.skipped': 'Skipped: {count}',
+  'toast.close': 'Close',
   'import.working': 'Working…',
   'import.placeholder':
     'Tip: click “Copy prompt for AI” above, send it to your AI and paste the answer here.',

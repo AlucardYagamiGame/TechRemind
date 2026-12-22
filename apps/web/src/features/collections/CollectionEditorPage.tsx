@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ImportResult } from '../../../../api/src/collections/import-service.ts';
 import { Link } from 'react-router';
 import { Alert } from '../../components/Alert.tsx';
 import { AppFooter } from '../../components/AppFooter.tsx';
@@ -11,6 +12,7 @@ import {
 import { useI18n } from '../../hooks/useI18n.ts';
 import { classes } from '../../lib/classes.ts';
 import { pageColumnClass } from '../../lib/pageColumnClass.ts';
+import { AddedToast } from './AddedToast.tsx';
 import { DeleteQuestionsDialog } from './DeleteQuestionsDialog.tsx';
 import { EditableTitle } from './EditableTitle.tsx';
 import { ImportPanel } from './ImportPanel.tsx';
@@ -41,6 +43,12 @@ export function CollectionEditorPage({ id }: { id: string }) {
   const [pending, setPending] = useState<string[]>([]);
   const [deleting, setDeleting] = useState(false);
   const [deleteFailure, setDeleteFailure] = useState<Failure>(null);
+  const [toast, setToast] = useState<{
+    id: number;
+    title: string;
+    detail?: string;
+  } | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
   const addRef = useRef<HTMLDivElement>(null);
   const pasteRef = useRef<HTMLDivElement>(null);
   const pasteOpen =
@@ -175,17 +183,30 @@ export function CollectionEditorPage({ id }: { id: string }) {
                   max-[600px]:gap-y-4
                 "
               >
+                <ImportPrompt
+                  language={language}
+                  topic={state.collection.title}
+                  onCopy={() => setPasteChoice(true)}
+                  className={classes(
+                    actionClass,
+                    `
+                      max-[600px]:order-1 max-[600px]:col-span-6
+                      max-[600px]:min-h-14 max-[600px]:px-6 max-[600px]:text-lg
+                    `,
+                  )}
+                />
                 <Button
                   variant="accentOutline"
                   aria-expanded={adding}
+                  aria-label={t('editor.add')}
                   onClick={() => setAdding(!adding)}
                   className={classes(
                     actionClass,
                     toolbarClass,
-                    'max-[600px]:order-1 max-[600px]:col-span-3',
+                    'max-[600px]:order-2 max-[600px]:col-span-3',
                   )}
                 >
-                  {t('editor.add')}
+                  {t('editor.addShort')}
                   <ChevronDownIcon
                     className={classes(
                       'size-5 transition-transform duration-200',
@@ -193,18 +214,6 @@ export function CollectionEditorPage({ id }: { id: string }) {
                     )}
                   />
                 </Button>
-                <ImportPrompt
-                  language={language}
-                  topic={state.collection.title}
-                  className={classes(
-                    actionClass,
-                    `
-                      max-[600px]:order-3 max-[600px]:col-span-6
-                      max-[600px]:min-h-14 max-[600px]:justify-self-start
-                      max-[600px]:px-6 max-[600px]:text-lg
-                    `,
-                  )}
-                />
                 <Button
                   variant="successOutline"
                   aria-expanded={pasteOpen}
@@ -212,7 +221,7 @@ export function CollectionEditorPage({ id }: { id: string }) {
                   className={classes(
                     actionClass,
                     toolbarClass,
-                    'max-[600px]:order-2 max-[600px]:col-span-3',
+                    'max-[600px]:order-3 max-[600px]:col-span-3',
                   )}
                 >
                   <ClipboardIcon className="size-5" />
@@ -294,7 +303,15 @@ export function CollectionEditorPage({ id }: { id: string }) {
                     "
                   >
                     <QuestionForm
-                      onSubmit={add}
+                      onSubmit={async (body) => {
+                        const failure = await add(body);
+                        if (!failure)
+                          setToast({
+                            id: Date.now(),
+                            title: t('toast.questionAdded'),
+                          });
+                        return failure;
+                      }}
                       onClose={() => setAdding(false)}
                     />
                   </div>
@@ -313,9 +330,28 @@ export function CollectionEditorPage({ id }: { id: string }) {
                       collectionId={id}
                       initialText={incoming.text}
                       actionClass={actionClass}
-                      onImported={() => {
-                        setPasteChoice(true);
+                      onImported={(result: ImportResult) => {
+                        setPasteChoice(result.added === 0);
                         void reload();
+                        if (result.added > 0)
+                          setToast({
+                            id: Date.now(),
+                            title:
+                              result.added === 1
+                                ? t('toast.addedOne', {
+                                    title: state.collection.title,
+                                  })
+                                : t('toast.added', {
+                                    count: result.added,
+                                    title: state.collection.title,
+                                  }),
+                            detail:
+                              result.skipped.length > 0
+                                ? t('toast.skipped', {
+                                    count: result.skipped.length,
+                                  })
+                                : undefined,
+                          });
                       }}
                     />
                   </div>
@@ -364,6 +400,14 @@ export function CollectionEditorPage({ id }: { id: string }) {
         onConfirm={() => void confirmDelete()}
         onClose={() => setPending([])}
       />
+      {toast && (
+        <AddedToast
+          key={toast.id}
+          title={toast.title}
+          detail={toast.detail}
+          onClose={closeToast}
+        />
+      )}
       <AppFooter />
     </>
   );

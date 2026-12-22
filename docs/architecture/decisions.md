@@ -66,13 +66,6 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 - **Alternatives:** AI on every import — slower, uses quota and sends every text to Google. A more tolerant parser only — free, but never covers every format.
 - **Consequences:** The text of a cleaned import is sent to Google; on the free tier Google may use it, so the UI says so next to the button, and opening the feature to Users needs a paid key or explicit consent. The AI calls need their own rate limit.
 
-### 2026-12-18 — The Collection editor fits the screen like History
-
-- **Context:** On desktop the footer followed the page content of the Collection editor and moved when the paste area opened or closed.
-- **Decision (owner):** The editor route uses `AccountShell fitScreen`, like History: the title and the button row stay in place and the add form, the paste area and the Question list scroll in their own area, so the footer stays at the bottom. The footer itself does not change (sticky only below 1024px, no background on desktop).
-- **Alternatives:** A sticky footer on every screen with a solid or blurred background: rejected by the owner, it hid the page and changed the look of the footer.
-- **Consequences:** Below the `fit-screen` size (1024 × 700) the whole page scrolls as before.
-
 ### 2026-12-18 — CI runs the checks as parallel jobs
 
 - **Context:** One CI job ran `npm run verify`, so every check waited for the one before it, and the whole run took about 1.5 minutes.
@@ -139,47 +132,12 @@ Add a short entry for every significant decision: new endpoints, data model, sto
 - **Alternatives:** `Known` on the same level too: the repeat of learned questions would be as frequent as new ones, and decay would lose its meaning. A fixed share of weak and new questions: a more complex rule and more tests.
 - **Consequences:** The sessions are more varied. A weak question is no longer guaranteed to appear first, so with a small count it may stay out of the Session.
 
-### 2026-12-15 — On desktop the footer is as high as the "Log out" block
-
-- **Context:** The footer was lower than the "Log out" block of the side menu, so their top borders did not form one line.
-- **Decision (owner):** From 1024px the footer has the height of that block and its texts are centered vertically. Below 1024px the footer does not change.
-- **Alternatives:** Making the "Log out" block lower: the button would become too small.
-- **Consequences:** The height is set in `AppFooter`; a change of the "Log out" block has to change it too. A Guest's block with two buttons stays higher.
-
 ### 2026-12-14 — Contact us is a section that emails the message
 
 - **Context:** The work email stood in the footer and the side menu, and there was no way to write from the application.
 - **Decision (owner):** A `/contact` page for logged-in viewers only, with a topic (Support or Feedback) and a message up to 450 characters. `POST /api/contact` sends it through the existing email sender to `tech-remind@ukr.net` with the viewer's email as the reply address; 3 messages an hour from one IP. The address is shown only on that page. This replaces the email in the footer and in the side menu.
 - **Alternatives:** Guests too, with their own email field: more spam.
 - **Consequences:** Nothing is stored in the database. A Guest sees neither the page nor the address. Each message counts against the Brevo daily limit.
-
-### 2026-12-14 — Profile, History and Analytics do not move with the side menu
-
-- **Context:** Opening or closing the side menu changed both the place and the width of the blocks on these pages.
-- **Decision (owner):** From 1024px they share one 900px column centered in the window, so the menu opens in the free space on the left. This replaces following the Topic column of the Dashboard.
-- **Alternatives:** The menu over the page; a menu that is always open.
-- **Consequences:** `lib/pageColumnClass.ts` holds the column; on narrow windows it still moves to stay clear of the menu.
-
-### 2026-12-14 — The Dashboard suggests no Topics
-
-- **Context:** The "Needs attention" block repeated the Readiness already shown on the Topic cards.
-- **Decision (owner):** The block and the choice of suggested Topics are removed on every screen. This replaces the suggested Topics of the older entries.
-- **Alternatives:** Hiding the block on phones only.
-- **Consequences:** `SuggestedTopics` and `suggestedTopics` are deleted; the API does not change.
-
-### 2026-12-14 — Finish is a button with the word on every screen
-
-- **Context:** Below 1024px Finish was a ✕ icon, which did not read as ending the Session.
-- **Decision (owner):** The same "Finish" button on every screen; below 1024px it stays under the question and its answers. This replaces the ✕ of the older entry about Finish.
-- **Alternatives:** Keeping the ✕ with a visible caption: two elements for one action.
-- **Consequences:** `FinishButton` has one look.
-
-### 2026-12-14 — The Session header shows only the mode
-
-- **Context:** From 600px the header held the mode, the question number and the progress bar together, and they read as one block.
-- **Decision (owner):** On every screen the question number and progress bar stand below the header; on phones the mode and the logo in it are larger. Below 600px "Previous" stands on the left above the question; from 600px it stands in the answer actions, to the left of "Skip question".
-- **Alternatives:** A divider inside the header: the two parts would still share one bar.
-- **Consequences:** `SessionPage` reads two breakpoints (600px and 1024px).
 
 ### 2026-12-14 — Authentication and authorization middleware in separate files
 
@@ -244,58 +202,6 @@ Also keep the "API endpoints" section up to date.
 - **Alternatives:** Pinging an endpoint that queries the database: Neon would never sleep and would need about 186 CU-hours a month (744 × 0.25) against the 100 of the free plan. Render Starter ($7/month): not zero cost. Moving to an Oracle Cloud Always Free VM with DuckDNS and Caddy: no sleep, same code, but a card is required, the free VM can be reclaimed when idle and the server has to be maintained; kept as the fallback. Rewriting the API for Cloudflare Workers: a new backend, and PBKDF2 within the free CPU limit is weaker than Argon2id.
 - **Consequences:** No cold start for visitors, except when Render restarts the free service on its own. A second free web service on Render would share the 750 hours and suspend both before the month ends; then the ping must run only in the daytime. The ping interval must stay under 15 minutes.
 
-### 2026-12-04 — The footer stays at the bottom below 1024px
-
-- **Context:** On phones and tablets the footer scrolled with the page.
-- **Decision:** Below 1024px the footer is sticky at the bottom; the Dashboard session bar sticks right above it.
-- **Alternatives:** Hiding the footer on small screens: not chosen.
-- **Consequences:** Less height for content on short screens.
-
-### 2026-12-04 — Headers stay at the top on every screen
-
-- **Context:** On phones and tablets the header scrolled away with the page.
-- **Decision:** The application header and the Session header are sticky at every width; the side menu and the desktop setup panel stick below the application header.
-- **Alternatives:** A phone screen of fixed height with only the content scrolling: it fights the browser address bar.
-- **Consequences:** Less height for content on short screens.
-
-### 2026-12-04 — The History list scrolls by itself on large screens
-
-- **Context:** With many Sessions the whole page scrolled, so the header left the screen and the side menu ended above the bottom.
-- **Decision:** From 1024px wide and 700px high the History page takes the screen height and only the list of Sessions scrolls, as the Topic list does on the Dashboard.
-- **Alternatives:** A sticky header and menu with a scrolling page: the page would still have its own scrollbar.
-- **Consequences:** The title and Clear history stay in view; short and narrow screens scroll as before.
-
-### 2026-12-04 — The Self-Check ratings say that they lead on
-
-- **Context:** With several buttons on the screen it was not clear how to move to the next question.
-- **Decision:** The heading above the ratings is "Rate yourself to continue", and all three ratings have a 10% background and a thin border in their own colour. Choosing a rating still moves on at once.
-- **Alternatives:** A Next question button after the rating: one more click on every question. A green Known only: it would look like the recommended answer.
-
-### 2026-12-04 — The desktop Session screen is wider
-
-- **Context:** On a desktop the header was small and crowded, the question column narrow and the sides empty.
-- **Decision:** From 1024px the column is 960px, the mode name and logo are bigger, and the question number and progress bar stand above the Topic and question, without a frame, with more space before the answer actions. Finish stays a button with the word, moved to the right corner of the header, apart from the language switch.
-- **Alternatives:** A close icon at the left of the header, or a large ✕ under the answers: not chosen.
-
-### 2026-12-03 — Finish is below the question on phones and tablets
-
-- **Context:** Next to the language switch, a User could end the Session while only changing the language.
-- **Decision:** Below 1024px the Finish button is a ✕ under the question and its answers; from 1024px it stays in the header with the word. `hooks/useMediaQuery.ts` renders it in one place only. This replaces "Finish is a ✕ icon on phones".
-- **Alternatives:** Pinned to the bottom of the screen: it would cover long answers. Two buttons hidden by CSS: the same button twice in the page.
-- **Consequences:** After a long answer the button is reached by scrolling.
-
-### 2026-12-03 — Self-Check ratings come after Show answer
-
-- **Context:** The ratings, Skip and Show answer stood close to each other, with the ratings first.
-- **Decision:** The order is: reference answer (when revealed), Skip and Show answer, ratings. Next, shown after a rating, stays below them. The blocks have more space between them. This differs from the design.
-- **Alternatives:** The order of the design, ratings first: replaced.
-
-### 2026-12-03 — Finish is a ✕ icon on phones
-
-- **Context:** On a 360px screen the language switch and the Finish button wrapped to a second row of the Session header.
-- **Decision:** Below 600px the button shows a ✕ icon; its name stays for screen readers. From 600px it shows the word.
-- **Alternatives:** A smaller switch and button without the logo: still tight at 320px. The switch under the progress bar: a taller header.
-
 ### 2026-12-03 — The Analytics page is for Admins only
 
 - **Context:** The design has an Analytics page and menu item for the Admin, with an "Example data" label and the hint "Accounts with role user".
@@ -308,32 +214,12 @@ Also keep the "API endpoints" section up to date.
 - **Decision:** `GET /api/admin/stats` counts from the existing tables, no migration. Verified accounts with role `user` are counted; the account of `SEED_USER_EMAIL` is left out. A new error code `forbidden` (403) is returned to a logged-in account that is not an Admin.
 - **Alternatives:** Counting the seeded test user: it would raise every number by one. Storing totals: not needed at this size.
 
-### 2026-12-03 — The side menu stays open between pages
-
-- **Context:** Choosing a section in the side menu closed the menu.
-- **Decision:** The open state lives in the Auth context, above the routes. Choosing a page keeps the menu open, except below 600px, where the menu covers the page and closes.
-- **Alternatives:** One shared layout route holding the menu: a larger change of the routes. Remembering the state in the browser storage: not needed.
-
 ### 2026-12-03 — The History page saves and shows finished Sessions
 
 - **Context:** The history endpoints existed; the web app had no page and did not send finished Sessions.
 - **Decision:** `features/session/HistorySaver.tsx` sends a finished Session of a logged-in account once. `/history` (`features/history/`) is for every logged-in account, Admins included. Clear history has no confirmation, as in the design.
 - **Alternatives:** A message or a retry when saving fails: not built. A confirmation before clearing: not in the design.
 - **Consequences:** A Session whose save failed is missing from the history without a notice. A click on Clear history cannot be undone.
-
-### 2026-12-03 — The Topic list scrolls by itself on large screens
-
-- **Context:** There can be many Topics, and a scrollbar of the whole page made it jump when the side menu opened.
-- **Decision:** From 1024px wide and 700px high the Dashboard takes the screen height and only the Topic list scrolls, with a reserved scrollbar gutter.
-- **Alternatives:** Scrolling the whole content column: not chosen. A gutter on the whole page: the list would still not scroll by itself.
-- **Consequences:** The title, the mode and the setup panel stay in view; short and narrow screens scroll as before.
-
-### 2026-12-03 — Side menu closed by default at every width
-
-- **Context:** From 1024px the menu was pinned and the avatar led to the profile, so a User could not hide it.
-- **Decision:** The menu is closed when a page opens and the avatar opens and closes it on all pages and widths. This replaces the pinned menu from 1024px.
-- **Alternatives:** Open by default on wide screens: not chosen. Pinned: it cannot be hidden.
-- **Consequences:** More room for the content; opening another page takes one more click.
 
 ### 2026-12-03 — Automatic fixes before a commit
 
@@ -342,13 +228,6 @@ Also keep the "API endpoints" section up to date.
 - **Alternatives:** A hook without the plugin: long class lists stay manual. Class sorting rules of the plugin: not enabled, they would reorder every class list.
 - **Consequences:** Staged files are fixed on commit; `git commit --no-verify` skips the hook, CI still checks. The minimum Node.js version is 22.22.1, which lint-staged requires. The sentence below about splitting class lists by hand is replaced by this.
 
-
-### 2026-12-03 — One side panel in a grid shell
-
-- **Context:** The design has a Profile page and the same side menu on every page; fixed widths differed between pages.
-- **Decision:** `AccountShell` is a CSS grid with a menu column and a content column, used by the Dashboard and the pages of the account. The menu width is defined once (`--side-panel`) and follows the screen. When it opens or closes, the columns change at once and only the panel slides.
-- **Alternatives:** Widths set on each page: they drift apart. Animating the column width: a scrollbar flashed during the animation.
-- **Consequences:** The content jumps to its new width while the panel slides.
 
 ### 2026-12-03 — Prettier for code formatting
 
