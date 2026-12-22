@@ -64,7 +64,8 @@ describe('AuthProvider', () => {
     expect(await screen.findByText('guest')).toBeInTheDocument();
   });
 
-  it('opens the side menu on the first load and after a sign-in', async () => {
+  it('opens the side menu on a desktop on the first load and after a sign-in', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
     await renderLoggedIn(() =>
       Promise.resolve(new Response(null, { status: 204 })),
     );
