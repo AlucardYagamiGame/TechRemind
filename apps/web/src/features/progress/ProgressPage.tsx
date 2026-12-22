@@ -34,7 +34,17 @@ function yearOfDays(activity: Activity): ActivityDay[] {
   });
 }
 
-export function ProgressPage() {
+export interface PractiseTopic {
+  slug: string;
+  name: { uk: string; en: string };
+  total: number;
+}
+
+export function ProgressPage({
+  onPractise,
+}: {
+  onPractise: (topic: PractiseTopic) => void;
+}) {
   const { t, language } = useI18n();
   const [state, setState] = useState<State>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -61,6 +71,10 @@ export function ProgressPage() {
     ...topic,
     name: topic.name[language],
   }));
+  const practise = (slug: string) => {
+    const topic = activity?.topics.find((item) => item.slug === slug);
+    if (topic) onPractise(topic);
+  };
 
   return (
     <>
@@ -120,8 +134,9 @@ export function ProgressPage() {
                   <TodayCard
                     topics={topics}
                     practisedToday={activity.practisedToday}
+                    onPractise={practise}
                   />
-                  <TopicsTable topics={topics} />
+                  <TopicsTable topics={topics} onPractise={practise} />
                 </>
               )}
             </div>

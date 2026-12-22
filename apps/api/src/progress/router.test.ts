@@ -39,8 +39,20 @@ function appWith({ exists = true }: { exists?: boolean } = {}) {
     ),
     listActivityTopics: vi.fn(() =>
       Promise.resolve([
-        { id: topicId, nameUk: 'React', nameEn: 'React', questionCount: 4 },
-        { id: 'topic-2', nameUk: 'SQL', nameEn: 'SQL', questionCount: 3 },
+        {
+          id: topicId,
+          slug: 'react',
+          nameUk: 'React',
+          nameEn: 'React',
+          questionCount: 4,
+        },
+        {
+          id: 'topic-2',
+          slug: 'sql',
+          nameUk: 'SQL',
+          nameEn: 'SQL',
+          questionCount: 3,
+        },
       ]),
     ),
     listActivityProgress: vi.fn(() =>
@@ -85,6 +97,7 @@ describe('GET /api/progress/activity', () => {
       topics: [
         {
           id: topicId,
+          slug: 'react',
           name: { uk: 'React', en: 'React' },
           known: 2,
           total: 4,

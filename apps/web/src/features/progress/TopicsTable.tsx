@@ -8,9 +8,10 @@ const columns = 'border-b border-line py-2 text-xs font-semibold text-muted';
 
 interface TopicsTableProps {
   topics: TopicProgress[];
+  onPractise: (slug: string) => void;
 }
 
-export function TopicsTable({ topics }: TopicsTableProps) {
+export function TopicsTable({ topics, onPractise }: TopicsTableProps) {
   const { t } = useI18n();
   const rows = topics
     .map((topic) => {
@@ -114,7 +115,11 @@ export function TopicsTable({ topics }: TopicsTableProps) {
                   })}
                 </td>
                 <td className="py-2.5 text-right">
-                  <Button variant="accentOutline" className="min-h-10 text-sm">
+                  <Button
+                    variant="accentOutline"
+                    className="min-h-10 text-sm"
+                    onClick={() => onPractise(topic.slug)}
+                  >
                     {t('progress.practise')}
                   </Button>
                 </td>

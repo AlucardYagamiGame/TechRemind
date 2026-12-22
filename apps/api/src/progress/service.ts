@@ -16,6 +16,7 @@ export interface ActivityDay {
 
 export interface ActivityTopic {
   id: string;
+  slug: string;
   name: { uk: string; en: string };
   known: number;
   total: number;
@@ -101,6 +102,7 @@ export function createProgressService(
         return [
           {
             id: row.id,
+            slug: row.slug,
             name: { uk: row.nameUk, en: row.nameEn },
             known,
             total: row.questionCount,

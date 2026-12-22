@@ -7,9 +7,14 @@ import type { TopicProgress } from './activityTypes.ts';
 interface TodayCardProps {
   topics: TopicProgress[];
   practisedToday: boolean;
+  onPractise: (slug: string) => void;
 }
 
-export function TodayCard({ topics, practisedToday }: TodayCardProps) {
+export function TodayCard({
+  topics,
+  practisedToday,
+  onPractise,
+}: TodayCardProps) {
   const { t } = useI18n();
   const fading = topics.filter((topic) => topic.fadesToday > 0);
   const known = topics.reduce((sum, topic) => sum + topic.known, 0);
@@ -53,7 +58,11 @@ export function TodayCard({ topics, practisedToday }: TodayCardProps) {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-3.5">
-            <Button variant="accentOutline" className="min-h-10 text-sm">
+            <Button
+              variant="accentOutline"
+              className="min-h-10 text-sm"
+              onClick={() => onPractise(topic.slug)}
+            >
               {t('progress.practiseTopic', { topic: topic.name })}
             </Button>
           </div>

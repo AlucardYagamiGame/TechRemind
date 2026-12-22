@@ -22,6 +22,7 @@ export interface ActivityDayRow {
 
 export interface ActivityTopicRow {
   id: string;
+  slug: string;
   nameUk: string;
   nameEn: string;
   questionCount: number;
@@ -112,6 +113,7 @@ export function createProgressRepository(db: Db): ProgressRepository {
       return db
         .select({
           id: topics.id,
+          slug: topics.slug,
           nameUk: topics.nameUk,
           nameEn: topics.nameEn,
           questionCount: count(questions.id),
