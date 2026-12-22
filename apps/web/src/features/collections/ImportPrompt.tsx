@@ -8,12 +8,14 @@ interface ImportPromptProps {
   language: Language;
   topic: string;
   className: string;
+  onCopy: () => void;
 }
 
 export function ImportPrompt({
   language,
   topic,
   className,
+  onCopy,
 }: ImportPromptProps) {
   const { t } = useI18n();
   const languageName = language === 'uk' ? 'Ukrainian' : 'English';
@@ -73,6 +75,7 @@ Formatting rules:
 Generate the questions immediately. Never return a template or explain the instructions.`;
 
   async function copy() {
+    onCopy();
     try {
       await navigator.clipboard.writeText(prompt);
       setCopied(true);
@@ -83,11 +86,7 @@ Generate the questions immediately. Never return a template or explain the instr
   }
 
   return (
-    <Button
-      variant="secondary"
-      onClick={() => void copy()}
-      className={className}
-    >
+    <Button variant="primary" onClick={() => void copy()} className={className}>
       <CopyIcon className="size-5" />
       {t(copied ? 'import.prompt.copied' : 'import.prompt.copy')}
     </Button>

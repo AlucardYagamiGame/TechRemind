@@ -335,6 +335,7 @@ export const uk: Record<MessageKey, string> = {
   'errors.duplicate_question':
     'У вас уже є питання з таким текстом в одній із тем.',
   'editor.add': 'Додати питання',
+  'editor.addShort': 'Додати',
   'editor.edit': 'Редагувати',
   'editor.delete': 'Видалити',
   'editor.save': 'Зберегти',
@@ -378,6 +379,11 @@ export const uk: Record<MessageKey, string> = {
   'import.duplicates.no': 'Ні',
   'editor.selectAll': 'Все',
   'import.done': 'Додано: {added}. Пропущено: {skipped}.',
+  'toast.added': 'Додано питань у {title}: {count}',
+  'toast.addedOne': 'Питання додано в {title}',
+  'toast.questionAdded': 'Питання додано',
+  'toast.skipped': 'Пропущено: {count}',
+  'toast.close': 'Закрити',
   'import.working': 'Опрацювання…',
   'import.placeholder':
     'Порада: натисніть «Скопіювати промпт для ШІ» вище, надішліть його своєму ШІ та вставте відповідь сюди.',

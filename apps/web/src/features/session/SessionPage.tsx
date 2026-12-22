@@ -86,7 +86,20 @@ export function SessionPage() {
             </span>
             <SessionProgress number={number} total={total} />
           </div>
-          {phone && previousButton}
+          {phone && (
+            <div className="flex items-center justify-between">
+              {previousButton}
+              <Button
+                variant="secondary"
+                onClick={finish}
+                className="
+                  -my-3 border-transparent! bg-transparent! px-0! text-danger!
+                "
+              >
+                {t('session.finish')}
+              </Button>
+            </div>
+          )}
           {viewed !== null && (
             <ReviewedQuestion
               key={session.questions[viewed].id}
@@ -123,7 +136,7 @@ export function SessionPage() {
             />
           </article>
         </div>
-        {compact && (
+        {compact && !phone && (
           <div className="mt-28 flex justify-center">
             <FinishButton onClick={finish} />
           </div>
